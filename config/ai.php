@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'default' => env('AI_PROVIDER', 'claude'),
+    'default' => env('AI_PROVIDER', 'deepseek'),
 
     'providers' => [
         'claude' => [
@@ -11,6 +11,10 @@ return [
         'openai' => [
             'api_key' => env('OPENAI_API_KEY'),
             'model' => env('OPENAI_MODEL', 'gpt-4o'),
+        ],
+        'deepseek' => [
+            'api_key' => env('DEEPSEEK_API_KEY'),
+            'model' => env('DEEPSEEK_MODEL', 'deepseek-chat'),
         ],
     ],
 ];

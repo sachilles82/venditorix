@@ -22,7 +22,7 @@ class ScriptFactory extends Factory
             'target_audience' => fake()->sentence(2),
             'customer_concerns' => [fake()->sentence(), fake()->sentence()],
             'status' => ScriptStatus::Draft,
-            'ai_provider' => 'claude',
+            'ai_provider' => 'deepseek',
         ];
     }
 

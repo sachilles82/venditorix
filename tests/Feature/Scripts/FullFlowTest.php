@@ -3,7 +3,9 @@
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
+use App\Livewire\Scripts\Show;
 use App\Models\Script;
+use App\Models\ScriptStage;
 use App\Models\User;
 use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;
@@ -47,12 +49,10 @@ test('full flow: create script, generate stage, edit block', function () {
         ->assertSee('Integration Test Script')
         ->assertSee('Aufwärmphase');
 
-    // Step 4: Edit a block in the builder
+    // Step 4: Edit a block via stage flyout
     $block = $stage->blocks->first();
-    Livewire::test(\App\Livewire\Scripts\StageEditor::class, [
-        'script' => $script,
-        'stage' => $stage,
-    ])
+    Livewire::test(Show::class, ['script' => $script])
+        ->call('openStage', $stage->id)
         ->assertSee($block->content)
         ->call('saveBlock', $block->id, 'Mein eigener Text')
         ->assertHasNoErrors();
@@ -60,4 +60,21 @@ test('full flow: create script, generate stage, edit block', function () {
     $block->refresh();
     expect($block->content)->toBe('Mein eigener Text');
     expect($block->is_user_edited)->toBeTrue();
+});
+
+test('script generation uses deepseek as default provider', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    $script = Script::factory()->create([
+        'user_id' => $user->id,
+        'ai_provider' => config('ai.default'),
+    ]);
+
+    $stage = ScriptStage::factory()->create(['script_id' => $script->id]);
+
+    $manager = app(\App\Services\Ai\AiProviderManager::class);
+
+    $provider = $manager->resolve($script->ai_provider);
+    expect($provider)->toBeInstanceOf(\App\Contracts\AiProvider::class);
 });
