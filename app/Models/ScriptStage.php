@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\StageStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class ScriptStage extends Model
+{
+    /** @use HasFactory<\Database\Factories\ScriptStageFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'script_id',
+        'stage_number',
+        'name',
+        'generated_text',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => StageStatus::class,
+        ];
+    }
+
+    public function script(): BelongsTo
+    {
+        return $this->belongsTo(Script::class);
+    }
+
+    public function blocks(): HasMany
+    {
+        return $this->hasMany(StageBlock::class)->orderBy('sort_order');
+    }
+}
