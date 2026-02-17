@@ -50,7 +50,7 @@
                     'cursor-pointer hover:shadow-lg hover:-translate-y-0.5 hover:border-zinc-300 dark:hover:border-zinc-600' => !$card['locked'] && $card['stage'],
                 ])
                 @if(!$card['locked'] && $card['stage'])
-                    wire:click="$navigate('{{ route('scripts.stages.edit', [$script, $card['stage']]) }}')"
+                    wire:click="openStage({{ $card['stage']->id }})"
                 @endif
             >
                 {{-- Card Header --}}
@@ -103,4 +103,125 @@
             </div>
         @endforeach
     </div>
+
+    {{-- Stage Flyout --}}
+    <flux:modal name="stage-flyout" variant="flyout" class="md:w-[32rem]">
+        @if($this->selectedStage)
+            <div class="space-y-6">
+                {{-- Flyout Header --}}
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <flux:heading size="lg">{{ __('Stufe :number', ['number' => $this->selectedStage->stage_number]) }}: {{ $this->selectedStage->name }}</flux:heading>
+                        <flux:text class="mt-1">{{ __('Formel: A + B + C + D = vollstaendiger Gespraechseinstieg') }}</flux:text>
+                    </div>
+                    <flux:badge :color="$this->selectedStage->status->color()" size="sm" class="shrink-0">
+                        {{ $this->selectedStage->status->label() }}
+                    </flux:badge>
+                </div>
+
+                <flux:separator />
+
+                @if($this->selectedStage->status->value === 'generating')
+                    {{-- Generating State --}}
+                    <div class="flex flex-col items-center justify-center py-12">
+                        <div class="flex size-16 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-900/20">
+                            <flux:icon.arrow-path class="size-8 animate-spin text-amber-500" />
+                        </div>
+                        <flux:heading size="lg" class="mt-5">{{ __('KI generiert Bausteine') }}</flux:heading>
+                        <flux:text class="mt-2 max-w-sm text-center">{{ __('Die KI erstellt die Bausteine fuer diese Stufe. Dies kann einen Moment dauern.') }}</flux:text>
+                    </div>
+                @else
+                    {{-- Blocks --}}
+                    <div class="space-y-3">
+                        @foreach($this->blocks as $block)
+                            <div class="relative overflow-hidden rounded-lg border border-zinc-200 p-4 dark:border-zinc-700" wire:key="block-{{ $block->id }}">
+                                {{-- Block type accent --}}
+                                <div @class([
+                                    'absolute inset-y-0 left-0 w-1',
+                                    'bg-blue-500' => $block->block_type === 'A',
+                                    'bg-emerald-500' => $block->block_type === 'B',
+                                    'bg-amber-500' => $block->block_type === 'C',
+                                    'bg-purple-500' => $block->block_type === 'D',
+                                    'bg-zinc-400' => !in_array($block->block_type, ['A', 'B', 'C', 'D']),
+                                ])></div>
+
+                                <div class="pl-3">
+                                    {{-- Block Header --}}
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span @class([
+                                                'flex size-6 items-center justify-center rounded text-xs font-bold text-white',
+                                                'bg-blue-500' => $block->block_type === 'A',
+                                                'bg-emerald-500' => $block->block_type === 'B',
+                                                'bg-amber-500' => $block->block_type === 'C',
+                                                'bg-purple-500' => $block->block_type === 'D',
+                                                'bg-zinc-500' => !in_array($block->block_type, ['A', 'B', 'C', 'D']),
+                                            ])>{{ $block->block_type }}</span>
+                                            <flux:heading size="sm">{{ $block->label }}</flux:heading>
+                                            @if($block->is_user_edited)
+                                                <flux:badge color="blue" size="sm">{{ __('Bearbeitet') }}</flux:badge>
+                                            @endif
+                                        </div>
+
+                                        @if($editingBlockId !== $block->id)
+                                            <flux:button.group>
+                                                <flux:button size="xs" variant="ghost" wire:click="startEditing({{ $block->id }})" icon="pencil" />
+                                                <flux:button size="xs" variant="ghost" wire:click="regenerateBlock({{ $block->id }})" wire:confirm="{{ __('Diesen Baustein wirklich neu generieren?') }}" icon="arrow-path" />
+                                            </flux:button.group>
+                                        @endif
+                                    </div>
+
+                                    {{-- Block Content --}}
+                                    @if($editingBlockId === $block->id)
+                                        <div class="mt-3">
+                                            <flux:textarea wire:model="editingContent" rows="4" />
+                                            <div class="mt-2 flex items-center gap-2">
+                                                <flux:button size="sm" variant="primary" wire:click="saveBlock({{ $block->id }})" icon="check">
+                                                    {{ __('Speichern') }}
+                                                </flux:button>
+                                                <flux:button size="sm" variant="ghost" wire:click="cancelEditing">
+                                                    {{ __('Abbrechen') }}
+                                                </flux:button>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="mt-2 rounded bg-zinc-50 px-3 py-2 dark:bg-zinc-800/50">
+                                            <flux:text class="text-sm leading-relaxed">{{ $block->content }}</flux:text>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    {{-- Preview --}}
+                    @if($this->blocks->isNotEmpty())
+                        <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/50">
+                            <div class="flex items-start gap-2">
+                                <flux:icon.eye variant="mini" class="mt-0.5 size-4 shrink-0 text-zinc-400" />
+                                <div>
+                                    <flux:heading size="sm">{{ __('Vorschau') }}</flux:heading>
+                                    <flux:text class="mt-1 text-sm italic leading-relaxed">"{{ $this->preview }}"</flux:text>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Regenerate Stage --}}
+                    <div class="flex">
+                        <flux:spacer />
+                        <flux:button
+                            size="sm"
+                            variant="danger"
+                            wire:click="regenerateStage"
+                            wire:confirm="{{ __('Die komplette Stufe wirklich neu generieren? Alle Bausteine werden ersetzt.') }}"
+                            icon="arrow-path"
+                        >
+                            {{ __('Komplett neu generieren') }}
+                        </flux:button>
+                    </div>
+                @endif
+            </div>
+        @endif
+    </flux:modal>
 </div>

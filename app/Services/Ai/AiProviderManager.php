@@ -10,6 +10,7 @@ class AiProviderManager
     /** @var array<string, class-string<AiProvider>> */
     protected array $providers = [
         'fake' => FakeProvider::class,
+        'deepseek' => DeepSeekProvider::class,
     ];
 
     public function resolve(?string $provider = null): AiProvider

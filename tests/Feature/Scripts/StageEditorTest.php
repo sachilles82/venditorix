@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\GenerateScriptStage;
+use App\Livewire\Scripts\Show;
 use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Models\StageBlock;
@@ -30,19 +31,19 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
-test('stage editor page renders', function () {
-    $this->get(route('scripts.stages.edit', [$this->script, $this->stage]))
-        ->assertOk()
-        ->assertSee('Startsequenz');
+test('stage flyout opens and shows blocks', function () {
+    Livewire::test(Show::class, ['script' => $this->script])
+        ->call('openStage', $this->stage->id)
+        ->assertSet('selectedStageId', $this->stage->id)
+        ->assertSee('Startsequenz')
+        ->assertSee('Vermutlich');
 });
 
-test('user can update a block', function () {
+test('user can update a block via flyout', function () {
     $block = $this->stage->blocks->first();
 
-    Livewire::test(\App\Livewire\Scripts\StageEditor::class, [
-        'script' => $this->script,
-        'stage' => $this->stage,
-    ])
+    Livewire::test(Show::class, ['script' => $this->script])
+        ->call('openStage', $this->stage->id)
         ->call('saveBlock', $block->id, 'Wahrscheinlich')
         ->assertHasNoErrors();
 
@@ -51,20 +52,19 @@ test('user can update a block', function () {
     expect($block->is_user_edited)->toBeTrue();
 });
 
-test('user can regenerate entire stage', function () {
-    Livewire::test(\App\Livewire\Scripts\StageEditor::class, [
-        'script' => $this->script,
-        'stage' => $this->stage,
-    ])
+test('user can regenerate entire stage via flyout', function () {
+    Livewire::test(Show::class, ['script' => $this->script])
+        ->call('openStage', $this->stage->id)
         ->call('regenerateStage');
 
     Queue::assertPushed(GenerateScriptStage::class);
 });
 
-test('stage editor denies access to other users', function () {
-    $other = User::factory()->create();
+test('cockpit denies opening stage from another script', function () {
+    $otherScript = Script::factory()->create();
+    $otherStage = ScriptStage::factory()->create(['script_id' => $otherScript->id]);
 
-    $this->actingAs($other)
-        ->get(route('scripts.stages.edit', [$this->script, $this->stage]))
-        ->assertForbidden();
+    Livewire::test(Show::class, ['script' => $this->script])
+        ->call('openStage', $otherStage->id)
+        ->assertNotFound();
 });
