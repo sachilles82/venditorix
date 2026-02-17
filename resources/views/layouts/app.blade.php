@@ -1,3 +1,4 @@
+<x-theme-injector />
 <x-layouts::app.sidebar :title="$title ?? null">
     <flux:main>
         {{ $slot }}
