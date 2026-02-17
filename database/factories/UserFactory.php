@@ -32,6 +32,8 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'theme_accent' => null,
+            'theme_base' => null,
         ];
     }
 
@@ -48,6 +50,14 @@ class UserFactory extends Factory
     /**
      * Indicate that the model has two-factor authentication configured.
      */
+    public function withTheme(string $accent = 'blue', string $base = 'zinc'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'theme_accent' => $accent,
+            'theme_base' => $base,
+        ]);
+    }
+
     public function withTwoFactor(): static
     {
         return $this->state(fn (array $attributes) => [
