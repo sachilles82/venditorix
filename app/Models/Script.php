@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ScriptStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Script extends Model
+{
+    /** @use HasFactory<\Database\Factories\ScriptFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'name',
+        'speech_type',
+        'industry',
+        'product',
+        'target_audience',
+        'customer_concerns',
+        'status',
+        'ai_provider',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'customer_concerns' => 'array',
+            'status' => ScriptStatus::class,
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function stages(): HasMany
+    {
+        return $this->hasMany(ScriptStage::class)->orderBy('stage_number');
+    }
+}
