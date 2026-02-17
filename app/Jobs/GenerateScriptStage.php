@@ -42,7 +42,13 @@ class GenerateScriptStage implements ShouldQueue
                 'generated_text' => $generatedText,
             ]);
 
-            $script->update(['status' => ScriptStatus::Complete]);
+            $allStagesReady = $script->stages()
+                ->whereNotIn('status', [StageStatus::Generated->value, StageStatus::Edited->value])
+                ->doesntExist();
+
+            $script->update([
+                'status' => $allStagesReady ? ScriptStatus::Complete : ScriptStatus::Draft,
+            ]);
         } catch (\Throwable $e) {
             Log::error('Stage generation failed', [
                 'stage_id' => $this->stage->id,

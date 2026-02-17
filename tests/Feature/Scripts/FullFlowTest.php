@@ -62,6 +62,44 @@ test('full flow: create script, generate stage, edit block', function () {
     expect($block->is_user_edited)->toBeTrue();
 });
 
+test('script stays draft when not all stages are generated', function () {
+    config(['ai.default' => 'fake']);
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    $script = Script::factory()->generating()->create([
+        'user_id' => $user->id,
+        'ai_provider' => 'fake',
+    ]);
+
+    $stage1 = ScriptStage::factory()->create([
+        'script_id' => $script->id,
+        'stage_number' => 1,
+        'status' => StageStatus::Pending,
+    ]);
+    $stage2 = ScriptStage::factory()->create([
+        'script_id' => $script->id,
+        'stage_number' => 2,
+        'status' => StageStatus::Pending,
+    ]);
+
+    // Generate only stage 1
+    $job = new GenerateScriptStage($stage1);
+    $job->handle(app(\App\Services\Ai\AiProviderManager::class));
+
+    $script->refresh();
+    // Script should NOT be Complete because stage 2 is still pending
+    expect($script->status)->toBe(ScriptStatus::Draft);
+
+    // Now generate stage 2
+    $job2 = new GenerateScriptStage($stage2);
+    $job2->handle(app(\App\Services\Ai\AiProviderManager::class));
+
+    $script->refresh();
+    // NOW it should be complete — all stages are generated
+    expect($script->status)->toBe(ScriptStatus::Complete);
+});
+
 test('script generation uses deepseek as default provider', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
