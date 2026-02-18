@@ -1,16 +1,4 @@
-<div
-    x-data="{ anyEditing: false }"
-    @block-editing.window="anyEditing = true"
-    @block-done.window="anyEditing = false"
-    x-init="$watch('anyEditing', v => {
-        if (v) {
-            $el.removeAttribute('wire:poll.5s');
-        } else {
-            $el.setAttribute('wire:poll.5s', '');
-        }
-    })"
-    wire:poll.5s
->
+<div>
     {{-- Breadcrumbs --}}
     <flux:breadcrumbs class="mb-6">
         <flux:breadcrumbs.item :href="route('scripts.index')" wire:navigate>{{ __('Meine Scripts') }}</flux:breadcrumbs.item>
@@ -191,7 +179,7 @@
                                                         originalContent: '',
                                                         startEditing() {
                                                             if (this.editing) return;
-                                                            this.$dispatch('block-editing');
+                                                            window.dispatchEvent(new CustomEvent('save-active-editor'));
                                                             this.originalContent = this.$refs.content.innerText;
                                                             this.editing = true;
                                                             this.$nextTick(() => {
@@ -203,20 +191,20 @@
                                                             this.$refs.content.innerText = this.originalContent;
                                                             this.$refs.content.removeAttribute('contenteditable');
                                                             this.editing = false;
-                                                            this.$dispatch('block-done');
                                                         },
                                                         save() {
+                                                            if (!this.editing) return;
                                                             const content = this.$refs.content.innerText.trim();
                                                             this.$refs.content.removeAttribute('contenteditable');
                                                             this.editing = false;
-                                                            $wire.saveBlock({{ $block->id }}, content);
-                                                            this.$dispatch('block-done');
+                                                            if (content !== this.originalContent.trim()) {
+                                                                $wire.saveBlock({{ $block->id }}, content);
+                                                            }
                                                         },
                                                         restore() {
                                                             this.$refs.content.removeAttribute('contenteditable');
                                                             this.editing = false;
                                                             $wire.restoreBlock({{ $block->id }});
-                                                            this.$dispatch('block-done');
                                                         },
                                                         handlePaste(e) {
                                                             e.preventDefault();
@@ -228,6 +216,8 @@
                                                             selection.collapseToEnd();
                                                         }
                                                     }"
+                                                    @save-active-editor.window="if (editing) save()"
+                                                    @click.outside="if (editing) save()"
                                                     class="group/block flex items-start gap-2.5"
                                                 >
                                                     <span @class([
@@ -240,41 +230,60 @@
                                                     <div class="min-w-0 flex-1">
                                                         <flux:text class="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{{ $block->label }}</flux:text>
                                                         <div
-                                                            class="relative cursor-text rounded-md px-2 py-1 -mx-2 -my-1 transition-all duration-150"
-                                                            :class="editing
-                                                                ? 'bg-zinc-100 dark:bg-zinc-700/50 italic'
-                                                                : 'group-hover/block:bg-zinc-100 dark:group-hover/block:bg-zinc-700/50 group-hover/block:italic'"
+                                                            class="relative rounded-md px-2 py-1 -mx-2 -my-1 transition-all duration-150"
+                                                            :class="editing ? 'bg-zinc-100 dark:bg-zinc-700/50 cursor-text' : 'cursor-text'"
                                                         >
                                                             <p
                                                                 x-ref="content"
-                                                                class="text-sm leading-relaxed outline-none"
+                                                                class="text-sm leading-relaxed outline-none transition-all duration-150"
+                                                                :class="!editing && 'group-hover/block:italic'"
                                                                 @click="startEditing"
                                                                 @keydown.escape="cancelEditing"
                                                                 @paste="handlePaste"
                                                             >{{ $block->content }}</p>
-                                                            <div
-                                                                class="mt-1 text-center text-xs tracking-[0.3em] text-zinc-300 dark:text-zinc-600 transition-opacity duration-150"
-                                                                :class="editing ? 'opacity-100' : 'opacity-0 group-hover/block:opacity-100'"
-                                                            >&middot;&middot;&middot;&middot;&middot;</div>
                                                         </div>
                                                     </div>
-                                                    {{-- Save / Restore buttons --}}
-                                                    <div
-                                                        class="mt-5 flex shrink-0 items-center gap-1 transition-opacity duration-150"
-                                                        :class="editing ? 'opacity-100' : 'opacity-0 pointer-events-none'"
-                                                    >
+                                                    {{-- Action Icons (vertical) --}}
+                                                    <div class="mt-5 flex shrink-0 flex-col items-center gap-1">
+                                                        {{-- Hover: Edit pencil --}}
                                                         <button
+                                                            x-show="!editing"
                                                             type="button"
-                                                            @click="save"
+                                                            @click.stop="startEditing"
+                                                            class="rounded-md p-1 text-zinc-400 opacity-0 transition-opacity duration-150 group-hover/block:opacity-100 hover:text-zinc-600 dark:hover:text-zinc-300"
+                                                            title="{{ __('Bearbeiten') }}"
+                                                        >
+                                                            <flux:icon.pencil-square class="size-4" />
+                                                        </button>
+                                                        {{-- Editing: Save --}}
+                                                        <button
+                                                            x-show="editing"
+                                                            x-transition
+                                                            type="button"
+                                                            @click.stop="save"
                                                             class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400"
                                                             title="{{ __('Speichern') }}"
                                                         >
                                                             <flux:icon.check class="size-4" />
                                                         </button>
+                                                        {{-- Editing: Cancel --}}
+                                                        <button
+                                                            x-show="editing"
+                                                            x-transition
+                                                            type="button"
+                                                            @click.stop="cancelEditing"
+                                                            class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400"
+                                                            title="{{ __('Abbrechen') }}"
+                                                        >
+                                                            <flux:icon.x-mark class="size-4" />
+                                                        </button>
+                                                        {{-- Editing: Restore (only for user-edited blocks) --}}
                                                         @if($block->is_user_edited)
                                                             <button
+                                                                x-show="editing"
+                                                                x-transition
                                                                 type="button"
-                                                                @click="restore"
+                                                                @click.stop="restore"
                                                                 class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-900/30 dark:hover:text-amber-400"
                                                                 title="{{ __('Wiederherstellen') }}"
                                                             >
