@@ -2,10 +2,10 @@
 
 namespace App\Jobs;
 
+use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Models\ScriptStage;
-use App\Services\Ai\AiProviderManager;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -18,15 +18,14 @@ class GenerateScriptStage implements ShouldQueue
         public ScriptStage $stage,
     ) {}
 
-    public function handle(AiProviderManager $manager): void
+    public function handle(ScriptOrchestratorAgent $orchestrator): void
     {
         $script = $this->stage->script;
 
         $this->stage->update(['status' => StageStatus::Generating]);
 
         try {
-            $provider = $manager->resolve($script->ai_provider);
-            $blocks = $provider->generateStage($script, $this->stage->stage_number);
+            $blocks = $orchestrator->generate($script, $this->stage->stage_number);
 
             foreach ($blocks as $blockData) {
                 $this->stage->blocks()->create($blockData);
