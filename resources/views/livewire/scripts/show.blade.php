@@ -1,4 +1,16 @@
-<div wire:poll.5s>
+<div
+    x-data="{ anyEditing: false }"
+    @block-editing.window="anyEditing = true"
+    @block-done.window="anyEditing = false"
+    x-init="$watch('anyEditing', v => {
+        if (v) {
+            $el.removeAttribute('wire:poll.5s');
+        } else {
+            $el.setAttribute('wire:poll.5s', '');
+        }
+    })"
+    wire:poll.5s
+>
     {{-- Breadcrumbs --}}
     <flux:breadcrumbs class="mb-6">
         <flux:breadcrumbs.item :href="route('scripts.index')" wire:navigate>{{ __('Meine Scripts') }}</flux:breadcrumbs.item>
@@ -179,6 +191,7 @@
                                                         originalContent: '',
                                                         startEditing() {
                                                             if (this.editing) return;
+                                                            this.$dispatch('block-editing');
                                                             this.originalContent = this.$refs.content.innerText;
                                                             this.editing = true;
                                                             this.$nextTick(() => {
@@ -190,22 +203,29 @@
                                                             this.$refs.content.innerText = this.originalContent;
                                                             this.$refs.content.removeAttribute('contenteditable');
                                                             this.editing = false;
+                                                            this.$dispatch('block-done');
                                                         },
                                                         save() {
                                                             const content = this.$refs.content.innerText.trim();
                                                             this.$refs.content.removeAttribute('contenteditable');
                                                             this.editing = false;
                                                             $wire.saveBlock({{ $block->id }}, content);
+                                                            this.$dispatch('block-done');
                                                         },
                                                         restore() {
                                                             this.$refs.content.removeAttribute('contenteditable');
                                                             this.editing = false;
                                                             $wire.restoreBlock({{ $block->id }});
+                                                            this.$dispatch('block-done');
                                                         },
                                                         handlePaste(e) {
                                                             e.preventDefault();
                                                             const text = e.clipboardData.getData('text/plain');
-                                                            document.execCommand('insertText', false, text);
+                                                            const selection = window.getSelection();
+                                                            if (!selection.rangeCount) return;
+                                                            selection.deleteFromDocument();
+                                                            selection.getRangeAt(0).insertNode(document.createTextNode(text));
+                                                            selection.collapseToEnd();
                                                         }
                                                     }"
                                                     class="group/block flex items-start gap-2.5"
@@ -224,11 +244,11 @@
                                                             :class="editing
                                                                 ? 'bg-zinc-100 dark:bg-zinc-700/50 italic'
                                                                 : 'group-hover/block:bg-zinc-100 dark:group-hover/block:bg-zinc-700/50 group-hover/block:italic'"
-                                                            @click="startEditing"
                                                         >
                                                             <p
                                                                 x-ref="content"
                                                                 class="text-sm leading-relaxed outline-none"
+                                                                @click="startEditing"
                                                                 @keydown.escape="cancelEditing"
                                                                 @paste="handlePaste"
                                                             >{{ $block->content }}</p>
