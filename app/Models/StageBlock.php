@@ -24,6 +24,7 @@ class StageBlock extends Model
     {
         return [
             'is_user_edited' => 'boolean',
+            'embedding' => 'array',
         ];
     }
 
