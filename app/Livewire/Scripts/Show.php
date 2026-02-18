@@ -18,11 +18,6 @@ class Show extends Component
 
     public ?int $selectedStageId = null;
 
-    public ?int $editingExampleIndex = null;
-
-    /** @var array<int, string> */
-    public array $editingContents = [];
-
     /** @var array<int, string> */
     protected static array $stageDefinitions = [
         1 => 'Aufwärmphase und Vertrauensaufbau',
@@ -115,8 +110,6 @@ class Show extends Component
         abort_unless($stage->script_id === $this->script->id, 404);
 
         $this->selectedStageId = $stage->id;
-        $this->editingExampleIndex = null;
-        $this->editingContents = [];
         unset($this->selectedStage, $this->blocks, $this->preview, $this->exampleGroups);
 
         Flux::modal('stage-flyout')->show();
@@ -127,66 +120,7 @@ class Show extends Component
         Flux::modal('stage-flyout')->close();
 
         $this->selectedStageId = null;
-        $this->editingExampleIndex = null;
-        $this->editingContents = [];
         unset($this->selectedStage, $this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
-    }
-
-    public function startEditingExample(int $exampleIndex): void
-    {
-        $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
-        if (! $group) {
-            return;
-        }
-
-        $this->editingExampleIndex = $exampleIndex;
-        $this->editingContents = [];
-
-        foreach ($group['blocks'] as $block) {
-            $this->editingContents[$block->id] = $block->content;
-        }
-    }
-
-    public function cancelEditingExample(): void
-    {
-        $this->editingExampleIndex = null;
-        $this->editingContents = [];
-    }
-
-    public function saveExample(int $exampleIndex): void
-    {
-        $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
-        if (! $group) {
-            return;
-        }
-
-        foreach ($group['blocks'] as $block) {
-            abort_unless($block->stage->script_id === $this->script->id, 403);
-
-            $newContent = $this->editingContents[$block->id] ?? $block->content;
-
-            if ($newContent !== $block->content) {
-                if (! $block->original_content) {
-                    $block->original_content = $block->content;
-                }
-
-                $block->update([
-                    'content' => $newContent,
-                    'original_content' => $block->original_content,
-                    'is_user_edited' => true,
-                ]);
-            }
-        }
-
-        $stage = $group['blocks']->first()->stage;
-        $stage->update([
-            'status' => StageStatus::Edited,
-            'generated_text' => $stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
-        ]);
-
-        $this->editingExampleIndex = null;
-        $this->editingContents = [];
-        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
     public function resetExample(int $exampleIndex): void

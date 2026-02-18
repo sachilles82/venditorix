@@ -92,6 +92,15 @@ test('restoreBlock does nothing when block has no original content', function ()
     expect($block->is_user_edited)->toBeFalse();
 });
 
+test('old batch editing methods are removed', function () {
+    $show = new \ReflectionClass(Show::class);
+    expect($show->hasMethod('startEditingExample'))->toBeFalse();
+    expect($show->hasMethod('cancelEditingExample'))->toBeFalse();
+    expect($show->hasMethod('saveExample'))->toBeFalse();
+    expect($show->hasProperty('editingExampleIndex'))->toBeFalse();
+    expect($show->hasProperty('editingContents'))->toBeFalse();
+});
+
 test('restoreBlock denies access to blocks from other scripts', function () {
     $user = User::factory()->create();
     $script = Script::factory()->complete()->create(['user_id' => $user->id]);
