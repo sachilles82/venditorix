@@ -7,7 +7,6 @@ use App\Jobs\GenerateScriptStage;
 use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Models\StageBlock;
-use App\Services\Ai\AiProviderManager;
 use Flux;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -152,12 +151,18 @@ class Show extends Component
         $block = StageBlock::findOrFail($blockId);
         abort_unless($block->stage->script_id === $this->script->id, 403);
 
-        $manager = app(AiProviderManager::class);
-        $provider = $manager->resolve($this->script->ai_provider);
+        $orchestrator = app(\App\Ai\Agents\ScriptOrchestratorAgent::class);
+        $agent = $orchestrator->resolveAgent($this->script, $block->stage->stage_number);
 
-        $newContent = $provider->regenerateBlock($block);
+        $response = $agent->prompt(
+            "Schreibe den folgenden Baustein neu. Baustein-Typ: {$block->block_type} ({$block->label}). Bisheriger Text: \"{$block->content}\". Generiere eine neue, verbesserte Version."
+        );
+
+        $blocks = $response['blocks'];
+        $matchingBlock = collect($blocks)->firstWhere('block_type', $block->block_type);
+
         $block->update([
-            'content' => $newContent,
+            'content' => $matchingBlock ? $matchingBlock['content'] : $blocks[0]['content'],
             'is_user_edited' => false,
         ]);
 
