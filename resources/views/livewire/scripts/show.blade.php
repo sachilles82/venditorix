@@ -228,7 +228,58 @@
                                                         'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300' => $block->block_type === 'D',
                                                     ])>{{ $block->block_type }}</span>
                                                     <div class="min-w-0 flex-1">
-                                                        <flux:text class="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{{ $block->label }}</flux:text>
+                                                        {{-- Label row with inline action icons --}}
+                                                        <div class="flex items-center justify-between gap-2">
+                                                            <flux:text class="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{{ $block->label }}</flux:text>
+                                                            <div class="flex shrink-0 items-center gap-0.5">
+                                                                {{-- Hover: Edit pencil --}}
+                                                                <button
+                                                                    x-show="!editing"
+                                                                    type="button"
+                                                                    @click.stop="startEditing"
+                                                                    class="rounded-md p-1 text-zinc-400 opacity-0 transition-opacity duration-150 group-hover/block:opacity-100 hover:text-zinc-600 dark:hover:text-zinc-300"
+                                                                    title="{{ __('Bearbeiten') }}"
+                                                                >
+                                                                    <flux:icon.pencil-square class="size-3.5" />
+                                                                </button>
+                                                                {{-- Editing: Save --}}
+                                                                <button
+                                                                    x-show="editing"
+                                                                    x-transition
+                                                                    type="button"
+                                                                    @click.stop="save"
+                                                                    class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400"
+                                                                    title="{{ __('Speichern') }}"
+                                                                >
+                                                                    <flux:icon.check class="size-3.5" />
+                                                                </button>
+                                                                {{-- Editing: Cancel --}}
+                                                                <button
+                                                                    x-show="editing"
+                                                                    x-transition
+                                                                    type="button"
+                                                                    @click.stop="cancelEditing"
+                                                                    class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400"
+                                                                    title="{{ __('Abbrechen') }}"
+                                                                >
+                                                                    <flux:icon.x-mark class="size-3.5" />
+                                                                </button>
+                                                                {{-- Editing: Restore (only for user-edited blocks) --}}
+                                                                @if($block->is_user_edited)
+                                                                    <button
+                                                                        x-show="editing"
+                                                                        x-transition
+                                                                        type="button"
+                                                                        @click.stop="restore"
+                                                                        class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-900/30 dark:hover:text-amber-400"
+                                                                        title="{{ __('Wiederherstellen') }}"
+                                                                    >
+                                                                        <flux:icon.arrow-uturn-left class="size-3.5" />
+                                                                    </button>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                        {{-- Editable content --}}
                                                         <div
                                                             class="relative rounded-md px-2 py-1 -mx-2 -my-1 transition-all duration-150"
                                                             :class="editing ? 'bg-zinc-100 dark:bg-zinc-700/50 cursor-text' : 'cursor-text'"
@@ -242,54 +293,6 @@
                                                                 @paste="handlePaste"
                                                             >{{ $block->content }}</p>
                                                         </div>
-                                                    </div>
-                                                    {{-- Action Icons (vertical) --}}
-                                                    <div class="mt-5 flex shrink-0 flex-col items-center gap-1">
-                                                        {{-- Hover: Edit pencil --}}
-                                                        <button
-                                                            x-show="!editing"
-                                                            type="button"
-                                                            @click.stop="startEditing"
-                                                            class="rounded-md p-1 text-zinc-400 opacity-0 transition-opacity duration-150 group-hover/block:opacity-100 hover:text-zinc-600 dark:hover:text-zinc-300"
-                                                            title="{{ __('Bearbeiten') }}"
-                                                        >
-                                                            <flux:icon.pencil-square class="size-4" />
-                                                        </button>
-                                                        {{-- Editing: Save --}}
-                                                        <button
-                                                            x-show="editing"
-                                                            x-transition
-                                                            type="button"
-                                                            @click.stop="save"
-                                                            class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400"
-                                                            title="{{ __('Speichern') }}"
-                                                        >
-                                                            <flux:icon.check class="size-4" />
-                                                        </button>
-                                                        {{-- Editing: Cancel --}}
-                                                        <button
-                                                            x-show="editing"
-                                                            x-transition
-                                                            type="button"
-                                                            @click.stop="cancelEditing"
-                                                            class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 dark:hover:text-red-400"
-                                                            title="{{ __('Abbrechen') }}"
-                                                        >
-                                                            <flux:icon.x-mark class="size-4" />
-                                                        </button>
-                                                        {{-- Editing: Restore (only for user-edited blocks) --}}
-                                                        @if($block->is_user_edited)
-                                                            <button
-                                                                x-show="editing"
-                                                                x-transition
-                                                                type="button"
-                                                                @click.stop="restore"
-                                                                class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-900/30 dark:hover:text-amber-400"
-                                                                title="{{ __('Wiederherstellen') }}"
-                                                            >
-                                                                <flux:icon.arrow-uturn-left class="size-4" />
-                                                            </button>
-                                                        @endif
                                                     </div>
                                                 </div>
                                             @endforeach
