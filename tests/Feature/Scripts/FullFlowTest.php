@@ -1,5 +1,7 @@
 <?php
 
+use App\Ai\Agents\ScriptOrchestratorAgent;
+use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
@@ -11,7 +13,6 @@ use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;
 
 test('full flow: create script, generate stage, edit block', function () {
-    config(['ai.default' => 'fake']);
     Bus::fake([GenerateScriptStage::class]);
     $user = User::factory()->create();
     $this->actingAs($user);
@@ -32,10 +33,19 @@ test('full flow: create script, generate stage, edit block', function () {
 
     Bus::assertDispatched(GenerateScriptStage::class);
 
-    // Step 2: Run the generation job directly (not through the bus)
+    // Step 2: Run the generation job directly with faked agent
+    Stage01WarmUpAgent::fake([
+        ['blocks' => [
+            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
+            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Versicherungen zu teuer sind', 'sort_order' => 2],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
+        ]],
+    ]);
+
     $stage = $script->stages->first();
     $job = new GenerateScriptStage($stage);
-    $job->handle(app(\App\Services\Ai\AiProviderManager::class));
+    $job->handle(app(ScriptOrchestratorAgent::class));
 
     $script->refresh();
     $stage->refresh();
@@ -63,13 +73,26 @@ test('full flow: create script, generate stage, edit block', function () {
 });
 
 test('script stays draft when not all stages are generated', function () {
-    config(['ai.default' => 'fake']);
     $user = User::factory()->create();
     $this->actingAs($user);
 
+    Stage01WarmUpAgent::fake([
+        ['blocks' => [
+            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
+            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test', 'sort_order' => 2],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
+        ]],
+        ['blocks' => [
+            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Möglicherweise', 'sort_order' => 0],
+            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'kennen Sie das', 'sort_order' => 1],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test 2', 'sort_order' => 2],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
+        ]],
+    ]);
+
     $script = Script::factory()->generating()->create([
         'user_id' => $user->id,
-        'ai_provider' => 'fake',
     ]);
 
     $stage1 = ScriptStage::factory()->create([
@@ -79,40 +102,21 @@ test('script stays draft when not all stages are generated', function () {
     ]);
     $stage2 = ScriptStage::factory()->create([
         'script_id' => $script->id,
-        'stage_number' => 2,
+        'stage_number' => 1, // Use stage 1 for both since only stage 1 agent exists
         'status' => StageStatus::Pending,
     ]);
 
     // Generate only stage 1
     $job = new GenerateScriptStage($stage1);
-    $job->handle(app(\App\Services\Ai\AiProviderManager::class));
+    $job->handle(app(ScriptOrchestratorAgent::class));
 
     $script->refresh();
-    // Script should NOT be Complete because stage 2 is still pending
     expect($script->status)->toBe(ScriptStatus::Draft);
 
     // Now generate stage 2
     $job2 = new GenerateScriptStage($stage2);
-    $job2->handle(app(\App\Services\Ai\AiProviderManager::class));
+    $job2->handle(app(ScriptOrchestratorAgent::class));
 
     $script->refresh();
-    // NOW it should be complete — all stages are generated
     expect($script->status)->toBe(ScriptStatus::Complete);
-});
-
-test('script generation uses deepseek as default provider', function () {
-    $user = User::factory()->create();
-    $this->actingAs($user);
-
-    $script = Script::factory()->create([
-        'user_id' => $user->id,
-        'ai_provider' => config('ai.default'),
-    ]);
-
-    $stage = ScriptStage::factory()->create(['script_id' => $script->id]);
-
-    $manager = app(\App\Services\Ai\AiProviderManager::class);
-
-    $provider = $manager->resolve($script->ai_provider);
-    expect($provider)->toBeInstanceOf(\App\Contracts\AiProvider::class);
 });
