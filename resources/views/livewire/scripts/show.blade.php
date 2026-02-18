@@ -148,7 +148,7 @@
                     <div class="flex-1 space-y-5 overflow-y-auto pt-6" wire:sort="handleExampleSort">
                         @foreach($this->exampleGroups as $group)
                             <div wire:key="example-{{ $group['firstBlockId'] }}" wire:sort:item="{{ $group['firstBlockId'] }}">
-                                <div class="divide-y divide-zinc-100 overflow-hidden rounded-xl bg-white shadow-sm outline -outline-offset-1 outline-zinc-200/80 dark:divide-zinc-700/80 dark:bg-zinc-800/50 dark:shadow-zinc-950/10 dark:outline-white/10">
+                                <div class="divide-y divide-zinc-100 overflow-hidden rounded-md bg-white shadow-sm outline -outline-offset-1 outline-zinc-200/80 dark:divide-zinc-700/80 dark:bg-zinc-800/50 dark:shadow-zinc-950/10 dark:outline-white/10">
                                     {{-- Card Header --}}
                                     <div class="flex items-center justify-between px-4 py-3.5">
                                         <div class="flex items-center gap-2.5">
@@ -230,7 +230,7 @@
                                                     <div class="min-w-0 flex-1">
                                                         {{-- Label row with inline action icons --}}
                                                         <div class="flex items-center justify-between gap-2">
-                                                            <flux:text class="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{{ $block->label }}</flux:text>
+                                                            <flux:text class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">{{ $block->label }}</flux:text>
                                                             <div class="flex shrink-0 items-center gap-0.5">
                                                                 {{-- Hover: Edit pencil --}}
                                                                 <button
@@ -281,13 +281,13 @@
                                                         </div>
                                                         {{-- Editable content --}}
                                                         <div
-                                                            class="relative rounded-md px-2 py-1 -mx-2 -my-1 transition-all duration-150"
-                                                            :class="editing ? 'bg-zinc-100 dark:bg-zinc-700/50 cursor-text' : 'cursor-text'"
+                                                            class="relative mt-1 -mb-1.5 -mx-2.5 rounded-md px-2.5 py-1.5 transition-all duration-200"
+                                                            :class="editing ? 'bg-zinc-100/80 ring-1 ring-zinc-200/80 dark:bg-zinc-700/40 dark:ring-zinc-600/60 cursor-text' : 'cursor-text'"
                                                         >
                                                             <p
                                                                 x-ref="content"
-                                                                class="text-sm leading-relaxed outline-none transition-all duration-150"
-                                                                :class="!editing && 'group-hover/block:italic'"
+                                                                class="text-sm leading-relaxed outline-none transition-colors duration-150 group-hover/block:text-zinc-900 dark:group-hover/block:text-zinc-200"
+                                                                :class="editing ? 'text-zinc-900 dark:text-zinc-200' : 'text-zinc-600 dark:text-zinc-400'"
                                                                 @click="startEditing"
                                                                 @keydown.escape="cancelEditing"
                                                                 @paste="handlePaste"
@@ -300,7 +300,7 @@
                                     </div>
 
                                     {{-- Card Footer --}}
-                                    <div class="flex items-center justify-end bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/30" wire:sort:ignore>
+                                    <div class="flex items-center justify-end bg-zinc-50/80 px-4 py-3 dark:bg-zinc-900/20" wire:sort:ignore>
                                         <flux:button.group>
                                             <flux:button size="xs" variant="ghost" wire:click="regenerateExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel wirklich neu generieren?') }}" icon="arrow-path">
                                                 {{ __('Regenerieren') }}
@@ -318,11 +318,11 @@
                     </div>
 
                     {{-- Footer --}}
-                    <div class="space-y-4 border-t border-zinc-200 pt-5 dark:border-zinc-700">
+                    <div class="space-y-5 border-t border-zinc-200/80 pt-6 dark:border-zinc-700/80">
                         {{-- Complete Preview --}}
                         @if($this->blocks->isNotEmpty())
-                            <div class="overflow-hidden rounded-lg bg-white outline -outline-offset-1 outline-zinc-200 dark:bg-zinc-800/50 dark:outline-white/10">
-                                <div class="flex items-center gap-2 border-b border-zinc-100 px-4 py-3 dark:border-zinc-700">
+                            <div class="overflow-hidden rounded-md bg-white shadow-sm outline -outline-offset-1 outline-zinc-200/80 dark:bg-zinc-800/50 dark:shadow-zinc-950/10 dark:outline-white/10">
+                                <div class="flex items-center gap-2.5 border-b border-zinc-100 bg-zinc-50/50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/30">
                                     <flux:icon.eye class="size-4 text-zinc-400 dark:text-zinc-500" />
                                     <flux:heading size="sm">{{ __('Komplette Vorschau') }}</flux:heading>
                                 </div>
@@ -333,7 +333,7 @@
                         @endif
 
                         {{-- Regenerate Stage --}}
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-4">
                             <flux:text class="text-xs text-zinc-400 dark:text-zinc-500">{{ __('Alle Bausteine werden ersetzt') }}</flux:text>
                             <flux:button
                                 size="sm"
