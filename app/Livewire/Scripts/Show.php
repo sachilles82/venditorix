@@ -315,6 +315,28 @@ class Show extends Component
         unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
+    public function restoreBlock(int $blockId): void
+    {
+        $block = StageBlock::findOrFail($blockId);
+        abort_unless($block->stage->script_id === $this->script->id, 403);
+
+        if (! $block->original_content) {
+            return;
+        }
+
+        $block->update([
+            'content' => $block->original_content,
+            'original_content' => null,
+            'is_user_edited' => false,
+        ]);
+
+        $block->stage->update([
+            'generated_text' => $block->stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
+        ]);
+
+        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+    }
+
     public function regenerateBlock(int $blockId): void
     {
         $block = StageBlock::findOrFail($blockId);
