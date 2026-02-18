@@ -164,81 +164,122 @@
 
                                     {{-- Card Body --}}
                                     <div class="px-4 py-4" wire:sort:ignore>
-                                        @if($editingExampleIndex === $group['index'])
-                                            {{-- Edit Mode --}}
-                                            <div class="space-y-3">
-                                                @foreach($group['blocks'] as $block)
-                                                    <div class="rounded-lg bg-zinc-50 p-3 outline -outline-offset-1 outline-zinc-100 dark:bg-zinc-900/40 dark:outline-white/5">
-                                                        <div class="mb-2 flex items-center gap-2">
-                                                            <span @class([
-                                                                'flex size-5 shrink-0 items-center justify-center rounded text-[10px] font-semibold',
-                                                                'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' => $block->block_type === 'A',
-                                                                'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300' => $block->block_type === 'B',
-                                                                'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300' => $block->block_type === 'C',
-                                                                'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300' => $block->block_type === 'D',
-                                                            ])>{{ $block->block_type }}</span>
-                                                            <flux:text class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ $block->label }}</flux:text>
-                                                        </div>
-                                                        <flux:textarea wire:model="editingContents.{{ $block->id }}" rows="2" />
-                                                    </div>
-                                                @endforeach
-                                                <div class="flex items-center gap-2 pt-1">
-                                                    <flux:button size="sm" variant="primary" wire:click="saveExample({{ $group['index'] }})" icon="check">
-                                                        {{ __('Speichern') }}
-                                                    </flux:button>
-                                                    <flux:button size="sm" variant="ghost" wire:click="cancelEditingExample">
-                                                        {{ __('Abbrechen') }}
-                                                    </flux:button>
-                                                </div>
-                                            </div>
-                                        @else
-                                            {{-- View Mode --}}
-                                            <div>
-                                                {{-- Preview --}}
-                                                <div class="mb-4 rounded-md border-l-2 border-zinc-200 bg-zinc-50 px-3 py-2.5 dark:border-zinc-600 dark:bg-zinc-900/40">
-                                                    <flux:text class="text-sm italic leading-relaxed text-zinc-500 dark:text-zinc-400">{{ $group['preview'] }}</flux:text>
-                                                </div>
+                                        {{-- Preview --}}
+                                        <div class="mb-4 rounded-md border-l-2 border-zinc-200 bg-zinc-50 px-3 py-2.5 dark:border-zinc-600 dark:bg-zinc-900/40">
+                                            <flux:text class="text-sm italic leading-relaxed text-zinc-500 dark:text-zinc-400">{{ $group['preview'] }}</flux:text>
+                                        </div>
 
-                                                {{-- Block Breakdown --}}
-                                                <div class="space-y-2.5">
-                                                    @foreach($group['blocks'] as $block)
-                                                        <div class="flex items-start gap-2.5">
-                                                            <span @class([
-                                                                'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded text-[10px] font-semibold',
-                                                                'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' => $block->block_type === 'A',
-                                                                'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300' => $block->block_type === 'B',
-                                                                'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300' => $block->block_type === 'C',
-                                                                'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300' => $block->block_type === 'D',
-                                                            ])>{{ $block->block_type }}</span>
-                                                            <div class="min-w-0 flex-1">
-                                                                <flux:text class="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{{ $block->label }}</flux:text>
-                                                                <flux:text class="text-sm leading-relaxed">{{ $block->content }}</flux:text>
-                                                            </div>
+                                        {{-- Block Breakdown with Inline Editing --}}
+                                        <div class="space-y-2.5">
+                                            @foreach($group['blocks'] as $block)
+                                                <div
+                                                    wire:key="block-{{ $block->id }}"
+                                                    x-data="{
+                                                        editing: false,
+                                                        originalContent: '',
+                                                        startEditing() {
+                                                            if (this.editing) return;
+                                                            this.originalContent = this.$refs.content.innerText;
+                                                            this.editing = true;
+                                                            this.$nextTick(() => {
+                                                                this.$refs.content.setAttribute('contenteditable', 'true');
+                                                                this.$refs.content.focus();
+                                                            });
+                                                        },
+                                                        cancelEditing() {
+                                                            this.$refs.content.innerText = this.originalContent;
+                                                            this.$refs.content.removeAttribute('contenteditable');
+                                                            this.editing = false;
+                                                        },
+                                                        save() {
+                                                            const content = this.$refs.content.innerText.trim();
+                                                            this.$refs.content.removeAttribute('contenteditable');
+                                                            this.editing = false;
+                                                            $wire.saveBlock({{ $block->id }}, content);
+                                                        },
+                                                        restore() {
+                                                            this.$refs.content.removeAttribute('contenteditable');
+                                                            this.editing = false;
+                                                            $wire.restoreBlock({{ $block->id }});
+                                                        },
+                                                        handlePaste(e) {
+                                                            e.preventDefault();
+                                                            const text = e.clipboardData.getData('text/plain');
+                                                            document.execCommand('insertText', false, text);
+                                                        }
+                                                    }"
+                                                    class="group/block flex items-start gap-2.5"
+                                                >
+                                                    <span @class([
+                                                        'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded text-[10px] font-semibold',
+                                                        'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' => $block->block_type === 'A',
+                                                        'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300' => $block->block_type === 'B',
+                                                        'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300' => $block->block_type === 'C',
+                                                        'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300' => $block->block_type === 'D',
+                                                    ])>{{ $block->block_type }}</span>
+                                                    <div class="min-w-0 flex-1">
+                                                        <flux:text class="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{{ $block->label }}</flux:text>
+                                                        <div
+                                                            class="relative cursor-text rounded-md px-2 py-1 -mx-2 -my-1 transition-all duration-150"
+                                                            :class="editing
+                                                                ? 'bg-zinc-100 dark:bg-zinc-700/50 italic'
+                                                                : 'group-hover/block:bg-zinc-100 dark:group-hover/block:bg-zinc-700/50 group-hover/block:italic'"
+                                                            @click="startEditing"
+                                                        >
+                                                            <p
+                                                                x-ref="content"
+                                                                class="text-sm leading-relaxed outline-none"
+                                                                @keydown.escape="cancelEditing"
+                                                                @paste="handlePaste"
+                                                            >{{ $block->content }}</p>
+                                                            <div
+                                                                class="mt-1 text-center text-xs tracking-[0.3em] text-zinc-300 dark:text-zinc-600 transition-opacity duration-150"
+                                                                :class="editing ? 'opacity-100' : 'opacity-0 group-hover/block:opacity-100'"
+                                                            >&middot;&middot;&middot;&middot;&middot;</div>
                                                         </div>
-                                                    @endforeach
+                                                    </div>
+                                                    {{-- Save / Restore buttons --}}
+                                                    <div
+                                                        class="mt-5 flex shrink-0 items-center gap-1 transition-opacity duration-150"
+                                                        :class="editing ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            @click="save"
+                                                            class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400"
+                                                            title="{{ __('Speichern') }}"
+                                                        >
+                                                            <flux:icon.check class="size-4" />
+                                                        </button>
+                                                        @if($block->is_user_edited)
+                                                            <button
+                                                                type="button"
+                                                                @click="restore"
+                                                                class="rounded-md p-1 text-zinc-400 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-900/30 dark:hover:text-amber-400"
+                                                                title="{{ __('Wiederherstellen') }}"
+                                                            >
+                                                                <flux:icon.arrow-uturn-left class="size-4" />
+                                                            </button>
+                                                        @endif
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        @endif
+                                            @endforeach
+                                        </div>
                                     </div>
 
                                     {{-- Card Footer --}}
-                                    @if($editingExampleIndex !== $group['index'])
-                                        <div class="flex items-center justify-end bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/30" wire:sort:ignore>
-                                            <flux:button.group>
-                                                <flux:button size="xs" variant="ghost" wire:click="startEditingExample({{ $group['index'] }})" icon="pencil">
-                                                    {{ __('Bearbeiten') }}
+                                    <div class="flex items-center justify-end bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/30" wire:sort:ignore>
+                                        <flux:button.group>
+                                            <flux:button size="xs" variant="ghost" wire:click="regenerateExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel wirklich neu generieren?') }}" icon="arrow-path">
+                                                {{ __('Regenerieren') }}
+                                            </flux:button>
+                                            @if($group['hasUserEdits'])
+                                                <flux:button size="xs" variant="ghost" wire:click="resetExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel auf das Original zuruecksetzen?') }}" icon="arrow-uturn-left">
+                                                    {{ __('Reset') }}
                                                 </flux:button>
-                                                <flux:button size="xs" variant="ghost" wire:click="regenerateExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel wirklich neu generieren?') }}" icon="arrow-path">
-                                                    {{ __('Regenerieren') }}
-                                                </flux:button>
-                                                @if($group['hasUserEdits'])
-                                                    <flux:button size="xs" variant="ghost" wire:click="resetExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel auf das Original zuruecksetzen?') }}" icon="arrow-uturn-left">
-                                                        {{ __('Reset') }}
-                                                    </flux:button>
-                                                @endif
-                                            </flux:button.group>
-                                        </div>
-                                    @endif
+                                            @endif
+                                        </flux:button.group>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
