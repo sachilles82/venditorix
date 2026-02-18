@@ -16,6 +16,7 @@ class StageBlock extends Model
         'block_type',
         'label',
         'content',
+        'original_content',
         'sort_order',
         'is_user_edited',
     ];

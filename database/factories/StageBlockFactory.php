@@ -24,6 +24,9 @@ class StageBlockFactory extends Factory
 
     public function userEdited(): static
     {
-        return $this->state(fn () => ['is_user_edited' => true]);
+        return $this->state(fn () => [
+            'is_user_edited' => true,
+            'original_content' => fake()->sentence(),
+        ]);
     }
 }

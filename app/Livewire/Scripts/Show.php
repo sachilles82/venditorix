@@ -18,9 +18,10 @@ class Show extends Component
 
     public ?int $selectedStageId = null;
 
-    public ?int $editingBlockId = null;
+    public ?int $editingExampleIndex = null;
 
-    public string $editingContent = '';
+    /** @var array<int, string> */
+    public array $editingContents = [];
 
     /** @var array<int, string> */
     protected static array $stageDefinitions = [
@@ -88,15 +89,35 @@ class Show extends Component
         return $this->blocks->pluck('content')->implode(' ');
     }
 
+    /** @return array<int, array{index: int, number: int, blocks: \Illuminate\Support\Collection, preview: string, hasUserEdits: bool, firstBlockId: int}> */
+    #[Computed]
+    public function exampleGroups(): array
+    {
+        $groups = [];
+
+        foreach ($this->blocks->groupBy(fn (StageBlock $block) => intdiv($block->sort_order, 4)) as $index => $blocks) {
+            $groups[] = [
+                'index' => $index,
+                'number' => $index + 1,
+                'blocks' => $blocks->values(),
+                'preview' => $blocks->pluck('content')->implode(' '),
+                'hasUserEdits' => $blocks->contains('is_user_edited', true),
+                'firstBlockId' => $blocks->first()->id,
+            ];
+        }
+
+        return $groups;
+    }
+
     public function openStage(int $stageId): void
     {
         $stage = ScriptStage::findOrFail($stageId);
         abort_unless($stage->script_id === $this->script->id, 404);
 
         $this->selectedStageId = $stage->id;
-        $this->editingBlockId = null;
-        $this->editingContent = '';
-        unset($this->selectedStage, $this->blocks, $this->preview);
+        $this->editingExampleIndex = null;
+        $this->editingContents = [];
+        unset($this->selectedStage, $this->blocks, $this->preview, $this->exampleGroups);
 
         Flux::modal('stage-flyout')->show();
     }
@@ -106,22 +127,165 @@ class Show extends Component
         Flux::modal('stage-flyout')->close();
 
         $this->selectedStageId = null;
-        $this->editingBlockId = null;
-        $this->editingContent = '';
-        unset($this->selectedStage, $this->blocks, $this->preview, $this->stageCards);
+        $this->editingExampleIndex = null;
+        $this->editingContents = [];
+        unset($this->selectedStage, $this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
-    public function startEditing(int $blockId): void
+    public function startEditingExample(int $exampleIndex): void
     {
-        $block = StageBlock::findOrFail($blockId);
-        $this->editingBlockId = $block->id;
-        $this->editingContent = $block->content;
+        $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
+        if (! $group) {
+            return;
+        }
+
+        $this->editingExampleIndex = $exampleIndex;
+        $this->editingContents = [];
+
+        foreach ($group['blocks'] as $block) {
+            $this->editingContents[$block->id] = $block->content;
+        }
     }
 
-    public function cancelEditing(): void
+    public function cancelEditingExample(): void
     {
-        $this->editingBlockId = null;
-        $this->editingContent = '';
+        $this->editingExampleIndex = null;
+        $this->editingContents = [];
+    }
+
+    public function saveExample(int $exampleIndex): void
+    {
+        $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
+        if (! $group) {
+            return;
+        }
+
+        foreach ($group['blocks'] as $block) {
+            abort_unless($block->stage->script_id === $this->script->id, 403);
+
+            $newContent = $this->editingContents[$block->id] ?? $block->content;
+
+            if ($newContent !== $block->content) {
+                if (! $block->original_content) {
+                    $block->original_content = $block->content;
+                }
+
+                $block->update([
+                    'content' => $newContent,
+                    'original_content' => $block->original_content,
+                    'is_user_edited' => true,
+                ]);
+            }
+        }
+
+        $stage = $group['blocks']->first()->stage;
+        $stage->update([
+            'status' => StageStatus::Edited,
+            'generated_text' => $stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
+        ]);
+
+        $this->editingExampleIndex = null;
+        $this->editingContents = [];
+        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+    }
+
+    public function resetExample(int $exampleIndex): void
+    {
+        $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
+        if (! $group) {
+            return;
+        }
+
+        foreach ($group['blocks'] as $block) {
+            abort_unless($block->stage->script_id === $this->script->id, 403);
+
+            if ($block->original_content) {
+                $block->update([
+                    'content' => $block->original_content,
+                    'original_content' => null,
+                    'is_user_edited' => false,
+                ]);
+            }
+        }
+
+        $stage = $group['blocks']->first()->stage;
+        $stage->update([
+            'generated_text' => $stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
+        ]);
+
+        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+    }
+
+    public function regenerateExample(int $exampleIndex): void
+    {
+        $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
+        if (! $group) {
+            return;
+        }
+
+        $firstBlock = $group['blocks']->first();
+        abort_unless($firstBlock->stage->script_id === $this->script->id, 403);
+
+        $orchestrator = app(\App\Ai\Agents\ScriptOrchestratorAgent::class);
+        $agent = $orchestrator->resolveAgent($this->script, $firstBlock->stage->stage_number);
+
+        $currentText = $group['blocks']->map(fn (StageBlock $b) => "{$b->block_type} ({$b->label}): \"{$b->content}\"")->implode(', ');
+
+        $response = $agent->prompt(
+            "Schreibe die folgenden Bausteine eines Beispiels neu. Aktuelle Bausteine: {$currentText}. Generiere neue, verbesserte Versionen."
+        );
+
+        $blocks = $response['blocks'];
+        foreach ($group['blocks'] as $block) {
+            $matchingBlock = collect($blocks)->firstWhere('block_type', $block->block_type);
+            $block->update([
+                'content' => $matchingBlock ? $matchingBlock['content'] : $block->content,
+                'is_user_edited' => false,
+                'original_content' => null,
+            ]);
+        }
+
+        $stage = $firstBlock->stage;
+        $stage->update([
+            'generated_text' => $stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
+        ]);
+
+        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+    }
+
+    public function handleExampleSort(int $id, int $position): void
+    {
+        $block = StageBlock::findOrFail($id);
+        abort_unless($block->stage->script_id === $this->script->id, 403);
+
+        $groups = $this->exampleGroups;
+
+        $currentPosition = null;
+        foreach ($groups as $pos => $group) {
+            if ($group['firstBlockId'] === $id) {
+                $currentPosition = $pos;
+                break;
+            }
+        }
+
+        if ($currentPosition === null || $currentPosition === $position) {
+            return;
+        }
+
+        $reordered = array_values($groups);
+        $moved = array_splice($reordered, $currentPosition, 1);
+        array_splice($reordered, $position, 0, $moved);
+
+        foreach ($reordered as $groupPos => $group) {
+            foreach ($group['blocks']->values() as $blockOffset => $block) {
+                $newSortOrder = ($groupPos * 4) + $blockOffset;
+                if ($block->sort_order !== $newSortOrder) {
+                    $block->update(['sort_order' => $newSortOrder]);
+                }
+            }
+        }
+
+        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
     public function saveBlock(int $blockId, ?string $content = null): void
@@ -129,10 +293,17 @@ class Show extends Component
         $block = StageBlock::findOrFail($blockId);
         abort_unless($block->stage->script_id === $this->script->id, 403);
 
-        $newContent = $content ?? $this->editingContent;
+        if ($content === null) {
+            return;
+        }
+
+        if (! $block->original_content && $block->content !== $content) {
+            $block->original_content = $block->content;
+        }
 
         $block->update([
-            'content' => $newContent,
+            'content' => $content,
+            'original_content' => $block->original_content,
             'is_user_edited' => true,
         ]);
 
@@ -141,9 +312,7 @@ class Show extends Component
             'generated_text' => $block->stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
         ]);
 
-        $this->editingBlockId = null;
-        $this->editingContent = '';
-        unset($this->blocks, $this->preview, $this->stageCards);
+        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
     public function regenerateBlock(int $blockId): void
@@ -170,7 +339,7 @@ class Show extends Component
             'generated_text' => $block->stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
         ]);
 
-        unset($this->blocks, $this->preview, $this->stageCards);
+        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
     public function regenerateStage(): void
@@ -185,7 +354,7 @@ class Show extends Component
         ]);
 
         GenerateScriptStage::dispatch($stage);
-        unset($this->blocks, $this->preview, $this->stageCards);
+        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
     public function render()

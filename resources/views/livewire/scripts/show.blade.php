@@ -131,76 +131,120 @@
                         <flux:text class="mt-2 max-w-sm text-center">{{ __('Die KI erstellt die Bausteine fuer diese Stufe. Dies kann einen Moment dauern.') }}</flux:text>
                     </div>
                 @else
-                    {{-- Blocks --}}
-                    <div class="space-y-3">
-                        @foreach($this->blocks as $block)
-                            <div class="relative overflow-hidden rounded-lg border border-zinc-200 p-4 dark:border-zinc-700" wire:key="block-{{ $block->id }}">
-                                {{-- Block type accent --}}
-                                <div @class([
-                                    'absolute inset-y-0 left-0 w-1',
-                                    'bg-blue-500' => $block->block_type === 'A',
-                                    'bg-emerald-500' => $block->block_type === 'B',
-                                    'bg-amber-500' => $block->block_type === 'C',
-                                    'bg-purple-500' => $block->block_type === 'D',
-                                    'bg-zinc-400' => !in_array($block->block_type, ['A', 'B', 'C', 'D']),
-                                ])></div>
-
-                                <div class="pl-3">
-                                    {{-- Block Header --}}
+                    {{-- Example Groups --}}
+                    <div class="space-y-4" wire:sort="handleExampleSort">
+                        @foreach($this->exampleGroups as $group)
+                            <div wire:key="example-{{ $group['firstBlockId'] }}" wire:sort:item="{{ $group['firstBlockId'] }}">
+                                <flux:card class="space-y-3">
+                                    {{-- Card Header --}}
                                     <div class="flex items-center justify-between">
-                                        <div class="flex items-center gap-2">
-                                            <span @class([
-                                                'flex size-6 items-center justify-center rounded text-xs font-bold text-white',
-                                                'bg-blue-500' => $block->block_type === 'A',
-                                                'bg-emerald-500' => $block->block_type === 'B',
-                                                'bg-amber-500' => $block->block_type === 'C',
-                                                'bg-purple-500' => $block->block_type === 'D',
-                                                'bg-zinc-500' => !in_array($block->block_type, ['A', 'B', 'C', 'D']),
-                                            ])>{{ $block->block_type }}</span>
-                                            <flux:heading size="sm">{{ $block->label }}</flux:heading>
-                                            @if($block->is_user_edited)
+                                        <div class="flex items-center gap-3">
+                                            <div wire:sort:handle class="cursor-grab">
+                                                <flux:icon.bars-3 class="size-5 text-zinc-400" />
+                                            </div>
+                                            <flux:heading size="sm">{{ __('Beispiel :number', ['number' => $group['number']]) }}</flux:heading>
+                                            <div class="flex items-center gap-1">
+                                                <flux:badge color="blue" size="sm">A</flux:badge>
+                                                <span class="text-xs text-zinc-300">+</span>
+                                                <flux:badge color="emerald" size="sm">B</flux:badge>
+                                                <span class="text-xs text-zinc-300">+</span>
+                                                <flux:badge color="amber" size="sm">C</flux:badge>
+                                                <span class="text-xs text-zinc-300">+</span>
+                                                <flux:badge color="purple" size="sm">D</flux:badge>
+                                            </div>
+                                            @if($group['hasUserEdits'])
                                                 <flux:badge color="blue" size="sm">{{ __('Bearbeitet') }}</flux:badge>
                                             @endif
                                         </div>
+                                    </div>
 
-                                        @if($editingBlockId !== $block->id)
-                                            <flux:button.group>
-                                                <flux:button size="xs" variant="ghost" wire:click="startEditing({{ $block->id }})" icon="pencil" />
-                                                <flux:button size="xs" variant="ghost" wire:click="regenerateBlock({{ $block->id }})" wire:confirm="{{ __('Diesen Baustein wirklich neu generieren?') }}" icon="arrow-path" />
-                                            </flux:button.group>
+                                    <flux:separator />
+
+                                    {{-- Card Body --}}
+                                    <div wire:sort:ignore>
+                                        @if($editingExampleIndex === $group['index'])
+                                            {{-- Edit Mode --}}
+                                            <div class="space-y-3">
+                                                @foreach($group['blocks'] as $block)
+                                                    <div class="flex items-start gap-3">
+                                                        <span @class([
+                                                            'mt-2 flex size-6 shrink-0 items-center justify-center rounded text-xs font-bold text-white',
+                                                            'bg-blue-500' => $block->block_type === 'A',
+                                                            'bg-emerald-500' => $block->block_type === 'B',
+                                                            'bg-amber-500' => $block->block_type === 'C',
+                                                            'bg-purple-500' => $block->block_type === 'D',
+                                                        ])>{{ $block->block_type }}</span>
+                                                        <div class="flex-1">
+                                                            <flux:text class="mb-1 text-xs font-medium">{{ $block->label }}</flux:text>
+                                                            <flux:textarea wire:model="editingContents.{{ $block->id }}" rows="2" />
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                                <div class="flex items-center gap-2 pt-1">
+                                                    <flux:button size="sm" variant="primary" wire:click="saveExample({{ $group['index'] }})" icon="check">
+                                                        {{ __('Speichern') }}
+                                                    </flux:button>
+                                                    <flux:button size="sm" variant="ghost" wire:click="cancelEditingExample">
+                                                        {{ __('Abbrechen') }}
+                                                    </flux:button>
+                                                </div>
+                                            </div>
+                                        @else
+                                            {{-- View Mode --}}
+                                            <div class="mb-3 rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-800/50">
+                                                <flux:text class="text-sm italic leading-relaxed">"{{ $group['preview'] }}"</flux:text>
+                                            </div>
+                                            <div class="space-y-2">
+                                                @foreach($group['blocks'] as $block)
+                                                    <div class="flex items-start gap-2">
+                                                        <span @class([
+                                                            'flex size-5 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white',
+                                                            'bg-blue-500' => $block->block_type === 'A',
+                                                            'bg-emerald-500' => $block->block_type === 'B',
+                                                            'bg-amber-500' => $block->block_type === 'C',
+                                                            'bg-purple-500' => $block->block_type === 'D',
+                                                        ])>{{ $block->block_type }}</span>
+                                                        <div>
+                                                            <flux:text class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ $block->label }}</flux:text>
+                                                            <flux:text class="text-sm">{{ $block->content }}</flux:text>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
                                         @endif
                                     </div>
 
-                                    {{-- Block Content --}}
-                                    @if($editingBlockId === $block->id)
-                                        <div class="mt-3">
-                                            <flux:textarea wire:model="editingContent" rows="4" />
-                                            <div class="mt-2 flex items-center gap-2">
-                                                <flux:button size="sm" variant="primary" wire:click="saveBlock({{ $block->id }})" icon="check">
-                                                    {{ __('Speichern') }}
+                                    {{-- Card Footer --}}
+                                    @if($editingExampleIndex !== $group['index'])
+                                        <flux:separator />
+                                        <div class="flex items-center justify-end" wire:sort:ignore>
+                                            <flux:button.group>
+                                                <flux:button size="xs" variant="ghost" wire:click="startEditingExample({{ $group['index'] }})" icon="pencil">
+                                                    {{ __('Bearbeiten') }}
                                                 </flux:button>
-                                                <flux:button size="sm" variant="ghost" wire:click="cancelEditing">
-                                                    {{ __('Abbrechen') }}
+                                                <flux:button size="xs" variant="ghost" wire:click="regenerateExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel wirklich neu generieren?') }}" icon="arrow-path">
+                                                    {{ __('Regenerieren') }}
                                                 </flux:button>
-                                            </div>
-                                        </div>
-                                    @else
-                                        <div class="mt-2 rounded bg-zinc-50 px-3 py-2 dark:bg-zinc-800/50">
-                                            <flux:text class="text-sm leading-relaxed">{{ $block->content }}</flux:text>
+                                                @if($group['hasUserEdits'])
+                                                    <flux:button size="xs" variant="ghost" wire:click="resetExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel auf das Original zuruecksetzen?') }}" icon="arrow-uturn-left">
+                                                        {{ __('Reset') }}
+                                                    </flux:button>
+                                                @endif
+                                            </flux:button.group>
                                         </div>
                                     @endif
-                                </div>
+                                </flux:card>
                             </div>
                         @endforeach
                     </div>
 
-                    {{-- Preview --}}
+                    {{-- Complete Preview --}}
                     @if($this->blocks->isNotEmpty())
                         <div class="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/50">
                             <div class="flex items-start gap-2">
                                 <flux:icon.eye variant="mini" class="mt-0.5 size-4 shrink-0 text-zinc-400" />
                                 <div>
-                                    <flux:heading size="sm">{{ __('Vorschau') }}</flux:heading>
+                                    <flux:heading size="sm">{{ __('Komplette Vorschau') }}</flux:heading>
                                     <flux:text class="mt-1 text-sm italic leading-relaxed">"{{ $this->preview }}"</flux:text>
                                 </div>
                             </div>
