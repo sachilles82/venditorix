@@ -31,23 +31,23 @@
         </div>
     </div>
 
-    <flux:separator class="my-6" />
+    <flux:separator class="my-8" />
 
     {{-- Section Heading --}}
-    <div class="mb-6">
+    <div class="mb-8">
         <flux:heading size="lg">{{ __('Verkaufsstufen') }}</flux:heading>
-        <flux:text class="mt-1">{{ __('12 Stufen des NK-POS Verkaufsgespraeches. Klicken Sie auf eine aktive Stufe, um die Bausteine zu bearbeiten.') }}</flux:text>
+        <flux:text class="mt-1.5 max-w-2xl">{{ __('12 Stufen des NK-POS Verkaufsgespraeches. Klicken Sie auf eine aktive Stufe, um die Bausteine zu bearbeiten.') }}</flux:text>
     </div>
 
     {{-- Stage Cards Grid --}}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         @foreach($this->stageCards as $card)
             <div
                 @class([
-                    'group relative flex flex-col rounded-xl border p-5 transition-all duration-200',
-                    'border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800/50' => !$card['locked'],
+                    'group relative flex flex-col rounded-xl border p-5 transition-all duration-200 ease-out',
+                    'border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-800/50 dark:shadow-zinc-950/5' => !$card['locked'],
                     'border-dashed border-zinc-200 bg-zinc-50/50 dark:border-zinc-700/50 dark:bg-zinc-900/30 opacity-60' => $card['locked'],
-                    'cursor-pointer hover:shadow-lg hover:-translate-y-0.5 hover:border-zinc-300 dark:hover:border-zinc-600' => !$card['locked'] && $card['stage'],
+                    'cursor-pointer hover:shadow-md hover:-translate-y-0.5 hover:border-zinc-300 dark:hover:border-zinc-600' => !$card['locked'] && $card['stage'],
                 ])
                 @if(!$card['locked'] && $card['stage'])
                     wire:click="openStage({{ $card['stage']->id }})"
@@ -58,7 +58,7 @@
                     <div class="flex items-center gap-2.5">
                         <span @class([
                             'flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
-                            'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' => !$card['locked'] && $card['stage'],
+                            'bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900' => !$card['locked'] && $card['stage'],
                             'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400' => $card['locked'] || !$card['stage'],
                         ])>
                             {{ $card['number'] }}
@@ -105,27 +105,27 @@
     </div>
 
     {{-- Stage Flyout --}}
-    <flux:modal name="stage-flyout" variant="flyout" class="md:w-[38rem]">
+    <flux:modal name="stage-flyout" variant="flyout" class="md:w-[40rem]">
         @if($this->selectedStage)
             <div class="flex h-full flex-col">
                 {{-- Header --}}
-                <div class="border-b border-zinc-200 pb-5 dark:border-zinc-700">
+                <div class="border-b border-zinc-200/80 pb-6 dark:border-zinc-700/80">
                     <div class="flex items-start justify-between gap-4">
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2.5">
-                                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900">
                                     {{ $this->selectedStage->stage_number }}
                                 </span>
                                 <flux:heading size="lg" class="truncate">{{ $this->selectedStage->name }}</flux:heading>
                             </div>
-                            <div class="mt-2.5 flex items-center gap-1">
-                                <span class="flex size-5 items-center justify-center rounded text-[10px] font-semibold bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">A</span>
+                            <div class="mt-3 inline-flex items-center gap-1 rounded-lg border border-zinc-100 bg-zinc-50/80 px-2 py-1 dark:border-zinc-700/50 dark:bg-zinc-800/40">
+                                <span class="flex size-5 items-center justify-center rounded-md text-[10px] font-bold bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">A</span>
                                 <flux:icon.chevron-right class="size-3 text-zinc-300 dark:text-zinc-600" />
-                                <span class="flex size-5 items-center justify-center rounded text-[10px] font-semibold bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">B</span>
+                                <span class="flex size-5 items-center justify-center rounded-md text-[10px] font-bold bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">B</span>
                                 <flux:icon.chevron-right class="size-3 text-zinc-300 dark:text-zinc-600" />
-                                <span class="flex size-5 items-center justify-center rounded text-[10px] font-semibold bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">C</span>
+                                <span class="flex size-5 items-center justify-center rounded-md text-[10px] font-bold bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">C</span>
                                 <flux:icon.chevron-right class="size-3 text-zinc-300 dark:text-zinc-600" />
-                                <span class="flex size-5 items-center justify-center rounded text-[10px] font-semibold bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">D</span>
+                                <span class="flex size-5 items-center justify-center rounded-md text-[10px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">D</span>
                             </div>
                         </div>
                         <flux:badge :color="$this->selectedStage->status->color()" size="sm" class="shrink-0">
@@ -137,7 +137,7 @@
                 @if($this->selectedStage->status->value === 'generating')
                     {{-- Generating State --}}
                     <div class="flex flex-1 flex-col items-center justify-center py-16">
-                        <div class="flex size-14 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-900/20">
+                        <div class="flex size-16 items-center justify-center rounded-2xl bg-amber-50 shadow-sm shadow-amber-100/50 dark:bg-amber-900/20 dark:shadow-none">
                             <flux:icon.arrow-path class="size-7 animate-spin text-amber-500" />
                         </div>
                         <flux:heading size="lg" class="mt-5">{{ __('KI generiert Bausteine') }}</flux:heading>
@@ -145,14 +145,14 @@
                     </div>
                 @else
                     {{-- Example Groups --}}
-                    <div class="flex-1 space-y-4 overflow-y-auto pt-5" wire:sort="handleExampleSort">
+                    <div class="flex-1 space-y-5 overflow-y-auto pt-6" wire:sort="handleExampleSort">
                         @foreach($this->exampleGroups as $group)
                             <div wire:key="example-{{ $group['firstBlockId'] }}" wire:sort:item="{{ $group['firstBlockId'] }}">
-                                <div class="divide-y divide-zinc-100 overflow-hidden rounded-lg bg-white outline -outline-offset-1 outline-zinc-200 dark:divide-zinc-700 dark:bg-zinc-800/50 dark:outline-white/10">
+                                <div class="divide-y divide-zinc-100 overflow-hidden rounded-xl bg-white shadow-sm outline -outline-offset-1 outline-zinc-200/80 dark:divide-zinc-700/80 dark:bg-zinc-800/50 dark:shadow-zinc-950/10 dark:outline-white/10">
                                     {{-- Card Header --}}
-                                    <div class="flex items-center justify-between px-4 py-3">
+                                    <div class="flex items-center justify-between px-4 py-3.5">
                                         <div class="flex items-center gap-2.5">
-                                            <div wire:sort:handle class="cursor-grab rounded p-0.5 text-zinc-400 transition-colors hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300">
+                                            <div wire:sort:handle class="cursor-grab rounded-md p-1 text-zinc-300 transition-all hover:bg-zinc-100 hover:text-zinc-500 dark:text-zinc-600 dark:hover:bg-zinc-700/50 dark:hover:text-zinc-400">
                                                 <flux:icon.bars-3 class="size-4" />
                                             </div>
                                             <flux:heading size="sm">{{ __('Beispiel :number', ['number' => $group['number']]) }}</flux:heading>
@@ -165,7 +165,7 @@
                                     {{-- Card Body --}}
                                     <div class="px-4 py-4" wire:sort:ignore>
                                         {{-- Preview --}}
-                                        <div class="mb-4 rounded-md border-l-2 border-zinc-200 bg-zinc-50 px-3 py-2.5 dark:border-zinc-600 dark:bg-zinc-900/40">
+                                        <div class="mb-5 rounded-r-lg border-l-2 border-zinc-200/80 bg-zinc-50/60 px-3.5 py-3 dark:border-zinc-600/80 dark:bg-zinc-900/30">
                                             <flux:text class="text-sm italic leading-relaxed text-zinc-500 dark:text-zinc-400">{{ $group['preview'] }}</flux:text>
                                         </div>
 
@@ -221,7 +221,7 @@
                                                     class="group/block flex items-start gap-2.5"
                                                 >
                                                     <span @class([
-                                                        'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded text-[10px] font-semibold',
+                                                        'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold',
                                                         'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' => $block->block_type === 'A',
                                                         'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300' => $block->block_type === 'B',
                                                         'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300' => $block->block_type === 'C',

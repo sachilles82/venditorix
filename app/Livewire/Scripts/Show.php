@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Scripts;
 
+use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Models\StageBlock;
 use Flux;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -73,7 +75,7 @@ class Show extends Component
     }
 
     #[Computed]
-    public function blocks()
+    public function blocks(): Collection
     {
         return $this->selectedStage?->blocks()->orderBy('sort_order')->get() ?? collect();
     }
@@ -110,7 +112,7 @@ class Show extends Component
         abort_unless($stage->script_id === $this->script->id, 404);
 
         $this->selectedStageId = $stage->id;
-        unset($this->selectedStage, $this->blocks, $this->preview, $this->exampleGroups);
+        $this->clearComputedCaches();
 
         Flux::modal('stage-flyout')->show();
     }
@@ -120,7 +122,7 @@ class Show extends Component
         Flux::modal('stage-flyout')->close();
 
         $this->selectedStageId = null;
-        unset($this->selectedStage, $this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+        $this->clearComputedCaches();
     }
 
     public function resetExample(int $exampleIndex): void
@@ -142,12 +144,8 @@ class Show extends Component
             }
         }
 
-        $stage = $group['blocks']->first()->stage;
-        $stage->update([
-            'generated_text' => $stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
-        ]);
-
-        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+        $this->syncGeneratedText($group['blocks']->first()->stage);
+        $this->clearComputedCaches();
     }
 
     public function regenerateExample(int $exampleIndex): void
@@ -160,7 +158,7 @@ class Show extends Component
         $firstBlock = $group['blocks']->first();
         abort_unless($firstBlock->stage->script_id === $this->script->id, 403);
 
-        $orchestrator = app(\App\Ai\Agents\ScriptOrchestratorAgent::class);
+        $orchestrator = app(ScriptOrchestratorAgent::class);
         $agent = $orchestrator->resolveAgent($this->script, $firstBlock->stage->stage_number);
 
         $currentText = $group['blocks']->map(fn (StageBlock $b) => "{$b->block_type} ({$b->label}): \"{$b->content}\"")->implode(', ');
@@ -179,18 +177,13 @@ class Show extends Component
             ]);
         }
 
-        $stage = $firstBlock->stage;
-        $stage->update([
-            'generated_text' => $stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
-        ]);
-
-        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+        $this->syncGeneratedText($firstBlock->stage);
+        $this->clearComputedCaches();
     }
 
     public function handleExampleSort(int $id, int $position): void
     {
-        $block = StageBlock::findOrFail($id);
-        abort_unless($block->stage->script_id === $this->script->id, 403);
+        $this->findAuthorizedBlock($id);
 
         $groups = $this->exampleGroups;
 
@@ -219,13 +212,12 @@ class Show extends Component
             }
         }
 
-        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+        $this->clearComputedCaches();
     }
 
     public function saveBlock(int $blockId, ?string $content = null): void
     {
-        $block = StageBlock::findOrFail($blockId);
-        abort_unless($block->stage->script_id === $this->script->id, 403);
+        $block = $this->findAuthorizedBlock($blockId);
 
         if ($content === null) {
             return;
@@ -241,18 +233,14 @@ class Show extends Component
             'is_user_edited' => true,
         ]);
 
-        $block->stage->update([
-            'status' => StageStatus::Edited,
-            'generated_text' => $block->stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
-        ]);
-
-        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+        $block->stage->update(['status' => StageStatus::Edited]);
+        $this->syncGeneratedText($block->stage);
+        $this->clearComputedCaches();
     }
 
     public function restoreBlock(int $blockId): void
     {
-        $block = StageBlock::findOrFail($blockId);
-        abort_unless($block->stage->script_id === $this->script->id, 403);
+        $block = $this->findAuthorizedBlock($blockId);
 
         if (! $block->original_content) {
             return;
@@ -264,19 +252,15 @@ class Show extends Component
             'is_user_edited' => false,
         ]);
 
-        $block->stage->update([
-            'generated_text' => $block->stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
-        ]);
-
-        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+        $this->syncGeneratedText($block->stage);
+        $this->clearComputedCaches();
     }
 
     public function regenerateBlock(int $blockId): void
     {
-        $block = StageBlock::findOrFail($blockId);
-        abort_unless($block->stage->script_id === $this->script->id, 403);
+        $block = $this->findAuthorizedBlock($blockId);
 
-        $orchestrator = app(\App\Ai\Agents\ScriptOrchestratorAgent::class);
+        $orchestrator = app(ScriptOrchestratorAgent::class);
         $agent = $orchestrator->resolveAgent($this->script, $block->stage->stage_number);
 
         $response = $agent->prompt(
@@ -291,11 +275,8 @@ class Show extends Component
             'is_user_edited' => false,
         ]);
 
-        $block->stage->update([
-            'generated_text' => $block->stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
-        ]);
-
-        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+        $this->syncGeneratedText($block->stage);
+        $this->clearComputedCaches();
     }
 
     public function regenerateStage(): void
@@ -310,7 +291,27 @@ class Show extends Component
         ]);
 
         GenerateScriptStage::dispatch($stage);
-        unset($this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
+        $this->clearComputedCaches();
+    }
+
+    private function findAuthorizedBlock(int $blockId): StageBlock
+    {
+        $block = StageBlock::findOrFail($blockId);
+        abort_unless($block->stage->script_id === $this->script->id, 403);
+
+        return $block;
+    }
+
+    private function syncGeneratedText(ScriptStage $stage): void
+    {
+        $stage->update([
+            'generated_text' => $stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
+        ]);
+    }
+
+    private function clearComputedCaches(): void
+    {
+        unset($this->selectedStage, $this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
     public function render()
