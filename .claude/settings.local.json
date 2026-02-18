@@ -4,7 +4,21 @@
       "mcp__laravel-boost__application-info",
       "mcp__laravel-boost__database-schema",
       "mcp__laravel-boost__list-routes",
-      "mcp__laravel-boost__search-docs"
+      "mcp__laravel-boost__search-docs",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(php artisan make:migration:*)",
+      "Bash(php artisan test:*)",
+      "Bash(where:*)",
+      "Bash(C:\\\\Users\\\\kinaf\\\\.config\\\\herd\\\\bin\\\\php.bat artisan make:migration:*)",
+      "Bash(C:Userskinaf.configherdbinphp.bat artisan test --compact --filter=StageAgentTest)",
+      "Bash(cmd /c \"php artisan make:migration add_embedding_to_stage_blocks_table --table=stage_blocks --no-interaction\")",
+      "Bash(cmd.exe:*)",
+      "Bash(cmd /c:*)",
+      "Bash(powershell.exe:*)",
+      "mcp__laravel-boost__tinker",
+      "mcp__laravel-boost__database-query",
+      "Bash(C:Userskinaf.configherdbinphp.bat artisan test --compact --filter=Stage01WarmUpAgentTest)"
     ]
   },
   "enableAllProjectMcpServers": true,
