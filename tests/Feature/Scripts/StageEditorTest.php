@@ -129,18 +129,14 @@ test('example groups are computed correctly', function () {
         ->and($groups[1]['preview'])->toBe('Möglicherweise kennen Sie das dass man aufpassen muss richtig?');
 });
 
-test('user can edit and save an example group', function () {
+test('user can edit and save individual blocks inline', function () {
     $blockA = $this->stage->blocks()->where('block_type', 'A')->first();
     $blockB = $this->stage->blocks()->where('block_type', 'B')->first();
 
     Livewire::test(Show::class, ['script' => $this->script])
         ->call('openStage', $this->stage->id)
-        ->call('startEditingExample', 0)
-        ->assertSet('editingExampleIndex', 0)
-        ->set("editingContents.{$blockA->id}", 'Wahrscheinlich')
-        ->set("editingContents.{$blockB->id}", 'ist Ihnen aufgefallen')
-        ->call('saveExample', 0)
-        ->assertSet('editingExampleIndex', null)
+        ->call('saveBlock', $blockA->id, 'Wahrscheinlich')
+        ->call('saveBlock', $blockB->id, 'ist Ihnen aufgefallen')
         ->assertHasNoErrors();
 
     $blockA->refresh();
@@ -156,14 +152,11 @@ test('user can edit and save an example group', function () {
 
 test('user can reset an example to original', function () {
     $blockA = $this->stage->blocks()->where('block_type', 'A')->first();
-    $blockB = $this->stage->blocks()->where('block_type', 'B')->first();
 
-    // First edit the example
+    // First edit the block inline
     Livewire::test(Show::class, ['script' => $this->script])
         ->call('openStage', $this->stage->id)
-        ->call('startEditingExample', 0)
-        ->set("editingContents.{$blockA->id}", 'Geaendert')
-        ->call('saveExample', 0);
+        ->call('saveBlock', $blockA->id, 'Geaendert');
 
     $blockA->refresh();
     expect($blockA->content)->toBe('Geaendert')
