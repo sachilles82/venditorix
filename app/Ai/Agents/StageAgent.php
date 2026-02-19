@@ -2,8 +2,10 @@
 
 namespace App\Ai\Agents;
 
+use App\Enums\BeliefScope;
 use App\Models\Script;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Collection;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
 use Laravel\Ai\Contracts\HasStructuredOutput;
@@ -28,21 +30,6 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
     {
         $beliefs = $this->script->beliefs->groupBy('scope');
 
-        $generalBeliefs = $beliefs->get('general', collect())
-            ->pluck('text')
-            ->map(fn (string $t, int $i) => ($i + 1).'. '.$t)
-            ->implode("\n");
-
-        $industryBeliefs = $beliefs->get('industry', collect())
-            ->pluck('text')
-            ->map(fn (string $t, int $i) => ($i + 1).'. '.$t)
-            ->implode("\n");
-
-        $productBeliefs = $beliefs->get('product', collect())
-            ->pluck('text')
-            ->map(fn (string $t, int $i) => ($i + 1).'. '.$t)
-            ->implode("\n");
-
         return implode("\n", array_filter([
             "- Branche: {$this->script->industry->name}",
             "- Produkt/Dienstleistung: {$this->script->product?->name}",
@@ -50,13 +37,20 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
             "- Gesprächstyp: {$this->script->speech_type}",
             '',
             'Allgemeine Verkaufer-Vorbehalte:',
-            $generalBeliefs ?: '- keine',
+            $this->formatBeliefs($beliefs->get(BeliefScope::General->value, collect())),
             '',
             "Branchenspezifische Kundenbedenken ({$this->script->industry->name}):",
-            $industryBeliefs ?: '- keine',
+            $this->formatBeliefs($beliefs->get(BeliefScope::Industry->value, collect())),
             '',
             "Produktspezifische Kundenbedenken ({$this->script->product?->name}):",
-            $productBeliefs ?: '- keine',
+            $this->formatBeliefs($beliefs->get(BeliefScope::Product->value, collect())),
         ]));
+    }
+
+    private function formatBeliefs(Collection $beliefs): string
+    {
+        return $beliefs->pluck('text')
+            ->map(fn (string $t, int $i) => ($i + 1).'. '.$t)
+            ->implode("\n") ?: '- keine';
     }
 }
