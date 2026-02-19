@@ -315,7 +315,7 @@ class Stage01WarmUpAgent extends StageAgent
                 'blocks' => [
                     ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell', 'sort_order' => 0],
                     ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality('sind Sie ja schon einmal auf den einen oder anderen Anbieter gestossen, der viel zu schnell ein Angebot unterbreitet, ohne sich vorher genau im Klaren zu sein,'), 'sort_order' => 1],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'was Ihnen wirklich wichtig ist', 'belief_reference' => 'Anbieter hoeren nicht zu, machen zu schnell Angebote', 'sort_order' => 2],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $this->adaptFormality('was Ihnen wirklich wichtig ist'), 'belief_reference' => 'Anbieter hoeren nicht zu, machen zu schnell Angebote', 'sort_order' => 2],
                     ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'sort_order' => 3],
                 ],
             ])),
@@ -324,7 +324,7 @@ class Stage01WarmUpAgent extends StageAgent
                 'reasoning' => 'Belief "unsicher ob der richtige Partner" (product) -> verbindendes Ja. Startsequenz: Ich waere nicht ueberrascht. Bestaetigungstag: nicht wahr?',
                 'blocks' => [
                     ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn', 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Sie gerade aus diesen Gruenden besonders sicher sein moechten,', 'sort_order' => 1],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality('Sie gerade aus diesen Gruenden besonders sicher sein moechten,'), 'sort_order' => 1],
                     ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'den richtigen Anbieter gefunden zu haben', 'belief_reference' => 'unsicher ob der richtige Partner', 'sort_order' => 2],
                     ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
                 ],

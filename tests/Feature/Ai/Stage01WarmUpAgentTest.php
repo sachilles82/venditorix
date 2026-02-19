@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Script;
 use App\Models\TargetAudience;
 use Database\Seeders\StageLibraryExampleSeeder;
+use Laravel\Ai\Messages\Message;
 
 test('agent returns stage number 1', function () {
     $script = Script::factory()->create();
@@ -437,4 +438,44 @@ test('instructions keep Sie-Form Startsequenzen when formality is Sie', function
         ->toContain('Kommt es Ihnen')
         ->toContain('Haben Sie nicht manchmal auch das Gefuehl')
         ->toContain('Sie sind ein Mensch');
+});
+
+test('fallback few-shot examples adapt to Du-Form when formality is Du', function () {
+    $script = Script::factory()->create(['formality' => Formality::Du]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
+
+    $assistantContent = collect($messageArray)
+        ->filter(fn (Message $m) => $m->role->value === 'assistant')
+        ->map(fn (Message $m) => $m->content)
+        ->implode(' ');
+
+    expect($assistantContent)
+        ->not->toContain('haben Sie sich')
+        ->not->toContain('weil Sie')
+        ->not->toContain('sind Sie')
+        ->not->toContain('was Ihnen')
+        ->toContain('hast du dich')
+        ->toContain('weil du')
+        ->toContain('bist du')
+        ->toContain('was dir');
+});
+
+test('fallback few-shot examples keep Sie-Form when formality is Sie', function () {
+    $script = Script::factory()->create(['formality' => Formality::Sie]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
+
+    $assistantContent = collect($messageArray)
+        ->filter(fn (Message $m) => $m->role->value === 'assistant')
+        ->map(fn (Message $m) => $m->content)
+        ->implode(' ');
+
+    expect($assistantContent)
+        ->toContain('haben Sie sich')
+        ->toContain('was Ihnen');
 });
