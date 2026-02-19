@@ -32,6 +32,8 @@ test('full flow: create script, generate stage, edit block', function () {
         ->set('productId', $product->id)
         ->set('targetAudienceId', $targetAudience->id)
         ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
         ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
