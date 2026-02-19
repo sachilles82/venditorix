@@ -67,6 +67,11 @@ class User extends Authenticatable
         return $this->hasMany(Product::class);
     }
 
+    public function targetAudiences(): HasMany
+    {
+        return $this->hasMany(TargetAudience::class);
+    }
+
     /**
      * Get the user's initials
      */
