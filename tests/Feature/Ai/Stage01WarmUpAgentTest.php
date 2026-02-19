@@ -2,6 +2,7 @@
 
 use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\ExampleSize;
+use App\Enums\SpeechType;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
@@ -306,4 +307,22 @@ test('agent instructions contain floskeln guidance not total ban', function () {
     expect($instructions)
         ->toContain('NICHT pauschal verboten')
         ->not->toContain('Verwende KEINE Floskeln');
+});
+
+test('agent messages filter library examples by speech type', function () {
+    $this->seed(StageLibraryExampleSeeder::class);
+
+    // Create script with Telefon speech type — no library examples exist for this
+    $script = Script::factory()->create([
+        'speech_type' => SpeechType::TermineNeukunden,
+    ]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
+
+    // Should fall back to hardcoded examples since no telefon examples exist
+    $firstUserMessage = $messageArray[0];
+    expect($firstUserMessage->role->value)->toBe('user');
+    expect($firstUserMessage->content)->toContain('Anbieter');
 });

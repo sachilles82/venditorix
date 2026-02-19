@@ -190,6 +190,7 @@ class Stage01WarmUpAgent extends StageAgent
     public function messages(): iterable
     {
         $libraryExamples = StageLibraryExample::where('stage_number', 1)
+            ->where('speech_type', $this->script->speech_type->value)
             ->inRandomOrder()
             ->limit(5)
             ->get();
