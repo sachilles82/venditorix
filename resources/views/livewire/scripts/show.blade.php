@@ -25,7 +25,7 @@
                 </div>
                 <div class="flex items-center gap-1.5">
                     <flux:icon.users variant="micro" class="size-3.5 text-zinc-400" />
-                    <flux:text class="text-sm">{{ $script->target_audience }}</flux:text>
+                    <flux:text class="text-sm">{{ $script->targetAudience?->name }}</flux:text>
                 </div>
             </div>
         </div>

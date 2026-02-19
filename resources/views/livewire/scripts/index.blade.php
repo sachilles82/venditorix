@@ -88,7 +88,7 @@
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <flux:icon.users variant="mini" class="size-4 shrink-0 text-zinc-400" />
-                                    <flux:text class="line-clamp-1 text-sm">{{ $script->target_audience }}</flux:text>
+                                    <flux:text class="line-clamp-1 text-sm">{{ $script->targetAudience?->name }}</flux:text>
                                 </div>
                             </div>
 
