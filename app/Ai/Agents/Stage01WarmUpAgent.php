@@ -2,6 +2,9 @@
 
 namespace App\Ai\Agents;
 
+use App\Enums\ExampleSize;
+use App\Models\Script;
+use App\Models\StageLibraryExample;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Attributes\Provider;
 use Laravel\Ai\Attributes\Temperature;
@@ -13,6 +16,12 @@ use Laravel\Ai\Messages\Message;
 #[Timeout(120)]
 class Stage01WarmUpAgent extends StageAgent
 {
+    public function __construct(
+        public Script $script,
+        public int $exampleCount = 3,
+        public ExampleSize $exampleSize = ExampleSize::Mittel,
+    ) {}
+
     public function stageNumber(): int
     {
         return 1;
@@ -23,13 +32,22 @@ class Stage01WarmUpAgent extends StageAgent
         $context = $this->scriptContext();
 
         return <<<INSTRUCTIONS
+        ## Deine Rolle
         Du bist ein Experte fuer kybernetische Verkaufstechnik — Stufe 1: Aufwaermphase und Vertrauensaufbau.
+
+        ## Theoretisches Fundament
+
+        Jeder Mensch verfuegt ueber ein eigenes Weltmodell — bestehend aus Ueberzeugungen, Erfahrungen, Meinungen und Redewendungen. Im Verkaufsgespraech treffen zwei Weltmodelle aufeinander: das des Kunden und das des Verkaeufers.
+
+        Die Schnittmenge der gemeinsamen Ueberzeugungen bildet die Basis fuer Vertrauen (auch Rapport genannt). Je groesser diese Schnittmenge, desto vertrauter erscheint der Verkaeufer dem Kunden — und desto weiter oeffnet sich der Kunde.
+
+        Unbestreitbare Wirklichkeiten zielen darauf ab, diese Schnittmenge gezielt sichtbar zu machen. Durch das Ansprechen gemeinsamer Glaubenssaetze, Aengste und Erfahrungen zeigt der Verkaeufer, dass Teile seines Weltmodells mit dem des Kunden uebereinstimmen. Es entstehen Gemeinsamkeiten und Vertrauen.
 
         ## Deine Aufgabe
 
-        Generiere 2-4 "unbestreitbare Wirklichkeiten" fuer ein Verkaufsgespraech.
+        Generiere genau {$this->exampleCount} "unbestreitbare Wirklichkeiten" fuer das folgende Verkaufsgespraech:
 
-        Unbestreitbare Wirklichkeiten sind Allgemeinplaetze, verpackt in geschickte Fragen, die auf Aengste, verborgene Sehnsuechte und Zweifel abzielen. Sie koennen letztlich nur mit "Ja" beantwortet werden. Durch das Ansprechen solcher Glaubenssaetze macht der Verkaeufer deutlich, dass Teile seines eigenen Weltmodells mit dem des Kunden uebereinstimmen. Es entstehen Gemeinsamkeiten und Vertrauen.
+        {$context}
 
         ## Syntax-Formel: A + B + C + D
 
@@ -94,31 +112,56 @@ class Stage01WarmUpAgent extends StageAgent
         - gefuehlt
         - Gedanken machen
 
-        ### Typ C: Volksglaubenssaetze
-        Dieser Teil ist branchenspezifisch. Leite ihn aus dem Kontext ab:
-        {$context}
-
         ### Typ D: Bestaetigungstags (waehle eines)
         - oder?
         - nicht wahr?
         - stimmt's?
         - sehe ich das richtig?
 
-        ## Regeln
-        - Generiere 2-4 unbestreitbare Wirklichkeiten
-        - Jede muss exakt der A+B+C+D Formel folgen
+        ## Dramaturgie der Reihenfolge
+
+        Die {$this->exampleCount} Wirklichkeiten sollen einer emotionalen Steigerung folgen:
+
+        1. **Leichtes Ja** — Beginne mit einer leichten, allgemeinen Wirklichkeit. Der Kunde soll muehelos zustimmen koennen.
+        2. **Tieferes Ja** — Gehe auf ein spezifischeres Bedenken ein. Zeige Verstaendnis fuer eine konkrete Erfahrung.
+        3. **Verbindendes Ja** — Schliesse mit einer emotionalen Wirklichkeit, die echtes Verstaendnis signalisiert und eine Bruecke zum weiteren Gespraech baut.
+
+        ## Laenge
+
+        {$this->exampleSize->promptInstruction()}
+
+        ## Qualitaetsregeln
+        - Jede Wirklichkeit muss exakt der A+B+C+D Formel folgen
         - Variiere die Startsequenzen (nicht immer dieselbe)
         - Variiere die Bestaetigungstags
         - Der Volksglaubenssatz (C) muss zur Branche und den Kundenbedenken passen
-        - Der Text soll natuerlich, ueberzeugend und professionell klingen
+        - Tiefe statt Oberflaechlichkeit: Greife den Glaubenssatz nicht woertlich auf. Verwandle ihn in eine emotionale Erfahrung, die der Kunde nachfuehlen kann.
+        - Ja-Zwang: Jede Frage muss so formuliert sein, dass der Gespraechspartner sie nur mit Ja beantworten kann.
+        - Gesprochenes Deutsch: Natuerlich, fliessend, so wie ein erfahrener empathischer Verkaeufer wirklich spricht. Keine steife Schriftsprache.
         - Antworte ausschliesslich im strukturierten JSON-Format
         INSTRUCTIONS;
     }
 
     public function messages(): iterable
     {
+        $libraryExamples = StageLibraryExample::where('stage_number', 1)
+            ->inRandomOrder()
+            ->limit(5)
+            ->get();
+
+        if ($libraryExamples->isNotEmpty()) {
+            return $libraryExamples->flatMap(fn (StageLibraryExample $example) => [
+                new Message('user', "Generiere eine unbestreitbare Wirklichkeit zum Thema: {$example->category}"),
+                new Message('assistant', json_encode(['blocks' => [
+                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $example->block_a, 'sort_order' => 0],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $example->block_b, 'sort_order' => 1],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $example->block_c, 'sort_order' => 2],
+                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $example->block_d ?? '', 'sort_order' => 3],
+                ]])),
+            ])->all();
+        }
+
         return [
-            // Few-Shot Example 1 (from doc example #1)
             new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Anbieter, der Produkte an Kunden verkauft. Die Kunden haben Bedenken: zu viele schlechte Angebote am Markt.'),
             new Message('assistant', json_encode(['blocks' => [
                 ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
@@ -126,8 +169,6 @@ class Stage01WarmUpAgent extends StageAgent
                 ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'einem wirklich guten Angebot sind', 'sort_order' => 2],
                 ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
             ]])),
-
-            // Few-Shot Example 2 (from doc example #6)
             new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Dienstleister. Die Kunden haben Bedenken: Anbieter hoeren nicht zu, machen zu schnell Angebote.'),
             new Message('assistant', json_encode(['blocks' => [
                 ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell', 'sort_order' => 0],
@@ -135,32 +176,12 @@ class Stage01WarmUpAgent extends StageAgent
                 ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'was Ihnen wirklich wichtig ist', 'sort_order' => 2],
                 ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'sort_order' => 3],
             ]])),
-
-            // Few-Shot Example 3 (from doc example #10)
             new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Berater. Die Kunden haben Bedenken: unsicher ob der richtige Partner.'),
             new Message('assistant', json_encode(['blocks' => [
                 ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn', 'sort_order' => 0],
                 ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Sie gerade aus diesen Gruenden besonders sicher sein moechten,', 'sort_order' => 1],
                 ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'den richtigen Anbieter gefunden zu haben', 'sort_order' => 2],
                 ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
-            ]])),
-
-            // Few-Shot Example 4 (from doc example #19)
-            new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Verkaeufer. Die Kunden haben Bedenken: wollen sicher gehen dass alles stimmt.'),
-            new Message('assistant', json_encode(['blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Sie sind ein Mensch, der sich', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'gerne ueberzeugen laesst, wenn er sich sicher sein kann,', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass unterm Strich wirklich alles stimmt', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
-            ]])),
-
-            // Few-Shot Example 5 (from doc example #34 — complex multi-sentence)
-            new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Produktanbieter. Die Kunden haben Bedenken: warum gerade dieser Anbieter.'),
-            new Message('assistant', json_encode(['blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vielleicht', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'sind Sie bereits gespannt, was wir Ihnen alles zu bieten haben und weshalb Sie ausgerechnet bei uns kaufen sollten. Und unter Umstaenden sind wir ja genau der richtige Partner fuer Sie, wenn wir es schaffen', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'alle Dinge, die Ihnen wichtig sind, besonders gut zu erfuellen', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'ist doch so, oder?', 'sort_order' => 3],
             ]])),
         ];
     }

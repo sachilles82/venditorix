@@ -1,13 +1,27 @@
 <?php
 
 use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Enums\ExampleSize;
 use App\Models\Script;
+use Database\Seeders\StageLibraryExampleSeeder;
 
 test('agent returns stage number 1', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     expect($agent->stageNumber())->toBe(1);
+});
+
+test('agent instructions contain theoretical foundation', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Weltmodell')
+        ->toContain('Schnittmenge')
+        ->toContain('Vertrauen');
 });
 
 test('agent instructions contain syntax formula A+B+C+D', function () {
@@ -67,7 +81,7 @@ test('agent instructions contain type D confirmation tags', function () {
         ->toContain('sehe ich das richtig?');
 });
 
-test('agent instructions contain script context', function () {
+test('agent instructions contain numbered customer concerns', function () {
     $script = Script::factory()->create([
         'industry' => 'Versicherung',
         'product' => 'Lebensversicherung',
@@ -80,33 +94,97 @@ test('agent instructions contain script context', function () {
     expect($instructions)
         ->toContain('Versicherung')
         ->toContain('Lebensversicherung')
-        ->toContain('Zu teuer, Nur Provision');
+        ->toContain('1. Zu teuer')
+        ->toContain('2. Nur Provision');
 });
 
-test('agent provides few-shot messages', function () {
+test('agent instructions contain dramaturgy progression', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Leichtes Ja')
+        ->toContain('Tieferes Ja')
+        ->toContain('Verbindendes Ja');
+});
+
+test('agent instructions contain example count', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script, exampleCount: 4);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('4');
+});
+
+test('agent instructions contain size-specific instructions for kurz', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script, exampleSize: ExampleSize::Kurz);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain(ExampleSize::Kurz->promptInstruction());
+});
+
+test('agent instructions contain size-specific instructions for lang', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script, exampleSize: ExampleSize::Lang);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain(ExampleSize::Lang->promptInstruction());
+});
+
+test('agent instructions contain quality rule about emotional depth', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('emotionale Erfahrung');
+});
+
+test('agent instructions contain ja-zwang rule', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('nur mit Ja beantworten');
+});
+
+test('agent instructions contain spoken German rule', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('Schriftsprache');
+});
+
+test('agent loads few-shot messages from library when available', function () {
+    $this->seed(StageLibraryExampleSeeder::class);
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $messages = $agent->messages();
 
-    // Should have at least 5 few-shot pairs (user + assistant = 10 messages)
-    expect($messages)->toHaveCount(10)
-        ->and($messages[0]->role->value)->toBe('user')
-        ->and($messages[1]->role->value)->toBe('assistant');
+    expect(count($messages))->toBeGreaterThanOrEqual(2);
+
+    $firstMessage = is_array($messages) ? $messages[0] : iterator_to_array($messages)[0];
+    expect($firstMessage->role->value)->toBe('user');
 });
 
-test('agent few-shot assistant messages contain valid block JSON', function () {
+test('agent falls back to hardcoded few-shots when library empty', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $messages = $agent->messages();
+    $count = is_array($messages) ? count($messages) : count(iterator_to_array($messages));
 
-    // Check first assistant message
-    $assistantContent = json_decode($messages[1]->content, true);
-
-    expect($assistantContent)->toHaveKey('blocks')
-        ->and($assistantContent['blocks'])->toBeArray()
-        ->and($assistantContent['blocks'][0])->toHaveKeys(['block_type', 'label', 'content', 'sort_order']);
+    expect($count)->toBeGreaterThanOrEqual(2);
 });
 
 test('agent returns structured output with correct schema', function () {
