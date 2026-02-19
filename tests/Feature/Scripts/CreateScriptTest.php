@@ -8,6 +8,7 @@ use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
+use App\Models\TargetAudience;
 use App\Models\User;
 use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
@@ -21,6 +22,7 @@ beforeEach(function () {
     $this->generalBelief = Belief::factory()->general()->create(['text' => 'Verkäufer übertreiben']);
     $this->industryBelief = Belief::factory()->forIndustry($this->industry)->create(['text' => 'Versicherung zahlt nicht']);
     $this->productBelief = Belief::factory()->forProduct($this->product)->create(['text' => 'Rendite schlechter als Sparbuch']);
+    $this->targetAudience = TargetAudience::factory()->create(['name' => 'Privatperson', 'user_id' => null]);
 });
 
 test('wizard page renders', function () {
@@ -32,7 +34,7 @@ test('wizard creates script with selected beliefs and dispatches job', function 
         ->set('name', 'Mein Test-Script')
         ->set('industryId', $this->industry->id)
         ->set('productId', $this->product->id)
-        ->set('targetAudience', 'Privatpersonen 30-50')
+        ->set('targetAudienceId', $this->targetAudience->id)
         ->set('selectedBeliefIds', [$this->generalBelief->id, $this->industryBelief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
@@ -57,7 +59,7 @@ test('wizard validates required fields', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', '')
         ->call('generate')
-        ->assertHasErrors(['name', 'industryId', 'productId', 'targetAudience', 'selectedBeliefIds']);
+        ->assertHasErrors(['name', 'industryId', 'productId', 'targetAudienceId', 'selectedBeliefIds']);
 });
 
 test('wizard validates at least one belief must be selected', function () {
@@ -65,7 +67,7 @@ test('wizard validates at least one belief must be selected', function () {
         ->set('name', 'Test')
         ->set('industryId', $this->industry->id)
         ->set('productId', $this->product->id)
-        ->set('targetAudience', 'Test')
+        ->set('targetAudienceId', $this->targetAudience->id)
         ->set('selectedBeliefIds', [])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')

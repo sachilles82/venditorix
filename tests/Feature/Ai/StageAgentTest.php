@@ -5,6 +5,7 @@ use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
+use App\Models\TargetAudience;
 
 test('stage agent formats script context correctly', function () {
     $industry = Industry::factory()->create(['name' => 'Versicherung']);
@@ -12,7 +13,7 @@ test('stage agent formats script context correctly', function () {
     $script = Script::factory()->create([
         'industry_id' => $industry->id,
         'product_id' => $product->id,
-        'target_audience' => 'Privatpersonen ab 30',
+        'target_audience_id' => TargetAudience::factory()->create(['name' => 'Privatpersonen ab 30'])->id,
         'speech_type' => 'nk-pos',
     ]);
 
