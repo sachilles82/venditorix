@@ -114,7 +114,7 @@
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Wer genau ist der Gespraechspartner? Je schaerfer das Bild vom Gegenueber, desto besser trifft die Wirklichkeit den Nerv.') }}</flux:text>
 
-            <div class="mt-4 pl-10">
+            <div class="mt-4 space-y-4 pl-10">
                 <flux:select
                     wire:model="targetAudienceId"
                     variant="listbox"
@@ -127,6 +127,18 @@
                     @endforeach
                     <flux:select.option.create modal="create-target-audience">{{ __('Neue Zielgruppe erstellen') }}</flux:select.option.create>
                 </flux:select>
+
+                <flux:radio.group wire:model="formality" :label="__('Anrede')" variant="segmented">
+                    @foreach(\App\Enums\Formality::cases() as $f)
+                        <flux:radio :value="$f->value" :label="$f->label()" />
+                    @endforeach
+                </flux:radio.group>
+
+                <flux:radio.group wire:model="customerMood" :label="__('Emotionaler Zustand des Kunden')" variant="cards" class="flex-wrap">
+                    @foreach(\App\Enums\CustomerMood::cases() as $mood)
+                        <flux:radio :value="$mood->value" :label="$mood->label()" :description="$mood->description()" />
+                    @endforeach
+                </flux:radio.group>
             </div>
         </flux:card>
 
