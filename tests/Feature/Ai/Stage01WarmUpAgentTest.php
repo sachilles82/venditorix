@@ -527,6 +527,21 @@ test('library few-shot examples adapt to Du-Form when formality is Du', function
     });
 });
 
+test('agent instructions contain negative examples section', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('SO NICHT')
+        ->toContain('zu generisch')
+        ->toContain('halluziniert Fakten')
+        ->toContain('Schriftsprache')
+        ->toContain('Anrede-Wechsel')
+        ->toContain('Ja-Zwang');
+});
+
 test('belief_reference is silently discarded when saving blocks', function () {
     $stage = \App\Models\ScriptStage::factory()->create();
 
