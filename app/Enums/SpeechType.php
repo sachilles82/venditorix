@@ -51,6 +51,14 @@ enum SpeechType: string
         };
     }
 
+    public function categoryLabel(): string
+    {
+        return match ($this->category()) {
+            'telefon' => 'Telefon (Ferngespraech, Kunde kann jederzeit auflegen)',
+            'pos' => 'POS (Persoenliches Gespraech vor Ort, direkter Kontakt)',
+        };
+    }
+
     /** @return array<int, self> */
     public static function forCategory(string $category): array
     {
