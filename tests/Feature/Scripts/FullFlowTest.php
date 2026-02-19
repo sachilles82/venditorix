@@ -48,7 +48,7 @@ test('full flow: create script, generate stage, edit block', function () {
 
     // Step 2: Run the generation job directly with faked agent
     Stage01WarmUpAgent::fake([
-        ['blocks' => [
+        ['reasoning' => 'Test reasoning', 'blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
             ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
             ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Versicherungen zu teuer sind', 'sort_order' => 2],
@@ -90,13 +90,13 @@ test('script stays draft when not all stages are generated', function () {
     $this->actingAs($user);
 
     Stage01WarmUpAgent::fake([
-        ['blocks' => [
+        ['reasoning' => 'Test reasoning 1', 'blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
             ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
             ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test', 'sort_order' => 2],
             ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
         ]],
-        ['blocks' => [
+        ['reasoning' => 'Test reasoning 2', 'blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Möglicherweise', 'sort_order' => 0],
             ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'kennen Sie das', 'sort_order' => 1],
             ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test 2', 'sort_order' => 2],

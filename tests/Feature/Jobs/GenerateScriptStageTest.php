@@ -11,7 +11,7 @@ use App\Models\ScriptStage;
 
 test('job generates blocks for a script stage', function () {
     Stage01WarmUpAgent::fake([
-        ['blocks' => [
+        ['reasoning' => 'Test reasoning', 'blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
             ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
             ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Anbieter nur an Provision denken', 'sort_order' => 2],
@@ -58,7 +58,7 @@ test('job sets error status on failure', function () {
 
 test('job passes example count and size to orchestrator', function () {
     Stage01WarmUpAgent::fake([
-        ['blocks' => [
+        ['reasoning' => 'Test reasoning', 'blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
             ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
             ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Anbieter nur Provision wollen', 'sort_order' => 2],
@@ -78,4 +78,32 @@ test('job passes example count and size to orchestrator', function () {
 
     $stage->refresh();
     expect($stage->status)->toBe(StageStatus::Generated);
+});
+
+test('job stores reasoning from agent response', function () {
+    Stage01WarmUpAgent::fake([
+        [
+            'reasoning' => 'Belief "Zu teuer" (general) -> leichtes Ja. Tonalitaet: POS + skeptisch.',
+            'blocks' => [
+                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
+                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
+                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Anbieter nur an Provision denken', 'sort_order' => 2],
+                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
+            ],
+        ],
+    ]);
+
+    $script = Script::factory()->create();
+    $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $script->beliefs()->attach($belief);
+    $stage = ScriptStage::factory()->create([
+        'script_id' => $script->id,
+        'stage_number' => 1,
+    ]);
+
+    GenerateScriptStage::dispatchSync($stage);
+
+    $stage->refresh();
+
+    expect($stage->reasoning)->toBe('Belief "Zu teuer" (general) -> leichtes Ja. Tonalitaet: POS + skeptisch.');
 });

@@ -19,7 +19,7 @@ class ScriptOrchestratorAgent
     }
 
     /**
-     * @return array<int, array{block_type: string, label: string, content: string, sort_order: int}>
+     * @return array{reasoning: string, blocks: array<int, array{block_type: string, label: string, content: string, sort_order: int}>}
      */
     public function generate(Script $script, int $stageNumber, int $exampleCount = 3, ExampleSize $exampleSize = ExampleSize::Mittel): array
     {
@@ -29,6 +29,9 @@ class ScriptOrchestratorAgent
             "Generiere die Bausteine fuer Stufe {$stageNumber} basierend auf dem Kontext im System-Prompt."
         );
 
-        return $response['blocks'];
+        return [
+            'reasoning' => $response['reasoning'],
+            'blocks' => $response['blocks'],
+        ];
     }
 }

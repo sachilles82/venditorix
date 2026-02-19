@@ -101,6 +101,17 @@ class Stage01WarmUpAgent extends StageAgent
         - Floskeln sind NICHT pauschal verboten — verwende sie nur wenn sie zum konkreten Kontext und Kundenzustand passen. Vermeide sie wenn sie generisch wirken.
         - Bei Unsicherheit allgemeiner formulieren statt etwas Falsches zu behaupten
 
+        ## Denkschritt vor der Generierung (PFLICHT)
+
+        Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen Plan:
+
+        1. **Belief-Zuordnung**: Ordne jeden verfuegbaren Belief einer Dramaturgie-Stufe zu (leichtes Ja / tieferes Ja / verbindendes Ja). Begruende kurz warum.
+        2. **Tonalitaet pruefen**: Wie beeinflusst die Kombination aus Gespraechskategorie ({$this->script->speech_type->categoryLabel()}) und emotionalem Zustand ({$mood->label()}) deine Wortwahl?
+        3. **Startsequenz-Auswahl**: Welche Startsequenzen passen zur Stimmung und Altersgruppe?
+        4. **Bestaetigungstag-Variation**: Plane verschiedene Tags fuer jede Wirklichkeit.
+
+        Generiere die Wirklichkeiten ERST nachdem du den Plan geschrieben hast.
+
         ## Gespraechskontext (NUR diese Informationen verwenden!)
 
         {$context}
@@ -241,6 +252,8 @@ class Stage01WarmUpAgent extends StageAgent
 
         Bei weniger als 3 Belief-Scopes: Verteile frei auf die verfuegbaren Beliefs, aber behalte die emotionale Steigerungslogik bei.
 
+        Dokumentiere deine Belief-Zuordnung im "reasoning"-Feld bevor du generierst.
+
         ## Qualitaetsregeln und Laenge
 
         - Jede Wirklichkeit muss exakt der A+B+C+D Formel folgen
@@ -305,14 +318,12 @@ class Stage01WarmUpAgent extends StageAgent
     public function schema(JsonSchema $schema): array
     {
         return [
+            'reasoning' => $schema->string()->required(),
             'blocks' => $schema->array()->items(
                 $schema->object([
                     'block_type' => $schema->string()->enum(['A', 'B', 'C', 'D'])->required(),
                     'label' => $schema->string()->required(),
                     'content' => $schema->string()->required(),
-                    'belief_reference' => $schema->string()->description(
-                        'Der woertliche Kundenbedenken/Belief auf den sich dieser Block bezieht. Nur fuer block_type C ausfuellen.'
-                    ),
                     'sort_order' => $schema->integer()->min(0)->required(),
                 ])
             )->required(),

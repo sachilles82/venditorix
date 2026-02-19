@@ -26,14 +26,19 @@ class GenerateScriptStage implements ShouldQueue
         $this->stage->update(['status' => StageStatus::Generating]);
 
         try {
-            $blocks = $orchestrator->generate(
+            $result = $orchestrator->generate(
                 $script,
                 $this->stage->stage_number,
                 $this->stage->example_count ?? 3,
                 $this->stage->example_size ?? ExampleSize::Mittel,
             );
 
-            foreach ($blocks as $blockData) {
+            Log::info('Stage reasoning', [
+                'stage_id' => $this->stage->id,
+                'reasoning' => $result['reasoning'],
+            ]);
+
+            foreach ($result['blocks'] as $blockData) {
                 $this->stage->blocks()->create($blockData);
             }
 
@@ -45,6 +50,7 @@ class GenerateScriptStage implements ShouldQueue
             $this->stage->update([
                 'status' => StageStatus::Generated,
                 'generated_text' => $generatedText,
+                'reasoning' => $result['reasoning'],
             ]);
 
             $allStagesReady = $script->stages()

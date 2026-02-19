@@ -316,19 +316,14 @@ test('agent instructions contain floskeln guidance not total ban', function () {
         ->not->toContain('Verwende KEINE Floskeln');
 });
 
-test('agent schema includes optional belief_reference field', function () {
+test('agent schema includes reasoning field', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
 
-    $schemaArray = $schema['blocks']->toArray();
-    $blockProperties = $schemaArray['items']['properties'];
-
-    expect($blockProperties)->toHaveKey('belief_reference');
-    expect($blockProperties['belief_reference']['type'])->toBe('string');
-    // Must NOT be required — grounding only
-    expect($schemaArray['items']['required'] ?? [])->not->toContain('belief_reference');
+    expect($schema)->toHaveKey('reasoning');
+    expect($schema)->toHaveKey('blocks');
 });
 
 test('agent messages filter library examples by speech type', function () {
@@ -371,4 +366,16 @@ test('adaptFormality returns text unchanged for Sie-Form', function () {
     $text = 'Haben Sie nicht manchmal auch das Gefuehl, dass ...';
 
     expect($method->invoke($agent, $text))->toBe($text);
+});
+
+test('agent instructions contain reasoning step section', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Denkschritt')
+        ->toContain('Belief-Zuordnung')
+        ->toContain('reasoning');
 });

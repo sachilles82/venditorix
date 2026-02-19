@@ -19,6 +19,7 @@ class ScriptStage extends Model
         'stage_number',
         'name',
         'generated_text',
+        'reasoning',
         'status',
         'example_count',
         'example_size',
