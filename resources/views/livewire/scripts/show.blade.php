@@ -301,16 +301,23 @@
 
                                     {{-- Card Footer --}}
                                     <div class="flex items-center justify-end bg-zinc-50/80 px-4 py-3 dark:bg-zinc-900/20" wire:sort:ignore>
-                                        <flux:button.group>
-                                            <flux:button size="xs" variant="ghost" wire:click="regenerateExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel wirklich neu generieren?') }}" icon="arrow-path">
-                                                {{ __('Regenerieren') }}
-                                            </flux:button>
+                                        <div class="flex items-center gap-1">
+                                            <flux:dropdown>
+                                                <flux:button size="xs" variant="ghost" icon="arrow-path" icon:trailing="chevron-down">
+                                                    {{ __('Regenerieren') }}
+                                                </flux:button>
+                                                <flux:menu>
+                                                    <flux:menu.item wire:click="regenerateExample({{ $group['index'] }}, 'kurz')" wire:confirm="{{ __('Dieses Beispiel wirklich neu generieren (kurz)?') }}">{{ __('Kurz') }}</flux:menu.item>
+                                                    <flux:menu.item wire:click="regenerateExample({{ $group['index'] }}, 'mittel')" wire:confirm="{{ __('Dieses Beispiel wirklich neu generieren (mittel)?') }}">{{ __('Mittel') }}</flux:menu.item>
+                                                    <flux:menu.item wire:click="regenerateExample({{ $group['index'] }}, 'lang')" wire:confirm="{{ __('Dieses Beispiel wirklich neu generieren (lang)?') }}">{{ __('Lang') }}</flux:menu.item>
+                                                </flux:menu>
+                                            </flux:dropdown>
                                             @if($group['hasUserEdits'])
                                                 <flux:button size="xs" variant="ghost" wire:click="resetExample({{ $group['index'] }})" wire:confirm="{{ __('Dieses Beispiel auf das Original zuruecksetzen?') }}" icon="arrow-uturn-left">
                                                     {{ __('Reset') }}
                                                 </flux:button>
                                             @endif
-                                        </flux:button.group>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -335,15 +342,16 @@
                         {{-- Regenerate Stage --}}
                         <div class="flex items-center justify-between gap-4">
                             <flux:text class="text-xs text-zinc-400 dark:text-zinc-500">{{ __('Alle Bausteine werden ersetzt') }}</flux:text>
-                            <flux:button
-                                size="sm"
-                                variant="danger"
-                                wire:click="regenerateStage"
-                                wire:confirm="{{ __('Die komplette Stufe wirklich neu generieren? Alle Bausteine werden ersetzt.') }}"
-                                icon="arrow-path"
-                            >
-                                {{ __('Komplett neu generieren') }}
-                            </flux:button>
+                            <flux:dropdown>
+                                <flux:button size="sm" variant="danger" icon="arrow-path" icon:trailing="chevron-down">
+                                    {{ __('Komplett neu generieren') }}
+                                </flux:button>
+                                <flux:menu>
+                                    <flux:menu.item wire:click="regenerateStage('kurz')" wire:confirm="{{ __('Die komplette Stufe wirklich neu generieren (kurz)? Alle Bausteine werden ersetzt.') }}">{{ __('Kurz') }}</flux:menu.item>
+                                    <flux:menu.item wire:click="regenerateStage('mittel')" wire:confirm="{{ __('Die komplette Stufe wirklich neu generieren (mittel)? Alle Bausteine werden ersetzt.') }}">{{ __('Mittel') }}</flux:menu.item>
+                                    <flux:menu.item wire:click="regenerateStage('lang')" wire:confirm="{{ __('Die komplette Stufe wirklich neu generieren (lang)? Alle Bausteine werden ersetzt.') }}">{{ __('Lang') }}</flux:menu.item>
+                                </flux:menu>
+                            </flux:dropdown>
                         </div>
                     </div>
                 @endif

@@ -3,6 +3,7 @@
 namespace App\Livewire\Scripts;
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
+use App\Enums\ExampleSize;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Models\Script;
@@ -148,8 +149,10 @@ class Show extends Component
         $this->clearComputedCaches();
     }
 
-    public function regenerateExample(int $exampleIndex): void
+    public function regenerateExample(int $exampleIndex, string $size = 'mittel'): void
     {
+        $exampleSize = ExampleSize::from($size);
+
         $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
         if (! $group) {
             return;
@@ -158,8 +161,16 @@ class Show extends Component
         $firstBlock = $group['blocks']->first();
         abort_unless($firstBlock->stage->script_id === $this->script->id, 403);
 
+        // Update stage size
+        $firstBlock->stage->update(['example_size' => $exampleSize]);
+
         $orchestrator = app(ScriptOrchestratorAgent::class);
-        $agent = $orchestrator->resolveAgent($this->script, $firstBlock->stage->stage_number);
+        $agent = $orchestrator->resolveAgent(
+            $this->script,
+            $firstBlock->stage->stage_number,
+            $firstBlock->stage->example_count ?? 3,
+            $exampleSize,
+        );
 
         $currentText = $group['blocks']->map(fn (StageBlock $b) => "{$b->block_type} ({$b->label}): \"{$b->content}\"")->implode(', ');
 
@@ -261,7 +272,12 @@ class Show extends Component
         $block = $this->findAuthorizedBlock($blockId);
 
         $orchestrator = app(ScriptOrchestratorAgent::class);
-        $agent = $orchestrator->resolveAgent($this->script, $block->stage->stage_number);
+        $agent = $orchestrator->resolveAgent(
+            $this->script,
+            $block->stage->stage_number,
+            $block->stage->example_count ?? 3,
+            $block->stage->example_size ?? ExampleSize::Mittel,
+        );
 
         $response = $agent->prompt(
             "Schreibe den folgenden Baustein neu. Baustein-Typ: {$block->block_type} ({$block->label}). Bisheriger Text: \"{$block->content}\". Generiere eine neue, verbesserte Version."
@@ -279,8 +295,10 @@ class Show extends Component
         $this->clearComputedCaches();
     }
 
-    public function regenerateStage(): void
+    public function regenerateStage(string $size = 'mittel'): void
     {
+        $exampleSize = ExampleSize::from($size);
+
         $stage = $this->selectedStage;
         abort_unless($stage && $stage->script_id === $this->script->id, 403);
 
@@ -288,6 +306,7 @@ class Show extends Component
         $stage->update([
             'status' => StageStatus::Generating,
             'generated_text' => null,
+            'example_size' => $exampleSize,
         ]);
 
         GenerateScriptStage::dispatch($stage);
