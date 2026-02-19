@@ -12,7 +12,7 @@ use Laravel\Ai\Attributes\Timeout;
 use Laravel\Ai\Messages\Message;
 
 #[Provider('deepseek')]
-#[Temperature(0.7)]
+#[Temperature(0.55)]
 #[Timeout(120)]
 class Stage01WarmUpAgent extends StageAgent
 {
