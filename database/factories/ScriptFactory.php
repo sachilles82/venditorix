@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\ScriptStatus;
 use App\Models\Industry;
 use App\Models\Product;
+use App\Models\TargetAudience;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -21,7 +22,7 @@ class ScriptFactory extends Factory
             'speech_type' => 'nk-pos',
             'industry_id' => Industry::factory(),
             'product_id' => Product::factory(),
-            'target_audience' => fake()->sentence(2),
+            'target_audience_id' => TargetAudience::factory(),
             'status' => ScriptStatus::Draft,
             'ai_provider' => 'deepseek',
         ];

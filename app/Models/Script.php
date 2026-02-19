@@ -20,7 +20,7 @@ class Script extends Model
         'speech_type',
         'industry_id',
         'product_id',
-        'target_audience',
+        'target_audience_id',
         'status',
         'ai_provider',
     ];
@@ -45,6 +45,11 @@ class Script extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function targetAudience(): BelongsTo
+    {
+        return $this->belongsTo(TargetAudience::class);
     }
 
     public function beliefs(): BelongsToMany
