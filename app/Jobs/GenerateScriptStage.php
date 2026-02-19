@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
+use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Models\ScriptStage;
@@ -25,7 +26,12 @@ class GenerateScriptStage implements ShouldQueue
         $this->stage->update(['status' => StageStatus::Generating]);
 
         try {
-            $blocks = $orchestrator->generate($script, $this->stage->stage_number);
+            $blocks = $orchestrator->generate(
+                $script,
+                $this->stage->stage_number,
+                $this->stage->example_count ?? 3,
+                $this->stage->example_size ?? ExampleSize::Mittel,
+            );
 
             foreach ($blocks as $blockData) {
                 $this->stage->blocks()->create($blockData);

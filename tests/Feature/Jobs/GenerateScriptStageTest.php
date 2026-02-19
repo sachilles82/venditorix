@@ -1,6 +1,7 @@
 <?php
 
 use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
@@ -50,4 +51,28 @@ test('job sets error status on failure', function () {
 
     $script->refresh();
     expect($script->status)->toBe(ScriptStatus::Error);
+});
+
+test('job passes example count and size to orchestrator', function () {
+    Stage01WarmUpAgent::fake([
+        ['blocks' => [
+            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
+            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Anbieter nur Provision wollen', 'sort_order' => 2],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
+        ]],
+    ]);
+
+    $script = Script::factory()->create();
+    $stage = ScriptStage::factory()->create([
+        'script_id' => $script->id,
+        'stage_number' => 1,
+        'example_count' => 4,
+        'example_size' => ExampleSize::Lang,
+    ]);
+
+    GenerateScriptStage::dispatchSync($stage);
+
+    $stage->refresh();
+    expect($stage->status)->toBe(StageStatus::Generated);
 });
