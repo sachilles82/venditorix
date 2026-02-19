@@ -1,8 +1,10 @@
 <?php
 
+use App\Enums\BeliefScope;
 use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
 use App\Jobs\GenerateScriptStage;
+use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
@@ -16,19 +18,22 @@ beforeEach(function () {
     $this->actingAs($this->user);
     $this->industry = Industry::factory()->create(['name' => 'Versicherung', 'user_id' => null]);
     $this->product = Product::factory()->forIndustry($this->industry)->create(['name' => 'Lebensversicherung', 'user_id' => null]);
+    $this->generalBelief = Belief::factory()->general()->create(['text' => 'Verkäufer übertreiben']);
+    $this->industryBelief = Belief::factory()->forIndustry($this->industry)->create(['text' => 'Versicherung zahlt nicht']);
+    $this->productBelief = Belief::factory()->forProduct($this->product)->create(['text' => 'Rendite schlechter als Sparbuch']);
 });
 
 test('wizard page renders', function () {
     $this->get(route('scripts.create'))->assertOk();
 });
 
-test('wizard creates script with repeater concerns and dispatches job', function () {
+test('wizard creates script with selected beliefs and dispatches job', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', 'Mein Test-Script')
         ->set('industryId', $this->industry->id)
         ->set('productId', $this->product->id)
         ->set('targetAudience', 'Privatpersonen 30-50')
-        ->set('customerConcerns', ['Zu teuer', 'Nur Provision', 'Brauche ich nicht'])
+        ->set('selectedBeliefIds', [$this->generalBelief->id, $this->industryBelief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
         ->call('generate')
@@ -40,7 +45,7 @@ test('wizard creates script with repeater concerns and dispatches job', function
         ->and($script->industry_id)->toBe($this->industry->id)
         ->and($script->product_id)->toBe($this->product->id)
         ->and($script->status)->toBe(ScriptStatus::Generating)
-        ->and($script->customer_concerns)->toBe(['Zu teuer', 'Nur Provision', 'Brauche ich nicht'])
+        ->and($script->beliefs)->toHaveCount(2)
         ->and($script->stages)->toHaveCount(1)
         ->and($script->stages->first()->example_count)->toBe(3)
         ->and($script->stages->first()->example_size)->toBe(ExampleSize::Mittel);
@@ -52,7 +57,20 @@ test('wizard validates required fields', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', '')
         ->call('generate')
-        ->assertHasErrors(['name', 'industryId', 'productId', 'targetAudience', 'customerConcerns']);
+        ->assertHasErrors(['name', 'industryId', 'productId', 'targetAudience', 'selectedBeliefIds']);
+});
+
+test('wizard validates at least one belief must be selected', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('name', 'Test')
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudience', 'Test')
+        ->set('selectedBeliefIds', [])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->call('generate')
+        ->assertHasErrors(['selectedBeliefIds']);
 });
 
 test('wizard validates example count range', function () {
@@ -69,32 +87,50 @@ test('wizard validates example size', function () {
         ->assertHasErrors(['exampleSize']);
 });
 
-test('wizard validates customer concerns must have at least one entry', function () {
+test('toggleBelief adds and removes beliefs from selection', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
-        ->set('name', 'Test')
-        ->set('industryId', $this->industry->id)
-        ->set('productId', $this->product->id)
-        ->set('targetAudience', 'Test')
-        ->set('customerConcerns', [])
-        ->set('exampleCount', 3)
-        ->set('exampleSize', 'mittel')
-        ->call('generate')
-        ->assertHasErrors(['customerConcerns']);
+        ->call('toggleBelief', $this->generalBelief->id)
+        ->assertSet('selectedBeliefIds', [$this->generalBelief->id])
+        ->call('toggleBelief', $this->generalBelief->id)
+        ->assertSet('selectedBeliefIds', []);
 });
 
-test('wizard filters empty concern entries', function () {
-    Livewire::test(\App\Livewire\Scripts\Create::class)
-        ->set('name', 'Test')
-        ->set('industryId', $this->industry->id)
-        ->set('productId', $this->product->id)
-        ->set('targetAudience', 'Test')
-        ->set('customerConcerns', ['Zu teuer', '', 'Nur Provision', '  '])
-        ->set('exampleCount', 2)
-        ->set('exampleSize', 'kurz')
-        ->call('generate')
-        ->assertRedirect();
+test('industry beliefs load when industry is selected', function () {
+    $component = Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('industryId', $this->industry->id);
 
-    $script = Script::first();
-    expect($script->customer_concerns)->toBe(['Zu teuer', 'Nur Provision'])
-        ->and($script->stages->first()->example_size)->toBe(ExampleSize::Kurz);
+    expect($component->instance()->industryBeliefs)->toHaveCount(1);
+});
+
+test('product beliefs load when product is selected', function () {
+    $component = Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id);
+
+    expect($component->instance()->productBeliefs)->toHaveCount(1);
+});
+
+test('changing industry resets industry and product belief selections', function () {
+    $otherIndustry = Industry::factory()->create();
+
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('industryId', $this->industry->id)
+        ->call('toggleBelief', $this->industryBelief->id)
+        ->call('toggleBelief', $this->productBelief->id)
+        ->set('industryId', $otherIndustry->id)
+        ->assertSet('selectedBeliefIds', fn ($ids) => ! in_array($this->industryBelief->id, $ids) && ! in_array($this->productBelief->id, $ids));
+});
+
+test('createBelief creates a new belief and auto-selects it', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('industryId', $this->industry->id)
+        ->set('newBeliefText', 'Neuer branchenspezifischer Glaubenssatz')
+        ->set('newBeliefScope', 'industry')
+        ->call('createBelief');
+
+    $newBelief = Belief::where('text', 'Neuer branchenspezifischer Glaubenssatz')->first();
+    expect($newBelief)->not->toBeNull()
+        ->and($newBelief->scope)->toBe(BeliefScope::Industry)
+        ->and($newBelief->industry_id)->toBe($this->industry->id)
+        ->and($newBelief->user_id)->toBe($this->user->id);
 });

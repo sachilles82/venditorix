@@ -102,13 +102,14 @@ class Create extends Component
         $this->productId = null;
         unset($this->products);
 
-        $industryBeliefIds = $this->industryBeliefs->pluck('id')->all();
-        $productBeliefIds = $this->productBeliefs->pluck('id')->all();
-        $removeIds = array_merge($industryBeliefIds, $productBeliefIds);
+        $generalBeliefIds = Belief::availableFor(Auth::user())
+            ->general()
+            ->pluck('id')
+            ->all();
 
         $this->selectedBeliefIds = array_values(array_filter(
             $this->selectedBeliefIds,
-            fn (int $id) => ! in_array($id, $removeIds),
+            fn (int $id) => in_array($id, $generalBeliefIds),
         ));
 
         unset($this->industryBeliefs);
