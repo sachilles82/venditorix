@@ -22,7 +22,6 @@ class ScriptFactory extends Factory
             'industry_id' => Industry::factory(),
             'product_id' => Product::factory(),
             'target_audience' => fake()->sentence(2),
-            'customer_concerns' => [fake()->sentence(), fake()->sentence()],
             'status' => ScriptStatus::Draft,
             'ai_provider' => 'deepseek',
         ];

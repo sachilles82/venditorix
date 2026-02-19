@@ -6,6 +6,7 @@ use App\Enums\ScriptStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Script extends Model
@@ -20,7 +21,6 @@ class Script extends Model
         'industry_id',
         'product_id',
         'target_audience',
-        'customer_concerns',
         'status',
         'ai_provider',
     ];
@@ -28,7 +28,6 @@ class Script extends Model
     protected function casts(): array
     {
         return [
-            'customer_concerns' => 'array',
             'status' => ScriptStatus::class,
         ];
     }
@@ -46,6 +45,11 @@ class Script extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function beliefs(): BelongsToMany
+    {
+        return $this->belongsToMany(Belief::class);
     }
 
     public function stages(): HasMany
