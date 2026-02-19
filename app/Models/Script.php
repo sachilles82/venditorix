@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\CustomerMood;
+use App\Enums\Formality;
 use App\Enums\ScriptStatus;
 use App\Enums\SpeechType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +21,8 @@ class Script extends Model
         'user_id',
         'name',
         'speech_type',
+        'formality',
+        'customer_mood',
         'industry_id',
         'product_id',
         'target_audience_id',
@@ -31,6 +35,8 @@ class Script extends Model
         return [
             'status' => ScriptStatus::class,
             'speech_type' => SpeechType::class,
+            'formality' => Formality::class,
+            'customer_mood' => CustomerMood::class,
         ];
     }
 

@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\CustomerMood;
+use App\Enums\Formality;
 use App\Enums\ScriptStatus;
 use App\Enums\SpeechType;
 use App\Models\Industry;
@@ -21,6 +23,8 @@ class ScriptFactory extends Factory
             'user_id' => User::factory(),
             'name' => fake()->sentence(3),
             'speech_type' => SpeechType::VerkaufsleitfadenPos,
+            'formality' => Formality::Sie,
+            'customer_mood' => CustomerMood::Skeptisch,
             'industry_id' => Industry::factory(),
             'product_id' => Product::factory(),
             'target_audience_id' => TargetAudience::factory(),
