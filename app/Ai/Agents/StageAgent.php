@@ -33,7 +33,7 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         return implode("\n", array_filter([
             "- Branche: {$this->script->industry->name}",
             "- Produkt/Dienstleistung: {$this->script->product?->name}",
-            "- Zielgruppe: {$this->script->target_audience}",
+            "- Zielgruppe: {$this->script->targetAudience?->name}",
             "- Gesprächstyp: {$this->script->speech_type}",
             '',
             'Allgemeine Verkaufer-Vorbehalte:',
