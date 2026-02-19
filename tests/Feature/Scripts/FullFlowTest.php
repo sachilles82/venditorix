@@ -23,7 +23,9 @@ test('full flow: create script, generate stage, edit block', function () {
         ->set('industry', 'Versicherung')
         ->set('product', 'Lebensversicherung')
         ->set('targetAudience', 'Privatpersonen')
-        ->set('customerConcerns', "Zu teuer\nNur Provision")
+        ->set('customerConcerns', ['Zu teuer', 'Nur Provision'])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
         ->call('generate')
         ->assertRedirect();
 
