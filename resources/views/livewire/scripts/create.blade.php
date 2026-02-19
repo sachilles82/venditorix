@@ -51,13 +51,18 @@
 
             <div class="space-y-4 pl-10">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <flux:input
-                        wire:model="industry"
+                    <flux:select
+                        wire:model="industryId"
+                        variant="listbox"
                         :label="__('Branche')"
-                        :placeholder="__('z.B. Versicherung')"
-                        icon="building-office-2"
+                        :placeholder="__('Branche waehlen...')"
                         required
-                    />
+                    >
+                        @foreach($this->industries as $industry)
+                            <flux:select.option :value="$industry->id">{{ $industry->name }}</flux:select.option>
+                        @endforeach
+                        <flux:select.option.create modal="create-industry">{{ __('Neue Branche erstellen') }}</flux:select.option.create>
+                    </flux:select>
 
                     <flux:input
                         wire:model="product"
@@ -171,4 +176,18 @@
         </div>
 
     </form>
+
+    <flux:modal name="create-industry" class="md:w-96">
+        <form wire:submit="createIndustry" class="space-y-6">
+            <div>
+                <flux:heading size="lg">{{ __('Neue Branche erstellen') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('Name der neuen Branche eingeben.') }}</flux:text>
+            </div>
+            <flux:input wire:model="newIndustryName" :label="__('Name')" :placeholder="__('z.B. Versicherung')" required />
+            <div class="flex">
+                <flux:spacer />
+                <flux:button type="submit" variant="primary">{{ __('Erstellen') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
 </div>

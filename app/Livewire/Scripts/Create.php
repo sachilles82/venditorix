@@ -5,14 +5,18 @@ namespace App\Livewire\Scripts;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
+use App\Models\Industry;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 class Create extends Component
 {
     public string $name = '';
 
-    public string $industry = '';
+    public ?int $industryId = null;
+
+    public string $newIndustryName = '';
 
     public string $product = '';
 
@@ -24,6 +28,13 @@ class Create extends Component
     public int $exampleCount = 3;
 
     public string $exampleSize = 'mittel';
+
+    /** @return \Illuminate\Database\Eloquent\Collection<int, Industry> */
+    #[Computed]
+    public function industries(): \Illuminate\Database\Eloquent\Collection
+    {
+        return Industry::availableFor(Auth::user())->orderBy('name')->get();
+    }
 
     public function addConcern(): void
     {
@@ -40,6 +51,24 @@ class Create extends Component
         }
     }
 
+    public function createIndustry(): void
+    {
+        $validated = $this->validate([
+            'newIndustryName' => ['required', 'string', 'max:255'],
+        ]);
+
+        $industry = Industry::firstOrCreate([
+            'name' => $validated['newIndustryName'],
+            'user_id' => Auth::id(),
+        ]);
+
+        $this->industryId = $industry->id;
+        $this->newIndustryName = '';
+        unset($this->industries);
+
+        $this->modal('create-industry')->close();
+    }
+
     public function generate(): void
     {
         $this->customerConcerns = array_values(array_filter(
@@ -49,7 +78,7 @@ class Create extends Component
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'industry' => ['required', 'string', 'max:255'],
+            'industryId' => ['required', 'integer', 'exists:industries,id'],
             'product' => ['required', 'string', 'max:255'],
             'targetAudience' => ['required', 'string', 'max:255'],
             'customerConcerns' => ['required', 'array', 'min:1'],
@@ -60,7 +89,7 @@ class Create extends Component
 
         $script = Auth::user()->scripts()->create([
             'name' => $validated['name'],
-            'industry' => $validated['industry'],
+            'industry_id' => $validated['industryId'],
             'product' => $validated['product'],
             'target_audience' => $validated['targetAudience'],
             'customer_concerns' => $validated['customerConcerns'],
