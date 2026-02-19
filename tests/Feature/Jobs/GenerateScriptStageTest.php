@@ -5,6 +5,7 @@ use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
+use App\Models\Belief;
 use App\Models\Script;
 use App\Models\ScriptStage;
 
@@ -19,6 +20,8 @@ test('job generates blocks for a script stage', function () {
     ]);
 
     $script = Script::factory()->create();
+    $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $script->beliefs()->attach($belief);
     $stage = ScriptStage::factory()->create([
         'script_id' => $script->id,
         'stage_number' => 1,

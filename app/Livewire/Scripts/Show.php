@@ -40,7 +40,7 @@ class Show extends Component
     public function mount(Script $script): void
     {
         abort_unless($script->user_id === Auth::id(), 403);
-        $this->script = $script->load(['stages', 'industry', 'product']);
+        $this->script = $script->load(['stages', 'industry', 'product', 'beliefs']);
     }
 
     /** @return array<int, array<string, mixed>> */
