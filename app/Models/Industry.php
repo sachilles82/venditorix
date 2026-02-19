@@ -28,6 +28,11 @@ class Industry extends Model
         return $this->hasMany(Script::class);
     }
 
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
     public function scopeAvailableFor(Builder $query, User $user): Builder
     {
         return $query->where(function (Builder $q) use ($user) {

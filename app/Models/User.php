@@ -63,6 +63,11 @@ class User extends Authenticatable
         return $this->hasMany(Industry::class);
     }
 
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
     /**
      * Get the user's initials
      */

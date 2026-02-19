@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\ScriptStatus;
 use App\Models\Industry;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,7 +20,7 @@ class ScriptFactory extends Factory
             'name' => fake()->sentence(3),
             'speech_type' => 'nk-pos',
             'industry_id' => Industry::factory(),
-            'product' => fake()->word(),
+            'product_id' => Product::factory(),
             'target_audience' => fake()->sentence(2),
             'customer_concerns' => [fake()->sentence(), fake()->sentence()],
             'status' => ScriptStatus::Draft,

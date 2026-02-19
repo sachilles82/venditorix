@@ -18,7 +18,7 @@ class Script extends Model
         'name',
         'speech_type',
         'industry_id',
-        'product',
+        'product_id',
         'target_audience',
         'customer_concerns',
         'status',
@@ -41,6 +41,11 @@ class Script extends Model
     public function industry(): BelongsTo
     {
         return $this->belongsTo(Industry::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
     }
 
     public function stages(): HasMany
