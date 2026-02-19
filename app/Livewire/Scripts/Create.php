@@ -9,6 +9,7 @@ use App\Jobs\GenerateScriptStage;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
+use App\Models\TargetAudience;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -28,7 +29,15 @@ class Create extends Component
 
     public string $newProductDescription = '';
 
-    public string $targetAudience = '';
+    public ?int $targetAudienceId = null;
+
+    public string $newTargetAudienceName = '';
+
+    public string $newTargetAudienceRole = 'entscheider';
+
+    public string $newTargetAudienceAgeGroup = '30-39';
+
+    public string $newTargetAudienceDescription = '';
 
     /** @var array<int, int> */
     public array $selectedBeliefIds = [];
@@ -60,6 +69,13 @@ class Create extends Component
             ->forIndustry($this->industryId)
             ->orderBy('name')
             ->get();
+    }
+
+    /** @return Collection<int, TargetAudience> */
+    #[Computed]
+    public function targetAudiences(): Collection
+    {
+        return TargetAudience::availableFor(Auth::user())->orderBy('name')->get();
     }
 
     /** @return Collection<int, Belief> */
@@ -213,13 +229,44 @@ class Create extends Component
         $this->modal('create-product')->close();
     }
 
+    public function createTargetAudience(): void
+    {
+        $validated = $this->validate([
+            'newTargetAudienceName' => ['required', 'string', 'max:255'],
+            'newTargetAudienceRole' => ['required', 'string', 'in:entscheider,beeinflusser,nutzer'],
+            'newTargetAudienceAgeGroup' => ['required', 'string', 'in:18-29,30-39,40-49,50-59,60+'],
+            'newTargetAudienceDescription' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $targetAudience = TargetAudience::firstOrCreate(
+            [
+                'name' => $validated['newTargetAudienceName'],
+                'user_id' => Auth::id(),
+            ],
+            [
+                'role' => $validated['newTargetAudienceRole'],
+                'age_group' => $validated['newTargetAudienceAgeGroup'],
+                'description' => $validated['newTargetAudienceDescription'] ?: null,
+            ],
+        );
+
+        $this->targetAudienceId = $targetAudience->id;
+        $this->newTargetAudienceName = '';
+        $this->newTargetAudienceRole = 'entscheider';
+        $this->newTargetAudienceAgeGroup = '30-39';
+        $this->newTargetAudienceDescription = '';
+        unset($this->targetAudiences);
+
+        $this->modal('create-target-audience')->close();
+    }
+
     public function generate(): void
     {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'industryId' => ['required', 'integer', 'exists:industries,id'],
             'productId' => ['required', 'integer', 'exists:products,id'],
-            'targetAudience' => ['required', 'string', 'max:255'],
+            'targetAudienceId' => ['required', 'integer', 'exists:target_audiences,id'],
             'selectedBeliefIds' => ['required', 'array', 'min:1'],
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
@@ -230,7 +277,7 @@ class Create extends Component
             'name' => $validated['name'],
             'industry_id' => $validated['industryId'],
             'product_id' => $validated['productId'],
-            'target_audience' => $validated['targetAudience'],
+            'target_audience_id' => $validated['targetAudienceId'],
             'status' => ScriptStatus::Generating,
             'ai_provider' => config('ai.default'),
         ]);
