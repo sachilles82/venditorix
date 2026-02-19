@@ -25,7 +25,7 @@ test('orchestrator throws for unimplemented stage numbers', function () {
 
 test('orchestrator generate returns blocks array', function () {
     $industry = Industry::factory()->create(['name' => 'Versicherung']);
-    $product = Product::factory()->create(['name' => 'Lebensversicherung', 'industry_id' => $industry->id]);
+    $product = Product::factory()->forIndustry($industry)->create(['name' => 'Lebensversicherung']);
     $script = Script::factory()->create([
         'industry_id' => $industry->id,
         'product_id' => $product->id,

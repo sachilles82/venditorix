@@ -19,7 +19,7 @@ test('full flow: create script, generate stage, edit block', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
     $industry = Industry::factory()->create(['name' => 'Versicherung', 'user_id' => null]);
-    $product = Product::factory()->create(['name' => 'Lebensversicherung', 'industry_id' => $industry->id]);
+    $product = Product::factory()->forIndustry($industry)->create(['name' => 'Lebensversicherung']);
 
     // Step 1: Create script via wizard
     Livewire::test(\App\Livewire\Scripts\Create::class)

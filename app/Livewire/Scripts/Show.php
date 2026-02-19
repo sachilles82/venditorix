@@ -161,7 +161,6 @@ class Show extends Component
         $firstBlock = $group['blocks']->first();
         abort_unless($firstBlock->stage->script_id === $this->script->id, 403);
 
-        // Update stage size
         $firstBlock->stage->update(['example_size' => $exampleSize]);
 
         $orchestrator = app(ScriptOrchestratorAgent::class);
