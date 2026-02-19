@@ -3,6 +3,7 @@
 use App\Enums\CustomerMood;
 use App\Enums\Formality;
 use App\Jobs\GenerateScriptStage;
+use App\Livewire\Scripts\Create;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
@@ -23,7 +24,7 @@ beforeEach(function () {
 });
 
 test('generate stores formality on script', function () {
-    Livewire::test(\App\Livewire\Scripts\Create::class)
+    Livewire::test(Create::class)
         ->set('name', 'Test Script')
         ->set('speechType', 'verkaufsleitfaden-pos')
         ->set('formality', 'du')
@@ -40,7 +41,7 @@ test('generate stores formality on script', function () {
 });
 
 test('generate stores customer mood on script', function () {
-    Livewire::test(\App\Livewire\Scripts\Create::class)
+    Livewire::test(Create::class)
         ->set('name', 'Test Script')
         ->set('speechType', 'verkaufsleitfaden-pos')
         ->set('formality', 'sie')
@@ -57,7 +58,7 @@ test('generate stores customer mood on script', function () {
 });
 
 test('generate validates formality', function () {
-    Livewire::test(\App\Livewire\Scripts\Create::class)
+    Livewire::test(Create::class)
         ->set('name', 'Test Script')
         ->set('speechType', 'verkaufsleitfaden-pos')
         ->set('formality', 'invalid')
@@ -71,7 +72,7 @@ test('generate validates formality', function () {
 });
 
 test('generate validates customer mood', function () {
-    Livewire::test(\App\Livewire\Scripts\Create::class)
+    Livewire::test(Create::class)
         ->set('name', 'Test Script')
         ->set('speechType', 'verkaufsleitfaden-pos')
         ->set('formality', 'sie')
@@ -85,7 +86,7 @@ test('generate validates customer mood', function () {
 });
 
 test('create page renders formality and customer mood fields', function () {
-    Livewire::test(\App\Livewire\Scripts\Create::class)
+    Livewire::test(Create::class)
         ->assertSee('Anrede')
         ->assertSee('Emotionaler Zustand');
 });

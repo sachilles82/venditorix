@@ -1,12 +1,16 @@
 <?php
 
 use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Enums\CustomerMood;
 use App\Enums\ExampleSize;
+use App\Enums\Formality;
 use App\Enums\SpeechType;
+use App\Enums\TargetAudienceRole;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
+use App\Models\TargetAudience;
 use Database\Seeders\StageLibraryExampleSeeder;
 
 test('agent returns stage number 1', function () {
@@ -235,7 +239,7 @@ test('agent instructions contain tonality section', function () {
 
 test('agent instructions contain formality instruction', function () {
     $script = Script::factory()->create([
-        'formality' => \App\Enums\Formality::Du,
+        'formality' => Formality::Du,
     ]);
     $agent = new Stage01WarmUpAgent($script);
 
@@ -246,7 +250,7 @@ test('agent instructions contain formality instruction', function () {
 
 test('agent instructions contain customer mood instruction', function () {
     $script = Script::factory()->create([
-        'customer_mood' => \App\Enums\CustomerMood::Genervt,
+        'customer_mood' => CustomerMood::Genervt,
     ]);
     $agent = new Stage01WarmUpAgent($script);
 
@@ -258,9 +262,9 @@ test('agent instructions contain customer mood instruction', function () {
 test('agent instructions contain persona-aware dramaturgy', function () {
     $industry = Industry::factory()->create();
     $product = Product::factory()->forIndustry($industry)->create();
-    $targetAudience = \App\Models\TargetAudience::factory()->create([
+    $targetAudience = TargetAudience::factory()->create([
         'name' => 'Geschaeftsfuehrer',
-        'role' => \App\Enums\TargetAudienceRole::Entscheider,
+        'role' => TargetAudienceRole::Entscheider,
     ]);
     $script = Script::factory()->create([
         'industry_id' => $industry->id,
