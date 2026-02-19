@@ -23,7 +23,9 @@ class Stage01WarmUpAgent extends StageAgent
         'Haben Sie nicht manchmal auch das Gefuehl' => 'Hast du nicht manchmal auch das Gefuehl',
         'Haben Sie nicht auch schon oft daran gedacht' => 'Hast du nicht auch schon oft daran gedacht',
         'haben Sie vermutlich auch' => 'hast du vermutlich auch',
+        'haben Sie die Erfahrung gemacht' => 'hast du die Erfahrung gemacht',
         'haben Sie auch schon mal' => 'hast du auch schon mal',
+        'haben Sie schon mal' => 'hast du schon mal',
         'haben Sie sich' => 'hast du dich',
         'Kommt es Ihnen' => 'Kommt es dir',
         'lieber Herr Kunde, ' => '',
@@ -32,6 +34,7 @@ class Stage01WarmUpAgent extends StageAgent
         'Sie fragen sich' => 'Du fragst dich',
         'Sie denken' => 'Du denkst',
         'Sie verstehen' => 'Du verstehst',
+        'wissen Sie' => 'weisst du',
         // General conjunction/preposition + Sie patterns
         'sind Sie' => 'bist du',
         'bevor Sie' => 'bevor du',

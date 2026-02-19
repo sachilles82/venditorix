@@ -558,3 +558,32 @@ test('belief_reference is silently discarded when saving blocks', function () {
     // belief_reference should not be a model attribute
     expect($block->getAttributes())->not->toHaveKey('belief_reference');
 });
+
+test('negative examples adapt to Du-Form when formality is Du', function () {
+    $script = Script::factory()->create(['formality' => Formality::Du]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    // The Sie-form negative examples should be transformed
+    expect($instructions)
+        ->toContain('SO NICHT')
+        ->not->toContain('haben Sie sich schon oft gefragt')
+        ->not->toContain('wissen Sie, dass')
+        ->not->toContain('haben Sie die Erfahrung gemacht')
+        ->not->toContain('haben Sie schon mal ein Angebot')
+        ->toContain('hast du dich schon oft gefragt')
+        ->toContain('weisst du');
+});
+
+test('negative examples keep Sie-Form when formality is Sie', function () {
+    $script = Script::factory()->create(['formality' => Formality::Sie]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('SO NICHT')
+        ->toContain('haben Sie sich schon oft gefragt')
+        ->toContain('wissen Sie, dass');
+});
