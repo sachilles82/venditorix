@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ExampleSize;
 use App\Enums\StageStatus;
 use App\Models\Script;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -19,6 +20,8 @@ class ScriptStageFactory extends Factory
             'name' => 'Aufwärmphase und Vertrauensaufbau',
             'generated_text' => null,
             'status' => StageStatus::Pending,
+            'example_count' => 3,
+            'example_size' => ExampleSize::Mittel,
         ];
     }
 

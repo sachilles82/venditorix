@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ExampleSize;
 use App\Enums\StageStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,12 +20,15 @@ class ScriptStage extends Model
         'name',
         'generated_text',
         'status',
+        'example_count',
+        'example_size',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => StageStatus::class,
+            'example_size' => ExampleSize::class,
         ];
     }
 
