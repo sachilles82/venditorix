@@ -1,29 +1,20 @@
 <?php
 
 use App\Ai\Agents\StageAgent;
+use App\Enums\AgeGroup;
+use App\Enums\CustomerMood;
+use App\Enums\Formality;
 use App\Enums\SpeechType;
+use App\Enums\TargetAudienceRole;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
 use App\Models\TargetAudience;
 
-test('stage agent formats script context correctly', function () {
-    $industry = Industry::factory()->create(['name' => 'Versicherung']);
-    $product = Product::factory()->forIndustry($industry)->create(['name' => 'Lebensversicherung']);
-    $script = Script::factory()->create([
-        'industry_id' => $industry->id,
-        'product_id' => $product->id,
-        'target_audience_id' => TargetAudience::factory()->create(['name' => 'Privatpersonen ab 30'])->id,
-        'speech_type' => SpeechType::VerkaufsleitfadenPos,
-    ]);
-
-    $general = Belief::factory()->general()->create(['text' => 'Zu teuer']);
-    $industryBelief = Belief::factory()->forIndustry($industry)->create(['text' => 'Nur Provision']);
-    $script->beliefs()->attach([$general->id, $industryBelief->id]);
-    $script->load('beliefs');
-
-    $agent = new class($script) extends StageAgent
+function createTestableStageAgent(Script $script): object
+{
+    return new class($script) extends StageAgent
     {
         public function stageNumber(): int
         {
@@ -50,16 +41,99 @@ test('stage agent formats script context correctly', function () {
             return $this->scriptContext();
         }
     };
+}
 
+test('stage agent formats script context with all required fields', function () {
+    $industry = Industry::factory()->create(['name' => 'Versicherung']);
+    $product = Product::factory()->forIndustry($industry)->create([
+        'name' => 'Lebensversicherung',
+        'description' => 'Kapitalbildende Lebensversicherung mit Garantiezins',
+    ]);
+    $targetAudience = TargetAudience::factory()->create([
+        'name' => 'Geschaeftsfuehrer KMU',
+        'role' => TargetAudienceRole::Entscheider,
+        'age_group' => AgeGroup::From40To49,
+        'description' => 'Konservativer Entscheider, skeptisch gegenueber Neuem',
+    ]);
+    $script = Script::factory()->create([
+        'industry_id' => $industry->id,
+        'product_id' => $product->id,
+        'target_audience_id' => $targetAudience->id,
+        'speech_type' => SpeechType::VerkaufsleitfadenPos,
+        'formality' => Formality::Sie,
+        'customer_mood' => CustomerMood::Skeptisch,
+    ]);
+
+    $general = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $industryBelief = Belief::factory()->forIndustry($industry)->create(['text' => 'Nur Provision']);
+    $script->beliefs()->attach([$general->id, $industryBelief->id]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
     $context = $agent->getScriptContext();
 
     expect($context)
         ->toContain('Versicherung')
         ->toContain('Lebensversicherung')
-        ->toContain('Privatpersonen ab 30')
+        ->toContain('Kapitalbildende Lebensversicherung mit Garantiezins')
+        ->toContain('Geschaeftsfuehrer KMU')
+        ->toContain('Entscheider')
+        ->toContain('Kaufentscheidung')
+        ->toContain('40')
+        ->toContain('Konservativer Entscheider')
+        ->toContain('Verkaufsleitfaden POS')
+        ->toContain('POS')
+        ->toContain('formell')
+        ->toContain('Skeptisch')
         ->toContain('1. Zu teuer')
-        ->toContain('1. Nur Provision')
-        ->toContain('verkaufsleitfaden-pos');
+        ->toContain('1. Nur Provision');
+});
+
+test('stage agent uses speech type label instead of slug', function () {
+    $script = Script::factory()->create([
+        'speech_type' => SpeechType::TermineNeukunden,
+    ]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
+    $context = $agent->getScriptContext();
+
+    expect($context)
+        ->toContain('Termine mit neuen Kunden abmachen')
+        ->not->toContain('termine-neukunden');
+});
+
+test('stage agent includes speech type category label', function () {
+    $script = Script::factory()->create([
+        'speech_type' => SpeechType::TermineNeukunden,
+    ]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
+    $context = $agent->getScriptContext();
+
+    expect($context)->toContain('Telefon');
+});
+
+test('stage agent omits optional fields when null', function () {
+    $targetAudience = TargetAudience::factory()->create([
+        'description' => null,
+    ]);
+    $product = Product::factory()->create([
+        'description' => null,
+    ]);
+    $script = Script::factory()->create([
+        'product_id' => $product->id,
+        'target_audience_id' => $targetAudience->id,
+    ]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
+    $context = $agent->getScriptContext();
+
+    expect($context)
+        ->not->toContain('Produktbeschreibung')
+        ->not->toContain('Persona-Beschreibung');
 });
 
 test('stage agent formats beliefs as numbered lists grouped by scope', function () {
@@ -76,34 +150,7 @@ test('stage agent formats beliefs as numbered lists grouped by scope', function 
     $script->beliefs()->attach([$general->id, $industryBelief->id, $productBelief->id]);
     $script->load('beliefs');
 
-    $agent = new class($script) extends StageAgent
-    {
-        public function stageNumber(): int
-        {
-            return 99;
-        }
-
-        public function instructions(): string
-        {
-            return 'Test';
-        }
-
-        public function messages(): iterable
-        {
-            return [];
-        }
-
-        public function schema(\Illuminate\Contracts\JsonSchema\JsonSchema $schema): array
-        {
-            return [];
-        }
-
-        public function getScriptContext(): string
-        {
-            return $this->scriptContext();
-        }
-    };
-
+    $agent = createTestableStageAgent($script);
     $context = $agent->getScriptContext();
 
     expect($context)
@@ -113,4 +160,28 @@ test('stage agent formats beliefs as numbered lists grouped by scope', function 
         ->toContain('1. Nur Provision')
         ->toContain('Produktspezifische Kundenbedenken')
         ->toContain('1. Brauche ich nicht');
+});
+
+test('stage agent includes customer mood in context', function () {
+    $script = Script::factory()->create([
+        'customer_mood' => CustomerMood::Genervt,
+    ]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
+    $context = $agent->getScriptContext();
+
+    expect($context)->toContain('Genervt');
+});
+
+test('stage agent includes formality in context', function () {
+    $script = Script::factory()->create([
+        'formality' => Formality::Du,
+    ]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
+    $context = $agent->getScriptContext();
+
+    expect($context)->toContain('informell');
 });

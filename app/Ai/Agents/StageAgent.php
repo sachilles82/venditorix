@@ -29,12 +29,28 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
     protected function scriptContext(): string
     {
         $beliefs = $this->script->beliefs->groupBy('scope');
+        $audience = $this->script->targetAudience;
 
         return implode("\n", array_filter([
             "- Branche: {$this->script->industry->name}",
             "- Produkt/Dienstleistung: {$this->script->product?->name}",
-            "- Zielgruppe: {$this->script->targetAudience?->name}",
-            "- Gesprächstyp: {$this->script->speech_type->value}",
+            $this->script->product?->description
+                ? "- Produktbeschreibung: {$this->script->product->description}"
+                : null,
+            "- Gespraechstyp: {$this->script->speech_type->label()}",
+            "- Gespraechskategorie: {$this->script->speech_type->categoryLabel()}",
+            "- Anrede: {$this->script->formality->label()}",
+            "- Emotionaler Zustand: {$this->script->customer_mood->label()}",
+            "- Zielgruppe: {$audience?->name}",
+            $audience?->role
+                ? "- Rolle: {$audience->role->label()} ({$audience->role->description()})"
+                : null,
+            $audience?->age_group
+                ? "- Altersgruppe: {$audience->age_group->label()}"
+                : null,
+            $audience?->description
+                ? "- Persona-Beschreibung: {$audience->description}"
+                : null,
             '',
             'Allgemeine Verkaufer-Vorbehalte:',
             $this->formatBeliefs($beliefs->get(BeliefScope::General->value, collect())),
