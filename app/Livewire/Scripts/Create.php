@@ -310,7 +310,7 @@ class Create extends Component
         $this->redirect(route('scripts.show', $script), navigate: true);
     }
 
-    public function render()
+    public function render(): \Illuminate\View\View
     {
         return view('livewire.scripts.create');
     }
