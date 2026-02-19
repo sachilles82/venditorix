@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ScriptStatus;
+use App\Models\Belief;
 use App\Models\Script;
 use App\Models\User;
 
@@ -16,13 +17,12 @@ test('script casts status to enum', function () {
     expect($script->status)->toBeInstanceOf(ScriptStatus::class);
 });
 
-test('script casts customer concerns to array', function () {
-    $script = Script::factory()->create([
-        'customer_concerns' => ['Zu teuer', 'Nur Provision'],
-    ]);
-    $script->refresh();
+test('script has many beliefs through pivot', function () {
+    $script = Script::factory()->create();
+    $beliefs = Belief::factory()->count(2)->create();
+    $script->beliefs()->attach($beliefs);
 
-    expect($script->customer_concerns)->toBeArray()->toHaveCount(2);
+    expect($script->beliefs)->toHaveCount(2);
 });
 
 test('user has many scripts', function () {

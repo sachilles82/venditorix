@@ -2,6 +2,7 @@
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
@@ -29,8 +30,9 @@ test('orchestrator generate returns blocks array', function () {
     $script = Script::factory()->create([
         'industry_id' => $industry->id,
         'product_id' => $product->id,
-        'customer_concerns' => ['Zu teuer'],
     ]);
+    $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $script->beliefs()->attach($belief);
 
     Stage01WarmUpAgent::fake([
         ['blocks' => [

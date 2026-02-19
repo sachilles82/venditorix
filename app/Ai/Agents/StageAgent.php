@@ -26,20 +26,37 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
 
     protected function scriptContext(): string
     {
-        $concerns = $this->script->customer_concerns ?? [];
+        $beliefs = $this->script->beliefs->groupBy('scope');
 
-        $numberedConcerns = collect($concerns)
-            ->map(fn (string $c, int $i) => ($i + 1).'. '.$c)
+        $generalBeliefs = $beliefs->get('general', collect())
+            ->pluck('text')
+            ->map(fn (string $t, int $i) => ($i + 1).'. '.$t)
             ->implode("\n");
 
-        return implode("\n", [
+        $industryBeliefs = $beliefs->get('industry', collect())
+            ->pluck('text')
+            ->map(fn (string $t, int $i) => ($i + 1).'. '.$t)
+            ->implode("\n");
+
+        $productBeliefs = $beliefs->get('product', collect())
+            ->pluck('text')
+            ->map(fn (string $t, int $i) => ($i + 1).'. '.$t)
+            ->implode("\n");
+
+        return implode("\n", array_filter([
             "- Branche: {$this->script->industry->name}",
             "- Produkt/Dienstleistung: {$this->script->product?->name}",
             "- Zielgruppe: {$this->script->target_audience}",
             "- Gesprächstyp: {$this->script->speech_type}",
             '',
-            'Kundenbedenken (unbestreitbare Wirklichkeiten der Branche):',
-            $numberedConcerns ?: '- keine',
-        ]);
+            'Allgemeine Verkaufer-Vorbehalte:',
+            $generalBeliefs ?: '- keine',
+            '',
+            "Branchenspezifische Kundenbedenken ({$this->script->industry->name}):",
+            $industryBeliefs ?: '- keine',
+            '',
+            "Produktspezifische Kundenbedenken ({$this->script->product?->name}):",
+            $productBeliefs ?: '- keine',
+        ]));
     }
 }
