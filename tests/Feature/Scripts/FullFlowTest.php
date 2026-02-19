@@ -6,6 +6,7 @@ use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Livewire\Scripts\Show;
+use App\Models\Industry;
 use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Models\User;
@@ -16,11 +17,12 @@ test('full flow: create script, generate stage, edit block', function () {
     Bus::fake([GenerateScriptStage::class]);
     $user = User::factory()->create();
     $this->actingAs($user);
+    $industry = Industry::factory()->create(['name' => 'Versicherung', 'user_id' => null]);
 
     // Step 1: Create script via wizard
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', 'Integration Test Script')
-        ->set('industry', 'Versicherung')
+        ->set('industryId', $industry->id)
         ->set('product', 'Lebensversicherung')
         ->set('targetAudience', 'Privatpersonen')
         ->set('customerConcerns', ['Zu teuer', 'Nur Provision'])

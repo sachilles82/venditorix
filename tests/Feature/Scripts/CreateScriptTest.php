@@ -3,6 +3,7 @@
 use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
 use App\Jobs\GenerateScriptStage;
+use App\Models\Industry;
 use App\Models\Script;
 use App\Models\User;
 use Illuminate\Support\Facades\Queue;
@@ -12,6 +13,7 @@ beforeEach(function () {
     Queue::fake();
     $this->user = User::factory()->create();
     $this->actingAs($this->user);
+    $this->industry = Industry::factory()->create(['name' => 'Versicherung', 'user_id' => null]);
 });
 
 test('wizard page renders', function () {
@@ -21,7 +23,7 @@ test('wizard page renders', function () {
 test('wizard creates script with repeater concerns and dispatches job', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', 'Mein Test-Script')
-        ->set('industry', 'Versicherung')
+        ->set('industryId', $this->industry->id)
         ->set('product', 'Lebensversicherung')
         ->set('targetAudience', 'Privatpersonen 30-50')
         ->set('customerConcerns', ['Zu teuer', 'Nur Provision', 'Brauche ich nicht'])
@@ -33,7 +35,7 @@ test('wizard creates script with repeater concerns and dispatches job', function
     $script = Script::first();
     expect($script)->not->toBeNull()
         ->and($script->name)->toBe('Mein Test-Script')
-        ->and($script->industry)->toBe('Versicherung')
+        ->and($script->industry_id)->toBe($this->industry->id)
         ->and($script->status)->toBe(ScriptStatus::Generating)
         ->and($script->customer_concerns)->toBe(['Zu teuer', 'Nur Provision', 'Brauche ich nicht'])
         ->and($script->stages)->toHaveCount(1)
@@ -46,9 +48,8 @@ test('wizard creates script with repeater concerns and dispatches job', function
 test('wizard validates required fields', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', '')
-        ->set('industry', '')
         ->call('generate')
-        ->assertHasErrors(['name', 'industry', 'product', 'targetAudience', 'customerConcerns']);
+        ->assertHasErrors(['name', 'industryId', 'product', 'targetAudience', 'customerConcerns']);
 });
 
 test('wizard validates example count range', function () {
@@ -68,7 +69,7 @@ test('wizard validates example size', function () {
 test('wizard validates customer concerns must have at least one entry', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', 'Test')
-        ->set('industry', 'Test')
+        ->set('industryId', $this->industry->id)
         ->set('product', 'Test')
         ->set('targetAudience', 'Test')
         ->set('customerConcerns', [])
@@ -81,7 +82,7 @@ test('wizard validates customer concerns must have at least one entry', function
 test('wizard filters empty concern entries', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', 'Test')
-        ->set('industry', 'Test')
+        ->set('industryId', $this->industry->id)
         ->set('product', 'Test')
         ->set('targetAudience', 'Test')
         ->set('customerConcerns', ['Zu teuer', '', 'Nur Provision', '  '])
