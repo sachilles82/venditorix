@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Scripts;
 
+use App\Enums\BeliefScope;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
+use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
@@ -28,8 +30,12 @@ class Create extends Component
 
     public string $targetAudience = '';
 
-    /** @var array<int, string> */
-    public array $customerConcerns = [''];
+    /** @var array<int, int> */
+    public array $selectedBeliefIds = [];
+
+    public string $newBeliefText = '';
+
+    public string $newBeliefScope = 'general';
 
     public int $exampleCount = 3;
 
@@ -56,25 +62,112 @@ class Create extends Component
             ->get();
     }
 
+    /** @return Collection<int, Belief> */
+    #[Computed]
+    public function generalBeliefs(): Collection
+    {
+        return Belief::availableFor(Auth::user())->general()->orderBy('text')->get();
+    }
+
+    /** @return Collection<int, Belief> */
+    #[Computed]
+    public function industryBeliefs(): Collection
+    {
+        if (! $this->industryId) {
+            return new Collection;
+        }
+
+        return Belief::availableFor(Auth::user())
+            ->forIndustry($this->industryId)
+            ->orderBy('text')
+            ->get();
+    }
+
+    /** @return Collection<int, Belief> */
+    #[Computed]
+    public function productBeliefs(): Collection
+    {
+        if (! $this->productId) {
+            return new Collection;
+        }
+
+        return Belief::availableFor(Auth::user())
+            ->forProduct($this->productId)
+            ->orderBy('text')
+            ->get();
+    }
+
     public function updatedIndustryId(): void
     {
         $this->productId = null;
         unset($this->products);
+
+        $industryBeliefIds = $this->industryBeliefs->pluck('id')->all();
+        $productBeliefIds = $this->productBeliefs->pluck('id')->all();
+        $removeIds = array_merge($industryBeliefIds, $productBeliefIds);
+
+        $this->selectedBeliefIds = array_values(array_filter(
+            $this->selectedBeliefIds,
+            fn (int $id) => ! in_array($id, $removeIds),
+        ));
+
+        unset($this->industryBeliefs);
+        unset($this->productBeliefs);
     }
 
-    public function addConcern(): void
+    public function updatedProductId(): void
     {
-        $this->customerConcerns[] = '';
+        $productBeliefIds = $this->productBeliefs->pluck('id')->all();
+
+        $this->selectedBeliefIds = array_values(array_filter(
+            $this->selectedBeliefIds,
+            fn (int $id) => ! in_array($id, $productBeliefIds),
+        ));
+
+        unset($this->productBeliefs);
     }
 
-    public function removeConcern(int $index): void
+    public function toggleBelief(int $id): void
     {
-        unset($this->customerConcerns[$index]);
-        $this->customerConcerns = array_values($this->customerConcerns);
-
-        if (count($this->customerConcerns) === 0) {
-            $this->customerConcerns = [''];
+        if (in_array($id, $this->selectedBeliefIds)) {
+            $this->selectedBeliefIds = array_values(array_filter(
+                $this->selectedBeliefIds,
+                fn (int $beliefId) => $beliefId !== $id,
+            ));
+        } else {
+            $this->selectedBeliefIds[] = $id;
         }
+    }
+
+    public function createBelief(): void
+    {
+        $this->validate([
+            'newBeliefText' => ['required', 'string', 'max:500'],
+        ]);
+
+        $scope = BeliefScope::from($this->newBeliefScope);
+
+        $belief = Belief::create([
+            'text' => $this->newBeliefText,
+            'scope' => $scope,
+            'industry_id' => in_array($scope, [BeliefScope::Industry, BeliefScope::Product]) ? $this->industryId : null,
+            'product_id' => $scope === BeliefScope::Product ? $this->productId : null,
+            'user_id' => Auth::id(),
+        ]);
+
+        $this->selectedBeliefIds[] = $belief->id;
+        $this->newBeliefText = '';
+        $this->newBeliefScope = 'general';
+
+        if ($scope === BeliefScope::General) {
+            unset($this->generalBeliefs);
+        } elseif ($scope === BeliefScope::Industry) {
+            unset($this->industryBeliefs);
+        } else {
+            unset($this->productBeliefs);
+        }
+
+        $this->modal('create-belief')->close();
     }
 
     public function createIndustry(): void
@@ -121,18 +214,13 @@ class Create extends Component
 
     public function generate(): void
     {
-        $this->customerConcerns = array_values(array_filter(
-            array_map('trim', $this->customerConcerns),
-            fn (string $c) => $c !== ''
-        ));
-
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'industryId' => ['required', 'integer', 'exists:industries,id'],
             'productId' => ['required', 'integer', 'exists:products,id'],
             'targetAudience' => ['required', 'string', 'max:255'],
-            'customerConcerns' => ['required', 'array', 'min:1'],
-            'customerConcerns.*' => ['required', 'string', 'max:500'],
+            'selectedBeliefIds' => ['required', 'array', 'min:1'],
+            'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
             'exampleSize' => ['required', 'string', 'in:kurz,mittel,lang'],
         ]);
@@ -142,10 +230,11 @@ class Create extends Component
             'industry_id' => $validated['industryId'],
             'product_id' => $validated['productId'],
             'target_audience' => $validated['targetAudience'],
-            'customer_concerns' => $validated['customerConcerns'],
             'status' => ScriptStatus::Generating,
             'ai_provider' => config('ai.default'),
         ]);
+
+        $script->beliefs()->sync($validated['selectedBeliefIds']);
 
         $stage = $script->stages()->create([
             'stage_number' => 1,

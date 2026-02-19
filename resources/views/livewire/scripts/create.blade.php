@@ -91,43 +91,107 @@
             </div>
         </flux:card>
 
-        {{-- Section 3: Customer Concerns (Repeater) --}}
+        {{-- Section 3: Glaubenssaetze / Beliefs --}}
         <flux:card class="space-y-1">
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">3</span>
-                <flux:heading size="lg">{{ __('Kundenbedenken') }}</flux:heading>
+                <flux:heading size="lg">{{ __('Glaubenssaetze') }}</flux:heading>
             </div>
-            <flux:text class="mb-4 pl-10">{{ __('Geben Sie typische Bedenken und Vorurteile Ihrer Zielgruppe ein.') }}</flux:text>
+            <flux:text class="mb-4 pl-10">{{ __('Waehlen Sie typische Bedenken und Vorurteile aus, die Ihre Kunden haben.') }}</flux:text>
 
-            <div class="space-y-3 pl-10">
-                <flux:field>
-                    <flux:label>{{ __('Was denken Ihre Kunden ueber Verkaeufer in Ihrer Branche?') }}</flux:label>
-                    <flux:description>{{ __('Geben Sie typische Bedenken und Vorurteile Ihrer Zielgruppe ein.') }}</flux:description>
-
-                    <div class="mt-2 space-y-2">
-                        @foreach($customerConcerns as $index => $concern)
-                            <div class="flex items-start gap-2">
-                                <div class="flex-1">
-                                    <flux:input
-                                        wire:model="customerConcerns.{{ $index }}"
-                                        :placeholder="__('z.B. Verkaeufer wollen nur Provision')"
-                                    />
-                                </div>
-                                @if(count($customerConcerns) > 1)
-                                    <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="removeConcern({{ $index }})" />
-                                @endif
-                            </div>
+            <div class="space-y-5 pl-10">
+                {{-- General Beliefs --}}
+                <div>
+                    <flux:label>{{ __('Allgemeine Verkaufer-Vorbehalte') }}</flux:label>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        @foreach($this->generalBeliefs as $belief)
+                            <button
+                                type="button"
+                                wire:click="toggleBelief({{ $belief->id }})"
+                                @class([
+                                    'inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-150 cursor-pointer',
+                                    'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' => in_array($belief->id, $selectedBeliefIds),
+                                    'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700' => ! in_array($belief->id, $selectedBeliefIds),
+                                ])
+                            >
+                                {{ $belief->text }}
+                            </button>
                         @endforeach
+                        <button
+                            type="button"
+                            wire:click="$set('newBeliefScope', 'general')"
+                            x-on:click="$flux.modal('create-belief').show()"
+                            class="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-600 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:text-zinc-300"
+                        >
+                            <flux:icon.plus class="size-3.5" />
+                            {{ __('Eigenen hinzufuegen') }}
+                        </button>
                     </div>
+                </div>
 
-                    <div class="mt-2">
-                        <flux:button size="sm" variant="ghost" icon="plus" wire:click="addConcern">
-                            {{ __('Weiteres Bedenken hinzufuegen') }}
-                        </flux:button>
+                {{-- Industry Beliefs --}}
+                @if($industryId)
+                    <div>
+                        <flux:label>{{ __('Branchenspezifisch') }}: {{ $this->industries->firstWhere('id', $industryId)?->name }}</flux:label>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            @foreach($this->industryBeliefs as $belief)
+                                <button
+                                    type="button"
+                                    wire:click="toggleBelief({{ $belief->id }})"
+                                    @class([
+                                        'inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-150 cursor-pointer',
+                                        'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' => in_array($belief->id, $selectedBeliefIds),
+                                        'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700' => ! in_array($belief->id, $selectedBeliefIds),
+                                    ])
+                                >
+                                    {{ $belief->text }}
+                                </button>
+                            @endforeach
+                            <button
+                                type="button"
+                                wire:click="$set('newBeliefScope', 'industry')"
+                                x-on:click="$flux.modal('create-belief').show()"
+                                class="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-600 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:text-zinc-300"
+                            >
+                                <flux:icon.plus class="size-3.5" />
+                                {{ __('Eigenen hinzufuegen') }}
+                            </button>
+                        </div>
                     </div>
+                @endif
 
-                    <flux:error name="customerConcerns" />
-                </flux:field>
+                {{-- Product Beliefs --}}
+                @if($productId)
+                    <div>
+                        <flux:label>{{ __('Produktspezifisch') }}: {{ $this->products->firstWhere('id', $productId)?->name }}</flux:label>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            @foreach($this->productBeliefs as $belief)
+                                <button
+                                    type="button"
+                                    wire:click="toggleBelief({{ $belief->id }})"
+                                    @class([
+                                        'inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-150 cursor-pointer',
+                                        'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' => in_array($belief->id, $selectedBeliefIds),
+                                        'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700' => ! in_array($belief->id, $selectedBeliefIds),
+                                    ])
+                                >
+                                    {{ $belief->text }}
+                                </button>
+                            @endforeach
+                            <button
+                                type="button"
+                                wire:click="$set('newBeliefScope', 'product')"
+                                x-on:click="$flux.modal('create-belief').show()"
+                                class="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-600 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:text-zinc-300"
+                            >
+                                <flux:icon.plus class="size-3.5" />
+                                {{ __('Eigenen hinzufuegen') }}
+                            </button>
+                        </div>
+                    </div>
+                @endif
+
+                <flux:error name="selectedBeliefIds" />
             </div>
         </flux:card>
 
@@ -207,6 +271,20 @@
             </div>
             <flux:input wire:model="newProductName" :label="__('Name')" :placeholder="__('z.B. Lebensversicherung')" required />
             <flux:textarea wire:model="newProductDescription" :label="__('Beschreibung (optional)')" :placeholder="__('Kurze Beschreibung des Produkts...')" rows="3" />
+            <div class="flex">
+                <flux:spacer />
+                <flux:button type="submit" variant="primary">{{ __('Erstellen') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+
+    <flux:modal name="create-belief" class="md:w-96">
+        <form wire:submit="createBelief" class="space-y-6">
+            <div>
+                <flux:heading size="lg">{{ __('Neuen Glaubenssatz erstellen') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('Dieser Glaubenssatz wird dauerhaft gespeichert und ist bei zukuenftigen Scripts verfuegbar.') }}</flux:text>
+            </div>
+            <flux:textarea wire:model="newBeliefText" :label="__('Glaubenssatz')" :placeholder="__('z.B. Viele haben erlebt, dass...')" rows="3" required />
             <div class="flex">
                 <flux:spacer />
                 <flux:button type="submit" variant="primary">{{ __('Erstellen') }}</flux:button>
