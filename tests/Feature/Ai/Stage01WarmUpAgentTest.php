@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\Script;
 use App\Models\TargetAudience;
 use Database\Seeders\StageLibraryExampleSeeder;
+use ReflectionMethod;
 
 test('agent returns stage number 1', function () {
     $script = Script::factory()->create();
@@ -62,18 +63,21 @@ test('agent instructions contain type A start sequences', function () {
         ->toContain('Gegebenenfalls');
 });
 
-test('agent instructions contain type B perception verbs', function () {
+test('agent instructions contain B-Teil technique catalog', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('gesehen')
-        ->toContain('erlebt')
-        ->toContain('gehoert')
-        ->toContain('gefuehlt')
-        ->toContain('Gedanken');
+        ->toContain('Wahrnehmungsbruecke')
+        ->toContain('Erfahrungsfrage')
+        ->toContain('Emotionaler Zustand')
+        ->toContain('Szenario-Aufbau')
+        ->toContain('Charakter-Attribution')
+        ->toContain('Bedingungs-Bruecke')
+        ->toContain('Kontext-Bruecke')
+        ->toContain('Wahrnehmungsverb');
 });
 
 test('agent instructions contain type D confirmation tags', function () {
@@ -311,6 +315,21 @@ test('agent instructions contain floskeln guidance not total ban', function () {
     expect($instructions)
         ->toContain('NICHT pauschal verboten')
         ->not->toContain('Verwende KEINE Floskeln');
+});
+
+test('agent schema includes optional belief_reference field', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
+
+    $schemaArray = $schema['blocks']->toArray();
+    $blockProperties = $schemaArray['items']['properties'];
+
+    expect($blockProperties)->toHaveKey('belief_reference');
+    expect($blockProperties['belief_reference']['type'])->toBe('string');
+    // Must NOT be required — grounding only
+    expect($schemaArray['items']['required'] ?? [])->not->toContain('belief_reference');
 });
 
 test('agent messages filter library examples by speech type', function () {
