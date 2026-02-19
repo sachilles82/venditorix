@@ -368,6 +368,15 @@ test('adaptFormality returns text unchanged for Sie-Form', function () {
     expect($method->invoke($agent, $text))->toBe($text);
 });
 
+test('agent instructions contain belief_reference grounding rule', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('belief_reference');
+});
+
 test('agent instructions contain reasoning step section', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
