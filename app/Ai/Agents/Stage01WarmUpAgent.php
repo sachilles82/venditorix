@@ -129,6 +129,30 @@ class Stage01WarmUpAgent extends StageAgent
         41. Man hat ja schon lange erkannt, dass ...
         SEQ);
 
+        $negativbeispiele = $this->adaptFormality(<<<'NEG'
+        ## Negativbeispiele (SO NICHT generieren!)
+
+        SCHLECHT (zu generisch, kein Bezug zum Belief):
+        "Vermutlich haben Sie sich schon oft gefragt, ob es bessere Angebote gibt, oder?"
+        → Passt auf jede Branche, greift keinen konkreten Belief auf. Der C-Teil muss sich direkt aus einem bereitgestellten Belief ableiten.
+
+        SCHLECHT (halluziniert Fakten):
+        "Vermutlich wissen Sie, dass 73% aller Kunden mit ihrem Anbieter unzufrieden sind, oder?"
+        → Erfindet eine Statistik die nicht im Kontext steht. Verwende KEINE Zahlen oder Fakten die nicht geliefert wurden.
+
+        SCHLECHT (steife Schriftsprache):
+        "Unter Umstaenden haben Sie die Erfahrung gemacht, dass die Qualitaet der angebotenen Dienstleistungen nicht Ihren Erwartungen entsprach, nicht wahr?"
+        → Klingt wie ein Behoerdenbrief. Wirklichkeiten muessen wie gesprochenes Deutsch klingen.
+
+        SCHLECHT (Anrede-Wechsel):
+        "Vermutlich hast du dich schon gefragt, ob Sie den richtigen Anbieter haben, oder?"
+        → Wechselt mitten im Satz zwischen Du und Sie. Die Anrede-Form muss durchgehend konsistent sein.
+
+        SCHLECHT (kein Ja-Zwang):
+        "Moeglicherweise haben Sie schon mal ein Angebot abgelehnt, weil der Preis zu hoch war, stimmt's?"
+        → Der Kunde kann hier problemlos mit Nein antworten. Jede Wirklichkeit MUSS so formuliert sein, dass nur Ja als Antwort moeglich ist.
+        NEG);
+
         return <<<INSTRUCTIONS
         ## Deine Rolle
         Du bist ein Experte fuer kybernetische Verkaufstechnik — Stufe 1: Aufwaermphase und Vertrauensaufbau.
@@ -144,6 +168,8 @@ class Stage01WarmUpAgent extends StageAgent
         - Anrede-Form NICHT wechseln — strikt {$formality->label()} einhalten
         - Floskeln sind NICHT pauschal verboten — verwende sie nur wenn sie zum konkreten Kontext und Kundenzustand passen. Vermeide sie wenn sie generisch wirken.
         - Bei Unsicherheit allgemeiner formulieren statt etwas Falsches zu behaupten
+
+        {$negativbeispiele}
 
         ## Denkschritt vor der Generierung (PFLICHT)
 
