@@ -388,3 +388,53 @@ test('agent instructions contain reasoning step section', function () {
         ->toContain('Belief-Zuordnung')
         ->toContain('reasoning');
 });
+
+test('instructions adapt Startsequenzen to Du-Form when formality is Du', function () {
+    $script = Script::factory()->create(['formality' => Formality::Du]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->not->toContain('Kommt es Ihnen')
+        ->not->toContain('Haben Sie nicht manchmal auch das Gefuehl')
+        ->not->toContain('lieber Herr Kunde')
+        ->not->toContain('Sie sind ein Mensch')
+        ->not->toContain('ob Sie')
+        ->toContain('Kommt es dir')
+        ->toContain('Hast du nicht manchmal auch das Gefuehl')
+        ->toContain('Du bist ein Mensch');
+});
+
+test('agent fallback few-shot C-blocks contain belief_reference', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
+
+    // Check assistant messages contain belief_reference in C-blocks
+    $assistantMessages = collect($messageArray)->filter(fn ($m) => $m->role->value === 'assistant');
+
+    $assistantMessages->each(function ($message) {
+        $data = json_decode($message->content, true);
+        $cBlocks = collect($data['blocks'])->where('block_type', 'C');
+
+        $cBlocks->each(function ($block) {
+            expect($block)->toHaveKey('belief_reference');
+            expect($block['belief_reference'])->not->toBeEmpty();
+        });
+    });
+});
+
+test('instructions keep Sie-Form Startsequenzen when formality is Sie', function () {
+    $script = Script::factory()->create(['formality' => Formality::Sie]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Kommt es Ihnen')
+        ->toContain('Haben Sie nicht manchmal auch das Gefuehl')
+        ->toContain('Sie sind ein Mensch');
+});
