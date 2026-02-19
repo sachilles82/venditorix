@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Models\Script;
@@ -17,22 +18,27 @@ test('wizard page renders', function () {
     $this->get(route('scripts.create'))->assertOk();
 });
 
-test('wizard creates script and dispatches generation job', function () {
+test('wizard creates script with repeater concerns and dispatches job', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', 'Mein Test-Script')
         ->set('industry', 'Versicherung')
         ->set('product', 'Lebensversicherung')
         ->set('targetAudience', 'Privatpersonen 30-50')
-        ->set('customerConcerns', "Zu teuer\nNur Provision")
+        ->set('customerConcerns', ['Zu teuer', 'Nur Provision', 'Brauche ich nicht'])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
         ->call('generate')
         ->assertRedirect();
 
     $script = Script::first();
-    expect($script)->not->toBeNull();
-    expect($script->name)->toBe('Mein Test-Script');
-    expect($script->industry)->toBe('Versicherung');
-    expect($script->status)->toBe(ScriptStatus::Generating);
-    expect($script->stages)->toHaveCount(1);
+    expect($script)->not->toBeNull()
+        ->and($script->name)->toBe('Mein Test-Script')
+        ->and($script->industry)->toBe('Versicherung')
+        ->and($script->status)->toBe(ScriptStatus::Generating)
+        ->and($script->customer_concerns)->toBe(['Zu teuer', 'Nur Provision', 'Brauche ich nicht'])
+        ->and($script->stages)->toHaveCount(1)
+        ->and($script->stages->first()->example_count)->toBe(3)
+        ->and($script->stages->first()->example_size)->toBe(ExampleSize::Mittel);
 
     Queue::assertPushed(GenerateScriptStage::class);
 });
@@ -43,4 +49,48 @@ test('wizard validates required fields', function () {
         ->set('industry', '')
         ->call('generate')
         ->assertHasErrors(['name', 'industry', 'product', 'targetAudience', 'customerConcerns']);
+});
+
+test('wizard validates example count range', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('exampleCount', 5)
+        ->call('generate')
+        ->assertHasErrors(['exampleCount']);
+});
+
+test('wizard validates example size', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('exampleSize', 'riesig')
+        ->call('generate')
+        ->assertHasErrors(['exampleSize']);
+});
+
+test('wizard validates customer concerns must have at least one entry', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('name', 'Test')
+        ->set('industry', 'Test')
+        ->set('product', 'Test')
+        ->set('targetAudience', 'Test')
+        ->set('customerConcerns', [])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->call('generate')
+        ->assertHasErrors(['customerConcerns']);
+});
+
+test('wizard filters empty concern entries', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('name', 'Test')
+        ->set('industry', 'Test')
+        ->set('product', 'Test')
+        ->set('targetAudience', 'Test')
+        ->set('customerConcerns', ['Zu teuer', '', 'Nur Provision', '  '])
+        ->set('exampleCount', 2)
+        ->set('exampleSize', 'kurz')
+        ->call('generate')
+        ->assertRedirect();
+
+    $script = Script::first();
+    expect($script->customer_concerns)->toBe(['Zu teuer', 'Nur Provision'])
+        ->and($script->stages->first()->example_size)->toBe(ExampleSize::Kurz);
 });

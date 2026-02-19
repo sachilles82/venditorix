@@ -78,23 +78,77 @@
             </div>
         </flux:card>
 
-        {{-- Section 3: Customer Concerns --}}
+        {{-- Section 3: Customer Concerns (Repeater) --}}
         <flux:card class="space-y-1">
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">3</span>
                 <flux:heading size="lg">{{ __('Kundenbedenken') }}</flux:heading>
             </div>
-            <flux:text class="mb-4 pl-10">{{ __('Typische Einwaende helfen der KI, passende Gegenargumente zu entwickeln.') }}</flux:text>
+            <flux:text class="mb-4 pl-10">{{ __('Geben Sie typische Bedenken und Vorurteile Ihrer Zielgruppe ein.') }}</flux:text>
+
+            <div class="space-y-3 pl-10">
+                <flux:field>
+                    <flux:label>{{ __('Was denken Ihre Kunden ueber Verkaeufer in Ihrer Branche?') }}</flux:label>
+                    <flux:description>{{ __('Geben Sie typische Bedenken und Vorurteile Ihrer Zielgruppe ein.') }}</flux:description>
+
+                    <div class="mt-2 space-y-2">
+                        @foreach($customerConcerns as $index => $concern)
+                            <div class="flex items-start gap-2">
+                                <div class="flex-1">
+                                    <flux:input
+                                        wire:model="customerConcerns.{{ $index }}"
+                                        :placeholder="__('z.B. Verkaeufer wollen nur Provision')"
+                                    />
+                                </div>
+                                @if(count($customerConcerns) > 1)
+                                    <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="removeConcern({{ $index }})" />
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-2">
+                        <flux:button size="sm" variant="ghost" icon="plus" wire:click="addConcern">
+                            {{ __('Weiteres Bedenken hinzufuegen') }}
+                        </flux:button>
+                    </div>
+
+                    <flux:error name="customerConcerns" />
+                </flux:field>
+            </div>
+        </flux:card>
+
+        {{-- Section 4: Example Count --}}
+        <flux:card class="space-y-1">
+            <div class="flex items-center gap-3">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">4</span>
+                <flux:heading size="lg">{{ __('Anzahl Wirklichkeiten') }}</flux:heading>
+            </div>
+            <flux:text class="mb-4 pl-10">{{ __('Wie viele Wirklichkeiten sollen generiert werden?') }}</flux:text>
 
             <div class="pl-10">
-                <flux:textarea
-                    wire:model="customerConcerns"
-                    label="{{ __('Typische Vorurteile & Bedenken der Zielgruppe') }}"
-                    description="{{ __('Ein Bedenken pro Zeile eingeben.') }}"
-                    placeholder="{{ __('Verkaeufer wollen nur Provision') }}&#10;{{ __('Zu teuer') }}&#10;{{ __('Brauche ich nicht') }}"
-                    rows="5"
-                    required
-                />
+                <flux:select wire:model="exampleCount" :label="__('Wie viele Wirklichkeiten sollen generiert werden?')">
+                    <flux:select.option value="2">2</flux:select.option>
+                    <flux:select.option value="3">3 ({{ __('Empfohlen') }})</flux:select.option>
+                    <flux:select.option value="4">4</flux:select.option>
+                </flux:select>
+            </div>
+        </flux:card>
+
+        {{-- Section 5: Example Size --}}
+        <flux:card class="space-y-1">
+            <div class="flex items-center gap-3">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">5</span>
+                <flux:heading size="lg">{{ __('Ausfuehrlichkeit') }}</flux:heading>
+            </div>
+            <flux:text class="mb-4 pl-10">{{ __('Wie ausfuehrlich sollen die Wirklichkeiten sein?') }}</flux:text>
+
+            <div class="pl-10">
+                <flux:select wire:model="exampleSize" :label="__('Wie ausfuehrlich sollen die Wirklichkeiten sein?')">
+                    <flux:select.option value="kurz">{{ __('Praegnanter Einzeiler — Telefonakquise') }}</flux:select.option>
+                    <flux:select.option value="mittel">{{ __('Kompakter Absatz — Standard-Verkaufsgespraeche') }} ({{ __('Empfohlen') }})</flux:select.option>
+                    <flux:select.option value="lang">{{ __('Volle Mini-Geschichte — ausfuehrliche Beratung') }}</flux:select.option>
+                </flux:select>
             </div>
         </flux:card>
 
