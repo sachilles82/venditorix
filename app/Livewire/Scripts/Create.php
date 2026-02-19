@@ -6,6 +6,7 @@ use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Models\Industry;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -29,9 +30,9 @@ class Create extends Component
 
     public string $exampleSize = 'mittel';
 
-    /** @return \Illuminate\Database\Eloquent\Collection<int, Industry> */
+    /** @return Collection<int, Industry> */
     #[Computed]
-    public function industries(): \Illuminate\Database\Eloquent\Collection
+    public function industries(): Collection
     {
         return Industry::availableFor(Auth::user())->orderBy('name')->get();
     }

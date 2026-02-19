@@ -26,9 +26,7 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
 
     protected function scriptContext(): string
     {
-        $concerns = is_array($this->script->customer_concerns)
-            ? $this->script->customer_concerns
-            : [];
+        $concerns = $this->script->customer_concerns ?? [];
 
         $numberedConcerns = collect($concerns)
             ->map(fn (string $c, int $i) => ($i + 1).'. '.$c)
