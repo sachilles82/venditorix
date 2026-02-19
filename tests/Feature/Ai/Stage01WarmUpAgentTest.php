@@ -12,7 +12,6 @@ use App\Models\Product;
 use App\Models\Script;
 use App\Models\TargetAudience;
 use Database\Seeders\StageLibraryExampleSeeder;
-use ReflectionMethod;
 
 test('agent returns stage number 1', function () {
     $script = Script::factory()->create();
@@ -348,4 +347,28 @@ test('agent messages filter library examples by speech type', function () {
     $firstUserMessage = $messageArray[0];
     expect($firstUserMessage->role->value)->toBe('user');
     expect($firstUserMessage->content)->toContain('Anbieter');
+});
+
+test('adaptFormality transforms Sie-Form to Du-Form', function () {
+    $script = Script::factory()->create(['formality' => Formality::Du]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $method = new ReflectionMethod($agent, 'adaptFormality');
+
+    expect($method->invoke($agent, 'Haben Sie nicht manchmal auch das Gefuehl, dass ...'))
+        ->toBe('Hast du nicht manchmal auch das Gefuehl, dass ...');
+    expect($method->invoke($agent, 'Kommt es Ihnen nicht manchmal auch so vor'))
+        ->toBe('Kommt es dir nicht manchmal auch so vor');
+    expect($method->invoke($agent, 'Sie sind ein Mensch, der sich'))
+        ->toBe('Du bist ein Mensch, der sich');
+});
+
+test('adaptFormality returns text unchanged for Sie-Form', function () {
+    $script = Script::factory()->create(['formality' => Formality::Sie]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $method = new ReflectionMethod($agent, 'adaptFormality');
+    $text = 'Haben Sie nicht manchmal auch das Gefuehl, dass ...';
+
+    expect($method->invoke($agent, $text))->toBe($text);
 });

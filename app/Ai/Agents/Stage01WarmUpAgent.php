@@ -3,6 +3,7 @@
 namespace App\Ai\Agents;
 
 use App\Enums\ExampleSize;
+use App\Enums\Formality;
 use App\Models\Script;
 use App\Models\StageLibraryExample;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,11 +17,51 @@ use Laravel\Ai\Messages\Message;
 #[Timeout(120)]
 class Stage01WarmUpAgent extends StageAgent
 {
+    /** @var array<string, string> */
+    private const SIE_ZU_DU_MAPPINGS = [
+        // Specific Startsequenzen patterns (longer matches first)
+        'Haben Sie nicht manchmal auch das Gefuehl' => 'Hast du nicht manchmal auch das Gefuehl',
+        'Haben Sie nicht auch schon oft daran gedacht' => 'Hast du nicht auch schon oft daran gedacht',
+        'haben Sie vermutlich auch' => 'hast du vermutlich auch',
+        'haben Sie auch schon mal' => 'hast du auch schon mal',
+        'haben Sie sich' => 'hast du dich',
+        'Kommt es Ihnen' => 'Kommt es dir',
+        'lieber Herr Kunde, ' => '',
+        'Sie sind ein Mensch' => 'Du bist ein Mensch',
+        'Sie brauchen' => 'Du brauchst',
+        'Sie fragen sich' => 'Du fragst dich',
+        'Sie denken' => 'Du denkst',
+        'Sie verstehen' => 'Du verstehst',
+        // General conjunction/preposition + Sie patterns
+        'sind Sie' => 'bist du',
+        'bevor Sie' => 'bevor du',
+        'dass Sie' => 'dass du',
+        'weil Sie' => 'weil du',
+        'ob Sie' => 'ob du',
+        // Dative
+        'was Ihnen' => 'was dir',
+        // Fallback example specific
+        'Sie gerade' => 'du gerade',
+    ];
+
     public function __construct(
         public Script $script,
         public int $exampleCount = 3,
         public ExampleSize $exampleSize = ExampleSize::Mittel,
     ) {}
+
+    private function adaptFormality(string $text): string
+    {
+        if ($this->script->formality === Formality::Sie) {
+            return $text;
+        }
+
+        return str_replace(
+            array_keys(self::SIE_ZU_DU_MAPPINGS),
+            array_values(self::SIE_ZU_DU_MAPPINGS),
+            $text,
+        );
+    }
 
     public function stageNumber(): int
     {
@@ -94,7 +135,7 @@ class Stage01WarmUpAgent extends StageAgent
         | Teil | Beschreibung | Funktion |
         |------|-------------|----------|
         | A | Startsequenz (Vermutungsrahmen) | Drueckt eine Vermutung aus, oeffnet die Frage |
-        | B | Wahrnehmung / Gefuehl / Taetigkeit | Ein Verb des Wahrnehmens oder Erlebens |
+        | B | Wahrnehmungsbruecke | Baut eine emotionale Szene zwischen A und C auf |
         | C | Volksglaubenssatz / Kundenbedenken | Branchenspezifisch — was die Masse glaubt |
         | D | Bestaetigungstag | Holt die Bestaetigung ein |
 
@@ -148,12 +189,41 @@ class Stage01WarmUpAgent extends StageAgent
         40. Man kann, wenn man will, ...
         41. Man hat ja schon lange erkannt, dass ...
 
-        ### Typ B: Wahrnehmungsverben (baue eines ein)
-        - gesehen
-        - erlebt
-        - gehoert
-        - gefuehlt
-        - Gedanken machen
+        ### Typ B: Wahrnehmungsbruecke (der kreative Kern)
+
+        Der B-Teil verbindet die Startsequenz (A) mit dem Volksglaubenssatz (C).
+        Er ist NICHT nur ein einzelnes Verb — er baut eine emotionale Szene auf,
+        die den Kunden in eine nachfuehlbare Erfahrung hineinzieht.
+
+        Waehle eine der folgenden Techniken passend zum Kontext:
+
+        1. **Erfahrungsfrage** — Fragt nach einer konkreten Vergangenheitserfahrung des Kunden.
+           Beispiel: "haben Sie hierzu bereits ... [C]"
+           Passt besonders bei: skeptischen oder erfahrenen Kunden
+
+        2. **Emotionaler Zustand** — Spiegelt ein aktuelles Gefuehl oder einen Wunsch des Kunden.
+           Beispiel: "sind Sie schon neugierig, ... [C]"
+           Passt besonders bei: neugierigen oder aufgeschlossenen Kunden
+
+        3. **Szenario-Aufbau** — Baut eine nachfuehlbare Szene auf, in der sich der Kunde wiedererkennt.
+           Beispiel: "man hin und wieder von Verkaeufern angesprochen wird, ... [C]"
+           Passt besonders bei: genervten oder ueberforderten Kunden
+
+        4. **Charakter-Attribution** — Schreibt dem Kunden eine positive Eigenschaft zu.
+           Beispiel: "sich gerne ueberzeugen laesst, wenn ... [C]"
+           Passt besonders bei: Entscheidern und selbstbewussten Zielgruppen
+
+        5. **Bedingungs-Bruecke** — Stellt eine Wenn-Bedingung auf die zum Glaubenssatz fuehrt.
+           Beispiel: "man den richtigen Partner hat, ... [C]"
+           Passt besonders bei: Partnerschaften, langfristigen Entscheidungen
+
+        6. **Kontext-Bruecke** — Verbindet direkt mit einem Wert oder einer Motivation des Kunden.
+           Beispiel: "fuer sein hart verdientes Geld auch wirklich ... [C]"
+           Passt besonders bei: preisbewussten oder qualitaetsorientierten Kunden
+
+        Kombiniere die Technik mit einem Wahrnehmungsverb (gesehen, erlebt, gehoert, gefuehlt,
+        Gedanken gemacht) wo es natuerlich passt — aber erzwinge es nicht.
+        Variiere die Techniken ueber die Wirklichkeiten hinweg.
 
         ### Typ D: Bestaetigungstags (waehle eines)
         - oder?
