@@ -206,6 +206,32 @@ test('agent falls back to hardcoded few-shots when library empty', function () {
     expect($count)->toBeGreaterThanOrEqual(2);
 });
 
+test('few-shot messages include example context from library', function () {
+    $this->seed(StageLibraryExampleSeeder::class);
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $firstMessage = is_array($messages) ? $messages[0] : iterator_to_array($messages)[0];
+
+    expect($firstMessage->content)
+        ->toContain('Kontext:')
+        ->toContain('- Branche:');
+});
+
+test('few-shot fallback messages include inline context', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
+    $firstMessage = $messageArray[0];
+
+    expect($firstMessage->content)
+        ->toContain('Kontext:')
+        ->toContain('- Branche:');
+});
+
 test('agent returns structured output with correct schema', function () {
     $script = Script::factory()->create();
 
@@ -342,7 +368,7 @@ test('agent messages filter library examples by speech type', function () {
     // Should fall back to hardcoded examples since no telefon examples exist
     $firstUserMessage = $messageArray[0];
     expect($firstUserMessage->role->value)->toBe('user');
-    expect($firstUserMessage->content)->toContain('Anbieter');
+    expect($firstUserMessage->content)->toContain('Kontext:');
 });
 
 test('adaptFormality transforms Sie-Form to Du-Form', function () {

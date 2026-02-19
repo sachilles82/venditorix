@@ -285,7 +285,9 @@ class Stage01WarmUpAgent extends StageAgent
 
         if ($libraryExamples->isNotEmpty()) {
             return $libraryExamples->flatMap(fn (StageLibraryExample $example) => [
-                new Message('user', "Generiere eine unbestreitbare Wirklichkeit zum Thema: {$example->category}"),
+                new Message('user', $example->example_context
+                    ? "Kontext:\n{$example->example_context}\n\nGeneriere unbestreitbare Wirklichkeiten."
+                    : "Generiere eine unbestreitbare Wirklichkeit zum Thema: {$example->category}"),
                 new Message('assistant', json_encode([
                     'reasoning' => "Belief '{$example->category}' als Grundlage fuer den Volksglaubenssatz. Startsequenz und Bestaetigungstag variieren.",
                     'blocks' => [
@@ -299,7 +301,27 @@ class Stage01WarmUpAgent extends StageAgent
         }
 
         return [
-            new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Anbieter, der Produkte an Kunden verkauft. Die Kunden haben Bedenken: zu viele schlechte Angebote am Markt.'),
+            new Message('user', "Kontext:\n".implode("\n", [
+                '- Branche: Handel',
+                '- Produkt/Dienstleistung: Konsumgueter',
+                '- Produktbeschreibung: Hochwertige Konsumgueter fuer Endkunden',
+                '- Gespraechstyp: Verkaufsleitfaden POS',
+                '- Gespraechskategorie: POS (Persoenliches Gespraech vor Ort, direkter Kontakt)',
+                '- Anrede: Sie (formell)',
+                '- Emotionaler Zustand: Skeptisch',
+                '- Zielgruppe: Privatkunde',
+                '- Rolle: Entscheider (trifft die finale Kaufentscheidung und kontrolliert das Budget)',
+                '- Altersgruppe: 40-49',
+                '',
+                'Allgemeine Verkaufer-Vorbehalte:',
+                '1. Zu viele schlechte Angebote am Markt',
+                '',
+                'Branchenspezifische Kundenbedenken (Handel):',
+                '1. Schwer den richtigen Anbieter zu finden',
+                '',
+                'Produktspezifische Kundenbedenken (Konsumgueter):',
+                '1. Qualitaet stimmt oft nicht mit dem Preis ueberein',
+            ])."\n\nGeneriere unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
                 'reasoning' => 'Belief "zu viele schlechte Angebote" (general) -> leichtes Ja. Startsequenz: Vermutungsrahmen. Bestaetigungstag: oder?',
                 'blocks' => [
@@ -309,7 +331,27 @@ class Stage01WarmUpAgent extends StageAgent
                     ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
                 ],
             ])),
-            new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Dienstleister. Die Kunden haben Bedenken: Anbieter hoeren nicht zu, machen zu schnell Angebote.'),
+            new Message('user', "Kontext:\n".implode("\n", [
+                '- Branche: Dienstleistung',
+                '- Produkt/Dienstleistung: Beratungsleistung',
+                '- Produktbeschreibung: Individuelle Beratung fuer Geschaeftskunden',
+                '- Gespraechstyp: Verkaufsleitfaden POS',
+                '- Gespraechskategorie: POS (Persoenliches Gespraech vor Ort, direkter Kontakt)',
+                '- Anrede: Sie (formell)',
+                '- Emotionaler Zustand: Genervt',
+                '- Zielgruppe: Geschaeftsfuehrer KMU',
+                '- Rolle: Entscheider (trifft die finale Kaufentscheidung und kontrolliert das Budget)',
+                '- Altersgruppe: 40-49',
+                '',
+                'Allgemeine Verkaufer-Vorbehalte:',
+                '1. Anbieter hoeren nicht zu',
+                '',
+                'Branchenspezifische Kundenbedenken (Dienstleistung):',
+                '1. Berater machen zu schnell Angebote ohne zuzuhoeren',
+                '',
+                'Produktspezifische Kundenbedenken (Beratungsleistung):',
+                '1. Beratung ist oft oberflaechlich und nicht individuell',
+            ])."\n\nGeneriere unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
                 'reasoning' => 'Belief "Anbieter hoeren nicht zu" (industry) -> tieferes Ja. Startsequenz: Eventuell. Bestaetigungstag: sehe ich das richtig?',
                 'blocks' => [
@@ -319,7 +361,27 @@ class Stage01WarmUpAgent extends StageAgent
                     ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'sort_order' => 3],
                 ],
             ])),
-            new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Berater. Die Kunden haben Bedenken: unsicher ob der richtige Partner.'),
+            new Message('user', "Kontext:\n".implode("\n", [
+                '- Branche: Beratung',
+                '- Produkt/Dienstleistung: Unternehmensberatung',
+                '- Produktbeschreibung: Strategische Unternehmensberatung fuer den Mittelstand',
+                '- Gespraechstyp: Verkaufsleitfaden POS',
+                '- Gespraechskategorie: POS (Persoenliches Gespraech vor Ort, direkter Kontakt)',
+                '- Anrede: Sie (formell)',
+                '- Emotionaler Zustand: Skeptisch',
+                '- Zielgruppe: Geschaeftsfuehrer Mittelstand',
+                '- Rolle: Entscheider (trifft die finale Kaufentscheidung und kontrolliert das Budget)',
+                '- Altersgruppe: 50-59',
+                '',
+                'Allgemeine Verkaufer-Vorbehalte:',
+                '1. Unsicher ob der richtige Partner',
+                '',
+                'Branchenspezifische Kundenbedenken (Beratung):',
+                '1. Berater versprechen viel und halten wenig',
+                '',
+                'Produktspezifische Kundenbedenken (Unternehmensberatung):',
+                '1. Beratungsergebnisse sind schwer messbar',
+            ])."\n\nGeneriere unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
                 'reasoning' => 'Belief "unsicher ob der richtige Partner" (product) -> verbindendes Ja. Startsequenz: Ich waere nicht ueberrascht. Bestaetigungstag: nicht wahr?',
                 'blocks' => [
