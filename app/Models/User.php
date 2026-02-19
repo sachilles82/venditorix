@@ -58,6 +58,11 @@ class User extends Authenticatable
         return $this->hasMany(Script::class);
     }
 
+    public function industries(): HasMany
+    {
+        return $this->hasMany(Industry::class);
+    }
+
     /**
      * Get the user's initials
      */
