@@ -286,37 +286,49 @@ class Stage01WarmUpAgent extends StageAgent
         if ($libraryExamples->isNotEmpty()) {
             return $libraryExamples->flatMap(fn (StageLibraryExample $example) => [
                 new Message('user', "Generiere eine unbestreitbare Wirklichkeit zum Thema: {$example->category}"),
-                new Message('assistant', json_encode(['blocks' => [
-                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $example->block_a, 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $example->block_b, 'sort_order' => 1],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $example->block_c, 'belief_reference' => $example->category, 'sort_order' => 2],
-                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $example->block_d ?? '', 'sort_order' => 3],
-                ]])),
+                new Message('assistant', json_encode([
+                    'reasoning' => "Belief '{$example->category}' als Grundlage fuer den Volksglaubenssatz. Startsequenz und Bestaetigungstag variieren.",
+                    'blocks' => [
+                        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $example->block_a, 'sort_order' => 0],
+                        ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $example->block_b, 'sort_order' => 1],
+                        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $example->block_c, 'belief_reference' => $example->category, 'sort_order' => 2],
+                        ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $example->block_d ?? '', 'sort_order' => 3],
+                    ],
+                ])),
             ])->all();
         }
 
         return [
             new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Anbieter, der Produkte an Kunden verkauft. Die Kunden haben Bedenken: zu viele schlechte Angebote am Markt.'),
-            new Message('assistant', json_encode(['blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie sich an uns gewandt, weil Sie auf der Suche nach', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'einem wirklich guten Angebot sind', 'belief_reference' => 'zu viele schlechte Angebote am Markt', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
-            ]])),
+            new Message('assistant', json_encode([
+                'reasoning' => 'Belief "zu viele schlechte Angebote" (general) -> leichtes Ja. Startsequenz: Vermutungsrahmen. Bestaetigungstag: oder?',
+                'blocks' => [
+                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality('haben Sie sich an uns gewandt, weil Sie auf der Suche nach'), 'sort_order' => 1],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'einem wirklich guten Angebot sind', 'belief_reference' => 'zu viele schlechte Angebote am Markt', 'sort_order' => 2],
+                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
+                ],
+            ])),
             new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Dienstleister. Die Kunden haben Bedenken: Anbieter hoeren nicht zu, machen zu schnell Angebote.'),
-            new Message('assistant', json_encode(['blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'sind Sie ja schon einmal auf den einen oder anderen Anbieter gestossen, der viel zu schnell ein Angebot unterbreitet, ohne sich vorher genau im Klaren zu sein,', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'was Ihnen wirklich wichtig ist', 'belief_reference' => 'Anbieter hoeren nicht zu, machen zu schnell Angebote', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'sort_order' => 3],
-            ]])),
+            new Message('assistant', json_encode([
+                'reasoning' => 'Belief "Anbieter hoeren nicht zu" (industry) -> tieferes Ja. Startsequenz: Eventuell. Bestaetigungstag: sehe ich das richtig?',
+                'blocks' => [
+                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell', 'sort_order' => 0],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality('sind Sie ja schon einmal auf den einen oder anderen Anbieter gestossen, der viel zu schnell ein Angebot unterbreitet, ohne sich vorher genau im Klaren zu sein,'), 'sort_order' => 1],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'was Ihnen wirklich wichtig ist', 'belief_reference' => 'Anbieter hoeren nicht zu, machen zu schnell Angebote', 'sort_order' => 2],
+                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'sort_order' => 3],
+                ],
+            ])),
             new Message('user', 'Generiere unbestreitbare Wirklichkeiten fuer einen Berater. Die Kunden haben Bedenken: unsicher ob der richtige Partner.'),
-            new Message('assistant', json_encode(['blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Sie gerade aus diesen Gruenden besonders sicher sein moechten,', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'den richtigen Anbieter gefunden zu haben', 'belief_reference' => 'unsicher ob der richtige Partner', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
-            ]])),
+            new Message('assistant', json_encode([
+                'reasoning' => 'Belief "unsicher ob der richtige Partner" (product) -> verbindendes Ja. Startsequenz: Ich waere nicht ueberrascht. Bestaetigungstag: nicht wahr?',
+                'blocks' => [
+                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn', 'sort_order' => 0],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Sie gerade aus diesen Gruenden besonders sicher sein moechten,', 'sort_order' => 1],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'den richtigen Anbieter gefunden zu haben', 'belief_reference' => 'unsicher ob der richtige Partner', 'sort_order' => 2],
+                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
+                ],
+            ])),
         ];
     }
 
