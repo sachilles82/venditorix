@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             IndustrySeeder::class,
             ProductSeeder::class,
+            BeliefSeeder::class,
             StageLibraryExampleSeeder::class,
         ]);
     }
