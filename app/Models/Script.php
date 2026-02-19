@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ScriptStatus;
+use App\Enums\SpeechType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +30,7 @@ class Script extends Model
     {
         return [
             'status' => ScriptStatus::class,
+            'speech_type' => SpeechType::class,
         ];
     }
 

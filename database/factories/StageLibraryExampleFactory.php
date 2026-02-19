@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\SpeechType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,7 +14,7 @@ class StageLibraryExampleFactory extends Factory
     {
         return [
             'stage_number' => 1,
-            'speech_type' => 'nk-pos',
+            'speech_type' => SpeechType::VerkaufsleitfadenPos->value,
             'example_number' => fake()->unique()->numberBetween(1, 100),
             'block_a' => fake()->randomElement(['Vermutlich', 'Moeglicherweise', 'Vielleicht']),
             'block_b' => fake()->sentence(),

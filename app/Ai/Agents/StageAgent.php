@@ -34,7 +34,7 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
             "- Branche: {$this->script->industry->name}",
             "- Produkt/Dienstleistung: {$this->script->product?->name}",
             "- Zielgruppe: {$this->script->targetAudience?->name}",
-            "- Gesprächstyp: {$this->script->speech_type}",
+            "- Gesprächstyp: {$this->script->speech_type->value}",
             '',
             'Allgemeine Verkaufer-Vorbehalte:',
             $this->formatBeliefs($beliefs->get(BeliefScope::General->value, collect())),

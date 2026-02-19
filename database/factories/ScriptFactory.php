@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\ScriptStatus;
+use App\Enums\SpeechType;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\TargetAudience;
@@ -19,7 +20,7 @@ class ScriptFactory extends Factory
         return [
             'user_id' => User::factory(),
             'name' => fake()->sentence(3),
-            'speech_type' => 'nk-pos',
+            'speech_type' => SpeechType::VerkaufsleitfadenPos,
             'industry_id' => Industry::factory(),
             'product_id' => Product::factory(),
             'target_audience_id' => TargetAudience::factory(),

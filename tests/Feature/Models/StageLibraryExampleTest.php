@@ -1,11 +1,12 @@
 <?php
 
+use App\Enums\SpeechType;
 use App\Models\StageLibraryExample;
 
 test('library example has required attributes', function () {
     $example = StageLibraryExample::factory()->create([
         'stage_number' => 1,
-        'speech_type' => 'nk-pos',
+        'speech_type' => SpeechType::VerkaufsleitfadenPos->value,
         'example_number' => 1,
         'block_a' => 'Vermutlich',
         'block_b' => 'haben Sie sich an uns gewandt, weil Sie auf der Suche nach',
@@ -16,7 +17,7 @@ test('library example has required attributes', function () {
     ]);
 
     expect($example->stage_number)->toBe(1)
-        ->and($example->speech_type)->toBe('nk-pos')
+        ->and($example->speech_type)->toBe(SpeechType::VerkaufsleitfadenPos->value)
         ->and($example->block_a)->toBe('Vermutlich')
         ->and($example->block_d)->toBe('oder?')
         ->and($example->full_text)->toContain('Vermutlich');

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\SpeechType;
 use App\Models\StageLibraryExample;
 use Illuminate\Database\Seeder;
 
@@ -14,7 +15,7 @@ class StageLibraryExampleSeeder extends Seeder
         foreach ($this->stage1Examples() as $index => $example) {
             StageLibraryExample::create([
                 'stage_number' => 1,
-                'speech_type' => 'nk-pos',
+                'speech_type' => SpeechType::VerkaufsleitfadenPos->value,
                 'example_number' => $index + 1,
                 ...$example,
             ]);

@@ -1,6 +1,7 @@
 <?php
 
 use App\Ai\Agents\StageAgent;
+use App\Enums\SpeechType;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
@@ -14,7 +15,7 @@ test('stage agent formats script context correctly', function () {
         'industry_id' => $industry->id,
         'product_id' => $product->id,
         'target_audience_id' => TargetAudience::factory()->create(['name' => 'Privatpersonen ab 30'])->id,
-        'speech_type' => 'nk-pos',
+        'speech_type' => SpeechType::VerkaufsleitfadenPos,
     ]);
 
     $general = Belief::factory()->general()->create(['text' => 'Zu teuer']);
@@ -58,7 +59,7 @@ test('stage agent formats script context correctly', function () {
         ->toContain('Privatpersonen ab 30')
         ->toContain('1. Zu teuer')
         ->toContain('1. Nur Provision')
-        ->toContain('nk-pos');
+        ->toContain('verkaufsleitfaden-pos');
 });
 
 test('stage agent formats beliefs as numbered lists grouped by scope', function () {
