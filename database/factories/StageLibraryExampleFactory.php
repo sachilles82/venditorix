@@ -22,6 +22,26 @@ class StageLibraryExampleFactory extends Factory
             'block_d' => fake()->randomElement(['oder?', 'nicht wahr?', "stimmt's?"]),
             'full_text' => fake()->paragraph(),
             'category' => null,
+            'example_context' => implode("\n", [
+                '- Branche: Testbranche',
+                '- Produkt/Dienstleistung: Testprodukt',
+                '- Gespraechstyp: Verkaufsleitfaden POS',
+                '- Gespraechskategorie: POS (Persoenliches Gespraech vor Ort, direkter Kontakt)',
+                '- Anrede: Sie (formell)',
+                '- Emotionaler Zustand: Skeptisch',
+                '- Zielgruppe: Testzielgruppe',
+                '- Rolle: Entscheider (trifft die finale Kaufentscheidung und kontrolliert das Budget)',
+                '- Altersgruppe: 40-49',
+                '',
+                'Allgemeine Verkaufer-Vorbehalte:',
+                '1. Verkaufer wollen nur abschliessen',
+                '',
+                'Branchenspezifische Kundenbedenken (Testbranche):',
+                '1. Testbedenken Branche',
+                '',
+                'Produktspezifische Kundenbedenken (Testprodukt):',
+                '1. Testbedenken Produkt',
+            ]),
         ];
     }
 }

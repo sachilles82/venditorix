@@ -20,5 +20,6 @@ class StageLibraryExample extends Model
         'block_d',
         'full_text',
         'category',
+        'example_context',
     ];
 }
