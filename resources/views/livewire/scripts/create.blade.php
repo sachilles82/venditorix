@@ -1,7 +1,6 @@
 <div class="mx-auto max-w-2xl">
     {{-- Breadcrumbs --}}
     <flux:breadcrumbs class="mb-6">
-        <flux:breadcrumbs.item :href="route('scripts.index')" wire:navigate icon="home" />
         <flux:breadcrumbs.item :href="route('scripts.index')" wire:navigate>{{ __('Meine Scripts') }}</flux:breadcrumbs.item>
         <flux:breadcrumbs.item>{{ __('Neues Script') }}</flux:breadcrumbs.item>
     </flux:breadcrumbs>
@@ -23,14 +22,14 @@
     <form wire:submit="generate" class="space-y-6">
 
         {{-- Section 1: Script Name --}}
-        <flux:card class="space-y-1">
+        <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">1</span>
                 <flux:heading size="lg">{{ __('Script benennen') }}</flux:heading>
             </div>
-            <flux:text class="mb-4 pl-10">{{ __('Waehlen Sie einen aussagekraeftigen Namen fuer Ihr Script.') }}</flux:text>
+            <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie einen aussagekraeftigen Namen fuer Ihr Script.') }}</flux:text>
 
-            <div class="pl-10">
+            <div class="mt-4 pl-10">
                 <flux:input
                     wire:model="name"
                     :label="__('Script-Name')"
@@ -42,20 +41,20 @@
         </flux:card>
 
         {{-- Section 2: Leitfaden --}}
-        <flux:card class="space-y-1">
+        <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">2</span>
                 <flux:heading size="lg">{{ __('Leitfaden waehlen') }}</flux:heading>
             </div>
-            <flux:text class="mb-4 pl-10">{{ __('Waehlen Sie die Art des Verkaufsgespraeches und den passenden Leitfaden.') }}</flux:text>
+            <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie die Art des Verkaufsgespraeches und den passenden Leitfaden.') }}</flux:text>
 
-            <div class="space-y-4 pl-10">
+            <div class="mt-4 space-y-4 pl-10">
                 <flux:radio.group wire:model.live="speechCategory" :label="__('Gespraechsart')" variant="segmented">
                     <flux:radio value="telefon" label="Telefon" icon="phone" />
                     <flux:radio value="pos" label="POS" icon="building-storefront" />
                 </flux:radio.group>
 
-                <flux:radio.group wire:model="speechType" :label="__('Leitfaden')" variant="cards" class="max-sm:flex-col">
+                <flux:radio.group wire:model="speechType" :label="__('Leitfaden')" variant="cards" class="flex-wrap">
                     @foreach(\App\Enums\SpeechType::forCategory($speechCategory) as $type)
                         <flux:radio :value="$type->value" :label="$type->label()" />
                     @endforeach
@@ -66,14 +65,14 @@
         </flux:card>
 
         {{-- Section 3: Industry & Product --}}
-        <flux:card class="space-y-1">
+        <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">3</span>
                 <flux:heading size="lg">{{ __('Branche & Produkt') }}</flux:heading>
             </div>
-            <flux:text class="mb-4 pl-10">{{ __('Definieren Sie den Kontext fuer Ihr Verkaufsgespraech.') }}</flux:text>
+            <flux:text class="mt-1 pl-10">{{ __('Definieren Sie den Kontext fuer Ihr Verkaufsgespraech.') }}</flux:text>
 
-            <div class="space-y-4 pl-10">
+            <div class="mt-4 space-y-4 pl-10">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <flux:select
                         wire:model.live="industryId"
@@ -108,14 +107,14 @@
         </flux:card>
 
         {{-- Section 4: Target Audience --}}
-        <flux:card class="space-y-1">
+        <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">4</span>
                 <flux:heading size="lg">{{ __('Zielgruppe / Persona') }}</flux:heading>
             </div>
-            <flux:text class="mb-4 pl-10">{{ __('Wer genau ist der Gespraechspartner? Je schaerfer das Bild vom Gegenueber, desto besser trifft die Wirklichkeit den Nerv.') }}</flux:text>
+            <flux:text class="mt-1 pl-10">{{ __('Wer genau ist der Gespraechspartner? Je schaerfer das Bild vom Gegenueber, desto besser trifft die Wirklichkeit den Nerv.') }}</flux:text>
 
-            <div class="pl-10">
+            <div class="mt-4 pl-10">
                 <flux:select
                     wire:model="targetAudienceId"
                     variant="listbox"
@@ -132,14 +131,14 @@
         </flux:card>
 
         {{-- Section 5: Glaubenssaetze / Beliefs --}}
-        <flux:card class="space-y-1">
+        <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">5</span>
                 <flux:heading size="lg">{{ __('Glaubenssaetze') }}</flux:heading>
             </div>
-            <flux:text class="mb-4 pl-10">{{ __('Waehlen Sie typische Bedenken und Vorurteile aus, die Ihre Kunden haben.') }}</flux:text>
+            <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie typische Bedenken und Vorurteile aus, die Ihre Kunden haben.') }}</flux:text>
 
-            <div class="space-y-5 pl-10">
+            <div class="mt-4 space-y-5 pl-10">
                 <x-belief-chips
                     :beliefs="$this->generalBeliefs"
                     :selected-belief-ids="$selectedBeliefIds"
@@ -169,37 +168,28 @@
             </div>
         </flux:card>
 
-        {{-- Section 6: Example Count --}}
-        <flux:card class="space-y-1">
+        {{-- Section 6: Generation Settings --}}
+        <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">6</span>
-                <flux:heading size="lg">{{ __('Anzahl Wirklichkeiten') }}</flux:heading>
+                <flux:heading size="lg">{{ __('Generierungseinstellungen') }}</flux:heading>
             </div>
-            <flux:text class="mb-4 pl-10">{{ __('Wie viele Wirklichkeiten sollen generiert werden?') }}</flux:text>
+            <flux:text class="mt-1 pl-10">{{ __('Legen Sie Anzahl und Ausfuehrlichkeit der Wirklichkeiten fest.') }}</flux:text>
 
-            <div class="pl-10">
-                <flux:select wire:model="exampleCount" :label="__('Wie viele Wirklichkeiten sollen generiert werden?')">
-                    <flux:select.option value="2">2</flux:select.option>
-                    <flux:select.option value="3">3 ({{ __('Empfohlen') }})</flux:select.option>
-                    <flux:select.option value="4">4</flux:select.option>
-                </flux:select>
-            </div>
-        </flux:card>
+            <div class="mt-4 pl-10">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <flux:select wire:model="exampleCount" :label="__('Anzahl Wirklichkeiten')">
+                        <flux:select.option value="2">2</flux:select.option>
+                        <flux:select.option value="3">3 ({{ __('Empfohlen') }})</flux:select.option>
+                        <flux:select.option value="4">4</flux:select.option>
+                    </flux:select>
 
-        {{-- Section 7: Example Size --}}
-        <flux:card class="space-y-1">
-            <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">7</span>
-                <flux:heading size="lg">{{ __('Ausfuehrlichkeit') }}</flux:heading>
-            </div>
-            <flux:text class="mb-4 pl-10">{{ __('Wie ausfuehrlich sollen die Wirklichkeiten sein?') }}</flux:text>
-
-            <div class="pl-10">
-                <flux:select wire:model="exampleSize" :label="__('Wie ausfuehrlich sollen die Wirklichkeiten sein?')">
-                    <flux:select.option value="kurz">{{ __('Praegnanter Einzeiler — Telefonakquise') }}</flux:select.option>
-                    <flux:select.option value="mittel">{{ __('Kompakter Absatz — Standard-Verkaufsgespraeche') }} ({{ __('Empfohlen') }})</flux:select.option>
-                    <flux:select.option value="lang">{{ __('Volle Mini-Geschichte — ausfuehrliche Beratung') }}</flux:select.option>
-                </flux:select>
+                    <flux:select wire:model="exampleSize" :label="__('Ausfuehrlichkeit')">
+                        <flux:select.option value="kurz">{{ __('Praegnanter Einzeiler') }}</flux:select.option>
+                        <flux:select.option value="mittel">{{ __('Kompakter Absatz') }} ({{ __('Empfohlen') }})</flux:select.option>
+                        <flux:select.option value="lang">{{ __('Volle Mini-Geschichte') }}</flux:select.option>
+                    </flux:select>
+                </div>
             </div>
         </flux:card>
 
