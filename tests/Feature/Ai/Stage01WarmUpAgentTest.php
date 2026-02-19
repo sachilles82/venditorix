@@ -2,6 +2,7 @@
 
 use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\ExampleSize;
+use App\Models\Industry;
 use App\Models\Script;
 use Database\Seeders\StageLibraryExampleSeeder;
 
@@ -83,7 +84,7 @@ test('agent instructions contain type D confirmation tags', function () {
 
 test('agent instructions contain numbered customer concerns', function () {
     $script = Script::factory()->create([
-        'industry' => 'Versicherung',
+        'industry_id' => Industry::factory()->create(['name' => 'Versicherung'])->id,
         'product' => 'Lebensversicherung',
         'customer_concerns' => ['Zu teuer', 'Nur Provision'],
     ]);

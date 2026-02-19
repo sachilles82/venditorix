@@ -17,7 +17,7 @@
             <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <div class="flex items-center gap-1.5">
                     <flux:icon.building-office-2 variant="micro" class="size-3.5 text-zinc-400" />
-                    <flux:text class="text-sm">{{ $script->industry }}</flux:text>
+                    <flux:text class="text-sm">{{ $script->industry->name }}</flux:text>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <flux:icon.cube variant="micro" class="size-3.5 text-zinc-400" />
