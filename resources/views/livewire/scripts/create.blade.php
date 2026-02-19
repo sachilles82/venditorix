@@ -80,21 +80,37 @@
                         @endif
                     </flux:select>
                 </div>
-
-                <flux:input
-                    wire:model="targetAudience"
-                    :label="__('Zielgruppe')"
-                    :placeholder="__('z.B. Privatpersonen 30-50, KMU-Geschaeftsfuehrer')"
-                    icon="users"
-                    required
-                />
             </div>
         </flux:card>
 
-        {{-- Section 3: Glaubenssaetze / Beliefs --}}
+        {{-- Section 3: Target Audience --}}
         <flux:card class="space-y-1">
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">3</span>
+                <flux:heading size="lg">{{ __('Zielgruppe / Persona') }}</flux:heading>
+            </div>
+            <flux:text class="mb-4 pl-10">{{ __('Wer genau ist der Gespraechspartner? Je schaerfer das Bild vom Gegenueber, desto besser trifft die Wirklichkeit den Nerv.') }}</flux:text>
+
+            <div class="pl-10">
+                <flux:select
+                    wire:model="targetAudienceId"
+                    variant="listbox"
+                    :label="__('Zielgruppe')"
+                    :placeholder="__('Zielgruppe waehlen...')"
+                    required
+                >
+                    @foreach($this->targetAudiences as $ta)
+                        <flux:select.option :value="$ta->id">{{ $ta->name }}</flux:select.option>
+                    @endforeach
+                    <flux:select.option.create modal="create-target-audience">{{ __('Neue Zielgruppe erstellen') }}</flux:select.option.create>
+                </flux:select>
+            </div>
+        </flux:card>
+
+        {{-- Section 4: Glaubenssaetze / Beliefs --}}
+        <flux:card class="space-y-1">
+            <div class="flex items-center gap-3">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">4</span>
                 <flux:heading size="lg">{{ __('Glaubenssaetze') }}</flux:heading>
             </div>
             <flux:text class="mb-4 pl-10">{{ __('Waehlen Sie typische Bedenken und Vorurteile aus, die Ihre Kunden haben.') }}</flux:text>
@@ -129,10 +145,10 @@
             </div>
         </flux:card>
 
-        {{-- Section 4: Example Count --}}
+        {{-- Section 5: Example Count --}}
         <flux:card class="space-y-1">
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">4</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">5</span>
                 <flux:heading size="lg">{{ __('Anzahl Wirklichkeiten') }}</flux:heading>
             </div>
             <flux:text class="mb-4 pl-10">{{ __('Wie viele Wirklichkeiten sollen generiert werden?') }}</flux:text>
@@ -146,10 +162,10 @@
             </div>
         </flux:card>
 
-        {{-- Section 5: Example Size --}}
+        {{-- Section 6: Example Size --}}
         <flux:card class="space-y-1">
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">5</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">6</span>
                 <flux:heading size="lg">{{ __('Ausfuehrlichkeit') }}</flux:heading>
             </div>
             <flux:text class="mb-4 pl-10">{{ __('Wie ausfuehrlich sollen die Wirklichkeiten sein?') }}</flux:text>
@@ -219,6 +235,31 @@
                 <flux:text class="mt-2">{{ __('Dieser Glaubenssatz wird dauerhaft gespeichert und ist bei zukuenftigen Scripts verfuegbar.') }}</flux:text>
             </div>
             <flux:textarea wire:model="newBeliefText" :label="__('Glaubenssatz')" :placeholder="__('z.B. Viele haben erlebt, dass...')" rows="3" required />
+            <div class="flex">
+                <flux:spacer />
+                <flux:button type="submit" variant="primary">{{ __('Erstellen') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+
+    <flux:modal name="create-target-audience" class="md:w-96">
+        <form wire:submit="createTargetAudience" class="space-y-6">
+            <div>
+                <flux:heading size="lg">{{ __('Neue Zielgruppe erstellen') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('Beschreiben Sie die Persona Ihres Gespraechspartners.') }}</flux:text>
+            </div>
+            <flux:input wire:model="newTargetAudienceName" :label="__('Name')" :placeholder="__('z.B. Geschaeftsfuehrer KMU')" required />
+            <flux:radio.group wire:model="newTargetAudienceRole" :label="__('Rolle')" variant="segmented">
+                @foreach(\App\Enums\TargetAudienceRole::cases() as $role)
+                    <flux:radio :value="$role->value" :label="$role->label()" />
+                @endforeach
+            </flux:radio.group>
+            <flux:select wire:model="newTargetAudienceAgeGroup" :label="__('Altersgruppe')">
+                @foreach(\App\Enums\AgeGroup::cases() as $ageGroup)
+                    <flux:select.option :value="$ageGroup->value">{{ $ageGroup->label() }}</flux:select.option>
+                @endforeach
+            </flux:select>
+            <flux:textarea wire:model="newTargetAudienceDescription" :label="__('Beschreibung (optional)')" :placeholder="__('z.B. Konservativer Entscheider, skeptisch gegenueber Neuem...')" rows="3" />
             <div class="flex">
                 <flux:spacer />
                 <flux:button type="submit" variant="primary">{{ __('Erstellen') }}</flux:button>
