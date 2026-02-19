@@ -84,7 +84,7 @@
                                     <flux:icon.building-office-2 variant="mini" class="size-4 shrink-0 text-zinc-400" />
                                     <flux:text class="text-sm">{{ $script->industry->name }}</flux:text>
                                     <span class="text-zinc-300 dark:text-zinc-600">&middot;</span>
-                                    <flux:text class="text-sm">{{ $script->product }}</flux:text>
+                                    <flux:text class="text-sm">{{ $script->product?->name }}</flux:text>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <flux:icon.users variant="mini" class="size-4 shrink-0 text-zinc-400" />

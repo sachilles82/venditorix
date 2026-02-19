@@ -21,7 +21,7 @@
                 </div>
                 <div class="flex items-center gap-1.5">
                     <flux:icon.cube variant="micro" class="size-3.5 text-zinc-400" />
-                    <flux:text class="text-sm">{{ $script->product }}</flux:text>
+                    <flux:text class="text-sm">{{ $script->product?->name }}</flux:text>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <flux:icon.users variant="micro" class="size-3.5 text-zinc-400" />
