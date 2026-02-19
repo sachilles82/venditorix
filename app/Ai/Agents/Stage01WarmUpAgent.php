@@ -289,10 +289,10 @@ class Stage01WarmUpAgent extends StageAgent
                 new Message('assistant', json_encode([
                     'reasoning' => "Belief '{$example->category}' als Grundlage fuer den Volksglaubenssatz. Startsequenz und Bestaetigungstag variieren.",
                     'blocks' => [
-                        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $example->block_a, 'sort_order' => 0],
-                        ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $example->block_b, 'sort_order' => 1],
-                        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $example->block_c, 'belief_reference' => $example->category, 'sort_order' => 2],
-                        ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $example->block_d ?? '', 'sort_order' => 3],
+                        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $this->adaptFormality($example->block_a), 'sort_order' => 0],
+                        ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality($example->block_b), 'sort_order' => 1],
+                        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $this->adaptFormality($example->block_c), 'belief_reference' => $example->category, 'sort_order' => 2],
+                        ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $this->adaptFormality($example->block_d ?? ''), 'sort_order' => 3],
                     ],
                 ])),
             ])->all();

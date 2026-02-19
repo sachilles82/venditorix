@@ -480,6 +480,27 @@ test('fallback few-shot examples keep Sie-Form when formality is Sie', function 
         ->toContain('was Ihnen');
 });
 
+test('library few-shot examples adapt to Du-Form when formality is Du', function () {
+    $this->seed(StageLibraryExampleSeeder::class);
+    $script = Script::factory()->create(['formality' => Formality::Du]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
+
+    $assistantMessages = collect($messageArray)
+        ->filter(fn (Message $m) => $m->role->value === 'assistant');
+
+    $assistantMessages->each(function (Message $m) {
+        $data = json_decode($m->content, true);
+        foreach ($data['blocks'] as $block) {
+            expect($block['content'])
+                ->not->toContain('Kommt es Ihnen')
+                ->not->toContain('Haben Sie nicht manchmal');
+        }
+    });
+});
+
 test('belief_reference is silently discarded when saving blocks', function () {
     $stage = \App\Models\ScriptStage::factory()->create();
 
