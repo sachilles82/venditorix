@@ -20,6 +20,9 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        $this->call(StageLibraryExampleSeeder::class);
+        $this->call([
+            IndustrySeeder::class,
+            StageLibraryExampleSeeder::class,
+        ]);
     }
 }
