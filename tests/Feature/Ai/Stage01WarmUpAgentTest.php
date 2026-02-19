@@ -479,3 +479,20 @@ test('fallback few-shot examples keep Sie-Form when formality is Sie', function 
         ->toContain('haben Sie sich')
         ->toContain('was Ihnen');
 });
+
+test('belief_reference is silently discarded when saving blocks', function () {
+    $stage = \App\Models\ScriptStage::factory()->create();
+
+    $block = $stage->blocks()->create([
+        'block_type' => 'C',
+        'label' => 'Volksglaubenssatz',
+        'content' => 'einem wirklich guten Angebot sind',
+        'belief_reference' => 'zu viele schlechte Angebote am Markt',
+        'sort_order' => 2,
+    ]);
+
+    expect($block->exists)->toBeTrue();
+    expect($block->content)->toBe('einem wirklich guten Angebot sind');
+    // belief_reference should not be a model attribute
+    expect($block->getAttributes())->not->toHaveKey('belief_reference');
+});
