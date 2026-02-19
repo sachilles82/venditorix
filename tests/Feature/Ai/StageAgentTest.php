@@ -2,12 +2,15 @@
 
 use App\Ai\Agents\StageAgent;
 use App\Models\Industry;
+use App\Models\Product;
 use App\Models\Script;
 
 test('stage agent formats script context correctly', function () {
+    $industry = Industry::factory()->create(['name' => 'Versicherung']);
+    $product = Product::factory()->create(['name' => 'Lebensversicherung', 'industry_id' => $industry->id]);
     $script = Script::factory()->create([
-        'industry_id' => Industry::factory()->create(['name' => 'Versicherung'])->id,
-        'product' => 'Lebensversicherung',
+        'industry_id' => $industry->id,
+        'product_id' => $product->id,
         'target_audience' => 'Privatpersonen ab 30',
         'customer_concerns' => ['Zu teuer', 'Nur Provision'],
         'speech_type' => 'nk-pos',

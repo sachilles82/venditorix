@@ -3,6 +3,7 @@
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Models\Industry;
+use App\Models\Product;
 use App\Models\Script;
 
 test('orchestrator resolves Stage01WarmUpAgent for stage 1', function () {
@@ -23,9 +24,11 @@ test('orchestrator throws for unimplemented stage numbers', function () {
 })->throws(InvalidArgumentException::class, 'Stage 2 agent not implemented');
 
 test('orchestrator generate returns blocks array', function () {
+    $industry = Industry::factory()->create(['name' => 'Versicherung']);
+    $product = Product::factory()->create(['name' => 'Lebensversicherung', 'industry_id' => $industry->id]);
     $script = Script::factory()->create([
-        'industry_id' => Industry::factory()->create(['name' => 'Versicherung'])->id,
-        'product' => 'Lebensversicherung',
+        'industry_id' => $industry->id,
+        'product_id' => $product->id,
         'customer_concerns' => ['Zu teuer'],
     ]);
 
