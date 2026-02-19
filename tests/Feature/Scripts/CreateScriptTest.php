@@ -3,6 +3,7 @@
 use App\Enums\BeliefScope;
 use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
+use App\Enums\SpeechType;
 use App\Jobs\GenerateScriptStage;
 use App\Models\Belief;
 use App\Models\Industry;
@@ -135,4 +136,44 @@ test('createBelief creates a new belief and auto-selects it', function () {
         ->and($newBelief->scope)->toBe(BeliefScope::Industry)
         ->and($newBelief->industry_id)->toBe($this->industry->id)
         ->and($newBelief->user_id)->toBe($this->user->id);
+});
+
+test('wizard validates speech type is required', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('speechType', '')
+        ->call('generate')
+        ->assertHasErrors(['speechType']);
+});
+
+test('wizard validates speech type must be valid enum value', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('speechType', 'invalid-type')
+        ->call('generate')
+        ->assertHasErrors(['speechType']);
+});
+
+test('wizard creates script with selected speech type', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('name', 'Mein Test-Script')
+        ->set('speechCategory', 'telefon')
+        ->set('speechType', 'termine-neukunden')
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('selectedBeliefIds', [$this->generalBelief->id])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->call('generate')
+        ->assertRedirect();
+
+    $script = Script::first();
+    expect($script->speech_type)->toBe(SpeechType::TermineNeukunden);
+});
+
+test('switching speech category resets speech type selection', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('speechCategory', 'telefon')
+        ->set('speechType', 'termine-neukunden')
+        ->set('speechCategory', 'pos')
+        ->assertSet('speechType', null);
 });
