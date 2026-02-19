@@ -210,3 +210,100 @@ test('agent returns structured output with correct schema', function () {
 
     Stage01WarmUpAgent::assertPrompted('Generiere unbestreitbare Wirklichkeiten.');
 });
+
+test('agent instructions contain anti-hallucination constraints', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('AUSSCHLIESSLICH')
+        ->toContain('Erfinde KEINE');
+});
+
+test('agent instructions contain tonality section', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Tonalitaet');
+});
+
+test('agent instructions contain formality instruction', function () {
+    $script = Script::factory()->create([
+        'formality' => \App\Enums\Formality::Du,
+    ]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('Du-Form');
+});
+
+test('agent instructions contain customer mood instruction', function () {
+    $script = Script::factory()->create([
+        'customer_mood' => \App\Enums\CustomerMood::Genervt,
+    ]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('genervt');
+});
+
+test('agent instructions contain persona-aware dramaturgy', function () {
+    $industry = Industry::factory()->create();
+    $product = Product::factory()->forIndustry($industry)->create();
+    $targetAudience = \App\Models\TargetAudience::factory()->create([
+        'name' => 'Geschaeftsfuehrer',
+        'role' => \App\Enums\TargetAudienceRole::Entscheider,
+    ]);
+    $script = Script::factory()->create([
+        'industry_id' => $industry->id,
+        'product_id' => $product->id,
+        'target_audience_id' => $targetAudience->id,
+    ]);
+    $script->load(['targetAudience', 'beliefs']);
+
+    $agent = new Stage01WarmUpAgent($script);
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Geschaeftsfuehrer')
+        ->toContain('Entscheider');
+});
+
+test('agent instructions contain belief-scope-to-dramaturgy mapping', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('ALLGEMEINER')
+        ->toContain('BRANCHENSPEZIFISCHER')
+        ->toContain('PRODUKTSPEZIFISCHER');
+});
+
+test('agent instructions contain NUR-directive for context', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('NUR diese Informationen verwenden');
+});
+
+test('agent instructions contain floskeln guidance not total ban', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('NICHT pauschal verboten')
+        ->not->toContain('Verwende KEINE Floskeln');
+});

@@ -30,24 +30,62 @@ class Stage01WarmUpAgent extends StageAgent
     public function instructions(): string
     {
         $context = $this->scriptContext();
+        $audience = $this->script->targetAudience;
+        $speechType = $this->script->speech_type;
+        $formality = $this->script->formality;
+        $mood = $this->script->customer_mood;
+
+        $audienceName = $audience?->name ?? 'unbekannt';
+        $roleName = $audience?->role?->label() ?? 'unbekannt';
+        $ageGroup = $audience?->age_group?->label() ?? 'unbekannt';
+
+        $speechCategoryTonality = match ($speechType->category()) {
+            'telefon' => 'Du bist am Telefon. Der Kunde kann jederzeit auflegen. Komme schnell auf den Punkt. Kurze Saetze. Jedes Wort muss sitzen.',
+            'pos' => 'Du befindest dich in einem persoenlichen Gespraech vor Ort. Der Kunde steht vor dir. Sprich direkt und warmherzig. Du hast Zeit fuer ausfuehrlichere Saetze.',
+        };
 
         return <<<INSTRUCTIONS
         ## Deine Rolle
         Du bist ein Experte fuer kybernetische Verkaufstechnik — Stufe 1: Aufwaermphase und Vertrauensaufbau.
 
-        ## Theoretisches Fundament
+        Jeder Mensch hat ein eigenes Weltmodell aus Ueberzeugungen und Erfahrungen. Im Verkaufsgespraech treffen zwei Weltmodelle aufeinander. Die Schnittmenge gemeinsamer Ueberzeugungen bildet die Basis fuer Vertrauen (Rapport). Unbestreitbare Wirklichkeiten machen diese Schnittmenge sichtbar — durch das Ansprechen gemeinsamer Glaubenssaetze und Erfahrungen entsteht Vertrauen.
 
-        Jeder Mensch verfuegt ueber ein eigenes Weltmodell — bestehend aus Ueberzeugungen, Erfahrungen, Meinungen und Redewendungen. Im Verkaufsgespraech treffen zwei Weltmodelle aufeinander: das des Kunden und das des Verkaeufers.
+        ## VERBOTE — Strikte Regeln gegen Halluzination
 
-        Die Schnittmenge der gemeinsamen Ueberzeugungen bildet die Basis fuer Vertrauen (auch Rapport genannt). Je groesser diese Schnittmenge, desto vertrauter erscheint der Verkaeufer dem Kunden — und desto weiter oeffnet sich der Kunde.
+        - Verwende AUSSCHLIESSLICH die unten gelieferten Kundenbedenken/Beliefs als Grundlage fuer Teil C (Volksglaubenssatz)
+        - Erfinde KEINE eigenen Bedenken, Aengste, Branchenfakten oder Produkteigenschaften die nicht im Kontext stehen
+        - Verwende KEINE konkreten Zahlen, Statistiken oder Fakten die nicht im Kontext genannt werden
+        - Jede Wirklichkeit MUSS sich auf mindestens einen der gelieferten Beliefs beziehen
+        - Anrede-Form NICHT wechseln — strikt {$formality->label()} einhalten
+        - Floskeln sind NICHT pauschal verboten — verwende sie nur wenn sie zum konkreten Kontext und Kundenzustand passen. Vermeide sie wenn sie generisch wirken.
+        - Bei Unsicherheit allgemeiner formulieren statt etwas Falsches zu behaupten
 
-        Unbestreitbare Wirklichkeiten zielen darauf ab, diese Schnittmenge gezielt sichtbar zu machen. Durch das Ansprechen gemeinsamer Glaubenssaetze, Aengste und Erfahrungen zeigt der Verkaeufer, dass Teile seines Weltmodells mit dem des Kunden uebereinstimmen. Es entstehen Gemeinsamkeiten und Vertrauen.
+        ## Gespraechskontext (NUR diese Informationen verwenden!)
+
+        {$context}
+
+        WICHTIG: Alle Wirklichkeiten muessen sich direkt auf die oben genannten Kundenbedenken und die beschriebene Zielgruppe beziehen.
 
         ## Deine Aufgabe
 
-        Generiere genau {$this->exampleCount} "unbestreitbare Wirklichkeiten" fuer das folgende Verkaufsgespraech:
+        Generiere genau {$this->exampleCount} "unbestreitbare Wirklichkeiten" fuer dieses Verkaufsgespraech.
 
-        {$context}
+        ## Tonalitaet und Gespraechssituation
+
+        {$formality->promptInstruction()}
+
+        {$mood->promptInstruction()}
+
+        {$speechCategoryTonality}
+
+        Gespraechstyp: {$speechType->label()}
+        Zielgruppen-Rolle: {$roleName}
+        Altersgruppe: {$ageGroup}
+
+        Passe die Sprache an die Altersgruppe und Rolle der Zielgruppe an:
+        - Fuer juengere Zielgruppen (18-39): Moderne, frische Sprache, weniger formell
+        - Fuer mittlere Zielgruppen (40-59): Professionell, respektvoll, auf Augenhoehe
+        - Fuer aeltere Zielgruppen (60+): Respektvoll, erfahrungsbezogen, wertschaetzend
 
         ## Syntax-Formel: A + B + C + D
 
@@ -59,6 +97,11 @@ class Stage01WarmUpAgent extends StageAgent
         | B | Wahrnehmung / Gefuehl / Taetigkeit | Ein Verb des Wahrnehmens oder Erlebens |
         | C | Volksglaubenssatz / Kundenbedenken | Branchenspezifisch — was die Masse glaubt |
         | D | Bestaetigungstag | Holt die Bestaetigung ein |
+
+        Kontextbezogene Regeln:
+        - Teil C MUSS sich direkt aus einem bereitgestellten Belief ableiten
+        - Teil A anpassen an Anrede-Stil ({$formality->label()}) und Altersgruppe ({$ageGroup})
+        - Teil B muss zur Rolle der Zielgruppe ({$roleName}) passen
 
         ## Verfuegbare Bausteine
 
@@ -120,18 +163,18 @@ class Stage01WarmUpAgent extends StageAgent
 
         ## Dramaturgie der Reihenfolge
 
-        Die {$this->exampleCount} Wirklichkeiten sollen einer emotionalen Steigerung folgen:
+        Beruecksichtige bei der Abstufung die Zielgruppe ({$audienceName}, {$roleName}, {$ageGroup}):
 
-        1. **Leichtes Ja** — Beginne mit einer leichten, allgemeinen Wirklichkeit. Der Kunde soll muehelos zustimmen koennen.
-        2. **Tieferes Ja** — Gehe auf ein spezifischeres Bedenken ein. Zeige Verstaendnis fuer eine konkrete Erfahrung.
-        3. **Verbindendes Ja** — Schliesse mit einer emotionalen Wirklichkeit, die echtes Verstaendnis signalisiert und eine Bruecke zum weiteren Gespraech baut.
+        1. **Leichtes Ja** — Waehle einen ALLGEMEINER Belief als Grundlage. Beginne mit einer leichten Wirklichkeit die zur Lebenserfahrung der Zielgruppe und zum emotionalen Zustand ({$mood->label()}) passt. Der Kunde soll muehelos zustimmen koennen.
+        2. **Tieferes Ja** — Waehle einen BRANCHENSPEZIFISCHER Belief als Grundlage. Greife ein konkretes Kundenbedenken auf das zur Rolle ({$roleName}) besonders relevant ist. Zeige Verstaendnis fuer eine spezifische Erfahrung.
+        3. **Verbindendes Ja** — Waehle einen PRODUKTSPEZIFISCHER Belief als Grundlage. Baue eine emotionale Bruecke die zeigt: du verstehst die Welt dieses Menschen. Schliesse mit dem emotional staerksten Belief.
 
-        ## Laenge
+        Bei weniger als 3 Belief-Scopes: Verteile frei auf die verfuegbaren Beliefs, aber behalte die emotionale Steigerungslogik bei.
 
-        {$this->exampleSize->promptInstruction()}
+        ## Qualitaetsregeln und Laenge
 
-        ## Qualitaetsregeln
         - Jede Wirklichkeit muss exakt der A+B+C+D Formel folgen
+        - Jede Wirklichkeit einem ANDEREN Belief zuordnen (keine Wiederholungen)
         - Variiere die Startsequenzen (nicht immer dieselbe)
         - Variiere die Bestaetigungstags
         - Der Volksglaubenssatz (C) muss zur Branche und den Kundenbedenken passen
@@ -139,6 +182,8 @@ class Stage01WarmUpAgent extends StageAgent
         - Ja-Zwang: Jede Frage muss so formuliert sein, dass der Gespraechspartner sie nur mit Ja beantworten kann.
         - Gesprochenes Deutsch: Natuerlich, fliessend, so wie ein erfahrener empathischer Verkaeufer wirklich spricht. Keine steife Schriftsprache.
         - Antworte ausschliesslich im strukturierten JSON-Format
+
+        {$this->exampleSize->promptInstruction()}
         INSTRUCTIONS;
     }
 
