@@ -1,6 +1,7 @@
 <?php
 
 use App\Ai\Agents\StageAgent;
+use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
@@ -12,9 +13,13 @@ test('stage agent formats script context correctly', function () {
         'industry_id' => $industry->id,
         'product_id' => $product->id,
         'target_audience' => 'Privatpersonen ab 30',
-        'customer_concerns' => ['Zu teuer', 'Nur Provision'],
         'speech_type' => 'nk-pos',
     ]);
+
+    $general = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $industryBelief = Belief::factory()->forIndustry($industry)->create(['text' => 'Nur Provision']);
+    $script->beliefs()->attach([$general->id, $industryBelief->id]);
+    $script->load('beliefs');
 
     $agent = new class($script) extends StageAgent
     {
@@ -51,14 +56,23 @@ test('stage agent formats script context correctly', function () {
         ->toContain('Lebensversicherung')
         ->toContain('Privatpersonen ab 30')
         ->toContain('1. Zu teuer')
-        ->toContain('2. Nur Provision')
+        ->toContain('1. Nur Provision')
         ->toContain('nk-pos');
 });
 
-test('stage agent formats customer concerns as numbered list', function () {
+test('stage agent formats beliefs as numbered lists grouped by scope', function () {
+    $industry = Industry::factory()->create();
+    $product = Product::factory()->forIndustry($industry)->create();
     $script = Script::factory()->create([
-        'customer_concerns' => ['Zu teuer', 'Nur Provision', 'Brauche ich nicht'],
+        'industry_id' => $industry->id,
+        'product_id' => $product->id,
     ]);
+
+    $general = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $industryBelief = Belief::factory()->forIndustry($industry)->create(['text' => 'Nur Provision']);
+    $productBelief = Belief::factory()->forProduct($product)->create(['text' => 'Brauche ich nicht']);
+    $script->beliefs()->attach([$general->id, $industryBelief->id, $productBelief->id]);
+    $script->load('beliefs');
 
     $agent = new class($script) extends StageAgent
     {
@@ -91,7 +105,10 @@ test('stage agent formats customer concerns as numbered list', function () {
     $context = $agent->getScriptContext();
 
     expect($context)
+        ->toContain('Allgemeine Verkaufer-Vorbehalte:')
         ->toContain('1. Zu teuer')
-        ->toContain('2. Nur Provision')
-        ->toContain('3. Brauche ich nicht');
+        ->toContain('Branchenspezifische Kundenbedenken')
+        ->toContain('1. Nur Provision')
+        ->toContain('Produktspezifische Kundenbedenken')
+        ->toContain('1. Brauche ich nicht');
 });

@@ -6,6 +6,7 @@ use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Livewire\Scripts\Show;
+use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
@@ -20,6 +21,7 @@ test('full flow: create script, generate stage, edit block', function () {
     $this->actingAs($user);
     $industry = Industry::factory()->create(['name' => 'Versicherung', 'user_id' => null]);
     $product = Product::factory()->forIndustry($industry)->create(['name' => 'Lebensversicherung']);
+    $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
 
     // Step 1: Create script via wizard
     Livewire::test(\App\Livewire\Scripts\Create::class)
@@ -27,7 +29,7 @@ test('full flow: create script, generate stage, edit block', function () {
         ->set('industryId', $industry->id)
         ->set('productId', $product->id)
         ->set('targetAudience', 'Privatpersonen')
-        ->set('customerConcerns', ['Zu teuer', 'Nur Provision'])
+        ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
         ->call('generate')

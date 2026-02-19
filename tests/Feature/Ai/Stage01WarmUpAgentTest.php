@@ -2,6 +2,7 @@
 
 use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\ExampleSize;
+use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
@@ -83,14 +84,19 @@ test('agent instructions contain type D confirmation tags', function () {
         ->toContain('sehe ich das richtig?');
 });
 
-test('agent instructions contain numbered customer concerns', function () {
+test('agent instructions contain numbered beliefs', function () {
     $industry = Industry::factory()->create(['name' => 'Versicherung']);
     $product = Product::factory()->forIndustry($industry)->create(['name' => 'Lebensversicherung']);
     $script = Script::factory()->create([
         'industry_id' => $industry->id,
         'product_id' => $product->id,
-        'customer_concerns' => ['Zu teuer', 'Nur Provision'],
     ]);
+
+    $general = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $industryBelief = Belief::factory()->forIndustry($industry)->create(['text' => 'Nur Provision']);
+    $script->beliefs()->attach([$general->id, $industryBelief->id]);
+    $script->load('beliefs');
+
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
@@ -99,7 +105,7 @@ test('agent instructions contain numbered customer concerns', function () {
         ->toContain('Versicherung')
         ->toContain('Lebensversicherung')
         ->toContain('1. Zu teuer')
-        ->toContain('2. Nur Provision');
+        ->toContain('1. Nur Provision');
 });
 
 test('agent instructions contain dramaturgy progression', function () {
