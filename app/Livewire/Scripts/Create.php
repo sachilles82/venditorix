@@ -4,6 +4,7 @@ namespace App\Livewire\Scripts;
 
 use App\Enums\BeliefScope;
 use App\Enums\ScriptStatus;
+use App\Enums\SpeechType;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Models\Belief;
@@ -12,12 +13,17 @@ use App\Models\Product;
 use App\Models\TargetAudience;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 class Create extends Component
 {
     public string $name = '';
+
+    public string $speechCategory = 'telefon';
+
+    public ?string $speechType = null;
 
     public ?int $industryId = null;
 
@@ -130,6 +136,11 @@ class Create extends Component
 
         unset($this->industryBeliefs);
         unset($this->productBeliefs);
+    }
+
+    public function updatedSpeechCategory(): void
+    {
+        $this->speechType = null;
     }
 
     public function updatedProductId(): void
@@ -264,6 +275,7 @@ class Create extends Component
     {
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
+            'speechType' => ['required', 'string', Rule::enum(SpeechType::class)],
             'industryId' => ['required', 'integer', 'exists:industries,id'],
             'productId' => ['required', 'integer', 'exists:products,id'],
             'targetAudienceId' => ['required', 'integer', 'exists:target_audiences,id'],
@@ -275,6 +287,7 @@ class Create extends Component
 
         $script = Auth::user()->scripts()->create([
             'name' => $validated['name'],
+            'speech_type' => $validated['speechType'],
             'industry_id' => $validated['industryId'],
             'product_id' => $validated['productId'],
             'target_audience_id' => $validated['targetAudienceId'],

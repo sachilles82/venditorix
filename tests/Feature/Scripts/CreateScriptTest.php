@@ -39,6 +39,7 @@ test('wizard creates script with selected beliefs and dispatches job', function 
         ->set('selectedBeliefIds', [$this->generalBelief->id, $this->industryBelief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
+        ->set('speechType', 'verkaufsleitfaden-pos')
         ->call('generate')
         ->assertRedirect();
 
@@ -60,7 +61,7 @@ test('wizard validates required fields', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('name', '')
         ->call('generate')
-        ->assertHasErrors(['name', 'industryId', 'productId', 'targetAudienceId', 'selectedBeliefIds']);
+        ->assertHasErrors(['name', 'industryId', 'productId', 'targetAudienceId', 'selectedBeliefIds', 'speechType']);
 });
 
 test('wizard validates at least one belief must be selected', function () {
