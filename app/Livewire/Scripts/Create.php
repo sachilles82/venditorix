@@ -6,6 +6,7 @@ use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Models\Industry;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -19,7 +20,11 @@ class Create extends Component
 
     public string $newIndustryName = '';
 
-    public string $product = '';
+    public ?int $productId = null;
+
+    public string $newProductName = '';
+
+    public string $newProductDescription = '';
 
     public string $targetAudience = '';
 
@@ -35,6 +40,26 @@ class Create extends Component
     public function industries(): Collection
     {
         return Industry::availableFor(Auth::user())->orderBy('name')->get();
+    }
+
+    /** @return Collection<int, Product> */
+    #[Computed]
+    public function products(): Collection
+    {
+        if (! $this->industryId) {
+            return new Collection;
+        }
+
+        return Product::availableFor(Auth::user())
+            ->forIndustry($this->industryId)
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function updatedIndustryId(): void
+    {
+        $this->productId = null;
+        unset($this->products);
     }
 
     public function addConcern(): void
@@ -70,6 +95,30 @@ class Create extends Component
         $this->modal('create-industry')->close();
     }
 
+    public function createProduct(): void
+    {
+        $validated = $this->validate([
+            'newProductName' => ['required', 'string', 'max:255'],
+            'newProductDescription' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $product = Product::firstOrCreate(
+            [
+                'name' => $validated['newProductName'],
+                'industry_id' => $this->industryId,
+                'user_id' => Auth::id(),
+            ],
+            ['description' => $validated['newProductDescription'] ?: null],
+        );
+
+        $this->productId = $product->id;
+        $this->newProductName = '';
+        $this->newProductDescription = '';
+        unset($this->products);
+
+        $this->modal('create-product')->close();
+    }
+
     public function generate(): void
     {
         $this->customerConcerns = array_values(array_filter(
@@ -80,7 +129,7 @@ class Create extends Component
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'industryId' => ['required', 'integer', 'exists:industries,id'],
-            'product' => ['required', 'string', 'max:255'],
+            'productId' => ['required', 'integer', 'exists:products,id'],
             'targetAudience' => ['required', 'string', 'max:255'],
             'customerConcerns' => ['required', 'array', 'min:1'],
             'customerConcerns.*' => ['required', 'string', 'max:500'],
@@ -91,7 +140,7 @@ class Create extends Component
         $script = Auth::user()->scripts()->create([
             'name' => $validated['name'],
             'industry_id' => $validated['industryId'],
-            'product' => $validated['product'],
+            'product_id' => $validated['productId'],
             'target_audience' => $validated['targetAudience'],
             'customer_concerns' => $validated['customerConcerns'],
             'status' => ScriptStatus::Generating,

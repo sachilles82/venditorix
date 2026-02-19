@@ -52,7 +52,7 @@
             <div class="space-y-4 pl-10">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <flux:select
-                        wire:model="industryId"
+                        wire:model.live="industryId"
                         variant="listbox"
                         :label="__('Branche')"
                         :placeholder="__('Branche waehlen...')"
@@ -64,13 +64,21 @@
                         <flux:select.option.create modal="create-industry">{{ __('Neue Branche erstellen') }}</flux:select.option.create>
                     </flux:select>
 
-                    <flux:input
-                        wire:model="product"
+                    <flux:select
+                        wire:model="productId"
+                        variant="listbox"
                         :label="__('Produkt / Dienstleistung')"
-                        :placeholder="__('z.B. Lebensversicherung')"
-                        icon="cube"
+                        :placeholder="__('Produkt waehlen...')"
+                        :disabled="! $industryId"
                         required
-                    />
+                    >
+                        @foreach($this->products as $product)
+                            <flux:select.option :value="$product->id">{{ $product->name }}</flux:select.option>
+                        @endforeach
+                        @if($industryId)
+                            <flux:select.option.create modal="create-product">{{ __('Neues Produkt erstellen') }}</flux:select.option.create>
+                        @endif
+                    </flux:select>
                 </div>
 
                 <flux:input
@@ -184,6 +192,21 @@
                 <flux:text class="mt-2">{{ __('Name der neuen Branche eingeben.') }}</flux:text>
             </div>
             <flux:input wire:model="newIndustryName" :label="__('Name')" :placeholder="__('z.B. Versicherung')" required />
+            <div class="flex">
+                <flux:spacer />
+                <flux:button type="submit" variant="primary">{{ __('Erstellen') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+
+    <flux:modal name="create-product" class="md:w-96">
+        <form wire:submit="createProduct" class="space-y-6">
+            <div>
+                <flux:heading size="lg">{{ __('Neues Produkt erstellen') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('Produkt fuer die ausgewaehlte Branche erstellen.') }}</flux:text>
+            </div>
+            <flux:input wire:model="newProductName" :label="__('Name')" :placeholder="__('z.B. Lebensversicherung')" required />
+            <flux:textarea wire:model="newProductDescription" :label="__('Beschreibung (optional)')" :placeholder="__('Kurze Beschreibung des Produkts...')" rows="3" />
             <div class="flex">
                 <flux:spacer />
                 <flux:button type="submit" variant="primary">{{ __('Erstellen') }}</flux:button>
