@@ -2,8 +2,11 @@
 
 namespace App\Livewire\Scripts;
 
+use App\Enums\CustomerMood;
+use App\Enums\Formality;
 use App\Models\Script;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class Edit extends Component
@@ -70,6 +73,35 @@ class Edit extends Component
         $latestStage = $script->stages()->latest('stage_number')->first();
         $this->exampleCount = $latestStage?->example_count ?? 3;
         $this->exampleSize = $latestStage?->example_size?->value ?? 'mittel';
+    }
+
+    public function update(): void
+    {
+        $validated = $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'formality' => ['required', 'string', Rule::enum(Formality::class)],
+            'customerMood' => ['required', 'string', Rule::enum(CustomerMood::class)],
+            'industryId' => ['required', 'integer', 'exists:industries,id'],
+            'productId' => ['required', 'integer', 'exists:products,id'],
+            'targetAudienceId' => ['required', 'integer', 'exists:target_audiences,id'],
+            'selectedBeliefIds' => ['required', 'array', 'min:1'],
+            'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
+            'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
+            'exampleSize' => ['required', 'string', 'in:kurz,mittel,lang'],
+        ]);
+
+        $this->script->update([
+            'name' => $validated['name'],
+            'formality' => $validated['formality'],
+            'customer_mood' => $validated['customerMood'],
+            'industry_id' => $validated['industryId'],
+            'product_id' => $validated['productId'],
+            'target_audience_id' => $validated['targetAudienceId'],
+        ]);
+
+        $this->script->beliefs()->sync($validated['selectedBeliefIds']);
+
+        $this->redirect(route('scripts.show', $this->script), navigate: true);
     }
 
     public function render(): \Illuminate\View\View
