@@ -52,11 +52,23 @@ class AiProviders extends Component
             $models = [];
             foreach ($provider['models'] as $modelSlug => $modelConfig) {
                 $dbPrice = $providerPrices->get($modelSlug);
+                $inputPrice = $dbPrice ? (float) $dbPrice->input_price_per_1m : $modelConfig['default_input_price_per_1m'];
+                $outputPrice = $dbPrice ? (float) $dbPrice->output_price_per_1m : $modelConfig['default_output_price_per_1m'];
+
                 $models[$modelSlug] = [
                     'label' => $modelConfig['label'],
-                    'input_price' => $dbPrice ? (float) $dbPrice->input_price_per_1m : $modelConfig['default_input_price_per_1m'],
-                    'output_price' => $dbPrice ? (float) $dbPrice->output_price_per_1m : $modelConfig['default_output_price_per_1m'],
+                    'input_price' => $inputPrice,
+                    'output_price' => $outputPrice,
+                    'blended_price' => round((3 * $inputPrice + $outputPrice) / 4, 4),
                     'has_db_override' => $dbPrice !== null,
+                    'context_window' => $modelConfig['context_window'] ?? "\u{2014}",
+                    'max_output' => $modelConfig['max_output'] ?? "\u{2014}",
+                    'json_support' => $modelConfig['json_support'] ?? "\u{2014}",
+                    'batch_discount' => $modelConfig['batch_discount'] ?? "\u{2014}",
+                    'cache_discount' => $modelConfig['cache_discount'] ?? "\u{2014}",
+                    'status' => $modelConfig['status'] ?? 'current',
+                    'suitability' => $modelConfig['suitability'] ?? 'high',
+                    'source_url' => $modelConfig['source_url'] ?? null,
                 ];
             }
 
