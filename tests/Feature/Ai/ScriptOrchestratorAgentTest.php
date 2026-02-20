@@ -9,7 +9,7 @@ use App\Models\Script;
 
 test('orchestrator resolves Stage01WarmUpAgent for stage 1', function () {
     $script = Script::factory()->create();
-    $orchestrator = new ScriptOrchestratorAgent;
+    $orchestrator = app(ScriptOrchestratorAgent::class);
 
     $agent = $orchestrator->resolveAgent($script, 1);
 
@@ -19,7 +19,7 @@ test('orchestrator resolves Stage01WarmUpAgent for stage 1', function () {
 
 test('orchestrator throws for unimplemented stage numbers', function () {
     $script = Script::factory()->create();
-    $orchestrator = new ScriptOrchestratorAgent;
+    $orchestrator = app(ScriptOrchestratorAgent::class);
 
     $orchestrator->resolveAgent($script, 2);
 })->throws(InvalidArgumentException::class, 'Stage 2 agent not implemented');
@@ -43,7 +43,7 @@ test('orchestrator generate returns blocks array', function () {
         ]],
     ]);
 
-    $orchestrator = new ScriptOrchestratorAgent;
+    $orchestrator = app(ScriptOrchestratorAgent::class);
     $result = $orchestrator->generate($script, 1);
 
     expect($result['blocks'])->toBeArray()
@@ -76,10 +76,10 @@ test('orchestrator generate returns reasoning and blocks', function () {
         ],
     ]);
 
-    $orchestrator = new ScriptOrchestratorAgent;
+    $orchestrator = app(ScriptOrchestratorAgent::class);
     $result = $orchestrator->generate($script, 1);
 
-    expect($result)->toHaveKeys(['reasoning', 'blocks'])
+    expect($result)->toHaveKeys(['reasoning', 'blocks', 'usage', 'meta'])
         ->and($result['reasoning'])->toBe('Test reasoning plan')
         ->and($result['blocks'])->toHaveCount(4);
 });

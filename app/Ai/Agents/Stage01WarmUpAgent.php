@@ -7,12 +7,10 @@ use App\Enums\Formality;
 use App\Models\Script;
 use App\Models\StageLibraryExample;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Ai\Attributes\Provider;
 use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Attributes\Timeout;
 use Laravel\Ai\Messages\Message;
 
-#[Provider('deepseek')]
 #[Temperature(0.55)]
 #[Timeout(120)]
 class Stage01WarmUpAgent extends StageAgent
