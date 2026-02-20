@@ -23,6 +23,11 @@ class ScriptStage extends Model
         'status',
         'example_count',
         'example_size',
+        'ai_provider',
+        'ai_model',
+        'prompt_tokens',
+        'completion_tokens',
+        'total_cost',
     ];
 
     protected function casts(): array
@@ -30,6 +35,9 @@ class ScriptStage extends Model
         return [
             'status' => StageStatus::class,
             'example_size' => ExampleSize::class,
+            'prompt_tokens' => 'integer',
+            'completion_tokens' => 'integer',
+            'total_cost' => 'decimal:6',
         ];
     }
 

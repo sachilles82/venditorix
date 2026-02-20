@@ -28,6 +28,7 @@ class Script extends Model
         'target_audience_id',
         'status',
         'ai_provider',
+        'ai_model',
     ];
 
     protected function casts(): array
