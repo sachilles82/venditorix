@@ -18,19 +18,24 @@
 
     {{-- Header --}}
     <div class="flex items-start justify-between gap-4">
-        <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-3">
-                <flux:heading size="xl" class="truncate">{{ $benchmarkRun->scenario->name }}</flux:heading>
-                <flux:badge :color="$benchmarkRun->status->color()" size="sm" class="shrink-0">
-                    {{ $benchmarkRun->status->label() }}
-                </flux:badge>
+        <div class="flex items-start gap-4">
+            <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-zinc-900 dark:bg-zinc-100">
+                <flux:icon.chart-bar-square class="size-6 text-white dark:text-zinc-900" />
             </div>
-            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                <flux:text>{{ $benchmarkRun->scenario->industry->name }}</flux:text>
-                @if($benchmarkRun->scenario->product)
-                    <flux:text>{{ $benchmarkRun->scenario->product->name }}</flux:text>
-                @endif
-                <flux:text>{{ $benchmarkRun->created_at->format('d.m.Y H:i') }}</flux:text>
+            <div class="min-w-0">
+                <div class="flex items-center gap-3">
+                    <flux:heading size="xl" class="truncate">{{ $benchmarkRun->scenario->name }}</flux:heading>
+                    <flux:badge :color="$benchmarkRun->status->color()" size="sm" class="shrink-0">
+                        {{ $benchmarkRun->status->label() }}
+                    </flux:badge>
+                </div>
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <flux:badge size="sm" color="zinc">{{ $benchmarkRun->scenario->industry->name }}</flux:badge>
+                    @if($benchmarkRun->scenario->product)
+                        <flux:badge size="sm" color="zinc">{{ $benchmarkRun->scenario->product->name }}</flux:badge>
+                    @endif
+                    <flux:text class="text-xs">{{ $benchmarkRun->created_at->format('d.m.Y H:i') }}</flux:text>
+                </div>
             </div>
         </div>
     </div>
@@ -39,35 +44,34 @@
 
     {{-- Section: Model Toggle Buttons --}}
     @if($this->results->isNotEmpty())
-        <div class="mb-6">
-            <flux:checkbox.group variant="buttons" wire:model.live="selectedModels">
+        <div class="mb-8">
+            <flux:heading size="sm" class="mb-3">{{ __('Modelle filtern') }}</flux:heading>
+            <div class="flex flex-wrap gap-2">
                 @foreach($this->results as $result)
-                    <flux:checkbox
+                    <flux:button
                         wire:key="toggle-{{ $result->id }}"
-                        :value="$result->id"
-                        :label="$result->modelLabel()"
-                    />
+                        wire:click="toggleModel({{ $result->id }})"
+                        size="sm"
+                        :variant="in_array($result->id, $selectedModels) ? 'filled' : 'subtle'"
+                    >{{ $result->modelLabel() }}</flux:button>
                 @endforeach
-            </flux:checkbox.group>
+            </div>
         </div>
     @endif
 
     {{-- Section: Comparison Area --}}
     @if($this->selectedResults->isNotEmpty())
-        <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+        <div class="overflow-x-auto rounded-md border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
 
-            {{-- Column headers: Model name + provider + quality badge --}}
+            {{-- Column headers: Model name + badge inline --}}
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-zinc-200 dark:border-zinc-700">
-                        <th class="sticky left-0 z-10 bg-white px-4 py-3 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                            {{ __('Modell') }}
-                        </th>
+                        <th class="sticky left-0 z-10 bg-white px-4 py-3 dark:bg-zinc-800"></th>
                         @foreach($this->selectedResults as $result)
                             <th wire:key="th-{{ $result->id }}" class="min-w-[180px] px-4 py-3 text-center">
-                                <div class="font-semibold text-zinc-900 dark:text-zinc-100">{{ $result->modelLabel() }}</div>
-                                <div class="mt-0.5 text-xs font-normal text-zinc-500 dark:text-zinc-400">{{ $result->providerLabel() }}</div>
-                                <div class="mt-1.5">
+                                <div class="flex items-center justify-center gap-2">
+                                    <span class="font-semibold text-zinc-900 dark:text-zinc-100">{{ $result->modelLabel() }}</span>
                                     @if($result->status === \App\Enums\BenchmarkResultStatus::Completed && $result->quality_score !== null)
                                         <flux:badge
                                             size="sm"
@@ -83,162 +87,166 @@
                         @endforeach
                     </tr>
                 </thead>
-            </table>
 
-            {{-- Accordion: Metriken (default expanded) + Qualitaetspruefungen (default collapsed) --}}
-            <flux:accordion transition>
-                <flux:accordion.item expanded>
-                    <flux:accordion.heading>{{ __('Metriken') }}</flux:accordion.heading>
-                    <flux:accordion.content>
-                        <table class="w-full text-sm">
-                            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700/50">
-                                {{-- Tokens row --}}
-                                <tr>
-                                    <td class="sticky left-0 z-10 bg-white px-4 py-2.5 font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                                        {{ __('Tokens') }}
-                                    </td>
-                                    @foreach($this->selectedResults as $result)
-                                        @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
-                                            @php $totalTokens = $result->prompt_tokens + $result->completion_tokens; @endphp
-                                            <td wire:key="tokens-{{ $result->id }}" @class([
-                                                'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
-                                                'bg-green-50 !text-green-700 dark:bg-green-900/20 dark:!text-green-300' => $totalTokens === $this->bestValues['tokens'],
-                                            ])>
-                                                {{ number_format($totalTokens, 0, ',', '.') }}
-                                            </td>
-                                        @else
-                                            <td wire:key="tokens-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
-                                                @include('livewire.benchmarks.partials.status-cell', ['result' => $result])
-                                            </td>
-                                        @endif
-                                    @endforeach
-                                </tr>
+                <tbody x-data="{ metriken: true, qualitaet: false }">
+                    {{-- Metriken sub-header (collapsible) --}}
+                    <tr class="cursor-pointer select-none" @click="metriken = !metriken">
+                        <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
+                            <div class="flex items-center justify-between">
+                                <span class="whitespace-nowrap text-xs font-bold tracking-wider text-zinc-600 uppercase dark:text-zinc-300">
+                                    {{ __('Metriken') }}
+                                </span>
+                                <flux:icon.chevron-down class="size-4 text-zinc-400 transition-transform duration-200" ::class="metriken ? 'rotate-180' : ''" />
+                            </div>
+                        </td>
+                    </tr>
 
-                                {{-- Kosten row --}}
-                                <tr>
-                                    <td class="sticky left-0 z-10 bg-white px-4 py-2.5 font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                                        {{ __('Kosten') }}
-                                    </td>
-                                    @foreach($this->selectedResults as $result)
-                                        @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
-                                            <td wire:key="cost-{{ $result->id }}" @class([
-                                                'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
-                                                'bg-green-50 !text-green-700 dark:bg-green-900/20 dark:!text-green-300' => $result->total_cost === $this->bestValues['cost'],
-                                            ])>
-                                                ${{ number_format($result->total_cost, 4, ',', '.') }}
-                                            </td>
-                                        @else
-                                            <td wire:key="cost-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
-                                                @include('livewire.benchmarks.partials.status-cell', ['result' => $result])
-                                            </td>
-                                        @endif
-                                    @endforeach
-                                </tr>
+                    {{-- Tokens row --}}
+                    <tr x-show="metriken" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                        <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                            {{ __('Tokens') }}
+                        </td>
+                        @foreach($this->selectedResults as $result)
+                            @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
+                                @php $totalTokens = $result->prompt_tokens + $result->completion_tokens; @endphp
+                                <td wire:key="tokens-{{ $result->id }}" @class([
+                                    'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
+                                    '!text-green-600 dark:!text-green-400' => $totalTokens === $this->bestValues['tokens'],
+                                ])>
+                                    {{ number_format($totalTokens, 0, ',', '.') }}
+                                </td>
+                            @else
+                                <td wire:key="tokens-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    @include('livewire.benchmarks.partials.status-cell', ['result' => $result])
+                                </td>
+                            @endif
+                        @endforeach
+                    </tr>
 
-                                {{-- Dauer row --}}
-                                <tr>
-                                    <td class="sticky left-0 z-10 bg-white px-4 py-2.5 font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                                        {{ __('Dauer') }}
-                                    </td>
-                                    @foreach($this->selectedResults as $result)
-                                        @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
-                                            <td wire:key="duration-{{ $result->id }}" @class([
-                                                'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
-                                                'bg-green-50 !text-green-700 dark:bg-green-900/20 dark:!text-green-300' => $result->duration_ms === $this->bestValues['duration'],
-                                            ])>
-                                                {{ number_format($result->duration_ms / 1000, 1, ',', '.') }}s
-                                            </td>
-                                        @else
-                                            <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
-                                                @include('livewire.benchmarks.partials.status-cell', ['result' => $result])
-                                            </td>
-                                        @endif
-                                    @endforeach
-                                </tr>
-                            </tbody>
-                        </table>
-                    </flux:accordion.content>
-                </flux:accordion.item>
+                    {{-- Kosten row --}}
+                    <tr x-show="metriken" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                        <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                            {{ __('Kosten') }}
+                        </td>
+                        @foreach($this->selectedResults as $result)
+                            @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
+                                <td wire:key="cost-{{ $result->id }}" @class([
+                                    'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
+                                    '!text-green-600 dark:!text-green-400' => $result->total_cost === $this->bestValues['cost'],
+                                ])>
+                                    ${{ number_format($result->total_cost, 4, ',', '.') }}
+                                </td>
+                            @else
+                                <td wire:key="cost-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    @include('livewire.benchmarks.partials.status-cell', ['result' => $result])
+                                </td>
+                            @endif
+                        @endforeach
+                    </tr>
 
-                {{-- Accordion: Qualitaetspruefungen (default collapsed) --}}
-                <flux:accordion.item>
-                    <flux:accordion.heading>{{ __('Qualitätsprüfungen') }}</flux:accordion.heading>
-                    <flux:accordion.content>
-                        <table class="w-full text-sm">
-                            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700/50">
-                                @foreach($qualityChecks as $key => $label)
-                                    <tr>
-                                        <td class="sticky left-0 z-10 bg-white px-4 py-2 font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                                            {{ $label }}
-                                        </td>
-                                        @foreach($this->selectedResults as $result)
-                                            <td wire:key="qc-{{ $key }}-{{ $result->id }}" class="min-w-[180px] px-4 py-2 text-center">
-                                                @if($result->status === \App\Enums\BenchmarkResultStatus::Completed && $result->quality_details)
-                                                    @if($result->quality_details[$key] ?? false)
-                                                        <flux:icon.check class="mx-auto size-4 text-green-500" />
-                                                    @else
-                                                        <flux:icon.x-mark class="mx-auto size-4 text-red-500" />
-                                                    @endif
-                                                @else
-                                                    <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
-                                                @endif
-                                            </td>
-                                        @endforeach
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </flux:accordion.content>
-                </flux:accordion.item>
-            </flux:accordion>
+                    {{-- Dauer row --}}
+                    <tr x-show="metriken" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                        <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                            {{ __('Dauer') }}
+                        </td>
+                        @foreach($this->selectedResults as $result)
+                            @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
+                                <td wire:key="duration-{{ $result->id }}" @class([
+                                    'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
+                                    '!text-green-600 dark:!text-green-400' => $result->duration_ms === $this->bestValues['duration'],
+                                ])>
+                                    {{ number_format($result->duration_ms / 1000, 1, ',', '.') }}s
+                                </td>
+                            @else
+                                <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    @include('livewire.benchmarks.partials.status-cell', ['result' => $result])
+                                </td>
+                            @endif
+                        @endforeach
+                    </tr>
 
-            {{-- Fixed footer: Meine Wertung --}}
-            <div class="border-t border-zinc-200 dark:border-zinc-700">
-                <table class="w-full text-sm">
-                    <tbody>
-                        <tr>
-                            <td class="sticky left-0 z-10 bg-white px-4 py-3 font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                                {{ __('Meine Wertung') }}
+                    {{-- Qualitätsprüfungen sub-header (collapsible) --}}
+                    <tr class="cursor-pointer select-none border-t border-zinc-200 dark:border-zinc-700" @click="qualitaet = !qualitaet">
+                        <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
+                            <div class="flex items-center justify-between">
+                                <span class="whitespace-nowrap text-xs font-bold tracking-wider text-zinc-600 uppercase dark:text-zinc-300">
+                                    {{ __('Qualitätsprüfungen') }}
+                                </span>
+                                <flux:icon.chevron-down class="size-4 text-zinc-400 transition-transform duration-200" ::class="qualitaet ? 'rotate-180' : ''" />
+                            </div>
+                        </td>
+                    </tr>
+
+                    @foreach($qualityChecks as $key => $label)
+                        <tr x-show="qualitaet" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                            <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                {{ $label }}
                             </td>
                             @foreach($this->selectedResults as $result)
-                                <td wire:key="rating-{{ $result->id }}" class="min-w-[180px] px-4 py-3 text-center">
-                                    @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
-                                        <div class="flex items-center justify-center gap-0.5">
-                                            @for($star = 1; $star <= 5; $star++)
-                                                <button
-                                                    type="button"
-                                                    wire:click="rateResult({{ $result->id }}, {{ $star }})"
-                                                    class="cursor-pointer p-0.5"
-                                                >
-                                                    <flux:icon.star
-                                                        variant="solid"
-                                                        @class([
-                                                            'size-5',
-                                                            'text-amber-400' => ($result->user_rating ?? 0) >= $star,
-                                                            'text-zinc-300 dark:text-zinc-600' => ($result->user_rating ?? 0) < $star,
-                                                        ])
-                                                    />
-                                                </button>
-                                            @endfor
-                                            <span class="ml-1.5 text-xs font-medium text-zinc-500">
-                                                {{ $result->user_rating ? number_format($result->user_rating, 1) : '—' }}
-                                            </span>
-                                        </div>
-                                    @elseif($result->status === \App\Enums\BenchmarkResultStatus::Running)
-                                        <flux:icon.arrow-path class="mx-auto size-4 animate-spin text-amber-500" />
+                                <td wire:key="qc-{{ $key }}-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    @if($result->status === \App\Enums\BenchmarkResultStatus::Completed && $result->quality_details)
+                                        @if($result->quality_details[$key] ?? false)
+                                            <flux:icon.check class="mx-auto size-4 text-green-500" />
+                                        @else
+                                            <flux:icon.x-mark class="mx-auto size-4 text-red-500" />
+                                        @endif
                                     @else
                                         <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
                                     @endif
                                 </td>
                             @endforeach
                         </tr>
-                    </tbody>
-                </table>
-            </div>
+                    @endforeach
+
+                    {{-- Meine Wertung sub-header --}}
+                    <tr class="border-t border-zinc-200 dark:border-zinc-700">
+                        <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
+                            <span class="whitespace-nowrap text-xs font-bold tracking-wider text-zinc-600 uppercase dark:text-zinc-300">
+                                {{ __('Meine Wertung') }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr class="border-t border-zinc-100 dark:border-zinc-700/50">
+                        <td class="sticky left-0 z-10 bg-white px-4 py-3 dark:bg-zinc-800"></td>
+                        @foreach($this->selectedResults as $result)
+                            <td wire:key="rating-{{ $result->id }}" class="min-w-[180px] px-4 py-3 text-center">
+                                @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
+                                    <div class="flex items-center justify-center gap-0.5">
+                                        @for($star = 1; $star <= 5; $star++)
+                                            <button
+                                                type="button"
+                                                wire:click="rateResult({{ $result->id }}, {{ $star }})"
+                                                class="cursor-pointer p-0.5"
+                                            >
+                                                <flux:icon.star
+                                                    variant="solid"
+                                                    @class([
+                                                        'size-5',
+                                                        'text-amber-400' => ($result->user_rating ?? 0) >= $star,
+                                                        'text-zinc-300 dark:text-zinc-600' => ($result->user_rating ?? 0) < $star,
+                                                    ])
+                                                />
+                                            </button>
+                                        @endfor
+                                        <span class="ml-1.5 text-xs font-medium text-zinc-500">
+                                            {{ $result->user_rating ? number_format($result->user_rating, 1) : '—' }}
+                                        </span>
+                                    </div>
+                                @elseif($result->status === \App\Enums\BenchmarkResultStatus::Running)
+                                    <flux:icon.arrow-path class="mx-auto size-4 animate-spin text-amber-500" />
+                                @else
+                                    <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                @endif
+                            </td>
+                        @endforeach
+                    </tr>
+                </tbody>
+            </table>
         </div>
     @endif
 
-    {{-- Section: Generated Examples (side-by-side, grouped by Wirklichkeit) --}}
+    {{-- Section: Generated Examples (one continuous table, grouped by Wirklichkeit) --}}
     @if($this->selectedResults->isNotEmpty())
         @php
             $wirklichkeitCount = 3;
@@ -252,45 +260,79 @@
         @endphp
 
         <div class="mt-8">
-            <flux:heading size="lg" class="mb-4">{{ __('Generierte Antworten') }}</flux:heading>
+            <div class="mb-4">
+                <flux:heading size="lg">{{ __('Generierte Antworten') }}</flux:heading>
+                <flux:text class="mt-1">{{ __('Vergleich der generierten Wirklichkeiten je Modell.') }}</flux:text>
+            </div>
 
-            @for($w = 0; $w < $wirklichkeitCount; $w++)
-                <div class="mb-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
-                    {{-- Wirklichkeit heading --}}
-                    <div class="border-b border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900/50">
-                        <span class="text-sm font-semibold text-zinc-600 dark:text-zinc-300">
-                            {{ __('Wirklichkeit') }} {{ $w + 1 }}
-                        </span>
-                    </div>
-
-                    <table class="w-full text-sm">
-                        {{-- Column headers (model names) --}}
-                        <thead>
-                            <tr class="border-b border-zinc-100 dark:border-zinc-700/50">
-                                <th class="sticky left-0 z-10 bg-white px-4 py-2 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"></th>
-                                @foreach($this->selectedResults as $result)
-                                    <th wire:key="ex-th-{{ $w }}-{{ $result->id }}" class="min-w-[220px] px-4 py-2 text-center text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                                        {{ $result->modelLabel() }}
-                                    </th>
-                                @endforeach
+            <div class="overflow-x-auto rounded-md border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-800">
+                <table class="w-full text-sm">
+                    {{-- Header: Model name + badge inline, quality stars below --}}
+                    <thead>
+                        <tr class="border-b border-zinc-200 dark:border-zinc-700">
+                            <th class="sticky left-0 z-10 bg-white px-4 py-3 dark:bg-zinc-800"></th>
+                            @foreach($this->selectedResults as $result)
+                                <th wire:key="ex-th-{{ $result->id }}" class="min-w-[250px] px-4 py-3 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <span class="font-semibold text-zinc-900 dark:text-zinc-100">{{ $result->modelLabel() }}</span>
+                                        @if($result->status === \App\Enums\BenchmarkResultStatus::Completed && $result->quality_score !== null)
+                                            <flux:badge
+                                                size="sm"
+                                                :color="$result->quality_score >= 4 ? 'green' : ($result->quality_score >= 2 ? 'amber' : 'red')"
+                                            >{{ $result->quality_score }}/5</flux:badge>
+                                        @endif
+                                    </div>
+                                    @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
+                                        <div class="mt-1.5 flex items-center justify-center gap-0.5">
+                                            @for($star = 1; $star <= 5; $star++)
+                                                <flux:icon.star
+                                                    variant="solid"
+                                                    @class([
+                                                        'size-3.5',
+                                                        'text-amber-400' => ($result->quality_score ?? 0) >= $star,
+                                                        'text-zinc-300 dark:text-zinc-600' => ($result->quality_score ?? 0) < $star,
+                                                    ])
+                                                />
+                                            @endfor
+                                        </div>
+                                    @endif
+                                </th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody x-data="{ wirklichkeit: { 0: true, 1: true, 2: true } }">
+                        @for($w = 0; $w < $wirklichkeitCount; $w++)
+                            {{-- Wirklichkeit sub-header row (collapsible) --}}
+                            <tr @class([
+                                'cursor-pointer select-none',
+                                'border-t border-zinc-200 dark:border-zinc-700' => $w > 0,
+                            ]) @click="wirklichkeit[{{ $w }}] = !wirklichkeit[{{ $w }}]">
+                                <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
+                                    <div class="flex items-center justify-between">
+                                        <span class="whitespace-nowrap text-xs font-bold tracking-wider text-zinc-600 uppercase dark:text-zinc-300">
+                                            {{ __('Wirklichkeit') }} {{ $w + 1 }}
+                                        </span>
+                                        <flux:icon.chevron-down class="size-4 text-zinc-400 transition-transform duration-200" ::class="wirklichkeit[{{ $w }}] ? 'rotate-180' : ''" />
+                                    </div>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-700/50">
+
+                            {{-- ABCD block rows --}}
                             @foreach(['A', 'B', 'C', 'D'] as $blockIndex => $blockType)
-                                <tr>
+                                <tr x-show="wirklichkeit[{{ $w }}]" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
                                     <td class="sticky left-0 z-10 bg-white px-4 py-2.5 dark:bg-zinc-800">
                                         <span class="flex size-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold {{ $blockColors[$blockType] }}">
                                             {{ $blockType }}
                                         </span>
                                     </td>
                                     @foreach($this->selectedResults as $result)
-                                        <td wire:key="block-{{ $w }}-{{ $blockType }}-{{ $result->id }}" class="min-w-[220px] px-4 py-2.5">
+                                        <td wire:key="block-{{ $w }}-{{ $blockType }}-{{ $result->id }}" class="min-w-[250px] px-4 py-2.5 align-top">
                                             @if($result->status === \App\Enums\BenchmarkResultStatus::Completed && $result->generated_blocks)
                                                 @php
                                                     $block = $result->generated_blocks[$w * $blocksPerWirklichkeit + $blockIndex] ?? null;
                                                 @endphp
                                                 @if($block)
-                                                    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{{ $block['content'] }}</p>
+                                                    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">{{ $block['content'] }}</p>
                                                 @else
                                                     <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
                                                 @endif
@@ -303,10 +345,10 @@
                                     @endforeach
                                 </tr>
                             @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endfor
+                        @endfor
+                    </tbody>
+                </table>
+            </div>
         </div>
     @endif
 </div>
