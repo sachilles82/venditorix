@@ -3,6 +3,15 @@
 
     <x-settings.layout :heading="__('AI Provider')" :subheading="__('Provider aktivieren, Standard-Model festlegen und Failover-Reihenfolge konfigurieren.')" :wide="true">
 
+        <div class="mb-4 flex items-center gap-3">
+            <flux:button wire:click="refreshPrices" variant="primary" size="sm" icon="arrow-path">
+                {{ __('Preise aktualisieren') }}
+            </flux:button>
+            @if($this->pricesLastUpdated)
+                <flux:text class="text-xs">{{ __('Zuletzt') }}: {{ $this->pricesLastUpdated }}</flux:text>
+            @endif
+        </div>
+
         <div wire:sort="updateSortOrder">
             <flux:accordion transition>
                 @foreach($this->providers as $slug => $provider)
@@ -63,7 +72,7 @@
 
                         <flux:accordion.content>
                             @if($hasContent)
-                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3" wire:sort:ignore>
+                                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3" wire:sort:ignore>
                                     @foreach($provider['models'] as $modelSlug => $model)
                                         @php
                                             $isSelected = $provider['default_model'] === $modelSlug;
@@ -75,26 +84,30 @@
                                             };
                                         @endphp
                                         <div
-                                            class="group rounded-lg px-4 py-3 transition-colors {{ $isSelected ? 'border-l-2 border-emerald-500 bg-emerald-500/[6%]' : 'border-l-2 border-transparent bg-white/[3%] hover:bg-white/[6%] cursor-pointer' }}"
+                                            class="group relative rounded-lg border px-4 py-3 transition-all {{ $isSelected ? 'border-emerald-500/60 bg-emerald-50 dark:border-emerald-400/30 dark:bg-emerald-500/[8%]' : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800/50 dark:hover:border-zinc-600 cursor-pointer' }}"
                                             @if(! $isSelected) wire:click="setDefaultModel('{{ $slug }}', '{{ $modelSlug }}')" @endif
                                         >
                                             <div class="flex items-center justify-between gap-2">
                                                 <div class="flex items-center gap-2 min-w-0">
-                                                    @if($isSelected)
-                                                        <flux:icon.check class="size-3.5 shrink-0 text-emerald-400" />
-                                                    @endif
-                                                    <span class="truncate text-sm font-medium {{ $isSelected ? 'text-emerald-100' : 'text-zinc-900 dark:text-zinc-200' }}">{{ $model['label'] }}</span>
+                                                    <span class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $model['label'] }}</span>
                                                     <span class="shrink-0 text-[11px] font-medium {{ $statusColors }}">{{ ucfirst($model['status']) }}</span>
                                                 </div>
-                                                <button type="button" wire:click.stop="openSinglePriceEditor('{{ $slug }}', '{{ $modelSlug }}')"
-                                                    class="shrink-0 rounded p-1 text-zinc-500 opacity-0 transition-opacity hover:text-zinc-300 group-hover:opacity-100"
-                                                >
-                                                    <flux:icon.pencil-square class="size-3.5" />
-                                                </button>
+                                                <div class="flex items-center gap-1.5">
+                                                    @if($isSelected)
+                                                        <flux:badge color="green" size="sm">{{ __('ausgewählt') }}</flux:badge>
+                                                    @else
+                                                        <flux:badge color="zinc" size="sm">{{ __('verfügbar') }}</flux:badge>
+                                                    @endif
+                                                    <button type="button" wire:click.stop="openSinglePriceEditor('{{ $slug }}', '{{ $modelSlug }}')"
+                                                        class="shrink-0 rounded p-1 text-zinc-400 opacity-0 transition-opacity hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 group-hover:opacity-100"
+                                                    >
+                                                        <flux:icon.pencil-square class="size-3.5" />
+                                                    </button>
+                                                </div>
                                             </div>
 
                                             <div class="mt-1">
-                                                <span class="text-base font-semibold tabular-nums {{ $isSelected ? 'text-emerald-50' : 'text-zinc-900 dark:text-zinc-100' }}">${{ number_format($model['blended_price'], 2) }}</span>
+                                                <span class="text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">${{ number_format($model['blended_price'], 2) }}</span>
                                                 <span class="text-[11px] text-zinc-500">/1M</span>
                                             </div>
 
