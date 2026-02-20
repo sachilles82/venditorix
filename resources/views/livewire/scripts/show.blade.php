@@ -29,6 +29,9 @@
                 </div>
             </div>
         </div>
+        <flux:button variant="ghost" :href="route('scripts.edit', $script)" wire:navigate icon="pencil-square" class="shrink-0">
+            {{ __('Bearbeiten') }}
+        </flux:button>
     </div>
 
     <flux:separator class="my-8" />
