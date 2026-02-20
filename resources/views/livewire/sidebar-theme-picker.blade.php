@@ -1,3 +1,141 @@
-<div>
-    <p>Theme Picker</p>
+<div
+    x-data="{
+        accent: @js($selectedAccent),
+        base: @js($selectedBase),
+        accents: @js($accents),
+        bases: @js($bases),
+        shades: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950],
+        applyPreview() {
+            const root = document.documentElement;
+            if (this.accent && this.accents[this.accent]) {
+                const isDark = document.documentElement.classList.contains('dark');
+                const vars = isDark ? this.accents[this.accent].dark : this.accents[this.accent].light;
+                Object.entries(vars).forEach(([prop, value]) => root.style.setProperty(prop, value));
+            } else {
+                root.style.removeProperty('--color-accent');
+                root.style.removeProperty('--color-accent-content');
+                root.style.removeProperty('--color-accent-foreground');
+            }
+            if (this.base && this.base !== 'zinc') {
+                this.shades.forEach(shade => {
+                    root.style.setProperty('--color-zinc-' + shade, 'var(--color-' + this.base + '-' + shade + ')');
+                });
+            } else {
+                this.shades.forEach(shade => root.style.removeProperty('--color-zinc-' + shade));
+            }
+        },
+        selectAccent(key) {
+            this.accent = key;
+            $wire.set('selectedAccent', key);
+            this.applyPreview();
+        },
+        selectBase(key) {
+            this.base = key;
+            $wire.set('selectedBase', key);
+            this.applyPreview();
+        }
+    }"
+    x-init="applyPreview()"
+    @theme-updated.window="
+        const detail = $event.detail;
+        localStorage.setItem('venditorix-theme', JSON.stringify({
+            accent: detail.accent && accents[detail.accent] ? accents[detail.accent][document.documentElement.classList.contains('dark') ? 'dark' : 'light'] : null,
+            base: detail.base && detail.base !== 'zinc' ? Object.fromEntries(shades.map(s => ['--color-zinc-' + s, 'var(--color-' + detail.base + '-' + s + ')'])) : null,
+        }));
+    "
+    class="space-y-6"
+>
+    <div>
+        <flux:heading size="lg">{{ __('Theme') }}</flux:heading>
+        <flux:text class="mt-2">{{ __('Customize accent and base colors') }}</flux:text>
+    </div>
+
+    {{-- Accent Color --}}
+    <div class="space-y-3">
+        <div class="flex items-center justify-between">
+            <flux:heading size="sm">{{ __('Accent Color') }}</flux:heading>
+            <flux:badge size="sm" color="zinc" x-show="accent" x-cloak>
+                <span
+                    class="inline-block size-2.5 rounded-full"
+                    :style="accent ? 'background-color: ' + accents[accent]?.swatch : ''"
+                ></span>
+                <span x-text="accents[accent]?.label"></span>
+            </flux:badge>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+            @foreach($accents as $key => $accent)
+                <flux:tooltip content="{{ $accent['label'] }}" position="top">
+                    <button
+                        type="button"
+                        x-on:click="selectAccent('{{ $key }}')"
+                        class="relative size-8 cursor-pointer rounded-full shadow-sm ring-1 ring-black/10 transition-all duration-150 hover:scale-110 hover:shadow-md focus:outline-none dark:ring-white/15"
+                        :class="accent === '{{ $key }}' ? 'ring-2 ring-offset-2 ring-zinc-900 dark:ring-white dark:ring-offset-zinc-900' : ''"
+                        style="background-color: {{ $accent['swatch'] }}"
+                    >
+                        <span
+                            class="absolute inset-0 flex items-center justify-center transition-all duration-150"
+                            :class="accent === '{{ $key }}' ? 'opacity-100 scale-100' : 'opacity-0 scale-75'"
+                        >
+                            <svg class="size-3.5 text-white drop-shadow" viewBox="0 0 16 16" fill="none">
+                                <path d="M4 8.5L6.5 11L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    </button>
+                </flux:tooltip>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Base Color --}}
+    <div class="space-y-3">
+        <div class="flex items-center justify-between">
+            <flux:heading size="sm">{{ __('Base Color') }}</flux:heading>
+            <flux:badge size="sm" color="zinc" x-show="base" x-cloak>
+                <span
+                    class="inline-block size-2.5 rounded-full"
+                    :style="base ? 'background-color: ' + bases[base]?.swatch : ''"
+                ></span>
+                <span x-text="bases[base]?.label"></span>
+            </flux:badge>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            @foreach($bases as $key => $baseColor)
+                <button
+                    type="button"
+                    x-on:click="selectBase('{{ $key }}')"
+                    class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-all duration-150 focus:outline-none"
+                    :class="base === '{{ $key }}'
+                        ? 'border-zinc-900 bg-zinc-100 dark:border-white dark:bg-zinc-700/50'
+                        : 'border-zinc-200 hover:border-zinc-400 dark:border-zinc-700 dark:hover:border-zinc-500'"
+                >
+                    <span class="size-5 rounded-full ring-1 ring-black/10 dark:ring-white/15" style="background-color: {{ $baseColor['swatch'] }}"></span>
+                    <span
+                        class="text-sm font-medium"
+                        :class="base === '{{ $key }}'
+                            ? 'text-zinc-900 dark:text-white'
+                            : 'text-zinc-600 dark:text-zinc-400'"
+                    >{{ $baseColor['label'] }}</span>
+                </button>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Live Preview --}}
+    <div class="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-zinc-200 p-3 dark:border-zinc-700">
+        <span class="relative flex size-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+        </span>
+        <flux:text size="sm" class="mr-2 font-medium uppercase tracking-wide">{{ __('Preview') }}</flux:text>
+        <flux:button variant="primary" size="sm" disabled>{{ __('Primary') }}</flux:button>
+        <flux:badge color="accent">{{ __('Badge') }}</flux:badge>
+    </div>
+
+    {{-- Actions --}}
+    <div class="flex items-center gap-3">
+        <flux:button variant="primary" wire:click="saveTheme">{{ __('Save') }}</flux:button>
+        <flux:button variant="ghost" wire:click="resetTheme">{{ __('Reset') }}</flux:button>
+    </div>
 </div>
