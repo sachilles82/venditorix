@@ -22,6 +22,22 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
+                <div class="px-3 py-1">
+                    <flux:radio.group x-data variant="segmented" size="sm" x-model="$flux.appearance">
+                        <flux:radio value="light" icon="sun" />
+                        <flux:radio value="dark" icon="moon" />
+                        <flux:radio value="system" icon="computer-desktop" />
+                    </flux:radio.group>
+                </div>
+
+                <flux:modal.trigger name="theme-picker">
+                    <flux:sidebar.item icon="swatch" tooltip="Theme">
+                        {{ __('Theme') }}
+                    </flux:sidebar.item>
+                </flux:modal.trigger>
+            </flux:sidebar.nav>
+
+            <flux:sidebar.nav>
                 <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
                     {{ __('Repository') }}
                 </flux:sidebar.item>
@@ -33,6 +49,10 @@
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>
+
+        <flux:modal name="theme-picker" class="md:w-96">
+            @livewire('sidebar-theme-picker')
+        </flux:modal>
 
         <!-- Mobile User Menu -->
         <flux:header class="lg:hidden">
@@ -61,6 +81,23 @@
                                 </div>
                             </div>
                         </div>
+                    </flux:menu.radio.group>
+
+                    <flux:menu.separator />
+
+                    <flux:menu.radio.group>
+                        <div class="px-1 py-1.5">
+                            <flux:radio.group x-data variant="segmented" size="sm" x-model="$flux.appearance">
+                                <flux:radio value="light" icon="sun" />
+                                <flux:radio value="dark" icon="moon" />
+                                <flux:radio value="system" icon="computer-desktop" />
+                            </flux:radio.group>
+                        </div>
+                        <flux:modal.trigger name="theme-picker">
+                            <flux:menu.item icon="swatch">
+                                {{ __('Theme') }}
+                            </flux:menu.item>
+                        </flux:modal.trigger>
                     </flux:menu.radio.group>
 
                     <flux:menu.separator />
