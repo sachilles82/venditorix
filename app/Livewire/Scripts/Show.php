@@ -174,7 +174,9 @@ class Show extends Component
         $currentText = $group['blocks']->map(fn (StageBlock $b) => "{$b->block_type} ({$b->label}): \"{$b->content}\"")->implode(', ');
 
         $response = $agent->prompt(
-            "Schreibe die folgenden Bausteine eines Beispiels neu. Aktuelle Bausteine: {$currentText}. Generiere neue, verbesserte Versionen."
+            "Schreibe die folgenden Bausteine eines Beispiels neu. Aktuelle Bausteine: {$currentText}. Generiere neue, verbesserte Versionen.",
+            provider: $this->script->ai_provider ?: config('ai.default'),
+            model: $this->script->ai_model,
         );
 
         $blocks = $response['blocks'];
@@ -279,7 +281,9 @@ class Show extends Component
         );
 
         $response = $agent->prompt(
-            "Schreibe den folgenden Baustein neu. Baustein-Typ: {$block->block_type} ({$block->label}). Bisheriger Text: \"{$block->content}\". Generiere eine neue, verbesserte Version."
+            "Schreibe den folgenden Baustein neu. Baustein-Typ: {$block->block_type} ({$block->label}). Bisheriger Text: \"{$block->content}\". Generiere eine neue, verbesserte Version.",
+            provider: $this->script->ai_provider ?: config('ai.default'),
+            model: $this->script->ai_model,
         );
 
         $blocks = $response['blocks'];
