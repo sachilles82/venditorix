@@ -15,6 +15,24 @@ class AiProviders extends Component
     /** @var array<string, array{input: string, output: string}> */
     public array $editingPrices = [];
 
+    public function mount(): void
+    {
+        $service = app(AiProviderService::class);
+        $configured = $service->getConfiguredProviders();
+        $existingSlugs = AiProviderSetting::pluck('provider_slug')->all();
+        $nextOrder = (AiProviderSetting::max('sort_order') ?? -1) + 1;
+
+        foreach ($configured as $slug => $provider) {
+            if (! in_array($slug, $existingSlugs) && $service->isActivatable($slug)) {
+                AiProviderSetting::create([
+                    'provider_slug' => $slug,
+                    'is_enabled' => true,
+                    'sort_order' => $nextOrder++,
+                ]);
+            }
+        }
+    }
+
     /**
      * @return array<string, array{slug: string, label: string, has_key: bool, is_enabled: bool, default_model: string|null, sort_order: int, models: array, activatable: bool}>
      */

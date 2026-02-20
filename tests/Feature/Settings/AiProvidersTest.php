@@ -30,6 +30,7 @@ test('ai providers page shows all configured providers', function () {
 
 test('can enable a provider with api key', function () {
     config()->set('ai.providers.deepseek.key', 'test-key');
+    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => false, 'sort_order' => 1]);
 
     Livewire::test(AiProviders::class)
         ->call('toggleProvider', 'deepseek')
@@ -97,6 +98,29 @@ test('can open price editor and save prices', function () {
     expect($price)->not->toBeNull()
         ->and((float) $price->input_price_per_1m)->toBe(5.0)
         ->and((float) $price->output_price_per_1m)->toBe(20.0);
+});
+
+test('providers with api key are auto-activated on page load', function () {
+    config()->set('ai.providers.deepseek.key', 'test-key');
+    config()->set('ai.providers.anthropic.key', 'test-key');
+    config()->set('ai.providers.openai.key', '');
+
+    expect(AiProviderSetting::count())->toBe(0);
+
+    Livewire::test(AiProviders::class);
+
+    expect(AiProviderSetting::where('provider_slug', 'deepseek')->first()->is_enabled)->toBeTrue()
+        ->and(AiProviderSetting::where('provider_slug', 'anthropic')->first()->is_enabled)->toBeTrue()
+        ->and(AiProviderSetting::where('provider_slug', 'openai')->first())->toBeNull();
+});
+
+test('auto-activation does not override manually disabled provider', function () {
+    config()->set('ai.providers.deepseek.key', 'test-key');
+    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => false, 'sort_order' => 1]);
+
+    Livewire::test(AiProviders::class);
+
+    expect(AiProviderSetting::where('provider_slug', 'deepseek')->first()->is_enabled)->toBeFalse();
 });
 
 test('unauthenticated users cannot access ai providers settings', function () {
