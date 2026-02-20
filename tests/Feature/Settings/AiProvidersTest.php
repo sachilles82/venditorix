@@ -123,6 +123,34 @@ test('auto-activation does not override manually disabled provider', function ()
     expect(AiProviderSetting::where('provider_slug', 'deepseek')->first()->is_enabled)->toBeFalse();
 });
 
+test('providers computed includes extended model metadata', function () {
+    config()->set('ai.providers.deepseek.key', 'test-key');
+
+    $component = Livewire::test(AiProviders::class);
+    $providers = $component->instance()->providers();
+
+    $deepseek = $providers['deepseek'] ?? null;
+    expect($deepseek)->not->toBeNull();
+
+    $chatModel = $deepseek['models']['deepseek-chat'] ?? null;
+    expect($chatModel)->not->toBeNull()
+        ->and($chatModel)->toHaveKeys([
+            'label', 'input_price', 'output_price', 'blended_price',
+            'context_window', 'max_output', 'json_support',
+            'batch_discount', 'cache_discount', 'status', 'suitability', 'source_url',
+        ]);
+});
+
+test('ai providers page shows model metadata in cards', function () {
+    config()->set('ai.providers.deepseek.key', 'test-key');
+
+    Livewire::test(AiProviders::class)
+        ->assertSee('DeepSeek Chat')
+        ->assertSee('deepseek-chat')
+        ->assertSee('128K')
+        ->assertSee('Eignung');
+});
+
 test('unauthenticated users cannot access ai providers settings', function () {
     auth()->logout();
 
