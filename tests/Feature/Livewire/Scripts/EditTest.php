@@ -173,5 +173,5 @@ test('can create new industry inline while editing', function () {
         ->call('createIndustry')
         ->assertSet('newIndustryName', '');
 
-    expect(\App\Models\Industry::where('name', 'Neue Testbranche')->exists())->toBeTrue();
+    expect(Industry::where('name', 'Neue Testbranche')->exists())->toBeTrue();
 });
