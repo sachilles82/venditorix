@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\BenchmarkResultStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class BenchmarkResult extends Model
+{
+    /** @use HasFactory<\Database\Factories\BenchmarkResultFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'benchmark_run_id',
+        'ai_provider',
+        'ai_model',
+        'status',
+        'prompt_tokens',
+        'completion_tokens',
+        'total_cost',
+        'duration_ms',
+        'raw_output',
+        'generated_blocks',
+        'quality_score',
+        'quality_details',
+        'error_message',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => BenchmarkResultStatus::class,
+            'prompt_tokens' => 'integer',
+            'completion_tokens' => 'integer',
+            'total_cost' => 'decimal:6',
+            'duration_ms' => 'integer',
+            'raw_output' => 'array',
+            'generated_blocks' => 'array',
+            'quality_score' => 'decimal:1',
+            'quality_details' => 'array',
+        ];
+    }
+
+    public function run(): BelongsTo
+    {
+        return $this->belongsTo(BenchmarkRun::class, 'benchmark_run_id');
+    }
+
+    public function modelLabel(): string
+    {
+        return config("ai.providers.{$this->ai_provider}.models.{$this->ai_model}.label", $this->ai_model);
+    }
+
+    public function providerLabel(): string
+    {
+        return config("ai.providers.{$this->ai_provider}.label", $this->ai_provider);
+    }
+}
