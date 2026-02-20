@@ -50,4 +50,9 @@ class ScriptStage extends Model
     {
         return $this->hasMany(StageBlock::class)->orderBy('sort_order');
     }
+
+    public function generationLogs(): HasMany
+    {
+        return $this->hasMany(GenerationLog::class);
+    }
 }
