@@ -5,6 +5,9 @@ namespace App\Livewire\Settings;
 use App\Models\AiModelPrice;
 use App\Models\AiProviderSetting;
 use App\Services\AiProviderService;
+use Flux;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -219,6 +222,36 @@ class AiProviders extends Component
         unset($this->providers);
 
         $this->modal($modalName)->close();
+    }
+
+    public function refreshPrices(): void
+    {
+        try {
+            $service = app(AiProviderService::class);
+            $count = $service->fetchPricesFromOpenRouter();
+
+            Flux::toast(
+                text: "{$count} Modellpreise aktualisiert.",
+                variant: 'success',
+            );
+        } catch (ConnectionException|RequestException $e) {
+            Flux::toast(
+                text: 'Preise konnten nicht abgerufen werden: '.$e->getMessage(),
+                variant: 'danger',
+            );
+        }
+
+        unset($this->providers, $this->pricesLastUpdated);
+    }
+
+    #[Computed]
+    public function pricesLastUpdated(): ?string
+    {
+        $latest = AiModelPrice::max('updated_at');
+
+        return $latest
+            ? \Illuminate\Support\Carbon::parse($latest)->diffForHumans()
+            : null;
     }
 
     public function render()
