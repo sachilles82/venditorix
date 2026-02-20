@@ -59,6 +59,7 @@ return [
             'models' => [
                 'claude-opus-4-6' => [
                     'label' => 'Claude Opus 4.6',
+                    'openrouter_id' => 'anthropic/claude-opus-4.6',
                     'default_input_price_per_1m' => 5.00,
                     'default_output_price_per_1m' => 25.00,
                     'context_window' => '200K',
@@ -72,6 +73,7 @@ return [
                 ],
                 'claude-sonnet-4-6' => [
                     'label' => 'Claude Sonnet 4.6',
+                    'openrouter_id' => 'anthropic/claude-sonnet-4.6',
                     'default_input_price_per_1m' => 3.00,
                     'default_output_price_per_1m' => 15.00,
                     'context_window' => '200K',
@@ -85,6 +87,7 @@ return [
                 ],
                 'claude-opus-4-5-20251101' => [
                     'label' => 'Claude Opus 4.5',
+                    'openrouter_id' => 'anthropic/claude-opus-4.5',
                     'default_input_price_per_1m' => 5.00,
                     'default_output_price_per_1m' => 25.00,
                     'context_window' => '200K',
@@ -98,6 +101,7 @@ return [
                 ],
                 'claude-sonnet-4-5-20250929' => [
                     'label' => 'Claude Sonnet 4.5',
+                    'openrouter_id' => 'anthropic/claude-sonnet-4.5',
                     'default_input_price_per_1m' => 3.00,
                     'default_output_price_per_1m' => 15.00,
                     'context_window' => '200K',
@@ -111,6 +115,7 @@ return [
                 ],
                 'claude-sonnet-4-20250514' => [
                     'label' => 'Claude Sonnet 4',
+                    'openrouter_id' => 'anthropic/claude-sonnet-4',
                     'default_input_price_per_1m' => 3.00,
                     'default_output_price_per_1m' => 15.00,
                     'context_window' => '200K',
@@ -124,6 +129,7 @@ return [
                 ],
                 'claude-3-5-sonnet-20241022' => [
                     'label' => 'Claude 3.5 Sonnet',
+                    'openrouter_id' => 'anthropic/claude-3.5-sonnet',
                     'default_input_price_per_1m' => 3.00,
                     'default_output_price_per_1m' => 15.00,
                     'context_window' => '200K',
@@ -137,6 +143,7 @@ return [
                 ],
                 'claude-haiku-4-5-20251001' => [
                     'label' => 'Claude Haiku 4.5',
+                    'openrouter_id' => 'anthropic/claude-haiku-4.5',
                     'default_input_price_per_1m' => 0.80,
                     'default_output_price_per_1m' => 4.00,
                     'context_window' => '200K',
@@ -159,6 +166,7 @@ return [
             'models' => [
                 'deepseek-chat' => [
                     'label' => 'DeepSeek Chat',
+                    'openrouter_id' => 'deepseek/deepseek-chat',
                     'default_input_price_per_1m' => 0.28,
                     'default_output_price_per_1m' => 0.42,
                     'context_window' => '128K',
@@ -172,6 +180,7 @@ return [
                 ],
                 'deepseek-reasoner' => [
                     'label' => 'DeepSeek Reasoner',
+                    'openrouter_id' => 'deepseek/deepseek-r1',
                     'default_input_price_per_1m' => 0.55,
                     'default_output_price_per_1m' => 2.19,
                     'context_window' => '128K',
@@ -194,6 +203,7 @@ return [
             'models' => [
                 'gemini-2.0-flash' => [
                     'label' => 'Gemini 2.0 Flash',
+                    'openrouter_id' => 'google/gemini-2.0-flash-001',
                     'default_input_price_per_1m' => 0.10,
                     'default_output_price_per_1m' => 0.40,
                     'context_window' => '1M',
@@ -207,6 +217,7 @@ return [
                 ],
                 'gemini-2.5-pro-preview-06-05' => [
                     'label' => 'Gemini 2.5 Pro',
+                    'openrouter_id' => 'google/gemini-2.5-pro-preview',
                     'default_input_price_per_1m' => 1.25,
                     'default_output_price_per_1m' => 10.00,
                     'context_window' => '1M',
@@ -229,6 +240,7 @@ return [
             'models' => [
                 'gpt-5.2' => [
                     'label' => 'GPT-5.2',
+                    'openrouter_id' => 'openai/gpt-5.2',
                     'default_input_price_per_1m' => 1.75,
                     'default_output_price_per_1m' => 14.00,
                     'context_window' => '400K',
@@ -242,6 +254,7 @@ return [
                 ],
                 'gpt-5.1' => [
                     'label' => 'GPT-5.1',
+                    'openrouter_id' => 'openai/gpt-5.1',
                     'default_input_price_per_1m' => 1.25,
                     'default_output_price_per_1m' => 10.00,
                     'context_window' => '400K',
@@ -255,6 +268,7 @@ return [
                 ],
                 'gpt-5' => [
                     'label' => 'GPT-5',
+                    'openrouter_id' => 'openai/gpt-5',
                     'default_input_price_per_1m' => 1.25,
                     'default_output_price_per_1m' => 10.00,
                     'context_window' => '400K',
@@ -268,6 +282,7 @@ return [
                 ],
                 'gpt-4.1' => [
                     'label' => 'GPT-4.1',
+                    'openrouter_id' => 'openai/gpt-4.1',
                     'default_input_price_per_1m' => 2.00,
                     'default_output_price_per_1m' => 8.00,
                     'context_window' => '1M',
@@ -281,6 +296,7 @@ return [
                 ],
                 'gpt-4o' => [
                     'label' => 'GPT-4o',
+                    'openrouter_id' => 'openai/gpt-4o',
                     'default_input_price_per_1m' => 2.50,
                     'default_output_price_per_1m' => 10.00,
                     'context_window' => '128K',
@@ -303,6 +319,7 @@ return [
             'models' => [
                 'mistral-large-latest' => [
                     'label' => 'Mistral Large 3',
+                    'openrouter_id' => 'mistralai/mistral-large-2512',
                     'default_input_price_per_1m' => 0.50,
                     'default_output_price_per_1m' => 1.50,
                     'context_window' => '256K',
@@ -316,6 +333,7 @@ return [
                 ],
                 'mistral-medium-3-1-25-08' => [
                     'label' => 'Mistral Medium 3.1',
+                    'openrouter_id' => 'mistralai/mistral-medium-latest',
                     'default_input_price_per_1m' => 0.40,
                     'default_output_price_per_1m' => 2.00,
                     'context_window' => '128K',
