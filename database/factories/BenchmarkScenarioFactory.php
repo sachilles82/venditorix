@@ -1,0 +1,38 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Enums\CustomerMood;
+use App\Enums\ExampleSize;
+use App\Enums\Formality;
+use App\Enums\SpeechType;
+use App\Models\Industry;
+use App\Models\Product;
+use App\Models\TargetAudience;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/** @extends Factory<\App\Models\BenchmarkScenario> */
+class BenchmarkScenarioFactory extends Factory
+{
+    public function definition(): array
+    {
+        return [
+            'name' => fake()->sentence(3),
+            'description' => fake()->paragraph(),
+            'industry_id' => Industry::factory(),
+            'product_id' => Product::factory(),
+            'target_audience_id' => TargetAudience::factory(),
+            'formality' => Formality::Sie,
+            'customer_mood' => CustomerMood::Skeptisch,
+            'speech_type' => SpeechType::VerkaufsleitfadenPos,
+            'example_count' => 3,
+            'example_size' => ExampleSize::Mittel,
+            'is_seeded' => false,
+        ];
+    }
+
+    public function seeded(): static
+    {
+        return $this->state(fn () => ['is_seeded' => true]);
+    }
+}
