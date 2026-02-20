@@ -15,6 +15,8 @@ class AiModelPrice extends Model
         'model_slug',
         'input_price_per_1m',
         'output_price_per_1m',
+        'cache_read_price_per_1m',
+        'cache_write_price_per_1m',
     ];
 
     protected function casts(): array
@@ -22,6 +24,8 @@ class AiModelPrice extends Model
         return [
             'input_price_per_1m' => 'decimal:4',
             'output_price_per_1m' => 'decimal:4',
+            'cache_read_price_per_1m' => 'decimal:4',
+            'cache_write_price_per_1m' => 'decimal:4',
         ];
     }
 }
