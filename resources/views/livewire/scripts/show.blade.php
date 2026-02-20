@@ -327,6 +327,25 @@
                         @endforeach
                     </div>
 
+                    {{-- Generation Metadata --}}
+                    @if($this->selectedStage && $this->selectedStage->ai_provider)
+                        <div class="border-t border-zinc-100 px-1 py-4 dark:border-zinc-700/80">
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                <span class="flex items-center gap-1.5">
+                                    <flux:icon.cpu-chip class="size-3.5" />
+                                    <span class="font-medium text-zinc-700 dark:text-zinc-300">
+                                        {{ config("ai.providers.{$this->selectedStage->ai_provider}.models.{$this->selectedStage->ai_model}.label", $this->selectedStage->ai_model) }}
+                                    </span>
+                                    <span>({{ config("ai.providers.{$this->selectedStage->ai_provider}.label", $this->selectedStage->ai_provider) }})</span>
+                                </span>
+                                <span>{{ __('Tokens') }}: {{ number_format($this->selectedStage->prompt_tokens, 0, ',', '.') }} {{ __('Input') }} / {{ number_format($this->selectedStage->completion_tokens, 0, ',', '.') }} {{ __('Output') }}</span>
+                                @if($this->selectedStage->total_cost)
+                                    <span>{{ __('Kosten') }}: ${{ number_format($this->selectedStage->total_cost, 4) }}</span>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
                     {{-- Footer --}}
                     <div class="space-y-5 border-t border-zinc-200/80 pt-6 dark:border-zinc-700/80">
                         {{-- Complete Preview --}}
