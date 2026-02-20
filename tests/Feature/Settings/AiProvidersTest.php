@@ -210,6 +210,27 @@ test('can open single model price editor and save', function () {
         ->and((float) $price->output_price_per_1m)->toBe(18.0);
 });
 
+test('ai providers page shows priority labels', function () {
+    config()->set('ai.providers.anthropic.key', 'test-key');
+    config()->set('ai.providers.deepseek.key', 'test-key');
+
+    AiProviderSetting::create(['provider_slug' => 'anthropic', 'is_enabled' => true, 'sort_order' => 0]);
+    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => true, 'sort_order' => 1]);
+
+    Livewire::test(AiProviders::class)
+        ->assertSee('Primär')
+        ->assertSee('Fallback');
+});
+
+test('ai providers page shows selection badges on model cards', function () {
+    config()->set('ai.providers.deepseek.key', 'test-key');
+    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => true, 'sort_order' => 0, 'default_model' => 'deepseek-chat']);
+
+    Livewire::test(AiProviders::class)
+        ->assertSee('Aktuelles Model')
+        ->assertSee('Verfügbar');
+});
+
 test('unauthenticated users cannot access ai providers settings', function () {
     auth()->logout();
 
