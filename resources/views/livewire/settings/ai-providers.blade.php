@@ -67,97 +67,59 @@
 
                         <flux:accordion.content>
                             @if($provider['is_enabled'] && count($provider['models']) > 0)
-                                <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3" wire:sort:ignore>
+                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" wire:sort:ignore>
                                     @foreach($provider['models'] as $modelSlug => $model)
-                                        <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
-                                            {{-- Row 1 - Header: label + status badge + edit button --}}
-                                            <div class="flex items-start justify-between">
-                                                <div class="flex items-center gap-2">
-                                                    <span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{{ $model['label'] }}</span>
-                                                    @php
-                                                        $statusColors = match($model['status']) {
-                                                            'current' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/20',
-                                                            'legacy' => 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/20',
-                                                            'preview' => 'bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-500/10 dark:text-blue-400 dark:ring-blue-500/20',
-                                                            default => 'bg-zinc-50 text-zinc-600 ring-zinc-500/10 dark:bg-zinc-400/10 dark:text-zinc-400 dark:ring-zinc-400/20',
-                                                        };
-                                                    @endphp
-                                                    <span class="inline-flex shrink-0 items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset {{ $statusColors }}">
-                                                        {{ ucfirst($model['status']) }}
-                                                    </span>
+                                        @php
+                                            $isSelected = $provider['default_model'] === $modelSlug;
+                                            $cardClasses = $isSelected
+                                                ? 'ring-2 ring-emerald-500/60 bg-emerald-500/5 dark:bg-emerald-500/8'
+                                                : 'border border-zinc-200/60 dark:border-zinc-700/60 hover:border-zinc-300 dark:hover:border-zinc-600 cursor-pointer';
+                                            $statusColors = match($model['status']) {
+                                                'current' => 'text-emerald-600 dark:text-emerald-400',
+                                                'legacy' => 'text-amber-600 dark:text-amber-400',
+                                                'preview' => 'text-blue-600 dark:text-blue-400',
+                                                default => 'text-zinc-500',
+                                            };
+                                        @endphp
+                                        <div
+                                            class="group relative rounded-lg px-4 py-3 transition-all {{ $cardClasses }}"
+                                            @if(! $isSelected) wire:click="setDefaultModel('{{ $slug }}', '{{ $modelSlug }}')" @endif
+                                        >
+                                            {{-- Row 1: Name + status + edit --}}
+                                            <div class="flex items-center justify-between gap-2">
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    @if($isSelected)
+                                                        <flux:icon.check-circle class="size-4 shrink-0 text-emerald-500" />
+                                                    @endif
+                                                    <span class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $model['label'] }}</span>
+                                                    <span class="shrink-0 text-[11px] font-medium {{ $statusColors }}">{{ ucfirst($model['status']) }}</span>
                                                 </div>
-                                                <flux:button variant="ghost" size="xs" icon="pencil-square" wire:click="openSinglePriceEditor('{{ $slug }}', '{{ $modelSlug }}')" />
+                                                <button type="button" wire:click.stop="openSinglePriceEditor('{{ $slug }}', '{{ $modelSlug }}')"
+                                                    class="shrink-0 rounded p-1 text-zinc-400 opacity-0 transition-opacity hover:text-zinc-600 group-hover:opacity-100 dark:hover:text-zinc-300"
+                                                >
+                                                    <flux:icon.pencil-square class="size-3.5" />
+                                                </button>
                                             </div>
 
-                                            {{-- Row 2 - Slug --}}
-                                            <code class="text-xs text-zinc-500 dark:text-zinc-400">{{ $modelSlug }}</code>
-
-                                            {{-- Row 3 - Stats (horizontal) --}}
-                                            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-zinc-200/60 pt-3 text-xs dark:border-zinc-700">
-                                                <span><span class="text-zinc-500 dark:text-zinc-400">In</span> <span class="font-medium text-zinc-900 dark:text-zinc-100">${{ number_format($model['input_price'], 2) }}</span></span>
-                                                <span><span class="text-zinc-500 dark:text-zinc-400">Out</span> <span class="font-medium text-zinc-900 dark:text-zinc-100">${{ number_format($model['output_price'], 2) }}</span></span>
-                                                <span><span class="text-zinc-500 dark:text-zinc-400">Blend</span> <span class="font-medium text-zinc-900 dark:text-zinc-100">${{ number_format($model['blended_price'], 2) }}</span></span>
-                                                <span><span class="text-zinc-500 dark:text-zinc-400">Ctx</span> <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ $model['context_window'] }}</span></span>
-                                                <span><span class="text-zinc-500 dark:text-zinc-400">Max</span> <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ $model['max_output'] }}</span></span>
+                                            {{-- Row 2: Blended price prominent --}}
+                                            <div class="mt-1.5">
+                                                <span class="text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">${{ number_format($model['blended_price'], 2) }}</span>
+                                                <span class="text-xs text-zinc-400 dark:text-zinc-500">/1M</span>
                                             </div>
 
-                                            {{-- Row 4 - Feature badges --}}
-                                            <div class="mt-3 flex flex-wrap gap-1.5 border-t border-zinc-200/60 pt-3 dark:border-zinc-700">
-                                                <span class="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">
-                                                    JSON: {{ $model['json_support'] }}
-                                                </span>
-                                                @if($model['batch_discount'] !== "\u{2014}")
-                                                    <span class="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">
-                                                        Batch: {{ $model['batch_discount'] }}
-                                                    </span>
-                                                @endif
-                                                @if($model['cache_discount'] !== "\u{2014}")
-                                                    <span class="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">
-                                                        Cache: {{ $model['cache_discount'] }}
-                                                    </span>
-                                                @endif
-                                            </div>
-
-                                            {{-- Row 5 - Footer: suitability + source --}}
-                                            <div class="mt-3 flex items-center justify-between border-t border-zinc-200/60 pt-3 dark:border-zinc-700">
-                                                @php
-                                                    $suitColors = match($model['suitability']) {
-                                                        'high' => 'text-emerald-600 dark:text-emerald-400',
-                                                        'medium' => 'text-amber-600 dark:text-amber-400',
-                                                        'low' => 'text-red-600 dark:text-red-400',
-                                                        default => 'text-zinc-500',
-                                                    };
-                                                    $suitLabel = match($model['suitability']) {
-                                                        'high' => __('Hoch'),
-                                                        'medium' => __('Mittel'),
-                                                        'low' => __('Niedrig'),
-                                                        default => "\u{2014}",
-                                                    };
-                                                @endphp
-                                                <span class="text-xs font-medium {{ $suitColors }}">{{ __('Eignung') }}: {{ $suitLabel }}</span>
-                                                @if($model['source_url'])
-                                                    <a href="{{ $model['source_url'] }}" target="_blank" rel="noopener" class="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">
-                                                        {{ __('Quelle') }} &rarr;
-                                                    </a>
-                                                @endif
-                                            </div>
-
-                                            {{-- Row 6 - Selection badge --}}
-                                            <div class="mt-3 border-t border-zinc-200/60 pt-3 dark:border-zinc-700">
-                                                @if($provider['default_model'] === $modelSlug)
-                                                    <flux:badge color="lime" size="sm">{{ __('Aktuelles Model') }} &#10003;</flux:badge>
-                                                @else
-                                                    <button type="button" wire:click="setDefaultModel('{{ $slug }}', '{{ $modelSlug }}')">
-                                                        <flux:badge color="amber" size="sm" class="cursor-pointer hover:opacity-80">{{ __('Verfügbar') }}</flux:badge>
-                                                    </button>
-                                                @endif
+                                            {{-- Row 3: Detail stats muted --}}
+                                            <div class="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] text-zinc-500 dark:text-zinc-400">
+                                                <span>${{ number_format($model['input_price'], 2) }} in</span>
+                                                <span>${{ number_format($model['output_price'], 2) }} out</span>
+                                                <span>{{ $model['context_window'] }} ctx</span>
+                                                <span>{{ $model['max_output'] }} max</span>
                                             </div>
                                         </div>
                                     @endforeach
                                 </div>
                             @else
-                                <div class="opacity-50">
-                                    <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Provider deaktiviert') }}</p>
+                                <div class="py-2 opacity-50">
+                                    <flux:text class="text-sm">{{ __('Provider deaktiviert') }}</flux:text>
                                 </div>
                             @endif
                         </flux:accordion.content>

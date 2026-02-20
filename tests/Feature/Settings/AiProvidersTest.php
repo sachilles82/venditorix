@@ -146,9 +146,8 @@ test('ai providers page shows model metadata in cards', function () {
 
     Livewire::test(AiProviders::class)
         ->assertSee('DeepSeek Chat')
-        ->assertSee('deepseek-chat')
         ->assertSee('128K')
-        ->assertSee('Eignung');
+        ->assertSee('/1M');
 });
 
 test('providers computed includes priority labels for enabled providers', function () {
@@ -222,13 +221,14 @@ test('ai providers page shows priority labels', function () {
         ->assertSee('Fallback');
 });
 
-test('ai providers page shows selection badges on model cards', function () {
+test('ai providers page shows selected model with check icon', function () {
     config()->set('ai.providers.deepseek.key', 'test-key');
     AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => true, 'sort_order' => 0, 'default_model' => 'deepseek-chat']);
 
     Livewire::test(AiProviders::class)
-        ->assertSee('Aktuelles Model')
-        ->assertSee('Verfügbar');
+        ->assertSee('DeepSeek Chat')
+        ->assertSee('DeepSeek Reasoner')
+        ->assertSeeHtml('ring-2 ring-emerald-500/60');
 });
 
 test('unauthenticated users cannot access ai providers settings', function () {
