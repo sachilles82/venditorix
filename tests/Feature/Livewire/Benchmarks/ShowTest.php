@@ -53,3 +53,102 @@ it('polls while run is in progress', function () {
     Livewire::test(Show::class, ['benchmarkRun' => $run])
         ->assertSee('Läuft');
 });
+
+it('sorts results by quality_score desc then total_cost asc', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+
+    $lowQuality = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'quality_score' => 3.0,
+        'total_cost' => 0.001,
+    ]);
+    $highQualityCheap = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'quality_score' => 5.0,
+        'total_cost' => 0.002,
+    ]);
+    $highQualityExpensive = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'quality_score' => 5.0,
+        'total_cost' => 0.050,
+    ]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
+    $results = $component->instance()->results();
+
+    expect($results->pluck('id')->all())->toBe([
+        $highQualityCheap->id,
+        $highQualityExpensive->id,
+        $lowQuality->id,
+    ]);
+});
+
+it('computes best values per metric for highlighting', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'prompt_tokens' => 1000,
+        'completion_tokens' => 500,
+        'total_cost' => 0.010,
+        'duration_ms' => 20000,
+        'quality_score' => 4.0,
+    ]);
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'prompt_tokens' => 2000,
+        'completion_tokens' => 1000,
+        'total_cost' => 0.002,
+        'duration_ms' => 10000,
+        'quality_score' => 5.0,
+    ]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
+    $bestValues = $component->instance()->bestValues();
+
+    expect($bestValues['tokens'])->toBe(1500)
+        ->and($bestValues['cost'])->toBe('0.002000')
+        ->and($bestValues['duration'])->toBe(10000)
+        ->and($bestValues['quality'])->toBe('5.0');
+});
+
+it('allows user to rate a result', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $result = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'user_rating' => null,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->call('rateResult', $result->id, 4.5);
+
+    expect($result->fresh()->user_rating)->toBe('4.5');
+});
+
+it('rejects invalid rating values', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $result = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'user_rating' => null,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->call('rateResult', $result->id, 6.0);
+
+    expect($result->fresh()->user_rating)->toBeNull();
+});
+
+it('prevents rating results from other users runs', function () {
+    $otherRun = BenchmarkRun::factory()->completed()->create();
+    $otherResult = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $otherRun->id,
+        'user_rating' => null,
+    ]);
+
+    $myRun = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $myRun])
+        ->call('rateResult', $otherResult->id, 4.0);
+
+    expect($otherResult->fresh()->user_rating)->toBeNull();
+});
