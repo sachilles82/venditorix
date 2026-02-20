@@ -17,6 +17,9 @@
                 <flux:sidebar.item icon="document-text" :href="route('scripts.index')" :current="request()->routeIs('scripts.*')" wire:navigate>
                     {{ __('Meine Scripts') }}
                 </flux:sidebar.item>
+                <flux:sidebar.item icon="beaker" :href="route('benchmarks.index')" :current="request()->routeIs('benchmarks.*')" wire:navigate>
+                    {{ __('Benchmarks') }}
+                </flux:sidebar.item>
             </flux:sidebar.nav>
 
             <flux:spacer />
