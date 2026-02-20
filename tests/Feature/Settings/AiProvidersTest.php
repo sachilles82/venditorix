@@ -228,7 +228,7 @@ test('ai providers page shows selected model with check icon', function () {
     Livewire::test(AiProviders::class)
         ->assertSee('DeepSeek Chat')
         ->assertSee('DeepSeek Reasoner')
-        ->assertSeeHtml('ring-2 ring-emerald-500/60');
+        ->assertSeeHtml('border-emerald-500');
 });
 
 test('unauthenticated users cannot access ai providers settings', function () {
