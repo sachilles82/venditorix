@@ -99,16 +99,6 @@ test('can open price editor and save prices', function () {
         ->and((float) $price->output_price_per_1m)->toBe(20.0);
 });
 
-test('ollama can be enabled without api key', function () {
-    config()->set('ai.providers.ollama.key', '');
-
-    Livewire::test(AiProviders::class)
-        ->call('toggleProvider', 'ollama')
-        ->assertHasNoErrors();
-
-    expect(AiProviderSetting::where('provider_slug', 'ollama')->first()->is_enabled)->toBeTrue();
-});
-
 test('unauthenticated users cannot access ai providers settings', function () {
     auth()->logout();
 

@@ -13,7 +13,7 @@ class AiProviderSettingFactory extends Factory
     public function definition(): array
     {
         return [
-            'provider_slug' => fake()->unique()->randomElement(['anthropic', 'openai', 'deepseek', 'gemini', 'mistral', 'qwen']),
+            'provider_slug' => fake()->unique()->randomElement(['anthropic', 'openai', 'deepseek', 'gemini', 'mistral']),
             'is_enabled' => true,
             'default_model' => null,
             'sort_order' => 0,
