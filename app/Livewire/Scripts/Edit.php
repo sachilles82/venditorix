@@ -4,6 +4,8 @@ namespace App\Livewire\Scripts;
 
 use App\Enums\CustomerMood;
 use App\Enums\Formality;
+use App\Enums\StageStatus;
+use App\Jobs\GenerateScriptStage;
 use App\Models\Script;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -54,6 +56,19 @@ class Edit extends Component
 
     public string $newBeliefScope = 'general';
 
+    public ?int $originalIndustryId = null;
+
+    public ?int $originalProductId = null;
+
+    public ?int $originalTargetAudienceId = null;
+
+    public string $originalFormality = '';
+
+    public string $originalCustomerMood = '';
+
+    /** @var array<int, int> */
+    public array $originalBeliefIds = [];
+
     public function mount(Script $script): void
     {
         abort_unless($script->user_id === Auth::id(), 403);
@@ -73,6 +88,13 @@ class Edit extends Component
         $latestStage = $script->stages()->latest('stage_number')->first();
         $this->exampleCount = $latestStage?->example_count ?? 3;
         $this->exampleSize = $latestStage?->example_size?->value ?? 'mittel';
+
+        $this->originalIndustryId = $this->industryId;
+        $this->originalProductId = $this->productId;
+        $this->originalTargetAudienceId = $this->targetAudienceId;
+        $this->originalFormality = $this->formality;
+        $this->originalCustomerMood = $this->customerMood;
+        $this->originalBeliefIds = $this->selectedBeliefIds;
     }
 
     public function update(): void
@@ -101,7 +123,61 @@ class Edit extends Component
 
         $this->script->beliefs()->sync($validated['selectedBeliefIds']);
 
+        $hasAiRelevantChanges = $this->hasAiRelevantChanges($validated);
+        $hasExistingStages = $this->script->stages()->whereIn('status', [
+            StageStatus::Generated->value,
+            StageStatus::Edited->value,
+        ])->exists();
+
+        if ($hasAiRelevantChanges && $hasExistingStages) {
+            $this->modal('regenerate-confirm')->show();
+
+            return;
+        }
+
         $this->redirect(route('scripts.show', $this->script), navigate: true);
+    }
+
+    public function regenerateAndRedirect(): void
+    {
+        $stages = $this->script->stages()
+            ->whereIn('status', [StageStatus::Generated->value, StageStatus::Edited->value])
+            ->get();
+
+        foreach ($stages as $stage) {
+            $stage->blocks()->delete();
+            $stage->update([
+                'status' => StageStatus::Generating,
+                'generated_text' => null,
+            ]);
+
+            GenerateScriptStage::dispatch($stage);
+        }
+
+        $this->redirect(route('scripts.show', $this->script), navigate: true);
+    }
+
+    public function skipRegenerateAndRedirect(): void
+    {
+        $this->redirect(route('scripts.show', $this->script), navigate: true);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function hasAiRelevantChanges(array $validated): bool
+    {
+        $sortedOriginalBeliefs = $this->originalBeliefIds;
+        sort($sortedOriginalBeliefs);
+        $sortedNewBeliefs = $validated['selectedBeliefIds'];
+        sort($sortedNewBeliefs);
+
+        return $validated['industryId'] !== $this->originalIndustryId
+            || $validated['productId'] !== $this->originalProductId
+            || $validated['targetAudienceId'] !== $this->originalTargetAudienceId
+            || $validated['formality'] !== $this->originalFormality
+            || $validated['customerMood'] !== $this->originalCustomerMood
+            || $sortedNewBeliefs !== $sortedOriginalBeliefs;
     }
 
     public function render(): \Illuminate\View\View

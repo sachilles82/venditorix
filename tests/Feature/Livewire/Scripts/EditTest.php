@@ -2,13 +2,17 @@
 
 use App\Enums\CustomerMood;
 use App\Enums\Formality;
+use App\Enums\StageStatus;
+use App\Jobs\GenerateScriptStage;
 use App\Livewire\Scripts\Edit;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\Script;
+use App\Models\ScriptStage;
 use App\Models\TargetAudience;
 use App\Models\User;
+use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -105,4 +109,60 @@ test('speech type remains unchanged after update', function () {
 
     $this->script->refresh();
     expect($this->script->speech_type)->toBe($originalSpeechType);
+});
+
+test('update with ai-relevant changes shows regenerate modal', function () {
+    ScriptStage::factory()->create([
+        'script_id' => $this->script->id,
+        'stage_number' => 1,
+        'status' => StageStatus::Generated,
+    ]);
+
+    Livewire::test(Edit::class, ['script' => $this->script])
+        ->set('formality', 'sie')
+        ->call('update')
+        ->assertNoRedirect();
+});
+
+test('update without ai-relevant changes redirects directly', function () {
+    Livewire::test(Edit::class, ['script' => $this->script])
+        ->set('name', 'Just a name change')
+        ->call('update')
+        ->assertRedirect(route('scripts.show', $this->script));
+});
+
+test('regenerate dispatches jobs for existing stages', function () {
+    Bus::fake([GenerateScriptStage::class]);
+
+    $stage = ScriptStage::factory()->create([
+        'script_id' => $this->script->id,
+        'stage_number' => 1,
+        'status' => StageStatus::Generated,
+    ]);
+
+    Livewire::test(Edit::class, ['script' => $this->script])
+        ->set('formality', 'sie')
+        ->call('update')
+        ->call('regenerateAndRedirect')
+        ->assertRedirect(route('scripts.show', $this->script));
+
+    Bus::assertDispatched(GenerateScriptStage::class);
+});
+
+test('skip regenerate redirects without dispatching jobs', function () {
+    Bus::fake([GenerateScriptStage::class]);
+
+    ScriptStage::factory()->create([
+        'script_id' => $this->script->id,
+        'stage_number' => 1,
+        'status' => StageStatus::Generated,
+    ]);
+
+    Livewire::test(Edit::class, ['script' => $this->script])
+        ->set('formality', 'sie')
+        ->call('update')
+        ->call('skipRegenerateAndRedirect')
+        ->assertRedirect(route('scripts.show', $this->script));
+
+    Bus::assertNotDispatched(GenerateScriptStage::class);
 });
