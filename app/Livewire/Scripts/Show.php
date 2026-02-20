@@ -4,14 +4,18 @@ namespace App\Livewire\Scripts;
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Enums\ExampleSize;
+use App\Enums\GenerationType;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
+use App\Models\GenerationLog;
 use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Models\StageBlock;
+use App\Services\AiProviderService;
 use Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -173,11 +177,15 @@ class Show extends Component
 
         $currentText = $group['blocks']->map(fn (StageBlock $b) => "{$b->block_type} ({$b->label}): \"{$b->content}\"")->implode(', ');
 
+        $start = microtime(true);
+
         $response = $agent->prompt(
             "Schreibe die folgenden Bausteine eines Beispiels neu. Aktuelle Bausteine: {$currentText}. Generiere neue, verbesserte Versionen.",
             provider: $this->script->ai_provider ?: config('ai.default'),
             model: $this->script->ai_model,
         );
+
+        $this->logGeneration($firstBlock->stage, $response, GenerationType::ExampleRegen, $start);
 
         $blocks = $response['blocks'];
         foreach ($group['blocks'] as $block) {
@@ -280,11 +288,15 @@ class Show extends Component
             $block->stage->example_size ?? ExampleSize::Mittel,
         );
 
+        $start = microtime(true);
+
         $response = $agent->prompt(
             "Schreibe den folgenden Baustein neu. Baustein-Typ: {$block->block_type} ({$block->label}). Bisheriger Text: \"{$block->content}\". Generiere eine neue, verbesserte Version.",
             provider: $this->script->ai_provider ?: config('ai.default'),
             model: $this->script->ai_model,
         );
+
+        $this->logGeneration($block->stage, $response, GenerationType::BlockRegen, $start);
 
         $blocks = $response['blocks'];
         $matchingBlock = collect($blocks)->firstWhere('block_type', $block->block_type);
@@ -336,7 +348,34 @@ class Show extends Component
         unset($this->selectedStage, $this->blocks, $this->preview, $this->stageCards, $this->exampleGroups);
     }
 
-    public function render()
+    private function logGeneration(ScriptStage $stage, mixed $response, GenerationType $type, float $start): void
+    {
+        $usage = $response->usage;
+        $meta = $response->meta;
+        $provider = $meta->provider ?? $this->script->ai_provider ?? config('ai.default');
+        $model = $meta->model ?? $this->script->ai_model ?? '';
+        $durationMs = (int) ((microtime(true) - $start) * 1000);
+
+        $providerService = app(AiProviderService::class);
+        $cost = $providerService->calculateCost($provider, $model, $usage->promptTokens, $usage->completionTokens);
+
+        GenerationLog::create([
+            'script_stage_id' => $stage->id,
+            'generation_type' => $type,
+            'ai_provider' => $provider,
+            'ai_model' => $model,
+            'prompt_tokens' => $usage->promptTokens,
+            'completion_tokens' => $usage->completionTokens,
+            'total_cost' => $cost,
+            'duration_ms' => $durationMs,
+        ]);
+
+        $stage->increment('prompt_tokens', $usage->promptTokens);
+        $stage->increment('completion_tokens', $usage->completionTokens);
+        $stage->update(['total_cost' => ($stage->fresh()->total_cost ?? 0) + $cost]);
+    }
+
+    public function render(): View
     {
         return view('livewire.scripts.show');
     }
