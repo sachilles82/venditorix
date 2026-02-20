@@ -8,6 +8,7 @@
             @endif
             <flux:navlist.item :href="route('appearance.edit')" wire:navigate>{{ __('Appearance') }}</flux:navlist.item>
             <flux:navlist.item :href="route('theme.edit')" wire:navigate>{{ __('Theme') }}</flux:navlist.item>
+            <flux:navlist.item :href="route('ai-providers.edit')" wire:navigate>{{ __('AI Provider') }}</flux:navlist.item>
         </flux:navlist>
     </div>
 

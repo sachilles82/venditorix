@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Livewire\Settings;
+
+use App\Models\AiModelPrice;
+use App\Models\AiProviderSetting;
+use App\Services\AiProviderService;
+use Livewire\Attributes\Computed;
+use Livewire\Component;
+
+class AiProviders extends Component
+{
+    public ?string $editingProvider = null;
+
+    /** @var array<string, array{input: string, output: string}> */
+    public array $editingPrices = [];
+
+    /**
+     * @return array<string, array{slug: string, label: string, has_key: bool, is_enabled: bool, default_model: string|null, sort_order: int, models: array, activatable: bool}>
+     */
+    #[Computed]
+    public function providers(): array
+    {
+        $service = app(AiProviderService::class);
+        $configured = $service->getConfiguredProviders();
+        $settings = AiProviderSetting::all()->keyBy('provider_slug');
+        $prices = AiModelPrice::all()->groupBy('provider_slug');
+
+        $result = [];
+        foreach ($configured as $slug => $provider) {
+            $setting = $settings->get($slug);
+            $providerPrices = $prices->get($slug, collect())->keyBy('model_slug');
+
+            $models = [];
+            foreach ($provider['models'] as $modelSlug => $modelConfig) {
+                $dbPrice = $providerPrices->get($modelSlug);
+                $models[$modelSlug] = [
+                    'label' => $modelConfig['label'],
+                    'input_price' => $dbPrice ? (float) $dbPrice->input_price_per_1m : $modelConfig['default_input_price_per_1m'],
+                    'output_price' => $dbPrice ? (float) $dbPrice->output_price_per_1m : $modelConfig['default_output_price_per_1m'],
+                    'has_db_override' => $dbPrice !== null,
+                ];
+            }
+
+            $result[$slug] = [
+                'slug' => $slug,
+                'label' => $provider['label'],
+                'has_key' => $provider['has_key'],
+                'is_enabled' => $setting?->is_enabled ?? false,
+                'default_model' => $setting?->default_model ?? config("ai.providers.{$slug}.default_model"),
+                'sort_order' => $setting?->sort_order ?? 99,
+                'models' => $models,
+                'activatable' => $service->isActivatable($slug),
+            ];
+        }
+
+        uasort($result, fn ($a, $b) => $a['sort_order'] <=> $b['sort_order']);
+
+        return $result;
+    }
+
+    public function toggleProvider(string $slug): void
+    {
+        $service = app(AiProviderService::class);
+        if (! $service->isActivatable($slug)) {
+            return;
+        }
+
+        $setting = AiProviderSetting::firstOrCreate(
+            ['provider_slug' => $slug],
+            ['sort_order' => (AiProviderSetting::max('sort_order') ?? 0) + 1],
+        );
+
+        $setting->update(['is_enabled' => ! $setting->is_enabled]);
+        unset($this->providers);
+    }
+
+    public function updateSortOrder(string $id, int $position): void
+    {
+        $providers = $this->providers;
+        $slugs = array_keys($providers);
+
+        $oldIndex = array_search($id, $slugs);
+        if ($oldIndex === false) {
+            return;
+        }
+
+        array_splice($slugs, $oldIndex, 1);
+        array_splice($slugs, $position, 0, [$id]);
+
+        foreach ($slugs as $order => $slug) {
+            AiProviderSetting::updateOrCreate(
+                ['provider_slug' => $slug],
+                ['sort_order' => $order],
+            );
+        }
+
+        unset($this->providers);
+    }
+
+    public function setDefaultModel(string $providerSlug, string $modelSlug): void
+    {
+        AiProviderSetting::updateOrCreate(
+            ['provider_slug' => $providerSlug],
+            ['default_model' => $modelSlug],
+        );
+
+        unset($this->providers);
+    }
+
+    public function openPriceEditor(string $providerSlug): void
+    {
+        $this->editingProvider = $providerSlug;
+        $this->editingPrices = [];
+
+        $provider = $this->providers[$providerSlug] ?? null;
+        if (! $provider) {
+            return;
+        }
+
+        foreach ($provider['models'] as $modelSlug => $model) {
+            $this->editingPrices[$modelSlug] = [
+                'input' => number_format($model['input_price'], 4, '.', ''),
+                'output' => number_format($model['output_price'], 4, '.', ''),
+            ];
+        }
+
+        $this->modal('edit-prices')->show();
+    }
+
+    public function savePrices(): void
+    {
+        if (! $this->editingProvider) {
+            return;
+        }
+
+        foreach ($this->editingPrices as $modelSlug => $prices) {
+            AiModelPrice::updateOrCreate(
+                ['provider_slug' => $this->editingProvider, 'model_slug' => $modelSlug],
+                [
+                    'input_price_per_1m' => $prices['input'],
+                    'output_price_per_1m' => $prices['output'],
+                ],
+            );
+        }
+
+        $this->editingProvider = null;
+        $this->editingPrices = [];
+        unset($this->providers);
+
+        $this->modal('edit-prices')->close();
+    }
+
+    public function render()
+    {
+        return view('livewire.settings.ai-providers');
+    }
+}

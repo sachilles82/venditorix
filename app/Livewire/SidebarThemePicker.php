@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Livewire\Component;
 
 class SidebarThemePicker extends Component
@@ -50,7 +51,7 @@ class SidebarThemePicker extends Component
         $this->dispatch('theme-updated', accent: null, base: null);
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.sidebar-theme-picker', [
             'accents' => config('themes.accents'),

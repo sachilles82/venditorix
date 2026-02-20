@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Settings\AiProviders;
 use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Password;
 use App\Livewire\Settings\Profile;
@@ -18,6 +19,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('settings/password', Password::class)->name('user-password.edit');
     Route::livewire('settings/appearance', Appearance::class)->name('appearance.edit');
     Route::livewire('settings/theme', Theme::class)->name('theme.edit');
+    Route::livewire('settings/ai-providers', AiProviders::class)->name('ai-providers.edit');
 
     Route::livewire('settings/two-factor', TwoFactor::class)
         ->middleware(
