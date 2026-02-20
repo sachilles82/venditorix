@@ -120,9 +120,9 @@ it('allows user to rate a result', function () {
     ]);
 
     Livewire::test(Show::class, ['benchmarkRun' => $run])
-        ->call('rateResult', $result->id, 4.5);
+        ->call('rateResult', $result->id, 4);
 
-    expect($result->fresh()->user_rating)->toBe('4.5');
+    expect($result->fresh()->user_rating)->toBe('4.0');
 });
 
 it('rejects invalid rating values', function () {
@@ -133,7 +133,7 @@ it('rejects invalid rating values', function () {
     ]);
 
     Livewire::test(Show::class, ['benchmarkRun' => $run])
-        ->call('rateResult', $result->id, 6.0);
+        ->call('rateResult', $result->id, 6);
 
     expect($result->fresh()->user_rating)->toBeNull();
 });
@@ -148,7 +148,7 @@ it('prevents rating results from other users runs', function () {
     $myRun = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
 
     Livewire::test(Show::class, ['benchmarkRun' => $myRun])
-        ->call('rateResult', $otherResult->id, 4.0);
+        ->call('rateResult', $otherResult->id, 4);
 
     expect($otherResult->fresh()->user_rating)->toBeNull();
 });
@@ -208,4 +208,75 @@ it('renders accordion with generated blocks', function () {
     Livewire::test(Show::class, ['benchmarkRun' => $run])
         ->assertSee('Unique block A content here')
         ->assertSee('Unique block B content here');
+});
+
+it('initializes selectedModels with all result IDs on mount', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $r1 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
+    $r2 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
+
+    expect($component->get('selectedModels'))->toContain($r1->id)
+        ->and($component->get('selectedModels'))->toContain($r2->id);
+});
+
+it('filters selectedResults to only selected model IDs', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $r1 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
+    $r2 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->set('selectedModels', [$r1->id]);
+
+    $selectedResults = $component->instance()->selectedResults();
+
+    expect($selectedResults)->toHaveCount(1)
+        ->and($selectedResults->first()->id)->toBe($r1->id);
+});
+
+it('toggles a model on and off', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $r1 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
+    $r2 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
+
+    // Both selected initially
+    expect($component->get('selectedModels'))->toContain($r1->id)->toContain($r2->id);
+
+    // Deselect r1
+    $component->call('toggleModel', $r1->id);
+    expect($component->get('selectedModels'))->not->toContain($r1->id)
+        ->and($component->get('selectedModels'))->toContain($r2->id);
+
+    // Re-select r1
+    $component->call('toggleModel', $r1->id);
+    expect($component->get('selectedModels'))->toContain($r1->id);
+});
+
+it('accepts whole-star ratings 1 through 5', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $result = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'user_rating' => null,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->call('rateResult', $result->id, 3);
+
+    expect($result->fresh()->user_rating)->toBe('3.0');
+});
+
+it('rejects half-star ratings after simplification', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $result = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'user_rating' => null,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->call('rateResult', $result->id, 3.5);
+
+    expect($result->fresh()->user_rating)->toBeNull();
 });
