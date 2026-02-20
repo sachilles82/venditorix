@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             TargetAudienceSeeder::class,
             BeliefSeeder::class,
             StageLibraryExampleSeeder::class,
+            BenchmarkScenarioSeeder::class,
         ]);
     }
 }
