@@ -4,8 +4,10 @@ namespace App\Jobs;
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Enums\ExampleSize;
+use App\Enums\GenerationType;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
+use App\Models\GenerationLog;
 use App\Models\ScriptStage;
 use App\Services\AiProviderService;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -48,6 +50,8 @@ class GenerateScriptStage implements ShouldQueue
                 // Temporarily override the script's provider for this attempt
                 $script->ai_provider = $attempt['provider'];
                 $script->ai_model = $attempt['model'];
+
+                $start = microtime(true);
 
                 $result = $orchestrator->generate(
                     $script,
@@ -92,6 +96,17 @@ class GenerateScriptStage implements ShouldQueue
                     'prompt_tokens' => $usage->promptTokens,
                     'completion_tokens' => $usage->completionTokens,
                     'total_cost' => $cost,
+                ]);
+
+                GenerationLog::create([
+                    'script_stage_id' => $this->stage->id,
+                    'generation_type' => GenerationType::Initial,
+                    'ai_provider' => $actualProvider,
+                    'ai_model' => $actualModel,
+                    'prompt_tokens' => $usage->promptTokens,
+                    'completion_tokens' => $usage->completionTokens,
+                    'total_cost' => $cost,
+                    'duration_ms' => (int) ((microtime(true) - $start) * 1000),
                 ]);
 
                 $allStagesReady = $script->stages()
