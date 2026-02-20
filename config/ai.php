@@ -14,6 +14,7 @@ return [
     */
 
     'default' => env('AI_PROVIDER', 'deepseek'),
+    'default_model' => env('AI_MODEL'),
     'default_for_images' => 'gemini',
     'default_for_audio' => 'openai',
     'default_for_transcription' => 'openai',
@@ -53,27 +54,129 @@ return [
         'anthropic' => [
             'driver' => 'anthropic',
             'key' => env('ANTHROPIC_API_KEY'),
+            'label' => 'Anthropic',
+            'default_model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-5-20250929'),
+            'models' => [
+                'claude-sonnet-4-5-20250929' => [
+                    'label' => 'Claude Sonnet 4.5',
+                    'default_input_price_per_1m' => 3.00,
+                    'default_output_price_per_1m' => 15.00,
+                ],
+                'claude-opus-4-20250514' => [
+                    'label' => 'Claude Opus 4',
+                    'default_input_price_per_1m' => 15.00,
+                    'default_output_price_per_1m' => 75.00,
+                ],
+                'claude-haiku-4-5-20251001' => [
+                    'label' => 'Claude Haiku 4.5',
+                    'default_input_price_per_1m' => 0.80,
+                    'default_output_price_per_1m' => 4.00,
+                ],
+            ],
         ],
 
         'deepseek' => [
             'driver' => 'deepseek',
             'key' => env('DEEPSEEK_API_KEY'),
+            'label' => 'DeepSeek',
+            'default_model' => env('DEEPSEEK_MODEL', 'deepseek-chat'),
+            'models' => [
+                'deepseek-chat' => [
+                    'label' => 'DeepSeek Chat',
+                    'default_input_price_per_1m' => 0.14,
+                    'default_output_price_per_1m' => 0.28,
+                ],
+                'deepseek-reasoner' => [
+                    'label' => 'DeepSeek Reasoner',
+                    'default_input_price_per_1m' => 0.55,
+                    'default_output_price_per_1m' => 2.19,
+                ],
+            ],
         ],
 
         'gemini' => [
             'driver' => 'gemini',
             'key' => env('GEMINI_API_KEY'),
+            'label' => 'Google Gemini',
+            'default_model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+            'models' => [
+                'gemini-2.0-flash' => [
+                    'label' => 'Gemini 2.0 Flash',
+                    'default_input_price_per_1m' => 0.10,
+                    'default_output_price_per_1m' => 0.40,
+                ],
+                'gemini-2.5-pro-preview-06-05' => [
+                    'label' => 'Gemini 2.5 Pro',
+                    'default_input_price_per_1m' => 1.25,
+                    'default_output_price_per_1m' => 10.00,
+                ],
+            ],
         ],
 
         'openai' => [
             'driver' => 'openai',
             'key' => env('OPENAI_API_KEY'),
+            'label' => 'OpenAI',
+            'default_model' => env('OPENAI_MODEL', 'gpt-4o'),
+            'models' => [
+                'gpt-4o' => [
+                    'label' => 'GPT-4o',
+                    'default_input_price_per_1m' => 2.50,
+                    'default_output_price_per_1m' => 10.00,
+                ],
+                'gpt-4o-mini' => [
+                    'label' => 'GPT-4o Mini',
+                    'default_input_price_per_1m' => 0.15,
+                    'default_output_price_per_1m' => 0.60,
+                ],
+            ],
+        ],
+
+        'mistral' => [
+            'driver' => 'mistral',
+            'key' => env('MISTRAL_API_KEY'),
+            'label' => 'Mistral',
+            'default_model' => env('MISTRAL_MODEL', 'mistral-large-latest'),
+            'models' => [
+                'mistral-large-latest' => [
+                    'label' => 'Mistral Large',
+                    'default_input_price_per_1m' => 2.00,
+                    'default_output_price_per_1m' => 6.00,
+                ],
+                'mistral-small-latest' => [
+                    'label' => 'Mistral Small',
+                    'default_input_price_per_1m' => 0.10,
+                    'default_output_price_per_1m' => 0.30,
+                ],
+            ],
+        ],
+
+        'qwen' => [
+            'driver' => 'qwen',
+            'key' => env('QWEN_API_KEY'),
+            'label' => 'Qwen',
+            'default_model' => env('QWEN_MODEL', 'qwen-max'),
+            'models' => [
+                'qwen-max' => [
+                    'label' => 'Qwen Max',
+                    'default_input_price_per_1m' => 1.60,
+                    'default_output_price_per_1m' => 6.40,
+                ],
+                'qwen-plus' => [
+                    'label' => 'Qwen Plus',
+                    'default_input_price_per_1m' => 0.40,
+                    'default_output_price_per_1m' => 1.20,
+                ],
+            ],
         ],
 
         'ollama' => [
             'driver' => 'ollama',
             'key' => env('OLLAMA_API_KEY', ''),
             'url' => env('OLLAMA_BASE_URL', 'http://localhost:11434'),
+            'label' => 'Ollama',
+            'default_model' => env('OLLAMA_MODEL', 'llama3'),
+            'models' => [],
         ],
     ],
 
