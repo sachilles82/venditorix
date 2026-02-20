@@ -36,6 +36,7 @@ class BenchmarkResultFactory extends Factory
                 'block_count_correct' => true,
                 'score' => 5,
             ],
+            'user_rating' => fake()->randomElement([null, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]),
             'generated_blocks' => [
                 ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Test A'],
                 ['block_type' => 'B', 'label' => 'Wahrnehmungsbruecke', 'content' => 'Test B'],

@@ -25,6 +25,7 @@ class BenchmarkResult extends Model
         'generated_blocks',
         'quality_score',
         'quality_details',
+        'user_rating',
         'error_message',
     ];
 
@@ -40,6 +41,7 @@ class BenchmarkResult extends Model
             'generated_blocks' => 'array',
             'quality_score' => 'decimal:1',
             'quality_details' => 'array',
+            'user_rating' => 'decimal:1',
         ];
     }
 
