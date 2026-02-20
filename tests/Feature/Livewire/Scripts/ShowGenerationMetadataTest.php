@@ -8,11 +8,13 @@ use App\Models\StageBlock;
 use App\Models\User;
 use Livewire\Livewire;
 
-it('displays generation metadata in stage flyout', function () {
-    $user = User::factory()->create();
-    $this->actingAs($user);
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user);
+});
 
-    $script = Script::factory()->create(['user_id' => $user->id]);
+it('displays generation metadata in stage flyout', function () {
+    $script = Script::factory()->create(['user_id' => $this->user->id]);
     $stage = ScriptStage::factory()->create([
         'script_id' => $script->id,
         'stage_number' => 1,
@@ -34,10 +36,7 @@ it('displays generation metadata in stage flyout', function () {
 });
 
 it('does not show metadata when ai_provider is null', function () {
-    $user = User::factory()->create();
-    $this->actingAs($user);
-
-    $script = Script::factory()->create(['user_id' => $user->id]);
+    $script = Script::factory()->create(['user_id' => $this->user->id]);
     $stage = ScriptStage::factory()->create([
         'script_id' => $script->id,
         'stage_number' => 1,

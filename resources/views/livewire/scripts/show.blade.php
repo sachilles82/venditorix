@@ -328,7 +328,7 @@
                     </div>
 
                     {{-- Generation Metadata --}}
-                    @if($this->selectedStage && $this->selectedStage->ai_provider)
+                    @if($this->selectedStage->ai_provider)
                         <div class="border-t border-zinc-100 px-1 py-4 dark:border-zinc-700/80">
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                                 <span class="flex items-center gap-1.5">

@@ -17,6 +17,7 @@ use App\Services\AiProviderService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -79,18 +80,16 @@ class Create extends Component
     #[Computed]
     public function availableProviders(): array
     {
-        $service = app(AiProviderService::class);
-        $active = $service->getActiveProviders();
-        $result = [];
+        $result = app(AiProviderService::class)->getActiveProviders()
+            ->mapWithKeys(function ($setting) {
+                $config = config("ai.providers.{$setting->provider_slug}");
 
-        foreach ($active as $setting) {
-            $config = config("ai.providers.{$setting->provider_slug}");
-            if ($config) {
-                $result[$setting->provider_slug] = $config['label'] ?? $setting->provider_slug;
-            }
-        }
+                return $config
+                    ? [$setting->provider_slug => $config['label'] ?? $setting->provider_slug]
+                    : [];
+            })
+            ->all();
 
-        // If no providers are active, at least show the config default
         if (empty($result)) {
             $default = config('ai.default', 'deepseek');
             $result[$default] = config("ai.providers.{$default}.label", $default);
@@ -107,15 +106,9 @@ class Create extends Component
             return [];
         }
 
-        $service = app(AiProviderService::class);
-        $models = $service->getModelsForProvider($this->aiProvider);
-        $result = [];
-
-        foreach ($models as $slug => $config) {
-            $result[$slug] = $config['label'];
-        }
-
-        return $result;
+        return collect(app(AiProviderService::class)->getModelsForProvider($this->aiProvider))
+            ->map(fn (array $config) => $config['label'])
+            ->all();
     }
 
     public function updatedAiProvider(): void
@@ -385,7 +378,7 @@ class Create extends Component
         $this->redirect(route('scripts.show', $script), navigate: true);
     }
 
-    public function render(): \Illuminate\View\View
+    public function render(): View
     {
         return view('livewire.scripts.create');
     }
