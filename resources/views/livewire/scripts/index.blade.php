@@ -25,9 +25,9 @@
 
     @if($this->scripts->isEmpty())
         {{-- Empty State --}}
-        <flux:card class="!border-dashed">
-            <div class="flex flex-col items-center justify-center py-12">
-                <div class="flex size-14 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
+        <div class="rounded-xl border-2 border-dashed border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800/50">
+            <div class="flex flex-col items-center justify-center px-6 py-16">
+                <div class="flex size-14 items-center justify-center rounded-2xl bg-zinc-100 ring-1 ring-zinc-900/5 dark:bg-zinc-800 dark:ring-white/10">
                     <flux:icon.document-text class="size-7 text-zinc-400 dark:text-zinc-500" />
                 </div>
                 <flux:heading size="lg" class="mt-5">{{ __('Noch keine Scripts vorhanden') }}</flux:heading>
@@ -36,77 +36,65 @@
                     {{ __('Erstes Script erstellen') }}
                 </flux:button>
             </div>
-        </flux:card>
+        </div>
     @else
         {{-- Script Cards Grid --}}
-        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul role="list" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($this->scripts as $script)
-                <a href="{{ route('scripts.show', $script) }}" wire:navigate wire:key="script-{{ $script->id }}" class="group block">
-                    <flux:card class="relative overflow-hidden transition-all duration-200 group-hover:shadow-lg group-hover:-translate-y-0.5">
-                        {{-- Status accent bar --}}
+                <li wire:key="script-{{ $script->id }}" class="group relative rounded-xl border border-zinc-200 bg-white shadow-sm transition-all duration-200 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:shadow-zinc-950/20">
+                    {{-- Card Header --}}
+                    <div class="flex items-center gap-x-4 rounded-t-xl border-b border-zinc-900/5 bg-zinc-50 px-5 py-4 dark:border-white/5 dark:bg-zinc-800/80">
                         <div @class([
-                            'absolute inset-x-0 top-0 h-1',
-                            'bg-zinc-300 dark:bg-zinc-600' => $script->status->value === 'draft',
-                            'bg-amber-400' => $script->status->value === 'generating',
-                            'bg-green-500' => $script->status->value === 'complete',
-                            'bg-red-500' => $script->status->value === 'error',
-                        ])></div>
+                            'flex size-10 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-zinc-900/10 dark:bg-zinc-900 dark:ring-white/10',
+                        ])>
+                            <flux:icon.document-text @class([
+                                'size-5',
+                                'text-zinc-400 dark:text-zinc-500' => $script->status->value === 'draft',
+                                'text-amber-500' => $script->status->value === 'generating',
+                                'text-green-600 dark:text-green-400' => $script->status->value === 'complete',
+                                'text-red-500' => $script->status->value === 'error',
+                            ]) />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <a href="{{ route('scripts.show', $script) }}" wire:navigate class="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                <span class="absolute inset-0"></span>
+                                {{ $script->name }}
+                            </a>
+                        </div>
+                        <flux:dropdown>
+                            <flux:button variant="ghost" size="xs" icon="ellipsis-vertical" class="relative z-10 shrink-0" />
+                            <flux:menu>
+                                <flux:menu.item :href="route('scripts.show', $script)" wire:navigate icon="eye">{{ __('Anzeigen') }}</flux:menu.item>
+                                <flux:menu.item :href="route('scripts.edit', $script)" wire:navigate icon="pencil-square">{{ __('Bearbeiten') }}</flux:menu.item>
+                            </flux:menu>
+                        </flux:dropdown>
+                    </div>
 
-                        <div class="flex flex-col pt-2">
-                            {{-- Card Header --}}
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span @class([
-                                        'flex size-8 shrink-0 items-center justify-center rounded-lg',
-                                        'bg-zinc-100 dark:bg-zinc-800' => $script->status->value === 'draft',
-                                        'bg-amber-50 dark:bg-amber-900/20' => $script->status->value === 'generating',
-                                        'bg-green-50 dark:bg-green-900/20' => $script->status->value === 'complete',
-                                        'bg-red-50 dark:bg-red-900/20' => $script->status->value === 'error',
-                                    ])>
-                                        <flux:icon.document-text @class([
-                                            'size-4',
-                                            'text-zinc-400 dark:text-zinc-500' => $script->status->value === 'draft',
-                                            'text-amber-500' => $script->status->value === 'generating',
-                                            'text-green-600 dark:text-green-400' => $script->status->value === 'complete',
-                                            'text-red-500' => $script->status->value === 'error',
-                                        ]) />
-                                    </span>
-                                    <flux:heading size="lg" class="line-clamp-1">{{ $script->name }}</flux:heading>
-                                </div>
-                                <flux:badge :color="match($script->status->value) { 'draft' => 'zinc', 'generating' => 'amber', 'complete' => 'green', 'error' => 'red' }" size="sm" class="shrink-0">
+                    {{-- Card Body --}}
+                    <dl class="-my-3 divide-y divide-zinc-100 px-5 py-4 text-sm dark:divide-zinc-700/50">
+                        <div class="flex justify-between gap-x-4 py-3">
+                            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('Status') }}</dt>
+                            <dd>
+                                <flux:badge :color="match($script->status->value) { 'draft' => 'zinc', 'generating' => 'amber', 'complete' => 'green', 'error' => 'red' }" size="sm">
                                     {{ $script->status->label() }}
                                 </flux:badge>
-                            </div>
-
-                            {{-- Metadata --}}
-                            <div class="mt-4 space-y-2">
-                                <div class="flex items-center gap-2">
-                                    <flux:icon.building-office-2 variant="mini" class="size-4 shrink-0 text-zinc-400" />
-                                    <flux:text class="text-sm">{{ $script->industry->name }}</flux:text>
-                                    <span class="text-zinc-300 dark:text-zinc-600">&middot;</span>
-                                    <flux:text class="text-sm">{{ $script->product?->name }}</flux:text>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <flux:icon.users variant="mini" class="size-4 shrink-0 text-zinc-400" />
-                                    <flux:text class="line-clamp-1 text-sm">{{ $script->targetAudience?->name }}</flux:text>
-                                </div>
-                            </div>
-
-                            {{-- Footer --}}
-                            <div class="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-700/50">
-                                <flux:text class="text-xs">{{ $script->created_at->diffForHumans() }}</flux:text>
-                                <flux:dropdown>
-                                    <flux:button variant="ghost" size="xs" icon="ellipsis-vertical" class="relative z-10" @click.prevent @click.stop />
-                                    <flux:menu>
-                                        <flux:menu.item :href="route('scripts.show', $script)" wire:navigate icon="eye">{{ __('Anzeigen') }}</flux:menu.item>
-                                        <flux:menu.item :href="route('scripts.edit', $script)" wire:navigate icon="pencil-square">{{ __('Bearbeiten') }}</flux:menu.item>
-                                    </flux:menu>
-                                </flux:dropdown>
-                            </div>
+                            </dd>
                         </div>
-                    </flux:card>
-                </a>
+                        <div class="flex justify-between gap-x-4 py-3">
+                            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('Branche') }}</dt>
+                            <dd class="truncate text-right font-medium text-zinc-700 dark:text-zinc-300">{{ $script->industry->name }} &middot; {{ $script->product?->name }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-x-4 py-3">
+                            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('Zielgruppe') }}</dt>
+                            <dd class="truncate text-zinc-700 dark:text-zinc-300">{{ $script->targetAudience?->name }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-x-4 py-3">
+                            <dt class="text-zinc-500 dark:text-zinc-400">{{ __('Erstellt') }}</dt>
+                            <dd class="text-zinc-700 dark:text-zinc-300">{{ $script->created_at->diffForHumans() }}</dd>
+                        </div>
+                    </dl>
+                </li>
             @endforeach
-        </div>
+        </ul>
     @endif
 </div>

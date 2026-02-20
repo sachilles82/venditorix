@@ -20,12 +20,12 @@
     <flux:separator class="my-6" />
 
     {{-- Form --}}
-    <form wire:submit="update" class="space-y-6">
+    <form wire:submit="update" class="space-y-8">
 
         {{-- Section 1: Script Name --}}
         <flux:card>
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">1</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">1</span>
                 <flux:heading size="lg">{{ __('Script benennen') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie einen aussagekraeftigen Namen fuer Ihr Script.') }}</flux:text>
@@ -44,7 +44,7 @@
         {{-- Section 2: Leitfaden --}}
         <flux:card>
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">2</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">2</span>
                 <flux:heading size="lg">{{ __('Leitfaden') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Der Leitfaden-Typ ist nach der Erstellung fixiert.') }}</flux:text>
@@ -60,7 +60,7 @@
         {{-- Section 3: Industry & Product --}}
         <flux:card>
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">3</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">3</span>
                 <flux:heading size="lg">{{ __('Branche & Produkt') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Definieren Sie den Kontext fuer Ihr Verkaufsgespraech.') }}</flux:text>
@@ -102,7 +102,7 @@
         {{-- Section 4: Target Audience --}}
         <flux:card>
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">4</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">4</span>
                 <flux:heading size="lg">{{ __('Zielgruppe / Persona') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Wer genau ist der Gespraechspartner? Je schaerfer das Bild vom Gegenueber, desto besser trifft die Wirklichkeit den Nerv.') }}</flux:text>
@@ -138,7 +138,7 @@
         {{-- Section 5: Glaubenssaetze / Beliefs --}}
         <flux:card>
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">5</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">5</span>
                 <flux:heading size="lg">{{ __('Glaubenssaetze') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie typische Bedenken und Vorurteile aus, die Ihre Kunden haben.') }}</flux:text>
@@ -176,7 +176,7 @@
         {{-- Section 6: Generation Settings --}}
         <flux:card>
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">6</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">6</span>
                 <flux:heading size="lg">{{ __('Generierungseinstellungen') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Legen Sie Anzahl und Ausfuehrlichkeit der Wirklichkeiten fest.') }}</flux:text>
@@ -205,7 +205,7 @@
         </flux:callout>
 
         {{-- Actions --}}
-        <div class="flex items-center justify-between pt-2">
+        <div class="flex items-center justify-between border-t border-zinc-200 pt-6 dark:border-zinc-700">
             <flux:button :href="route('scripts.show', $script)" variant="ghost" wire:navigate icon="arrow-left">
                 {{ __('Abbrechen') }}
             </flux:button>
