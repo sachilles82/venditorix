@@ -15,6 +15,8 @@ class AiProviders extends Component
     /** @var array<string, array{input: string, output: string}> */
     public array $editingPrices = [];
 
+    public ?string $editingModel = null;
+
     public function mount(): void
     {
         $service = app(AiProviderService::class);
@@ -34,7 +36,7 @@ class AiProviders extends Component
     }
 
     /**
-     * @return array<string, array{slug: string, label: string, has_key: bool, is_enabled: bool, default_model: string|null, sort_order: int, models: array, activatable: bool}>
+     * @return array<string, array{slug: string, label: string, has_key: bool, is_enabled: bool, default_model: string|null, sort_order: int, models: array, activatable: bool, priority_label: string|null}>
      */
     #[Computed]
     public function providers(): array
@@ -85,6 +87,21 @@ class AiProviders extends Component
         }
 
         uasort($result, fn ($a, $b) => $a['sort_order'] <=> $b['sort_order']);
+
+        $enabledIndex = 0;
+        foreach ($result as $slug => &$provider) {
+            if ($provider['is_enabled']) {
+                $provider['priority_label'] = match ($enabledIndex) {
+                    0 => 'Primär',
+                    1 => 'Fallback',
+                    default => 'Fallback '.$enabledIndex,
+                };
+                $enabledIndex++;
+            } else {
+                $provider['priority_label'] = null;
+            }
+        }
+        unset($provider);
 
         return $result;
     }
@@ -158,6 +175,26 @@ class AiProviders extends Component
         $this->modal('edit-prices')->show();
     }
 
+    public function openSinglePriceEditor(string $providerSlug, string $modelSlug): void
+    {
+        $this->editingProvider = $providerSlug;
+        $this->editingModel = $modelSlug;
+        $this->editingPrices = [];
+
+        $provider = $this->providers[$providerSlug] ?? null;
+        $model = $provider['models'][$modelSlug] ?? null;
+        if (! $model) {
+            return;
+        }
+
+        $this->editingPrices[$modelSlug] = [
+            'input' => number_format($model['input_price'], 4, '.', ''),
+            'output' => number_format($model['output_price'], 4, '.', ''),
+        ];
+
+        $this->modal('edit-single-price')->show();
+    }
+
     public function savePrices(): void
     {
         if (! $this->editingProvider) {
@@ -174,11 +211,14 @@ class AiProviders extends Component
             );
         }
 
+        $modalName = $this->editingModel ? 'edit-single-price' : 'edit-prices';
+
         $this->editingProvider = null;
+        $this->editingModel = null;
         $this->editingPrices = [];
         unset($this->providers);
 
-        $this->modal('edit-prices')->close();
+        $this->modal($modalName)->close();
     }
 
     public function render()

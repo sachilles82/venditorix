@@ -151,6 +151,65 @@ test('ai providers page shows model metadata in cards', function () {
         ->assertSee('Eignung');
 });
 
+test('providers computed includes priority labels for enabled providers', function () {
+    config()->set('ai.providers.anthropic.key', 'test-key');
+    config()->set('ai.providers.deepseek.key', 'test-key');
+    config()->set('ai.providers.openai.key', 'test-key');
+    config()->set('ai.providers.gemini.key', '');
+    config()->set('ai.providers.mistral.key', '');
+
+    AiProviderSetting::create(['provider_slug' => 'anthropic', 'is_enabled' => true, 'sort_order' => 0]);
+    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => true, 'sort_order' => 1]);
+    AiProviderSetting::create(['provider_slug' => 'openai', 'is_enabled' => true, 'sort_order' => 2]);
+
+    $component = Livewire::test(AiProviders::class);
+    $providers = $component->instance()->providers();
+
+    expect($providers['anthropic']['priority_label'])->toBe('Primär')
+        ->and($providers['deepseek']['priority_label'])->toBe('Fallback')
+        ->and($providers['openai']['priority_label'])->toBe('Fallback 2');
+});
+
+test('priority labels skip disabled providers', function () {
+    config()->set('ai.providers.anthropic.key', 'test-key');
+    config()->set('ai.providers.deepseek.key', 'test-key');
+    config()->set('ai.providers.openai.key', 'test-key');
+
+    AiProviderSetting::create(['provider_slug' => 'anthropic', 'is_enabled' => true, 'sort_order' => 0]);
+    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => false, 'sort_order' => 1]);
+    AiProviderSetting::create(['provider_slug' => 'openai', 'is_enabled' => true, 'sort_order' => 2]);
+
+    $component = Livewire::test(AiProviders::class);
+    $providers = $component->instance()->providers();
+
+    expect($providers['anthropic']['priority_label'])->toBe('Primär')
+        ->and($providers['deepseek']['priority_label'])->toBeNull()
+        ->and($providers['openai']['priority_label'])->toBe('Fallback');
+});
+
+test('can open single model price editor and save', function () {
+    config()->set('ai.providers.anthropic.key', 'test-key');
+    AiProviderSetting::create(['provider_slug' => 'anthropic', 'is_enabled' => true, 'sort_order' => 1]);
+
+    $component = Livewire::test(AiProviders::class);
+    $component->call('openSinglePriceEditor', 'anthropic', 'claude-sonnet-4-6');
+
+    expect($component->get('editingProvider'))->toBe('anthropic')
+        ->and($component->get('editingModel'))->toBe('claude-sonnet-4-6');
+
+    $component->set('editingPrices.claude-sonnet-4-6.input', '4.0000');
+    $component->set('editingPrices.claude-sonnet-4-6.output', '18.0000');
+    $component->call('savePrices');
+
+    $price = AiModelPrice::where('provider_slug', 'anthropic')
+        ->where('model_slug', 'claude-sonnet-4-6')
+        ->first();
+
+    expect($price)->not->toBeNull()
+        ->and((float) $price->input_price_per_1m)->toBe(4.0)
+        ->and((float) $price->output_price_per_1m)->toBe(18.0);
+});
+
 test('unauthenticated users cannot access ai providers settings', function () {
     auth()->logout();
 
