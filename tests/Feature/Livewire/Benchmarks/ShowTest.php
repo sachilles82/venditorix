@@ -280,3 +280,56 @@ it('rejects half-star ratings after simplification', function () {
 
     expect($result->fresh()->user_rating)->toBeNull();
 });
+
+it('hides deselected model from comparison', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $r1 = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-5-20250929',
+        'prompt_tokens' => 5000,
+        'completion_tokens' => 1000,
+    ]);
+    $r2 = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'ai_provider' => 'deepseek',
+        'ai_model' => 'deepseek-chat',
+        'prompt_tokens' => 3000,
+        'completion_tokens' => 500,
+    ]);
+
+    // Deselect r1 — its token count (6.000) should disappear, r2's (3.500) stays
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->set('selectedModels', [$r2->id])
+        ->assertSee('3.500')
+        ->assertDontSee('6.000');
+});
+
+it('renders Wirklichkeit grouped examples side by side', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'generated_blocks' => [
+            ['block_type' => 'A', 'label' => 'Startsequenz Wirklichkeit 1', 'content' => 'W1 block A unique'],
+            ['block_type' => 'B', 'label' => 'Bruecke Wirklichkeit 1', 'content' => 'W1 block B unique'],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz Wirklichkeit 1', 'content' => 'W1 block C unique'],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag Wirklichkeit 1', 'content' => 'W1 block D unique'],
+            ['block_type' => 'A', 'label' => 'Startsequenz Wirklichkeit 2', 'content' => 'W2 block A unique'],
+            ['block_type' => 'B', 'label' => 'Bruecke Wirklichkeit 2', 'content' => 'W2 block B unique'],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz Wirklichkeit 2', 'content' => 'W2 block C unique'],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag Wirklichkeit 2', 'content' => 'W2 block D unique'],
+            ['block_type' => 'A', 'label' => 'Startsequenz Wirklichkeit 3', 'content' => 'W3 block A unique'],
+            ['block_type' => 'B', 'label' => 'Bruecke Wirklichkeit 3', 'content' => 'W3 block B unique'],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz Wirklichkeit 3', 'content' => 'W3 block C unique'],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag Wirklichkeit 3', 'content' => 'W3 block D unique'],
+        ],
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('Wirklichkeit 1')
+        ->assertSee('Wirklichkeit 2')
+        ->assertSee('Wirklichkeit 3')
+        ->assertSee('W1 block A unique')
+        ->assertSee('W2 block A unique')
+        ->assertSee('W3 block A unique');
+});
