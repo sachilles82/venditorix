@@ -11,7 +11,7 @@
     <div class="max-w-3xl space-y-8">
         {{-- Scenario Selection --}}
         <div>
-            <flux:select wire:model="scenarioId" label="{{ __('Szenario') }}" placeholder="{{ __('Szenario auswählen...') }}">
+            <flux:select wire:model.live="scenarioId" label="{{ __('Szenario') }}" placeholder="{{ __('Szenario auswählen...') }}">
                 @foreach($this->scenarios as $scenario)
                     <flux:select.option :value="$scenario->id">
                         {{ $scenario->name }} ({{ $scenario->industry->name }})
