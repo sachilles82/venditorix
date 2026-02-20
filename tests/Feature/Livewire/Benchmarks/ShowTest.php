@@ -152,3 +152,60 @@ it('prevents rating results from other users runs', function () {
 
     expect($otherResult->fresh()->user_rating)->toBeNull();
 });
+
+it('renders metrics comparison table with all completed results', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-5-20250929',
+        'prompt_tokens' => 8000,
+        'completion_tokens' => 2000,
+        'total_cost' => 0.05,
+        'duration_ms' => 30000,
+        'quality_score' => 4.0,
+    ]);
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'ai_provider' => 'deepseek',
+        'ai_model' => 'deepseek-chat',
+        'prompt_tokens' => 6000,
+        'completion_tokens' => 1000,
+        'total_cost' => 0.002,
+        'duration_ms' => 20000,
+        'quality_score' => 5.0,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('Tokens')
+        ->assertSee('Kosten')
+        ->assertSee('Dauer')
+        ->assertSee('Meine Wertung');
+});
+
+it('displays star rating for rated results', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'user_rating' => 4.0,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('4.0');
+});
+
+it('renders accordion with generated blocks', function () {
+    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'generated_blocks' => [
+            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Unique block A content here'],
+            ['block_type' => 'B', 'label' => 'Bruecke', 'content' => 'Unique block B content here'],
+        ],
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('Unique block A content here')
+        ->assertSee('Unique block B content here');
+});
