@@ -11,7 +11,7 @@ class Index extends Component
     #[Computed]
     public function scripts()
     {
-        return Auth::user()->scripts()->with(['industry', 'product', 'targetAudience'])->latest()->get();
+        return Auth::user()->scripts()->with(['industry', 'product', 'targetAudience', 'stages'])->latest()->get();
     }
 
     public function render()

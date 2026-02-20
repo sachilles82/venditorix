@@ -92,6 +92,21 @@
                             <dt class="text-zinc-500 dark:text-zinc-400">{{ __('Erstellt') }}</dt>
                             <dd class="text-zinc-700 dark:text-zinc-300">{{ $script->created_at->diffForHumans() }}</dd>
                         </div>
+                        @if($script->ai_provider)
+                            <div class="flex justify-between gap-x-4 py-3">
+                                <dt class="text-zinc-500 dark:text-zinc-400">{{ __('KI') }}</dt>
+                                <dd class="truncate text-right text-zinc-700 dark:text-zinc-300">
+                                    <span class="font-medium">{{ config("ai.providers.{$script->ai_provider}.label", $script->ai_provider) }}</span>
+                                    <span class="text-zinc-400 dark:text-zinc-500">&middot;</span>
+                                    {{ config("ai.providers.{$script->ai_provider}.models.{$script->ai_model}.label", $script->ai_model) }}
+                                    @php($totalCost = $script->stages->sum('total_cost'))
+                                    @if($totalCost > 0)
+                                        <span class="text-zinc-400 dark:text-zinc-500">&middot;</span>
+                                        <span>{{ __('Kosten') }}: ${{ number_format($totalCost, 4, ',', '.') }}</span>
+                                    @endif
+                                </dd>
+                            </div>
+                        @endif
                     </dl>
                 </li>
             @endforeach
