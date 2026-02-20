@@ -166,3 +166,12 @@ test('skip regenerate redirects without dispatching jobs', function () {
 
     Bus::assertNotDispatched(GenerateScriptStage::class);
 });
+
+test('can create new industry inline while editing', function () {
+    Livewire::test(Edit::class, ['script' => $this->script])
+        ->set('newIndustryName', 'Neue Testbranche')
+        ->call('createIndustry')
+        ->assertSet('newIndustryName', '');
+
+    expect(\App\Models\Industry::where('name', 'Neue Testbranche')->exists())->toBeTrue();
+});
