@@ -95,7 +95,13 @@
                             {{-- Footer --}}
                             <div class="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-700/50">
                                 <flux:text class="text-xs">{{ $script->created_at->diffForHumans() }}</flux:text>
-                                <flux:icon.arrow-right class="size-4 text-zinc-400 transition-transform group-hover:translate-x-1" />
+                                <flux:dropdown>
+                                    <flux:button variant="ghost" size="xs" icon="ellipsis-vertical" class="relative z-10" @click.prevent @click.stop />
+                                    <flux:menu>
+                                        <flux:menu.item :href="route('scripts.show', $script)" wire:navigate icon="eye">{{ __('Anzeigen') }}</flux:menu.item>
+                                        <flux:menu.item :href="route('scripts.edit', $script)" wire:navigate icon="pencil-square">{{ __('Bearbeiten') }}</flux:menu.item>
+                                    </flux:menu>
+                                </flux:dropdown>
                             </div>
                         </div>
                     </flux:card>
