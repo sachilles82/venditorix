@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AiModelPrice;
 use App\Models\AiProviderSetting;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
 
 class AiProviderService
 {
@@ -136,5 +137,71 @@ class AiProviderService
     public function isActivatable(string $providerSlug): bool
     {
         return $this->hasApiKey($providerSlug);
+    }
+
+    /**
+     * Fetch current model prices from the OpenRouter API and store them.
+     *
+     * @throws \Illuminate\Http\Client\ConnectionException
+     * @throws \Illuminate\Http\Client\RequestException
+     */
+    public function fetchPricesFromOpenRouter(): int
+    {
+        $response = Http::timeout(15)
+            ->get('https://openrouter.ai/api/v1/models')
+            ->throw();
+
+        $openRouterModels = collect($response->json('data'));
+
+        // Build reverse lookup: openrouter_id => [provider_slug, model_slug]
+        $lookup = [];
+        foreach (config('ai.providers', []) as $providerSlug => $provider) {
+            foreach ($provider['models'] ?? [] as $modelSlug => $model) {
+                if (! empty($model['openrouter_id'])) {
+                    $lookup[$model['openrouter_id']] = [$providerSlug, $modelSlug];
+                }
+            }
+        }
+
+        $updated = 0;
+
+        foreach ($openRouterModels as $orModel) {
+            $orId = $orModel['id'] ?? null;
+            if (! $orId || ! isset($lookup[$orId])) {
+                continue;
+            }
+
+            $pricing = $orModel['pricing'] ?? [];
+            $promptPrice = $pricing['prompt'] ?? null;
+            $completionPrice = $pricing['completion'] ?? null;
+
+            if ($promptPrice === null || $completionPrice === null) {
+                continue;
+            }
+
+            [$providerSlug, $modelSlug] = $lookup[$orId];
+
+            $cacheReadPrice = isset($pricing['input_cache_read'])
+                ? round(floatval($pricing['input_cache_read']) * 1_000_000, 4)
+                : null;
+
+            $cacheWritePrice = isset($pricing['input_cache_write'])
+                ? round(floatval($pricing['input_cache_write']) * 1_000_000, 4)
+                : null;
+
+            AiModelPrice::updateOrCreate(
+                ['provider_slug' => $providerSlug, 'model_slug' => $modelSlug],
+                [
+                    'input_price_per_1m' => round(floatval($promptPrice) * 1_000_000, 4),
+                    'output_price_per_1m' => round(floatval($completionPrice) * 1_000_000, 4),
+                    'cache_read_price_per_1m' => $cacheReadPrice,
+                    'cache_write_price_per_1m' => $cacheWritePrice,
+                ],
+            );
+
+            $updated++;
+        }
+
+        return $updated;
     }
 }
