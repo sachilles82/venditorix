@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\Formality;
+
+class BenchmarkQualityChecker
+{
+    /** @var array<string> */
+    private array $stopWords = ['der', 'die', 'das', 'ein', 'eine', 'und', 'oder', 'ist', 'sind', 'hat', 'haben', 'wird', 'werden', 'zu', 'von', 'mit', 'auf', 'in', 'an', 'für', 'nicht', 'sich', 'es', 'dass', 'auch', 'man', 'noch', 'wie', 'nur', 'aber', 'so', 'bei', 'nach', 'aus', 'wenn', 'dann', 'schon', 'sehr', 'viele', 'immer'];
+
+    /**
+     * @param  array<int, array{block_type: string, label: string, content: string}>  $blocks
+     * @param  array<string>  $beliefs
+     * @return array{has_valid_json: bool, has_abcd_structure: bool, formality_consistent: bool, belief_referenced: bool, block_count_correct: bool, score: int}
+     */
+    public function evaluate(array $blocks, Formality $formality, array $beliefs, int $expectedExamples): array
+    {
+        $hasValidJson = $this->checkValidJson($blocks);
+        $hasAbcdStructure = $this->checkAbcdStructure($blocks);
+        $formalityConsistent = $this->checkFormality($blocks, $formality);
+        $beliefReferenced = $this->checkBeliefReference($blocks, $beliefs);
+        $blockCountCorrect = $this->checkBlockCount($blocks, $expectedExamples);
+
+        $checks = [$hasValidJson, $hasAbcdStructure, $formalityConsistent, $beliefReferenced, $blockCountCorrect];
+
+        return [
+            'has_valid_json' => $hasValidJson,
+            'has_abcd_structure' => $hasAbcdStructure,
+            'formality_consistent' => $formalityConsistent,
+            'belief_referenced' => $beliefReferenced,
+            'block_count_correct' => $blockCountCorrect,
+            'score' => count(array_filter($checks)),
+        ];
+    }
+
+    /** @param array<int, array{block_type: string, label: string, content: string}> $blocks */
+    private function checkValidJson(array $blocks): bool
+    {
+        if (empty($blocks)) {
+            return false;
+        }
+
+        foreach ($blocks as $block) {
+            if (! isset($block['block_type'], $block['content'])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @param array<int, array{block_type: string, label: string, content: string}> $blocks */
+    private function checkAbcdStructure(array $blocks): bool
+    {
+        if (count($blocks) < 4) {
+            return false;
+        }
+
+        // Check that blocks come in A, B, C, D groups
+        $types = array_column($blocks, 'block_type');
+        $chunks = array_chunk($types, 4);
+
+        foreach ($chunks as $chunk) {
+            if ($chunk !== ['A', 'B', 'C', 'D']) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @param array<int, array{block_type: string, label: string, content: string}> $blocks */
+    private function checkFormality(array $blocks, Formality $formality): bool
+    {
+        $text = implode(' ', array_column($blocks, 'content'));
+
+        if ($formality === Formality::Sie) {
+            // Should NOT contain informal Du/dein/dir/dich as standalone words
+            return ! preg_match('/\b(du|dein|deiner|deinem|deinen|dir|dich)\b/ui', $text);
+        }
+
+        // Du formality: should NOT contain formal Sie/Ihnen/Ihr in address context
+        // Simple heuristic: look for "Sie" at word boundaries (capital S)
+        return ! preg_match('/\b(Sie|Ihnen|Ihrem|Ihres|Ihrer)\b/u', $text);
+    }
+
+    /**
+     * @param  array<int, array{block_type: string, label: string, content: string}>  $blocks
+     * @param  array<string>  $beliefs
+     */
+    private function checkBeliefReference(array $blocks, array $beliefs): bool
+    {
+        $cBlocks = array_filter($blocks, fn (array $b) => $b['block_type'] === 'C');
+
+        if (empty($cBlocks)) {
+            return false;
+        }
+
+        $cText = mb_strtolower(implode(' ', array_column($cBlocks, 'content')));
+        $cWords = $this->extractMeaningfulWords($cText);
+
+        foreach ($beliefs as $belief) {
+            $beliefWords = $this->extractMeaningfulWords(mb_strtolower($belief));
+
+            $overlap = count(array_intersect($cWords, $beliefWords));
+            if ($overlap >= 3) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @param array<int, array{block_type: string, label: string, content: string}> $blocks */
+    private function checkBlockCount(array $blocks, int $expectedExamples): bool
+    {
+        return count($blocks) === $expectedExamples * 4;
+    }
+
+    /** @return array<string> */
+    private function extractMeaningfulWords(string $text): array
+    {
+        $words = preg_split('/[\s,.\-;:!?()]+/', $text, -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_values(array_diff($words ?: [], $this->stopWords));
+    }
+}
