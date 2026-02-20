@@ -13,6 +13,7 @@ use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\TargetAudience;
+use App\Services\AiProviderService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -61,6 +62,67 @@ class Create extends Component
     public int $exampleCount = 3;
 
     public string $exampleSize = 'mittel';
+
+    public ?string $aiProvider = null;
+
+    public ?string $aiModel = null;
+
+    public function mount(): void
+    {
+        $service = app(AiProviderService::class);
+        [$defaultProvider, $defaultModel] = $service->getDefault();
+        $this->aiProvider = $defaultProvider;
+        $this->aiModel = $defaultModel;
+    }
+
+    /** @return array<string, string> */
+    #[Computed]
+    public function availableProviders(): array
+    {
+        $service = app(AiProviderService::class);
+        $active = $service->getActiveProviders();
+        $result = [];
+
+        foreach ($active as $setting) {
+            $config = config("ai.providers.{$setting->provider_slug}");
+            if ($config) {
+                $result[$setting->provider_slug] = $config['label'] ?? $setting->provider_slug;
+            }
+        }
+
+        // If no providers are active, at least show the config default
+        if (empty($result)) {
+            $default = config('ai.default', 'deepseek');
+            $result[$default] = config("ai.providers.{$default}.label", $default);
+        }
+
+        return $result;
+    }
+
+    /** @return array<string, string> */
+    #[Computed]
+    public function availableModels(): array
+    {
+        if (! $this->aiProvider) {
+            return [];
+        }
+
+        $service = app(AiProviderService::class);
+        $models = $service->getModelsForProvider($this->aiProvider);
+        $result = [];
+
+        foreach ($models as $slug => $config) {
+            $result[$slug] = $config['label'];
+        }
+
+        return $result;
+    }
+
+    public function updatedAiProvider(): void
+    {
+        $this->aiModel = null;
+        unset($this->availableModels);
+    }
 
     /** @return Collection<int, Industry> */
     #[Computed]
@@ -291,6 +353,8 @@ class Create extends Component
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
             'exampleSize' => ['required', 'string', 'in:kurz,mittel,lang'],
+            'aiProvider' => ['nullable', 'string'],
+            'aiModel' => ['nullable', 'string'],
         ]);
 
         $script = Auth::user()->scripts()->create([
@@ -302,7 +366,8 @@ class Create extends Component
             'product_id' => $validated['productId'],
             'target_audience_id' => $validated['targetAudienceId'],
             'status' => ScriptStatus::Generating,
-            'ai_provider' => config('ai.default'),
+            'ai_provider' => $this->aiProvider ?: config('ai.default'),
+            'ai_model' => $this->aiModel,
         ]);
 
         $script->beliefs()->sync($validated['selectedBeliefIds']);

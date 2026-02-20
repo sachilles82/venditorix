@@ -190,6 +190,22 @@
 
             <div class="mt-4 pl-10">
                 <div class="grid gap-4 sm:grid-cols-2">
+                    <flux:select wire:model.live="aiProvider" :label="__('Provider')">
+                        @foreach($this->availableProviders as $slug => $label)
+                            <flux:select.option :value="$slug">{{ $label }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+
+                    <flux:select wire:model="aiModel" :label="__('Model')">
+                        @foreach($this->availableModels as $slug => $label)
+                            <flux:select.option :value="$slug">{{ $label }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                </div>
+
+                <flux:separator class="my-4" />
+
+                <div class="grid gap-4 sm:grid-cols-2">
                     <flux:select wire:model="exampleCount" :label="__('Anzahl Wirklichkeiten')">
                         <flux:select.option value="2">2</flux:select.option>
                         <flux:select.option value="3">3 ({{ __('Empfohlen') }})</flux:select.option>
