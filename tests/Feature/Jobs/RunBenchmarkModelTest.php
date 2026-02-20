@@ -1,0 +1,94 @@
+<?php
+
+use App\Ai\Agents\ScriptOrchestratorAgent;
+use App\Ai\Agents\StageAgent;
+use App\Enums\BenchmarkResultStatus;
+use App\Enums\BenchmarkRunStatus;
+use App\Jobs\RunBenchmarkModel;
+use App\Models\Belief;
+use App\Models\BenchmarkResult;
+use App\Models\BenchmarkRun;
+use App\Models\BenchmarkScenario;
+use App\Models\Industry;
+use App\Models\Product;
+use App\Models\TargetAudience;
+use Laravel\Ai\Responses\Data\Meta;
+use Laravel\Ai\Responses\Data\Usage;
+use Laravel\Ai\Responses\StructuredAgentResponse;
+
+beforeEach(function () {
+    $this->industry = Industry::factory()->create();
+    $this->product = Product::factory()->create(['industry_id' => $this->industry->id]);
+    $this->audience = TargetAudience::factory()->create();
+    $this->beliefs = Belief::factory()->count(2)->create();
+
+    $this->scenario = BenchmarkScenario::factory()->create([
+        'industry_id' => $this->industry->id,
+        'product_id' => $this->product->id,
+        'target_audience_id' => $this->audience->id,
+    ]);
+    $this->scenario->beliefs()->attach($this->beliefs->pluck('id'));
+
+    $this->run = BenchmarkRun::factory()->create([
+        'benchmark_scenario_id' => $this->scenario->id,
+        'status' => BenchmarkRunStatus::Running,
+    ]);
+
+    $this->result = BenchmarkResult::factory()->create([
+        'benchmark_run_id' => $this->run->id,
+        'ai_provider' => 'deepseek',
+        'ai_model' => 'deepseek-chat',
+        'status' => BenchmarkResultStatus::Pending,
+    ]);
+});
+
+it('generates benchmark result and scores quality', function () {
+    $mockResponse = new StructuredAgentResponse(
+        invocationId: 'test-invocation',
+        structured: [
+            'reasoning' => 'Test reasoning',
+            'blocks' => [
+                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Sie kennen das...', 'sort_order' => 0],
+                ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Wenn Sie dann...', 'sort_order' => 1],
+                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test C text', 'sort_order' => 2],
+                ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'Kennen Sie das?', 'sort_order' => 3],
+            ],
+        ],
+        text: '',
+        usage: new Usage(promptTokens: 1500, completionTokens: 800),
+        meta: new Meta(provider: 'deepseek', model: 'deepseek-chat'),
+    );
+
+    $mockAgent = Mockery::mock(StageAgent::class);
+    $mockAgent->shouldReceive('prompt')->once()->andReturn($mockResponse);
+
+    $orchestrator = Mockery::mock(ScriptOrchestratorAgent::class);
+    $orchestrator->shouldReceive('resolveAgent')->once()->andReturn($mockAgent);
+    app()->instance(ScriptOrchestratorAgent::class, $orchestrator);
+
+    (new RunBenchmarkModel($this->result, $this->scenario))->handle($orchestrator);
+
+    $this->result->refresh();
+    expect($this->result->status)->toBe(BenchmarkResultStatus::Completed)
+        ->and($this->result->prompt_tokens)->toBe(1500)
+        ->and($this->result->completion_tokens)->toBe(800)
+        ->and($this->result->duration_ms)->toBeGreaterThan(0)
+        ->and($this->result->generated_blocks)->toBeArray()
+        ->and($this->result->quality_score)->not->toBeNull()
+        ->and($this->result->quality_details)->toBeArray();
+});
+
+it('marks result as error on exception and completes run', function () {
+    $orchestrator = Mockery::mock(ScriptOrchestratorAgent::class);
+    $orchestrator->shouldReceive('resolveAgent')->once()->andThrow(new RuntimeException('API error'));
+    app()->instance(ScriptOrchestratorAgent::class, $orchestrator);
+
+    (new RunBenchmarkModel($this->result, $this->scenario))->handle($orchestrator);
+
+    $this->result->refresh();
+    expect($this->result->status)->toBe(BenchmarkResultStatus::Error)
+        ->and($this->result->error_message)->toContain('API error');
+
+    $this->run->refresh();
+    expect($this->run->status)->toBe(BenchmarkRunStatus::Failed);
+});
