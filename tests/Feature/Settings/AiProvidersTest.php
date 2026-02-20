@@ -4,6 +4,7 @@ use App\Livewire\Settings\AiProviders;
 use App\Models\AiModelPrice;
 use App\Models\AiProviderSetting;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -221,18 +222,72 @@ test('ai providers page shows priority labels', function () {
         ->assertSee('Fallback');
 });
 
-test('ai providers page shows selected model with check icon', function () {
+test('ai providers page shows selected model with badge', function () {
     config()->set('ai.providers.deepseek.key', 'test-key');
     AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => true, 'sort_order' => 0, 'default_model' => 'deepseek-chat']);
 
     Livewire::test(AiProviders::class)
         ->assertSee('DeepSeek Chat')
         ->assertSee('DeepSeek Reasoner')
-        ->assertSeeHtml('border-emerald-500');
+        ->assertSee('ausgewählt')
+        ->assertSee('verfügbar');
 });
 
 test('unauthenticated users cannot access ai providers settings', function () {
     auth()->logout();
 
     $this->get('/settings/ai-providers')->assertRedirect('/login');
+});
+
+test('refreshPrices fetches from OpenRouter and updates DB', function () {
+    Http::fake([
+        'openrouter.ai/api/v1/models' => Http::response([
+            'data' => [
+                [
+                    'id' => 'deepseek/deepseek-chat',
+                    'pricing' => [
+                        'prompt' => '0.00000028',
+                        'completion' => '0.00000042',
+                    ],
+                ],
+            ],
+        ]),
+    ]);
+
+    config()->set('ai.providers.deepseek.models.deepseek-chat.openrouter_id', 'deepseek/deepseek-chat');
+
+    Livewire::test(AiProviders::class)
+        ->call('refreshPrices')
+        ->assertHasNoErrors();
+
+    expect(AiModelPrice::where('model_slug', 'deepseek-chat')->exists())->toBeTrue();
+});
+
+test('refreshPrices handles connection error gracefully', function () {
+    Http::fake([
+        'openrouter.ai/api/v1/models' => fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'),
+    ]);
+
+    Livewire::test(AiProviders::class)
+        ->call('refreshPrices')
+        ->assertHasNoErrors();
+});
+
+test('pricesLastUpdated returns null when no prices exist', function () {
+    $component = Livewire::test(AiProviders::class);
+
+    expect($component->instance()->pricesLastUpdated)->toBeNull();
+});
+
+test('pricesLastUpdated returns string after prices are saved', function () {
+    AiModelPrice::create([
+        'provider_slug' => 'test',
+        'model_slug' => 'test-model',
+        'input_price_per_1m' => 1.0,
+        'output_price_per_1m' => 2.0,
+    ]);
+
+    $component = Livewire::test(AiProviders::class);
+
+    expect($component->instance()->pricesLastUpdated)->toBeString();
 });
