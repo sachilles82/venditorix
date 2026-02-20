@@ -109,6 +109,10 @@ it('checks if provider has api key', function () {
     expect($result)->toBeFalse();
 });
 
-it('considers ollama always activatable', function () {
-    expect($this->service->isActivatable('ollama'))->toBeTrue();
+it('only considers providers with api key as activatable', function () {
+    config()->set('ai.providers.deepseek.key', 'test-key');
+    config()->set('ai.providers.anthropic.key', '');
+
+    expect($this->service->isActivatable('deepseek'))->toBeTrue()
+        ->and($this->service->isActivatable('anthropic'))->toBeFalse();
 });

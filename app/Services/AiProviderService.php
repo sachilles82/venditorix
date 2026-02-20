@@ -131,14 +131,10 @@ class AiProviderService
     }
 
     /**
-     * Check if a provider is activatable (has API key or is Ollama).
+     * Check if a provider is activatable (has API key configured).
      */
     public function isActivatable(string $providerSlug): bool
     {
-        if ($providerSlug === 'ollama') {
-            return true;
-        }
-
         return $this->hasApiKey($providerSlug);
     }
 }
