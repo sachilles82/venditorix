@@ -55,17 +55,37 @@ return [
             'driver' => 'anthropic',
             'key' => env('ANTHROPIC_API_KEY'),
             'label' => 'Anthropic',
-            'default_model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-5-20250929'),
+            'default_model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-6'),
             'models' => [
+                'claude-opus-4-6' => [
+                    'label' => 'Claude Opus 4.6',
+                    'default_input_price_per_1m' => 5.00,
+                    'default_output_price_per_1m' => 25.00,
+                ],
+                'claude-sonnet-4-6' => [
+                    'label' => 'Claude Sonnet 4.6',
+                    'default_input_price_per_1m' => 3.00,
+                    'default_output_price_per_1m' => 15.00,
+                ],
+                'claude-opus-4-5-20251101' => [
+                    'label' => 'Claude Opus 4.5',
+                    'default_input_price_per_1m' => 5.00,
+                    'default_output_price_per_1m' => 25.00,
+                ],
                 'claude-sonnet-4-5-20250929' => [
                     'label' => 'Claude Sonnet 4.5',
                     'default_input_price_per_1m' => 3.00,
                     'default_output_price_per_1m' => 15.00,
                 ],
-                'claude-opus-4-20250514' => [
-                    'label' => 'Claude Opus 4',
-                    'default_input_price_per_1m' => 15.00,
-                    'default_output_price_per_1m' => 75.00,
+                'claude-sonnet-4-20250514' => [
+                    'label' => 'Claude Sonnet 4',
+                    'default_input_price_per_1m' => 3.00,
+                    'default_output_price_per_1m' => 15.00,
+                ],
+                'claude-3-5-sonnet-20241022' => [
+                    'label' => 'Claude 3.5 Sonnet',
+                    'default_input_price_per_1m' => 3.00,
+                    'default_output_price_per_1m' => 15.00,
                 ],
                 'claude-haiku-4-5-20251001' => [
                     'label' => 'Claude Haiku 4.5',
@@ -83,8 +103,8 @@ return [
             'models' => [
                 'deepseek-chat' => [
                     'label' => 'DeepSeek Chat',
-                    'default_input_price_per_1m' => 0.14,
-                    'default_output_price_per_1m' => 0.28,
+                    'default_input_price_per_1m' => 0.28,
+                    'default_output_price_per_1m' => 0.42,
                 ],
                 'deepseek-reasoner' => [
                     'label' => 'DeepSeek Reasoner',
@@ -117,17 +137,32 @@ return [
             'driver' => 'openai',
             'key' => env('OPENAI_API_KEY'),
             'label' => 'OpenAI',
-            'default_model' => env('OPENAI_MODEL', 'gpt-4o'),
+            'default_model' => env('OPENAI_MODEL', 'gpt-4.1'),
             'models' => [
+                'gpt-5.2' => [
+                    'label' => 'GPT-5.2',
+                    'default_input_price_per_1m' => 1.75,
+                    'default_output_price_per_1m' => 14.00,
+                ],
+                'gpt-5.1' => [
+                    'label' => 'GPT-5.1',
+                    'default_input_price_per_1m' => 1.25,
+                    'default_output_price_per_1m' => 10.00,
+                ],
+                'gpt-5' => [
+                    'label' => 'GPT-5',
+                    'default_input_price_per_1m' => 1.25,
+                    'default_output_price_per_1m' => 10.00,
+                ],
+                'gpt-4.1' => [
+                    'label' => 'GPT-4.1',
+                    'default_input_price_per_1m' => 2.00,
+                    'default_output_price_per_1m' => 8.00,
+                ],
                 'gpt-4o' => [
                     'label' => 'GPT-4o',
                     'default_input_price_per_1m' => 2.50,
                     'default_output_price_per_1m' => 10.00,
-                ],
-                'gpt-4o-mini' => [
-                    'label' => 'GPT-4o Mini',
-                    'default_input_price_per_1m' => 0.15,
-                    'default_output_price_per_1m' => 0.60,
                 ],
             ],
         ],
@@ -139,14 +174,14 @@ return [
             'default_model' => env('MISTRAL_MODEL', 'mistral-large-latest'),
             'models' => [
                 'mistral-large-latest' => [
-                    'label' => 'Mistral Large',
-                    'default_input_price_per_1m' => 2.00,
-                    'default_output_price_per_1m' => 6.00,
+                    'label' => 'Mistral Large 3',
+                    'default_input_price_per_1m' => 0.50,
+                    'default_output_price_per_1m' => 1.50,
                 ],
-                'mistral-small-latest' => [
-                    'label' => 'Mistral Small',
-                    'default_input_price_per_1m' => 0.10,
-                    'default_output_price_per_1m' => 0.30,
+                'mistral-medium-3-1-25-08' => [
+                    'label' => 'Mistral Medium 3.1',
+                    'default_input_price_per_1m' => 0.40,
+                    'default_output_price_per_1m' => 2.00,
                 ],
             ],
         ],
