@@ -52,6 +52,7 @@ class Theme extends Component
         return view('livewire.settings.theme', [
             'accents' => config('themes.accents'),
             'bases' => config('themes.bases'),
+            'grayAccents' => config('themes.gray_accents'),
         ]);
     }
 }

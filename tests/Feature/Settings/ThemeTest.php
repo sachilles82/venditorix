@@ -83,6 +83,24 @@ test('theme page loads current user theme', function () {
         ->assertSet('selectedBase', 'stone');
 });
 
+test('user can save base as accent', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    Livewire::test(Theme::class)
+        ->set('selectedAccent', 'base')
+        ->set('selectedBase', 'slate')
+        ->call('saveTheme')
+        ->assertHasNoErrors()
+        ->assertDispatched('theme-updated');
+
+    $user->refresh();
+
+    expect($user->theme_accent)->toBe('base');
+    expect($user->theme_base)->toBe('slate');
+});
+
 test('theme injector resolves base accent to current base gray', function () {
     $user = User::factory()->withTheme('base', 'slate')->create();
 
