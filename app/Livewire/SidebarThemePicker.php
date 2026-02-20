@@ -56,6 +56,7 @@ class SidebarThemePicker extends Component
         return view('livewire.sidebar-theme-picker', [
             'accents' => config('themes.accents'),
             'bases' => config('themes.bases'),
+            'grayAccents' => config('themes.gray_accents'),
         ]);
     }
 }

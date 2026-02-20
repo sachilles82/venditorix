@@ -47,6 +47,24 @@ test('sidebar theme picker can reset theme to default', function () {
     expect($user->theme_base)->toBeNull();
 });
 
+test('sidebar theme picker can save base as accent', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    Livewire::test(SidebarThemePicker::class)
+        ->set('selectedAccent', 'base')
+        ->set('selectedBase', 'slate')
+        ->call('saveTheme')
+        ->assertHasNoErrors()
+        ->assertDispatched('theme-updated');
+
+    $user->refresh();
+
+    expect($user->theme_accent)->toBe('base');
+    expect($user->theme_base)->toBe('slate');
+});
+
 test('sidebar theme picker rejects invalid accent color', function () {
     $user = User::factory()->create();
 

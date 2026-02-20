@@ -4,11 +4,17 @@
         base: @js($selectedBase),
         accents: @js($accents),
         bases: @js($bases),
+        grayAccents: @js($grayAccents),
         shades: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950],
         applyPreview() {
             const root = document.documentElement;
-            if (this.accent && this.accents[this.accent]) {
-                const isDark = document.documentElement.classList.contains('dark');
+            const isDark = root.classList.contains('dark');
+
+            if (this.accent === 'base') {
+                const grayKey = this.base || 'zinc';
+                const vars = isDark ? this.grayAccents[grayKey].dark : this.grayAccents[grayKey].light;
+                Object.entries(vars).forEach(([prop, value]) => root.style.setProperty(prop, value));
+            } else if (this.accent && this.accents[this.accent]?.light) {
                 const vars = isDark ? this.accents[this.accent].dark : this.accents[this.accent].light;
                 Object.entries(vars).forEach(([prop, value]) => root.style.setProperty(prop, value));
             } else {
@@ -16,6 +22,7 @@
                 root.style.removeProperty('--color-accent-content');
                 root.style.removeProperty('--color-accent-foreground');
             }
+
             if (this.base && this.base !== 'zinc') {
                 this.shades.forEach(shade => {
                     root.style.setProperty('--color-zinc-' + shade, 'var(--color-' + this.base + '-' + shade + ')');
@@ -38,8 +45,15 @@
     x-init="applyPreview()"
     @theme-updated.window="
         const detail = $event.detail;
+        let accentVars = null;
+        if (detail.accent === 'base') {
+            const grayKey = detail.base || 'zinc';
+            accentVars = grayAccents[grayKey][document.documentElement.classList.contains('dark') ? 'dark' : 'light'];
+        } else if (detail.accent && accents[detail.accent]?.light) {
+            accentVars = accents[detail.accent][document.documentElement.classList.contains('dark') ? 'dark' : 'light'];
+        }
         localStorage.setItem('venditorix-theme', JSON.stringify({
-            accent: detail.accent && accents[detail.accent] ? accents[detail.accent][document.documentElement.classList.contains('dark') ? 'dark' : 'light'] : null,
+            accent: accentVars,
             base: detail.base && detail.base !== 'zinc' ? Object.fromEntries(shades.map(s => ['--color-zinc-' + s, 'var(--color-' + detail.base + '-' + s + ')'])) : null,
         }));
     "
@@ -57,14 +71,36 @@
             <flux:badge size="sm" color="zinc" x-show="accent" x-cloak>
                 <span
                     class="inline-block size-2.5 rounded-full"
-                    :style="accent ? 'background-color: ' + accents[accent]?.swatch : ''"
+                    :style="accent === 'base'
+                        ? 'background-color: ' + (bases[base]?.swatch || '#71717a')
+                        : (accent && accents[accent]?.swatch ? 'background-color: ' + accents[accent].swatch : '')"
                 ></span>
-                <span x-text="accents[accent]?.label"></span>
+                <span x-text="accent === 'base' ? 'Base' : accents[accent]?.label"></span>
             </flux:badge>
         </div>
 
         <div class="flex flex-wrap gap-2.5">
+            {{-- Base accent option --}}
+            <flux:tooltip content="{{ __('Base') }}" position="top">
+                <button
+                    type="button"
+                    x-on:click="selectAccent('base')"
+                    class="relative size-8 cursor-pointer rounded-full shadow-sm ring-1 ring-black/10 transition-all duration-150 hover:scale-110 hover:shadow-md focus:outline-none dark:ring-white/15 bg-white dark:bg-zinc-800"
+                    :class="accent === 'base' ? 'ring-2 ring-offset-2 ring-zinc-900 dark:ring-white dark:ring-offset-zinc-900' : ''"
+                >
+                    <span
+                        class="absolute inset-0 flex items-center justify-center transition-all duration-150"
+                        :class="accent === 'base' ? 'opacity-100 scale-100' : 'opacity-0 scale-75'"
+                    >
+                        <svg class="size-3.5 text-zinc-900 dark:text-white drop-shadow" viewBox="0 0 16 16" fill="none">
+                            <path d="M4 8.5L6.5 11L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </button>
+            </flux:tooltip>
+
             @foreach($accents as $key => $accent)
+                @if($key === 'base') @continue @endif
                 <flux:tooltip content="{{ $accent['label'] }}" position="top">
                     <button
                         type="button"

@@ -50,7 +50,7 @@ class UserFactory extends Factory
     /**
      * Indicate that the model has two-factor authentication configured.
      */
-    public function withTheme(string $accent = 'blue', string $base = 'zinc'): static
+    public function withTheme(string $accent = 'blue', ?string $base = 'zinc'): static
     {
         return $this->state(fn (array $attributes) => [
             'theme_accent' => $accent,
