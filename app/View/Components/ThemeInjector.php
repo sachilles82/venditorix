@@ -25,7 +25,14 @@ class ThemeInjector extends Component
         $this->accentKey = $user?->theme_accent;
         $this->baseKey = $user?->theme_base;
 
-        if ($this->accentKey) {
+        if ($this->accentKey === 'base') {
+            $grayKey = $this->baseKey ?? 'zinc';
+            $grayAccent = config("themes.gray_accents.{$grayKey}");
+            if ($grayAccent) {
+                $this->accentVarsLight = $grayAccent['light'];
+                $this->accentVarsDark = $grayAccent['dark'];
+            }
+        } elseif ($this->accentKey) {
             $accent = config("themes.accents.{$this->accentKey}");
             if ($accent) {
                 $this->accentVarsLight = $accent['light'];
