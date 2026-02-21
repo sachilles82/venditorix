@@ -37,7 +37,7 @@ class RunBenchmarkModel implements ShouldQueue
                 $script,
                 1,
                 $this->scenario->example_count,
-                $this->scenario->example_size,
+                $this->result->example_size ?? $this->scenario->example_size,
             );
 
             $start = microtime(true);
