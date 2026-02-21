@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Benchmarks;
 
+use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -20,13 +21,10 @@ class Index extends Component
     public string $tab = 'runs';
 
     #[Url]
-    public string $search = '';
-
-    #[Url]
     public string $statusFilter = '';
 
     #[Url]
-    public int|string $scenarioFilter = '';
+    public string $scenarioFilter = '';
 
     #[Url]
     public int $perPage = 10;
@@ -44,11 +42,6 @@ class Index extends Component
             $this->sortDirection = 'asc';
         }
 
-        $this->resetPage();
-    }
-
-    public function updatedSearch(): void
-    {
         $this->resetPage();
     }
 
@@ -74,10 +67,6 @@ class Index extends Component
             ->with('scenario')
             ->withCount('results')
             ->withSum('results', 'total_cost')
-            ->when($this->search, fn ($query) => $query->whereHas(
-                'scenario',
-                fn ($q) => $q->where('name', 'like', '%'.$this->search.'%')
-            ))
             ->when($this->statusFilter, fn ($query) => $query->where('status', $this->statusFilter))
             ->when($this->scenarioFilter, fn ($query) => $query->where('benchmark_scenario_id', $this->scenarioFilter))
             ->tap(fn ($query) => $this->sortBy === 'scenario'
@@ -104,6 +93,25 @@ class Index extends Component
     public function totalRunsExist(): bool
     {
         return BenchmarkRun::exists();
+    }
+
+    #[Computed]
+    public function totalCost(): float
+    {
+        return (float) BenchmarkResult::sum('total_cost');
+    }
+
+    /** @return array<int, float> */
+    #[Computed]
+    public function costPerRun(): array
+    {
+        return BenchmarkRun::query()
+            ->withSum('results', 'total_cost')
+            ->orderBy('created_at')
+            ->pluck('results_sum_total_cost')
+            ->map(fn ($cost) => round((float) ($cost ?? 0), 4))
+            ->values()
+            ->all();
     }
 
     public function render(): View

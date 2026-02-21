@@ -32,19 +32,6 @@ it('filters benchmark runs by status', function () {
         ->assertViewHas('runs', fn ($runs) => $runs->contains($completed) && ! $runs->contains($pending));
 });
 
-it('searches benchmark runs by scenario name', function () {
-    $matching = BenchmarkRun::factory()
-        ->for(BenchmarkScenario::factory()->state(['name' => 'Autohaus Premium']), 'scenario')
-        ->create();
-    $other = BenchmarkRun::factory()
-        ->for(BenchmarkScenario::factory()->state(['name' => 'Restaurant Standard']), 'scenario')
-        ->create();
-
-    Livewire::test(Index::class)
-        ->set('search', 'Autohaus')
-        ->assertViewHas('runs', fn ($runs) => $runs->contains($matching) && ! $runs->contains($other));
-});
-
 it('sorts benchmark runs by created_at ascending', function () {
     $old = BenchmarkRun::factory()->create(['created_at' => now()->subDays(2)]);
     $new = BenchmarkRun::factory()->create(['created_at' => now()]);
@@ -131,6 +118,15 @@ it('sorts by total cost descending', function () {
         ->call('sort', 'results_sum_total_cost')
         ->call('sort', 'results_sum_total_cost')
         ->assertSeeInOrder(['$0.05', '$0.01']);
+});
+
+it('filters by scenario using string value from dropdown', function () {
+    $scenario = BenchmarkScenario::factory()->create();
+    $run = BenchmarkRun::factory()->for($scenario, 'scenario')->create();
+
+    Livewire::test(Index::class)
+        ->set('scenarioFilter', (string) $scenario->id)
+        ->assertViewHas('runs', fn ($runs) => $runs->contains($run));
 });
 
 it('displays columns in correct order', function () {
