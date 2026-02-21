@@ -3,24 +3,109 @@
 namespace App\Livewire\Benchmarks;
 
 use App\Models\BenchmarkRun;
-use Illuminate\Support\Collection;
+use App\Models\BenchmarkScenario;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Index extends Component
 {
-    #[Computed]
-    public function recentRuns(): Collection
+    use WithPagination;
+
+    #[Url]
+    public string $search = '';
+
+    #[Url]
+    public string $statusFilter = '';
+
+    #[Url]
+    public int|string $scenarioFilter = '';
+
+    #[Url]
+    public int $perPage = 10;
+
+    public string $sortBy = 'created_at';
+
+    public string $sortDirection = 'desc';
+
+    public function sort(string $column): void
     {
-        return BenchmarkRun::with(['scenario', 'results'])
-            ->latest()
-            ->limit(20)
-            ->get();
+        if ($this->sortBy === $column) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortBy = $column;
+            $this->sortDirection = 'asc';
+        }
+
+        $this->resetPage();
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedStatusFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedScenarioFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedPerPage(): void
+    {
+        $this->resetPage();
+    }
+
+    #[Computed]
+    public function runs(): LengthAwarePaginator
+    {
+        return BenchmarkRun::query()
+            ->with('scenario')
+            ->withCount('results')
+            ->when($this->search, fn ($query) => $query->whereHas(
+                'scenario',
+                fn ($q) => $q->where('name', 'like', '%'.$this->search.'%')
+            ))
+            ->when($this->statusFilter, fn ($query) => $query->where('status', $this->statusFilter))
+            ->when($this->scenarioFilter, fn ($query) => $query->where('benchmark_scenario_id', $this->scenarioFilter))
+            ->tap(fn ($query) => $this->sortBy === 'scenario'
+                ? $query->orderBy(
+                    BenchmarkScenario::select('name')
+                        ->whereColumn('benchmark_scenarios.id', 'benchmark_runs.benchmark_scenario_id'),
+                    $this->sortDirection
+                )
+                : $query->orderBy($this->sortBy, $this->sortDirection)
+            )
+            ->paginate($this->perPage);
+    }
+
+    #[Computed]
+    public function scenarios(): Collection
+    {
+        return BenchmarkScenario::query()
+            ->whereHas('runs')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    }
+
+    #[Computed]
+    public function totalRunsExist(): bool
+    {
+        return BenchmarkRun::exists();
     }
 
     public function render(): View
     {
-        return view('livewire.benchmarks.index');
+        return view('livewire.benchmarks.index', [
+            'runs' => $this->runs,
+        ]);
     }
 }
