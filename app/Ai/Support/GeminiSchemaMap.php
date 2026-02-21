@@ -1,5 +1,15 @@
 <?php
 
+/**
+ * Override of Prism\Prism\Providers\Gemini\Maps\SchemaMap
+ * Based on prism-php/prism v0.99.19
+ *
+ * Adds recursive stripping of 'additionalProperties' and 'name' fields
+ * that Gemini's API does not support at nested levels.
+ *
+ * @see docs/plans/2026-02-21-gemini-schema-fix-design.md
+ */
+
 namespace Prism\Prism\Providers\Gemini\Maps;
 
 use Prism\Prism\Contracts\HasSchemaType;
