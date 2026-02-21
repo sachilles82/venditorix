@@ -470,3 +470,18 @@ it('shows 0,0s for pending results instead of skeleton', function () {
         ->assertSee('0,0s')
         ->assertDontSeeHtml('flux:skeleton');
 });
+
+it('renders live counter for running results with started_at', function () {
+    $run = BenchmarkRun::factory()->create([
+        'status' => BenchmarkRunStatus::Running,
+    ]);
+    BenchmarkResult::factory()->create([
+        'benchmark_run_id' => $run->id,
+        'status' => BenchmarkResultStatus::Running,
+        'started_at' => now()->subSeconds(5),
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSeeHtml('x-data=')
+        ->assertSee('Läuft');
+});
