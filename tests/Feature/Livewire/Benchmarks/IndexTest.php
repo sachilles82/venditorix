@@ -20,3 +20,8 @@ it('displays recent benchmark runs', function () {
     Livewire::test(Index::class)
         ->assertSee($run->scenario->name);
 });
+
+it('embeds the benchmark charts component', function () {
+    Livewire::test(Index::class)
+        ->assertSeeLivewire(\App\Livewire\Benchmarks\Charts::class);
+});

@@ -20,6 +20,11 @@
         </flux:button>
     </div>
 
+    {{-- Charts Section --}}
+    <div class="mt-8">
+        <livewire:benchmarks.charts />
+    </div>
+
     <flux:separator class="my-6" />
 
     {{-- Recent Runs Section --}}
