@@ -8,7 +8,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-3">
                     <flux:heading size="xl">{{ __('AI Benchmarks') }}</flux:heading>
-                    @if($runs->isNotEmpty())
+                    @if($runs->total() > 0)
                         <flux:badge color="zinc" size="sm">{{ $runs->total() }} {{ __('Läufe') }}</flux:badge>
                     @endif
                 </div>
@@ -20,20 +20,77 @@
         </flux:button>
     </div>
 
-    {{-- Charts Section --}}
-    <div class="mt-8">
-        <livewire:benchmarks.charts />
-    </div>
-
     <flux:separator class="my-6" />
 
-    {{-- Recent Runs Section --}}
-    <div class="mb-6">
-        <flux:heading size="lg">{{ __('Letzte Benchmark-Läufe') }}</flux:heading>
-        <flux:text class="mt-1">{{ __('Ihre zuletzt durchgeführten Modell-Vergleiche.') }}</flux:text>
-    </div>
+    @if($this->totalRunsExist)
+        {{-- Filters --}}
+        <div class="mb-4 flex flex-wrap items-end gap-3">
+            <div class="min-w-48 flex-1">
+                <flux:input wire:model.live.debounce.300ms="search" placeholder="{{ __('Szenario suchen...') }}" icon="magnifying-glass" size="sm" />
+            </div>
+            <div class="w-44">
+                <flux:select wire:model.live="statusFilter" size="sm" placeholder="{{ __('Alle Status') }}">
+                    <flux:select.option value="">{{ __('Alle Status') }}</flux:select.option>
+                    @foreach(\App\Enums\BenchmarkRunStatus::cases() as $status)
+                        <flux:select.option value="{{ $status->value }}">{{ $status->label() }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            </div>
+            <div class="w-52">
+                <flux:select wire:model.live="scenarioFilter" size="sm" placeholder="{{ __('Alle Szenarien') }}">
+                    <flux:select.option value="">{{ __('Alle Szenarien') }}</flux:select.option>
+                    @foreach($this->scenarios as $scenario)
+                        <flux:select.option value="{{ $scenario->id }}">{{ $scenario->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            </div>
+            <div class="w-28">
+                <flux:select wire:model.live="perPage" size="sm">
+                    <flux:select.option value="10">10</flux:select.option>
+                    <flux:select.option value="20">20</flux:select.option>
+                    <flux:select.option value="50">50</flux:select.option>
+                </flux:select>
+            </div>
+        </div>
 
-    @if($runs->isEmpty())
+        {{-- Table --}}
+        <flux:table :paginate="$runs">
+            <flux:table.columns>
+                <flux:table.column sortable :sorted="$sortBy === 'status'" :direction="$sortDirection" wire:click="sort('status')">{{ __('Status') }}</flux:table.column>
+                <flux:table.column sortable :sorted="$sortBy === 'scenario'" :direction="$sortDirection" wire:click="sort('scenario')">{{ __('Szenario') }}</flux:table.column>
+                <flux:table.column sortable :sorted="$sortBy === 'results_count'" :direction="$sortDirection" wire:click="sort('results_count')">{{ __('Modelle') }}</flux:table.column>
+                <flux:table.column>{{ __('Größen') }}</flux:table.column>
+                <flux:table.column sortable :sorted="$sortBy === 'created_at'" :direction="$sortDirection" wire:click="sort('created_at')">{{ __('Datum') }}</flux:table.column>
+            </flux:table.columns>
+
+            <flux:table.rows>
+                @forelse($runs as $run)
+                    <flux:table.row :key="$run->id" class="cursor-pointer" x-on:click="Livewire.navigate('{{ route('benchmarks.show', $run) }}')">
+                        <flux:table.cell>
+                            <flux:badge :color="$run->status->color()" size="sm" inset="top bottom">{{ $run->status->label() }}</flux:badge>
+                        </flux:table.cell>
+                        <flux:table.cell variant="strong">{{ $run->scenario->name }}</flux:table.cell>
+                        <flux:table.cell>{{ $run->results_count }}</flux:table.cell>
+                        <flux:table.cell>
+                            <div class="flex gap-1">
+                                @foreach($run->selected_sizes ?? [] as $size)
+                                    <flux:badge color="zinc" size="sm" inset="top bottom">{{ strtoupper(mb_substr($size, 0, 1)) }}</flux:badge>
+                                @endforeach
+                            </div>
+                        </flux:table.cell>
+                        <flux:table.cell class="whitespace-nowrap">{{ $run->created_at->format('d.m.Y H:i') }}</flux:table.cell>
+                    </flux:table.row>
+                @empty
+                    <flux:table.row>
+                        <flux:table.cell colspan="5" class="text-center">
+                            <flux:text>{{ __('Keine Benchmark-Läufe gefunden.') }}</flux:text>
+                        </flux:table.cell>
+                    </flux:table.row>
+                @endforelse
+            </flux:table.rows>
+        </flux:table>
+    @else
+        {{-- Empty State --}}
         <div class="rounded-xl border-2 border-dashed border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800/50">
             <div class="flex flex-col items-center justify-center px-6 py-16">
                 <div class="flex size-14 items-center justify-center rounded-2xl bg-zinc-100 ring-1 ring-zinc-900/5 dark:bg-zinc-800 dark:ring-white/10">
@@ -45,29 +102,6 @@
                     {{ __('Ersten Benchmark starten') }}
                 </flux:button>
             </div>
-        </div>
-    @else
-        <div class="space-y-3">
-            @foreach($runs as $run)
-                <a href="{{ route('benchmarks.show', $run) }}" wire:navigate class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-5 py-4 shadow-sm transition-all duration-200 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:hover:shadow-zinc-950/20">
-                    <div class="flex items-center gap-4">
-                        <flux:badge :color="$run->status->color()" size="sm">{{ $run->status->label() }}</flux:badge>
-                        <div class="min-w-0">
-                            <span class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $run->scenario->name }}</span>
-                            <div class="mt-0.5 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-                                <span>{{ $run->results_count }} {{ __('Modelle') }}</span>
-                                <span>&middot;</span>
-                                <span>{{ $run->created_at->diffForHumans() }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <flux:icon.chevron-right class="size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
-                </a>
-            @endforeach
-        </div>
-
-        <div class="mt-4">
-            {{ $runs->links() }}
         </div>
     @endif
 </div>

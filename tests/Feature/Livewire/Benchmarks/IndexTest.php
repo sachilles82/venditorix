@@ -22,19 +22,13 @@ it('displays recent benchmark runs', function () {
         ->assertSee($run->scenario->name);
 });
 
-it('embeds the benchmark charts component', function () {
-    Livewire::test(Index::class)
-        ->assertSeeLivewire(\App\Livewire\Benchmarks\Charts::class);
-});
-
 it('filters benchmark runs by status', function () {
     $completed = BenchmarkRun::factory()->completed()->create();
     $pending = BenchmarkRun::factory()->create(); // default: pending
 
     Livewire::test(Index::class)
         ->set('statusFilter', 'completed')
-        ->assertSee($completed->scenario->name)
-        ->assertDontSee($pending->scenario->name);
+        ->assertViewHas('runs', fn ($runs) => $runs->contains($completed) && ! $runs->contains($pending));
 });
 
 it('searches benchmark runs by scenario name', function () {
@@ -47,8 +41,7 @@ it('searches benchmark runs by scenario name', function () {
 
     Livewire::test(Index::class)
         ->set('search', 'Autohaus')
-        ->assertSee('Autohaus Premium')
-        ->assertDontSee('Restaurant Standard');
+        ->assertViewHas('runs', fn ($runs) => $runs->contains($matching) && ! $runs->contains($other));
 });
 
 it('sorts benchmark runs by created_at ascending', function () {
@@ -68,6 +61,24 @@ it('paginates benchmark runs with configurable per page', function () {
         ->assertViewHas('runs', fn ($runs) => $runs->count() === 10 && $runs->total() === 15);
 });
 
+it('renders the benchmark table with correct columns', function () {
+    BenchmarkRun::factory()->completed()->create();
+
+    Livewire::test(Index::class)
+        ->assertSee(__('Status'))
+        ->assertSee(__('Szenario'))
+        ->assertSee(__('Modelle'))
+        ->assertSee(__('Größen'))
+        ->assertSee(__('Datum'));
+});
+
+it('navigates to benchmark detail when clicking a run row', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+
+    Livewire::test(Index::class)
+        ->assertSeeHtml(route('benchmarks.show', $run));
+});
+
 it('filters benchmark runs by scenario', function () {
     $scenarioA = BenchmarkScenario::factory()->create(['name' => 'Szenario A']);
     $scenarioB = BenchmarkScenario::factory()->create(['name' => 'Szenario B']);
@@ -76,6 +87,5 @@ it('filters benchmark runs by scenario', function () {
 
     Livewire::test(Index::class)
         ->set('scenarioFilter', $scenarioA->id)
-        ->assertSee('Szenario A')
-        ->assertDontSee('Szenario B');
+        ->assertViewHas('runs', fn ($runs) => $runs->contains($runA) && ! $runs->contains($runB));
 });
