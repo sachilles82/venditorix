@@ -69,6 +69,31 @@
                 <flux:radio value="speed" icon="bolt" label="Schnelligkeit" />
             </flux:radio.group>
         </div>
+
+        @if($this->availableSizes && count($this->availableSizes) > 1)
+            <div class="mb-8 flex items-center gap-3">
+                <flux:text class="text-xs font-medium text-zinc-500">{{ __('Länge') }}:</flux:text>
+                <flux:radio.group wire:model.live="selectedSize" variant="segmented" size="sm">
+                    @foreach($this->availableSizes as $size)
+                        @php
+                            $sizeLabel = match($size) {
+                                'kurz' => __('Kurz'),
+                                'mittel' => __('Mittel'),
+                                'lang' => __('Lang'),
+                                default => $size,
+                            };
+                            $sizeIcon = match($size) {
+                                'kurz' => 'bolt',
+                                'mittel' => 'document-text',
+                                'lang' => 'book-open',
+                                default => 'document',
+                            };
+                        @endphp
+                        <flux:radio :value="$size" :icon="$sizeIcon" :label="$sizeLabel" />
+                    @endforeach
+                </flux:radio.group>
+            </div>
+        @endif
     @endif
 
     {{-- Section: Comparison Area --}}
