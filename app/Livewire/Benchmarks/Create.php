@@ -73,6 +73,15 @@ class Create extends Component
         return $providers;
     }
 
+    public function toggleSize(string $size): void
+    {
+        if (in_array($size, $this->selectedSizes)) {
+            $this->selectedSizes = array_values(array_diff($this->selectedSizes, [$size]));
+        } else {
+            $this->selectedSizes[] = $size;
+        }
+    }
+
     public function toggleModel(string $key): void
     {
         if (in_array($key, $this->selectedModels)) {

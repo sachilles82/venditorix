@@ -24,7 +24,7 @@
             <flux:legend>{{ __('1. Szenario auswählen') }}</flux:legend>
             <flux:description>{{ __('Welches Verkaufsszenario soll getestet werden?') }}</flux:description>
 
-            <div class="mt-4 space-y-2.5">
+            <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach($this->scenarios as $scenario)
                     @php $isSelected = $scenarioId === $scenario->id; @endphp
                     <div
@@ -52,8 +52,8 @@
                         </div>
                     </div>
                 @endforeach
-                @error('scenarioId') <flux:text class="mt-1 text-sm text-red-500">{{ $message }}</flux:text> @enderror
             </div>
+            @error('scenarioId') <flux:text class="mt-1 text-sm text-red-500">{{ $message }}</flux:text> @enderror
         </flux:fieldset>
 
         {{-- Step 2: Size Selection --}}
@@ -63,12 +63,16 @@
 
             @error('selectedSizes') <flux:text class="mt-3 text-sm text-red-500">{{ $message }}</flux:text> @enderror
 
-            <div class="mt-4">
-                <flux:checkbox.group wire:model.live="selectedSizes" variant="pills">
-                    <flux:checkbox value="kurz" icon="bolt" label="Kurz" />
-                    <flux:checkbox value="mittel" icon="document-text" label="Mittel" />
-                    <flux:checkbox value="lang" icon="book-open" label="Lang" />
-                </flux:checkbox.group>
+            <div class="mt-4 flex items-center gap-2">
+                <flux:button size="sm" :variant="in_array('kurz', $selectedSizes) ? 'primary' : 'filled'" wire:click="toggleSize('kurz')" icon="bolt">
+                    {{ __('Kurz') }}
+                </flux:button>
+                <flux:button size="sm" :variant="in_array('mittel', $selectedSizes) ? 'primary' : 'filled'" wire:click="toggleSize('mittel')" icon="document-text">
+                    {{ __('Mittel') }}
+                </flux:button>
+                <flux:button size="sm" :variant="in_array('lang', $selectedSizes) ? 'primary' : 'filled'" wire:click="toggleSize('lang')" icon="book-open">
+                    {{ __('Lang') }}
+                </flux:button>
             </div>
         </flux:fieldset>
 
