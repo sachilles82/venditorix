@@ -62,19 +62,17 @@
             {{-- Table --}}
             <flux:table :paginate="$runs">
                 <flux:table.columns>
-                    <flux:table.column sortable :sorted="$sortBy === 'status'" :direction="$sortDirection" wire:click="sort('status')">{{ __('Status') }}</flux:table.column>
                     <flux:table.column sortable :sorted="$sortBy === 'scenario'" :direction="$sortDirection" wire:click="sort('scenario')">{{ __('Szenario') }}</flux:table.column>
                     <flux:table.column sortable :sorted="$sortBy === 'results_count'" :direction="$sortDirection" wire:click="sort('results_count')">{{ __('Modelle') }}</flux:table.column>
                     <flux:table.column>{{ __('Größen') }}</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'results_sum_total_cost'" :direction="$sortDirection" wire:click="sort('results_sum_total_cost')">{{ __('Kosten') }}</flux:table.column>
+                    <flux:table.column sortable :sorted="$sortBy === 'status'" :direction="$sortDirection" wire:click="sort('status')">{{ __('Status') }}</flux:table.column>
                     <flux:table.column sortable :sorted="$sortBy === 'created_at'" :direction="$sortDirection" wire:click="sort('created_at')">{{ __('Datum') }}</flux:table.column>
                 </flux:table.columns>
 
                 <flux:table.rows>
                     @forelse($runs as $run)
                         <flux:table.row :key="$run->id" class="cursor-pointer" x-on:click="Livewire.navigate('{{ route('benchmarks.show', $run) }}')">
-                            <flux:table.cell>
-                                <flux:badge :color="$run->status->color()" size="sm" inset="top bottom">{{ $run->status->label() }}</flux:badge>
-                            </flux:table.cell>
                             <flux:table.cell variant="strong">{{ $run->scenario->name }}</flux:table.cell>
                             <flux:table.cell>{{ $run->results_count }}</flux:table.cell>
                             <flux:table.cell>
@@ -84,11 +82,15 @@
                                     @endforeach
                                 </div>
                             </flux:table.cell>
+                            <flux:table.cell class="whitespace-nowrap">${{ number_format($run->results_sum_total_cost ?? 0, 2) }}</flux:table.cell>
+                            <flux:table.cell>
+                                <flux:badge :color="$run->status->color()" size="sm" inset="top bottom">{{ $run->status->label() }}</flux:badge>
+                            </flux:table.cell>
                             <flux:table.cell class="whitespace-nowrap">{{ $run->created_at->format('d.m.Y H:i') }}</flux:table.cell>
                         </flux:table.row>
                     @empty
                         <flux:table.row>
-                            <flux:table.cell colspan="5" class="text-center">
+                            <flux:table.cell colspan="6" class="text-center">
                                 <flux:text>{{ __('Keine Benchmark-Läufe gefunden.') }}</flux:text>
                             </flux:table.cell>
                         </flux:table.row>

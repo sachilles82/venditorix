@@ -73,6 +73,7 @@ class Index extends Component
         return BenchmarkRun::query()
             ->with('scenario')
             ->withCount('results')
+            ->withSum('results', 'total_cost')
             ->when($this->search, fn ($query) => $query->whereHas(
                 'scenario',
                 fn ($q) => $q->where('name', 'like', '%'.$this->search.'%')
