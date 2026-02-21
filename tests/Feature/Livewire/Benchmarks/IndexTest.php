@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Benchmarks\Index;
+use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use App\Models\User;
@@ -88,4 +89,60 @@ it('filters benchmark runs by scenario', function () {
     Livewire::test(Index::class)
         ->set('scenarioFilter', $scenarioA->id)
         ->assertViewHas('runs', fn ($runs) => $runs->contains($runA) && ! $runs->contains($runB));
+});
+
+it('displays benchmark runs with total cost', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create(['total_cost' => 0.015000]);
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create(['total_cost' => 0.025000]);
+
+    Livewire::test(Index::class)
+        ->assertSee('$0.04');
+});
+
+it('shows $0.00 when run has no completed results', function () {
+    BenchmarkRun::factory()->completed()->create();
+
+    Livewire::test(Index::class)
+        ->assertSee('$0.00');
+});
+
+it('sorts by total cost ascending', function () {
+    $cheapRun = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($cheapRun, 'run')->create(['total_cost' => 0.010000]);
+
+    $expensiveRun = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($expensiveRun, 'run')->create(['total_cost' => 0.050000]);
+
+    Livewire::test(Index::class)
+        ->call('sort', 'results_sum_total_cost')
+        ->assertSeeInOrder(['$0.01', '$0.05']);
+});
+
+it('sorts by total cost descending', function () {
+    $cheapRun = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($cheapRun, 'run')->create(['total_cost' => 0.010000]);
+
+    $expensiveRun = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($expensiveRun, 'run')->create(['total_cost' => 0.050000]);
+
+    Livewire::test(Index::class)
+        ->call('sort', 'results_sum_total_cost')
+        ->call('sort', 'results_sum_total_cost')
+        ->assertSeeInOrder(['$0.05', '$0.01']);
+});
+
+it('displays columns in correct order', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create(['total_cost' => 0.010000]);
+
+    Livewire::test(Index::class)
+        ->assertSeeInOrder([
+            __('Szenario'),
+            __('Modelle'),
+            __('Größen'),
+            __('Kosten'),
+            __('Status'),
+            __('Datum'),
+        ]);
 });
