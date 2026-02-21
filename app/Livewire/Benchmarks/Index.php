@@ -17,6 +17,9 @@ class Index extends Component
     use WithPagination;
 
     #[Url]
+    public string $tab = 'runs';
+
+    #[Url]
     public string $search = '';
 
     #[Url]

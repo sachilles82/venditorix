@@ -13,7 +13,18 @@ use Livewire\Component;
 
 class Charts extends Component
 {
-    public ?int $selectedRunId = null;
+    public string $selectedRunId = '';
+
+    /** @var array<int, array{model: string, provider: string, cost: float, duration: int, quality: float, prompt_tokens: int, completion_tokens: int}> */
+    public array $chartData = [];
+
+    /** @var array<int, array{model: string, quality_pct: float, cost_pct: float, speed_pct: float}> */
+    public array $overviewData = [];
+
+    public function mount(): void
+    {
+        $this->loadChartData();
+    }
 
     #[Computed]
     public function availableRuns(): Collection
@@ -24,13 +35,26 @@ class Charts extends Component
             ->get();
     }
 
+    public function updatedSelectedRunId(): void
+    {
+        $this->loadChartData();
+    }
+
+    public function render(): View
+    {
+        return view('livewire.benchmarks.charts');
+    }
+
+    private function loadChartData(): void
+    {
+        $this->chartData = $this->buildChartData();
+        $this->overviewData = $this->buildOverviewData($this->chartData);
+    }
+
     /**
-     * Aggregated chart data: one record per model with avg metrics.
-     *
      * @return array<int, array{model: string, provider: string, cost: float, duration: int, quality: float, prompt_tokens: int, completion_tokens: int}>
      */
-    #[Computed]
-    public function chartData(): array
+    private function buildChartData(): array
     {
         $query = BenchmarkResult::query()
             ->where('status', BenchmarkResultStatus::Completed);
@@ -63,16 +87,13 @@ class Charts extends Component
     }
 
     /**
-     * Overview chart data with metrics normalized to 0-100%.
-     * Cost and duration are inverted (lower = better = higher %).
+     * Normalize metrics to 0-100%. Cost and duration are inverted (lower = better = higher %).
      *
+     * @param  array<int, array{model: string, cost: float, duration: int, quality: float}>  $data
      * @return array<int, array{model: string, quality_pct: float, cost_pct: float, speed_pct: float}>
      */
-    #[Computed]
-    public function overviewData(): array
+    private function buildOverviewData(array $data): array
     {
-        $data = $this->chartData;
-
         if (empty($data)) {
             return [];
         }
@@ -95,15 +116,5 @@ class Charts extends Component
                     : 0.0,
             ];
         }, $data);
-    }
-
-    public function updatedSelectedRunId(): void
-    {
-        unset($this->chartData, $this->overviewData);
-    }
-
-    public function render(): View
-    {
-        return view('livewire.benchmarks.charts');
     }
 }

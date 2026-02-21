@@ -7,7 +7,7 @@
         </div>
         @if($this->availableRuns->isNotEmpty())
             <flux:select wire:model.live="selectedRunId" class="w-56 shrink-0" size="sm">
-                <flux:select.option :value="null">{{ __('Alle Läufe') }}</flux:select.option>
+                <flux:select.option value="">{{ __('Alle Läufe') }}</flux:select.option>
                 @foreach($this->availableRuns as $run)
                     <flux:select.option :value="$run->id">
                         {{ $run->scenario->name }} — {{ $run->created_at->format('d.m.Y') }}
@@ -29,30 +29,29 @@
             </div>
         </div>
     @else
+      <div wire:key="charts-{{ $selectedRunId ?: 'all' }}">
         {{-- Overview Chart (full width) --}}
-        <div class="mt-6">
-            <flux:card>
-                <flux:heading size="sm" class="mb-4">{{ __('Gesamtbewertung') }}</flux:heading>
-                <flux:chart :value="$this->overviewData">
-                    <flux:chart.viewport class="aspect-[3/1]">
-                        <flux:chart.svg>
-                            <flux:chart.group>
-                                <flux:chart.bar field="cost_pct" class="text-emerald-500 dark:text-emerald-400" radius="4 0" />
-                                <flux:chart.bar field="speed_pct" class="text-sky-500 dark:text-sky-400" radius="4 0" />
-                                <flux:chart.bar field="quality_pct" class="text-violet-500 dark:text-violet-400" radius="4 0" />
-                            </flux:chart.group>
-                            <flux:chart.axis axis="x" field="model" scale="categorical">
-                                <flux:chart.axis.tick />
-                                <flux:chart.axis.line />
-                            </flux:chart.axis>
-                            <flux:chart.axis axis="y" tick-suffix="%" tick-start="0" tick-end="100">
-                                <flux:chart.axis.grid />
-                                <flux:chart.axis.tick />
-                            </flux:chart.axis>
-                            <flux:chart.cursor type="area" />
-                        </flux:chart.svg>
-                    </flux:chart.viewport>
-                    <div class="flex justify-center gap-6 pt-4">
+        <div class="mt-4">
+            <flux:card class="!p-4">
+                <flux:heading size="sm" class="mb-2">{{ __('Gesamtbewertung') }}</flux:heading>
+                <flux:chart wire:model="overviewData" class="aspect-[4/1]">
+                    <flux:chart.svg>
+                        <flux:chart.group>
+                            <flux:chart.bar field="cost_pct" class="text-emerald-500 dark:text-emerald-400" radius="0" />
+                            <flux:chart.bar field="speed_pct" class="text-sky-500 dark:text-sky-400" radius="0" />
+                            <flux:chart.bar field="quality_pct" class="text-violet-500 dark:text-violet-400" radius="0" />
+                        </flux:chart.group>
+                        <flux:chart.axis axis="x" field="model" scale="categorical">
+                            <flux:chart.axis.tick />
+                            <flux:chart.axis.line />
+                        </flux:chart.axis>
+                        <flux:chart.axis axis="y" tick-suffix="%" tick-start="0" tick-end="100">
+                            <flux:chart.axis.grid />
+                            <flux:chart.axis.tick />
+                        </flux:chart.axis>
+                        <flux:chart.cursor type="area" />
+                    </flux:chart.svg>
+                    <div class="flex justify-center gap-4 pt-2 text-xs">
                         <flux:chart.legend label="{{ __('Kosten') }}">
                             <flux:chart.legend.indicator class="bg-emerald-500" />
                         </flux:chart.legend>
@@ -63,30 +62,34 @@
                             <flux:chart.legend.indicator class="bg-violet-500" />
                         </flux:chart.legend>
                     </div>
+                    <flux:chart.tooltip>
+                        <flux:chart.tooltip.heading field="model" />
+                        <flux:chart.tooltip.value field="cost_pct" label="{{ __('Kosten') }}" suffix="%" />
+                        <flux:chart.tooltip.value field="speed_pct" label="{{ __('Geschwindigkeit') }}" suffix="%" />
+                        <flux:chart.tooltip.value field="quality_pct" label="{{ __('Qualität') }}" suffix="%" />
+                    </flux:chart.tooltip>
                 </flux:chart>
             </flux:card>
         </div>
 
         {{-- Detail Charts (2-column grid) --}}
-        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
             {{-- Kosten Chart --}}
-            <flux:card>
-                <flux:heading size="sm" class="mb-4">{{ __('Kosten (Ø)') }}</flux:heading>
-                <flux:chart :value="$this->chartData">
-                    <flux:chart.viewport class="aspect-[4/3]">
-                        <flux:chart.svg>
-                            <flux:chart.bar field="cost" class="text-emerald-500 dark:text-emerald-400" radius="4 0" />
-                            <flux:chart.axis axis="x" field="model" scale="categorical">
-                                <flux:chart.axis.tick />
-                                <flux:chart.axis.line />
-                            </flux:chart.axis>
-                            <flux:chart.axis axis="y" tick-prefix="€" :format="['maximumFractionDigits' => 4]">
-                                <flux:chart.axis.grid />
-                                <flux:chart.axis.tick />
-                            </flux:chart.axis>
-                            <flux:chart.cursor type="area" />
-                        </flux:chart.svg>
-                    </flux:chart.viewport>
+            <flux:card class="!p-4">
+                <flux:heading size="sm" class="mb-2">{{ __('Kosten (Ø)') }}</flux:heading>
+                <flux:chart wire:model="chartData" class="aspect-[2/1]">
+                    <flux:chart.svg>
+                        <flux:chart.bar field="cost" class="text-emerald-500 dark:text-emerald-400" radius="0" width="85%" />
+                        <flux:chart.axis axis="x" field="model" scale="categorical">
+                            <flux:chart.axis.tick />
+                            <flux:chart.axis.line />
+                        </flux:chart.axis>
+                        <flux:chart.axis axis="y" tick-prefix="€" :format="['maximumFractionDigits' => 4]">
+                            <flux:chart.axis.grid />
+                            <flux:chart.axis.tick />
+                        </flux:chart.axis>
+                        <flux:chart.cursor type="area" />
+                    </flux:chart.svg>
                     <flux:chart.tooltip>
                         <flux:chart.tooltip.heading field="model" />
                         <flux:chart.tooltip.value field="cost" label="{{ __('Kosten') }}" prefix="€" :format="['maximumFractionDigits' => 6]" />
@@ -95,23 +98,21 @@
             </flux:card>
 
             {{-- Geschwindigkeit Chart --}}
-            <flux:card>
-                <flux:heading size="sm" class="mb-4">{{ __('Geschwindigkeit (Ø)') }}</flux:heading>
-                <flux:chart :value="$this->chartData">
-                    <flux:chart.viewport class="aspect-[4/3]">
-                        <flux:chart.svg>
-                            <flux:chart.bar field="duration" class="text-sky-500 dark:text-sky-400" radius="4 0" />
-                            <flux:chart.axis axis="x" field="model" scale="categorical">
-                                <flux:chart.axis.tick />
-                                <flux:chart.axis.line />
-                            </flux:chart.axis>
-                            <flux:chart.axis axis="y" tick-suffix=" ms" :format="['useGrouping' => true]">
-                                <flux:chart.axis.grid />
-                                <flux:chart.axis.tick />
-                            </flux:chart.axis>
-                            <flux:chart.cursor type="area" />
-                        </flux:chart.svg>
-                    </flux:chart.viewport>
+            <flux:card class="!p-4">
+                <flux:heading size="sm" class="mb-2">{{ __('Geschwindigkeit (Ø)') }}</flux:heading>
+                <flux:chart wire:model="chartData" class="aspect-[2/1]">
+                    <flux:chart.svg>
+                        <flux:chart.bar field="duration" class="text-sky-500 dark:text-sky-400" radius="0" width="85%" />
+                        <flux:chart.axis axis="x" field="model" scale="categorical">
+                            <flux:chart.axis.tick />
+                            <flux:chart.axis.line />
+                        </flux:chart.axis>
+                        <flux:chart.axis axis="y" tick-suffix=" ms" :format="['useGrouping' => true]">
+                            <flux:chart.axis.grid />
+                            <flux:chart.axis.tick />
+                        </flux:chart.axis>
+                        <flux:chart.cursor type="area" />
+                    </flux:chart.svg>
                     <flux:chart.tooltip>
                         <flux:chart.tooltip.heading field="model" />
                         <flux:chart.tooltip.value field="duration" label="{{ __('Dauer') }}" :format="['useGrouping' => true]" suffix=" ms" />
@@ -120,23 +121,21 @@
             </flux:card>
 
             {{-- Qualität Chart --}}
-            <flux:card>
-                <flux:heading size="sm" class="mb-4">{{ __('Qualität (Ø)') }}</flux:heading>
-                <flux:chart :value="$this->chartData">
-                    <flux:chart.viewport class="aspect-[4/3]">
-                        <flux:chart.svg>
-                            <flux:chart.bar field="quality" class="text-violet-500 dark:text-violet-400" radius="4 0" />
-                            <flux:chart.axis axis="x" field="model" scale="categorical">
-                                <flux:chart.axis.tick />
-                                <flux:chart.axis.line />
-                            </flux:chart.axis>
-                            <flux:chart.axis axis="y" tick-values="[0, 1, 2, 3, 4, 5]">
-                                <flux:chart.axis.grid />
-                                <flux:chart.axis.tick />
-                            </flux:chart.axis>
-                            <flux:chart.cursor type="area" />
-                        </flux:chart.svg>
-                    </flux:chart.viewport>
+            <flux:card class="!p-4">
+                <flux:heading size="sm" class="mb-2">{{ __('Qualität (Ø)') }}</flux:heading>
+                <flux:chart wire:model="chartData" class="aspect-[2/1]">
+                    <flux:chart.svg>
+                        <flux:chart.bar field="quality" class="text-violet-500 dark:text-violet-400" radius="0" width="85%" />
+                        <flux:chart.axis axis="x" field="model" scale="categorical">
+                            <flux:chart.axis.tick />
+                            <flux:chart.axis.line />
+                        </flux:chart.axis>
+                        <flux:chart.axis axis="y" tick-values="[0, 1, 2, 3, 4, 5]">
+                            <flux:chart.axis.grid />
+                            <flux:chart.axis.tick />
+                        </flux:chart.axis>
+                        <flux:chart.cursor type="area" />
+                    </flux:chart.svg>
                     <flux:chart.tooltip>
                         <flux:chart.tooltip.heading field="model" />
                         <flux:chart.tooltip.value field="quality" label="{{ __('Score') }}" :format="['maximumFractionDigits' => 1]" />
@@ -145,27 +144,25 @@
             </flux:card>
 
             {{-- Token-Nutzung Chart (Stacked) --}}
-            <flux:card>
-                <flux:heading size="sm" class="mb-4">{{ __('Token-Nutzung (Ø)') }}</flux:heading>
-                <flux:chart :value="$this->chartData">
-                    <flux:chart.viewport class="aspect-[4/3]">
-                        <flux:chart.svg>
-                            <flux:chart.stack width="65%">
-                                <flux:chart.bar field="prompt_tokens" class="text-amber-500 dark:text-amber-400" />
-                                <flux:chart.bar field="completion_tokens" class="text-orange-500 dark:text-orange-400" radius="4 0" />
-                            </flux:chart.stack>
-                            <flux:chart.axis axis="x" field="model" scale="categorical">
-                                <flux:chart.axis.tick />
-                                <flux:chart.axis.line />
-                            </flux:chart.axis>
-                            <flux:chart.axis axis="y" :format="['useGrouping' => true, 'notation' => 'compact']">
-                                <flux:chart.axis.grid />
-                                <flux:chart.axis.tick />
-                            </flux:chart.axis>
-                            <flux:chart.cursor type="area" />
-                        </flux:chart.svg>
-                    </flux:chart.viewport>
-                    <div class="flex justify-center gap-6 pt-4">
+            <flux:card class="!p-4">
+                <flux:heading size="sm" class="mb-2">{{ __('Token-Nutzung (Ø)') }}</flux:heading>
+                <flux:chart wire:model="chartData" class="aspect-[2/1]">
+                    <flux:chart.svg>
+                        <flux:chart.stack width="65%">
+                            <flux:chart.bar field="prompt_tokens" class="text-amber-500 dark:text-amber-400" />
+                            <flux:chart.bar field="completion_tokens" class="text-orange-500 dark:text-orange-400" radius="0" />
+                        </flux:chart.stack>
+                        <flux:chart.axis axis="x" field="model" scale="categorical">
+                            <flux:chart.axis.tick />
+                            <flux:chart.axis.line />
+                        </flux:chart.axis>
+                        <flux:chart.axis axis="y" :format="['useGrouping' => true, 'notation' => 'compact']">
+                            <flux:chart.axis.grid />
+                            <flux:chart.axis.tick />
+                        </flux:chart.axis>
+                        <flux:chart.cursor type="area" />
+                    </flux:chart.svg>
+                    <div class="flex justify-center gap-4 pt-2 text-xs">
                         <flux:chart.legend label="Prompt">
                             <flux:chart.legend.indicator class="bg-amber-500" />
                         </flux:chart.legend>
@@ -181,5 +178,6 @@
                 </flux:chart>
             </flux:card>
         </div>
+      </div>
     @endif
 </div>

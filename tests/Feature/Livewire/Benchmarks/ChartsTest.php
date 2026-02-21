@@ -86,7 +86,7 @@ it('filters data to a specific run when selected', function () {
     ]);
 
     $component = Livewire::test(Charts::class)
-        ->set('selectedRunId', $run1->id);
+        ->set('selectedRunId', (string) $run1->id);
 
     $chartData = $component->get('chartData');
 
