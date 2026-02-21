@@ -61,7 +61,7 @@ it('aggregates data across all runs by default', function () {
     expect($chartData)->toHaveCount(1);
     expect($chartData[0]['model'])->toBe('Claude Sonnet 4.6');
     expect((float) $chartData[0]['cost'])->toBe(0.015); // AVG(0.01, 0.02)
-    expect($chartData[0]['duration'])->toBe(3000); // AVG(2000, 4000)
+    expect($chartData[0]['duration'])->toBe(3.0); // AVG(2000, 4000) in seconds
     expect((float) $chartData[0]['quality'])->toBe(3.0); // AVG(4.0, 2.0)
     expect($chartData[0]['prompt_tokens'])->toBe(1500); // AVG(1000, 2000)
     expect($chartData[0]['completion_tokens'])->toBe(750); // AVG(500, 1000)

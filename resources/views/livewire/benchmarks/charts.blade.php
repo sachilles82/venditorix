@@ -84,7 +84,7 @@
                             <flux:chart.axis.tick />
                             <flux:chart.axis.line />
                         </flux:chart.axis>
-                        <flux:chart.axis axis="y" tick-prefix="€" :format="['maximumFractionDigits' => 4]">
+                        <flux:chart.axis axis="y" tick-prefix="$" :format="['maximumFractionDigits' => 4]">
                             <flux:chart.axis.grid />
                             <flux:chart.axis.tick />
                         </flux:chart.axis>
@@ -92,7 +92,7 @@
                     </flux:chart.svg>
                     <flux:chart.tooltip>
                         <flux:chart.tooltip.heading field="model" />
-                        <flux:chart.tooltip.value field="cost" label="{{ __('Kosten') }}" prefix="€" :format="['maximumFractionDigits' => 6]" />
+                        <flux:chart.tooltip.value field="cost" label="{{ __('Kosten') }}" prefix="$" :format="['maximumFractionDigits' => 6]" />
                     </flux:chart.tooltip>
                 </flux:chart>
             </flux:card>
@@ -107,7 +107,7 @@
                             <flux:chart.axis.tick />
                             <flux:chart.axis.line />
                         </flux:chart.axis>
-                        <flux:chart.axis axis="y" tick-suffix=" ms" :format="['useGrouping' => true]">
+                        <flux:chart.axis axis="y" tick-suffix="s" :format="['maximumFractionDigits' => 1]">
                             <flux:chart.axis.grid />
                             <flux:chart.axis.tick />
                         </flux:chart.axis>
@@ -115,7 +115,7 @@
                     </flux:chart.svg>
                     <flux:chart.tooltip>
                         <flux:chart.tooltip.heading field="model" />
-                        <flux:chart.tooltip.value field="duration" label="{{ __('Dauer') }}" :format="['useGrouping' => true]" suffix=" ms" />
+                        <flux:chart.tooltip.value field="duration" label="{{ __('Dauer') }}" :format="['maximumFractionDigits' => 1]" suffix="s" />
                     </flux:chart.tooltip>
                 </flux:chart>
             </flux:card>

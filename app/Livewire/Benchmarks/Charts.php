@@ -15,7 +15,7 @@ class Charts extends Component
 {
     public string $selectedRunId = '';
 
-    /** @var array<int, array{model: string, provider: string, cost: float, duration: int, quality: float, prompt_tokens: int, completion_tokens: int}> */
+    /** @var array<int, array{model: string, provider: string, cost: float, duration: float, quality: float, prompt_tokens: int, completion_tokens: int}> */
     public array $chartData = [];
 
     /** @var array<int, array{model: string, quality_pct: float, cost_pct: float, speed_pct: float}> */
@@ -52,7 +52,7 @@ class Charts extends Component
     }
 
     /**
-     * @return array<int, array{model: string, provider: string, cost: float, duration: int, quality: float, prompt_tokens: int, completion_tokens: int}>
+     * @return array<int, array{model: string, provider: string, cost: float, duration: float, quality: float, prompt_tokens: int, completion_tokens: int}>
      */
     private function buildChartData(): array
     {
@@ -76,7 +76,7 @@ class Charts extends Component
                 'model' => config("ai.providers.{$row->ai_provider}.models.{$row->ai_model}.label", $row->ai_model),
                 'provider' => $row->ai_provider,
                 'cost' => round((float) $row->cost, 6),
-                'duration' => (int) round((float) $row->duration),
+                'duration' => round((float) $row->duration / 1000, 1),
                 'quality' => round((float) $row->quality, 1),
                 'prompt_tokens' => (int) round((float) $row->prompt_tokens),
                 'completion_tokens' => (int) round((float) $row->completion_tokens),
@@ -89,7 +89,7 @@ class Charts extends Component
     /**
      * Normalize metrics to 0-100%. Cost and duration are inverted (lower = better = higher %).
      *
-     * @param  array<int, array{model: string, cost: float, duration: int, quality: float}>  $data
+     * @param  array<int, array{model: string, cost: float, duration: float, quality: float}>  $data
      * @return array<int, array{model: string, quality_pct: float, cost_pct: float, speed_pct: float}>
      */
     private function buildOverviewData(array $data): array
