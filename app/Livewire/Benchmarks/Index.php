@@ -45,6 +45,12 @@ class Index extends Component
 
     public function sort(string $column): void
     {
+        $allowed = ['created_at', 'scenario', 'results_count', 'results_sum_total_cost', 'status'];
+
+        if (! in_array($column, $allowed)) {
+            return;
+        }
+
         if ($this->sortBy === $column) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -70,6 +76,10 @@ class Index extends Component
 
     public function updatedPerPage(): void
     {
+        if (! in_array($this->perPage, [10, 20, 50])) {
+            $this->perPage = 10;
+        }
+
         $this->resetPage();
     }
 
@@ -154,7 +164,8 @@ class Index extends Component
             }
 
             $query->where('benchmark_run_id', $this->selectedRunId)
-                ->selectRaw('ai_provider, ai_model, total_cost as cost');
+                ->selectRaw('ai_provider, ai_model, SUM(total_cost) as cost')
+                ->groupBy('ai_provider', 'ai_model');
         } else {
             $this->costChartHeading = __('Kosten pro Modell (Ø)');
             $this->selectedRunLabel = '';

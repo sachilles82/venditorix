@@ -39,7 +39,7 @@
                 <flux:card class="col-span-2 !p-4">
                     <flux:heading size="sm" class="mb-2">{{ $this->costChartHeading }}</flux:heading>
                     @if(count($this->costPerModel) > 0)
-                        <flux:chart wire:model="costPerModel" class="aspect-[3/1]">
+                        <flux:chart wire:model="costPerModel" wire:key="cost-chart-{{ $this->selectedRunId }}-{{ $this->scenarioFilter }}" class="aspect-[3/1]">
                             <flux:chart.svg>
                                 <flux:chart.bar field="cost" class="text-emerald-500 dark:text-emerald-400" radius="0" width="85%" />
                                 <flux:chart.axis axis="x" field="model" scale="categorical">

@@ -52,8 +52,8 @@ class Create extends Component
 
             foreach ($config['models'] ?? [] as $modelSlug => $modelConfig) {
                 $dbPrice = $providerPrices->get($modelSlug);
-                $inputPrice = $dbPrice ? (float) $dbPrice->input_price_per_1m : $modelConfig['default_input_price_per_1m'];
-                $outputPrice = $dbPrice ? (float) $dbPrice->output_price_per_1m : $modelConfig['default_output_price_per_1m'];
+                $inputPrice = $dbPrice ? (float) $dbPrice->input_price_per_1m : 0;
+                $outputPrice = $dbPrice ? (float) $dbPrice->output_price_per_1m : 0;
 
                 $models["{$setting->provider_slug}:{$modelSlug}"] = [
                     'label' => $modelConfig['label'] ?? $modelSlug,

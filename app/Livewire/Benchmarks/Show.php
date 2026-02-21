@@ -6,7 +6,6 @@ use App\Enums\BenchmarkResultStatus;
 use App\Jobs\RunBenchmarkModel;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
-use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Async;
@@ -66,28 +65,17 @@ class Show extends Component
     }
 
     /**
-     * Recalculate costs for all results using current prices from AiProviderService.
+     * Get stored costs for all completed results.
      *
      * @return array<int, float>
      */
     #[Computed]
     public function currentCosts(): array
     {
-        $service = app(AiProviderService::class);
-        $costs = [];
-
-        foreach ($this->results as $result) {
-            if ($result->status === BenchmarkResultStatus::Completed) {
-                $costs[$result->id] = $service->calculateCost(
-                    $result->ai_provider,
-                    $result->ai_model,
-                    $result->prompt_tokens,
-                    $result->completion_tokens,
-                );
-            }
-        }
-
-        return $costs;
+        return $this->results
+            ->where('status', BenchmarkResultStatus::Completed)
+            ->mapWithKeys(fn (BenchmarkResult $r) => [$r->id => (float) $r->total_cost])
+            ->all();
     }
 
     /**

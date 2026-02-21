@@ -85,9 +85,9 @@ it('calculates cost from db prices', function () {
     expect(round($cost, 6))->toBe(0.0105);
 });
 
-it('falls back to config prices when no db override', function () {
+it('returns zero when no db price exists', function () {
     $cost = $this->service->calculateCost('anthropic', 'claude-sonnet-4-5-20250929', 1000, 500);
-    expect(round($cost, 6))->toBe(0.0105);
+    expect($cost)->toBe(0.0);
 });
 
 it('returns models for a provider from config', function () {

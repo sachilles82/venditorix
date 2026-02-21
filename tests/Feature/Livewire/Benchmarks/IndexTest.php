@@ -257,3 +257,45 @@ it('resets selected run when scenario filter changes', function () {
 
     expect($component->get('selectedRunId'))->toBe(0);
 });
+
+it('ignores invalid sort columns', function () {
+    BenchmarkRun::factory()->create();
+
+    Livewire::test(Index::class)
+        ->call('sort', 'invalid_column')
+        ->assertSet('sortBy', 'created_at')
+        ->assertSet('sortDirection', 'desc');
+});
+
+it('resets perPage to 10 for invalid values', function () {
+    BenchmarkRun::factory()->count(5)->create();
+
+    Livewire::test(Index::class)
+        ->set('perPage', 999)
+        ->assertSet('perPage', 10);
+});
+
+it('groups cost per model by provider and model for single run with multiple sizes', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create([
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-6',
+        'total_cost' => 0.010000,
+        'example_size' => 'kurz',
+    ]);
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create([
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-6',
+        'total_cost' => 0.020000,
+        'example_size' => 'lang',
+    ]);
+
+    $component = Livewire::test(Index::class)
+        ->call('showRunCost', $run->id);
+
+    $costPerModel = $component->get('costPerModel');
+
+    // Should have one grouped entry, not two duplicate bars
+    expect($costPerModel)->toHaveCount(1);
+    expect($costPerModel[0]['cost'])->toBe(0.03); // SUM(0.01 + 0.02)
+});

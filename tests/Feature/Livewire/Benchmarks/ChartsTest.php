@@ -161,3 +161,38 @@ it('computes overview data with normalized values', function () {
     expect($opus['cost_pct'])->toBe(50.0);
     expect($opus['speed_pct'])->toBe(50.0);
 });
+
+it('gives 100% cost and speed score to zero-cost and zero-duration models', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-6',
+        'total_cost' => 0.0,
+        'duration_ms' => 0,
+        'quality_score' => 5.0,
+    ]);
+
+    $component = Livewire::test(Charts::class);
+    $overviewData = $component->get('overviewData');
+
+    expect($overviewData)->toHaveCount(1);
+    expect($overviewData[0]['cost_pct'])->toBe(100.0);
+    expect($overviewData[0]['speed_pct'])->toBe(100.0);
+});
+
+it('filters available runs by scenarioFilter on mount', function () {
+    $scenarioA = BenchmarkScenario::factory()->create();
+    $scenarioB = BenchmarkScenario::factory()->create();
+
+    $runA = BenchmarkRun::factory()->completed()->for($scenarioA, 'scenario')->create();
+    $runB = BenchmarkRun::factory()->completed()->for($scenarioB, 'scenario')->create();
+
+    $component = Livewire::test(Charts::class, ['scenarioFilter' => (string) $scenarioA->id]);
+
+    $availableRuns = $component->instance()->availableRuns();
+
+    expect($availableRuns)->toHaveCount(1);
+    expect($availableRuns->first()->id)->toBe($runA->id);
+});

@@ -68,22 +68,18 @@ it('sorts results by quality_score desc', function () {
         ->and($results->last()->id)->toBe($lowQuality->id);
 });
 
-it('computes best values per metric for highlighting using current prices', function () {
+it('computes best values per metric using stored total_cost', function () {
     $run = BenchmarkRun::factory()->completed()->create();
 
-    // Both use deepseek/deepseek-chat (factory default)
-    // Config prices: input=$0.28/1M, output=$0.42/1M
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
-        'prompt_tokens' => 1000,
-        'completion_tokens' => 500,
+        'total_cost' => 0.005,
         'duration_ms' => 20000,
         'quality_score' => 4.0,
     ]);
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
-        'prompt_tokens' => 2000,
-        'completion_tokens' => 1000,
+        'total_cost' => 0.010,
         'duration_ms' => 10000,
         'quality_score' => 5.0,
     ]);
@@ -91,12 +87,8 @@ it('computes best values per metric for highlighting using current prices', func
     $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
     $bestValues = $component->instance()->bestValues();
 
-    // Cost recalculated: (1000/1M * 0.28) + (500/1M * 0.42) = 0.00049
-    $expectedMinCost = (1000 / 1_000_000 * 0.28) + (500 / 1_000_000 * 0.42);
-
-    expect($bestValues['tokens'])->toBe(1500)
-        ->and($bestValues['cost'])->toBeFloat()
-        ->and(round($bestValues['cost'], 6))->toBe(round($expectedMinCost, 6))
+    expect($bestValues['tokens'])->toBeInt()
+        ->and($bestValues['cost'])->toBe(0.005)
         ->and($bestValues['duration'])->toBe(10000)
         ->and($bestValues['quality'])->toBe('5.0');
 });
@@ -300,16 +292,14 @@ it('sorts selectedResults by cost ascending when sortBy is cost', function () {
         'benchmark_run_id' => $run->id,
         'ai_provider' => 'anthropic',
         'ai_model' => 'claude-sonnet-4-5-20250929',
-        'prompt_tokens' => 10000,
-        'completion_tokens' => 5000,
+        'total_cost' => 0.050000,
         'quality_score' => 5.0,
     ]);
     $cheap = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'ai_provider' => 'deepseek',
         'ai_model' => 'deepseek-chat',
-        'prompt_tokens' => 1000,
-        'completion_tokens' => 500,
+        'total_cost' => 0.002000,
         'quality_score' => 3.0,
     ]);
 

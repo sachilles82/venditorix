@@ -8,6 +8,7 @@ use App\Services\AiProviderService;
 use Flux;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -57,8 +58,8 @@ class AiProviders extends Component
             $models = [];
             foreach ($provider['models'] as $modelSlug => $modelConfig) {
                 $dbPrice = $providerPrices->get($modelSlug);
-                $inputPrice = $dbPrice ? (float) $dbPrice->input_price_per_1m : $modelConfig['default_input_price_per_1m'];
-                $outputPrice = $dbPrice ? (float) $dbPrice->output_price_per_1m : $modelConfig['default_output_price_per_1m'];
+                $inputPrice = $dbPrice ? (float) $dbPrice->input_price_per_1m : 0;
+                $outputPrice = $dbPrice ? (float) $dbPrice->output_price_per_1m : 0;
 
                 $models[$modelSlug] = [
                     'label' => $modelConfig['label'],
@@ -238,7 +239,7 @@ class AiProviders extends Component
             : null;
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.settings.ai-providers');
     }

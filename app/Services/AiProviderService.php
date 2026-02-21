@@ -92,7 +92,7 @@ class AiProviderService
     /**
      * Get models for a specific provider from config.
      *
-     * @return array<string, array{label: string, default_input_price_per_1m: float, default_output_price_per_1m: float}>
+     * @return array<string, array{label: string, openrouter_id: string, context_window: string, max_output: string}>
      */
     public function getModelsForProvider(string $providerSlug): array
     {
@@ -109,15 +109,12 @@ class AiProviderService
             ->where('model_slug', $modelSlug)
             ->first();
 
-        if ($dbPrice) {
-            $inputPrice = (float) $dbPrice->input_price_per_1m;
-            $outputPrice = (float) $dbPrice->output_price_per_1m;
-        } else {
-            $configModels = config("ai.providers.{$providerSlug}.models", []);
-            $modelConfig = $configModels[$modelSlug] ?? null;
-            $inputPrice = $modelConfig['default_input_price_per_1m'] ?? 0;
-            $outputPrice = $modelConfig['default_output_price_per_1m'] ?? 0;
+        if (! $dbPrice) {
+            return 0;
         }
+
+        $inputPrice = (float) $dbPrice->input_price_per_1m;
+        $outputPrice = (float) $dbPrice->output_price_per_1m;
 
         return ($promptTokens / 1_000_000 * $inputPrice)
              + ($completionTokens / 1_000_000 * $outputPrice);

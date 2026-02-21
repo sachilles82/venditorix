@@ -9,12 +9,14 @@ use App\Models\BenchmarkRun;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Reactive;
 use Livewire\Component;
 
 class Charts extends Component
 {
     public string $selectedRunId = '';
 
+    #[Reactive]
     public string $scenarioFilter = '';
 
     /** @var array<int, array{model: string, provider: string, cost: float, duration: float, quality: float, prompt_tokens: int, completion_tokens: int}> */
@@ -123,10 +125,10 @@ class Charts extends Component
                     : 0.0,
                 'cost_pct' => $row['cost'] > 0
                     ? round($minCost / $row['cost'] * 100, 1)
-                    : 0.0,
+                    : 100.0,
                 'speed_pct' => $row['duration'] > 0
                     ? round($minDuration / $row['duration'] * 100, 1)
-                    : 0.0,
+                    : 100.0,
             ];
         }, $data);
     }
