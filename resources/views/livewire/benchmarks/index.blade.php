@@ -27,18 +27,6 @@
             <flux:tab name="charts" icon="chart-bar">{{ __('Charts') }}</flux:tab>
         </flux:tabs>
 
-        {{-- Global Scenario Filter --}}
-        <div class="mt-4 flex items-end justify-end">
-            <div class="w-52">
-                <flux:select wire:model.live="scenarioFilter" size="sm" placeholder="{{ __('Alle Szenarien') }}">
-                    <flux:select.option value="">{{ __('Alle Szenarien') }}</flux:select.option>
-                    @foreach($this->scenarios as $scenario)
-                        <flux:select.option value="{{ $scenario->id }}">{{ $scenario->name }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-            </div>
-        </div>
-
         {{-- Runs Tab --}}
         <div x-show="$wire.tab === 'runs'" class="mt-4">
             {{-- Cost Cards --}}
@@ -76,8 +64,16 @@
 
             {{-- Filters --}}
             <div class="mb-4 flex flex-wrap items-end justify-end gap-3">
+                <div class="w-52">
+                    <flux:select wire:model.live="scenarioFilter" size="sm">
+                        <flux:select.option value="">{{ __('Alle Szenarien') }}</flux:select.option>
+                        @foreach($this->scenarios as $scenario)
+                            <flux:select.option value="{{ $scenario->id }}">{{ $scenario->name }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                </div>
                 <div class="w-44">
-                    <flux:select wire:model.live="statusFilter" size="sm" placeholder="{{ __('Alle Status') }}">
+                    <flux:select wire:model.live="statusFilter" size="sm">
                         <flux:select.option value="">{{ __('Alle Status') }}</flux:select.option>
                         @foreach(\App\Enums\BenchmarkRunStatus::cases() as $status)
                             <flux:select.option value="{{ $status->value }}">{{ $status->label() }}</flux:select.option>
