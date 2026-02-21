@@ -3,11 +3,13 @@
 namespace App\Livewire\Benchmarks;
 
 use App\Enums\BenchmarkResultStatus;
+use App\Jobs\RunBenchmarkModel;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Livewire\Attributes\Async;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -94,6 +96,24 @@ class Show extends Component
             'duration' => $completed->min('duration_ms'),
             'quality' => $completed->max('quality_score'),
         ];
+    }
+
+    #[Async]
+    public function processResult(int $resultId): void
+    {
+        set_time_limit(120);
+
+        $result = $this->benchmarkRun->results()->find($resultId);
+
+        if (! $result || $result->status !== BenchmarkResultStatus::Pending) {
+            return;
+        }
+
+        $scenario = $this->benchmarkRun->scenario()
+            ->with(['beliefs', 'industry', 'product', 'targetAudience'])
+            ->first();
+
+        RunBenchmarkModel::dispatchSync($result, $scenario);
     }
 
     public function toggleModel(int $resultId): void

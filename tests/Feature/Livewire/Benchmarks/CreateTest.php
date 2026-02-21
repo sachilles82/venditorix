@@ -1,13 +1,12 @@
 <?php
 
+use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
-use App\Jobs\RunBenchmarkModel;
 use App\Livewire\Benchmarks\Create;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use App\Models\User;
-use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -20,9 +19,7 @@ it('renders the create page', function () {
     $this->get(route('benchmarks.create'))->assertOk();
 });
 
-it('dispatches jobs for selected models and redirects', function () {
-    Queue::fake();
-
+it('creates pending results for selected models and redirects', function () {
     Livewire::test(Create::class)
         ->set('scenarioId', $this->scenario->id)
         ->set('selectedModels', ['deepseek:deepseek-chat', 'openai:gpt-4o'])
@@ -36,7 +33,8 @@ it('dispatches jobs for selected models and redirects', function () {
     expect($run->status)->toBe(BenchmarkRunStatus::Pending)
         ->and($run->benchmark_scenario_id)->toBe($this->scenario->id);
 
-    Queue::assertPushed(RunBenchmarkModel::class, 2);
+    $results = BenchmarkResult::all();
+    expect($results->every(fn ($r) => $r->status === BenchmarkResultStatus::Pending))->toBeTrue();
 });
 
 it('requires scenario and at least one model', function () {

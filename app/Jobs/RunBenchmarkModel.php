@@ -18,12 +18,12 @@ class RunBenchmarkModel implements ShouldQueue
 {
     use Queueable;
 
+    public int $timeout = 120;
+
     public function __construct(
         public BenchmarkResult $result,
         public BenchmarkScenario $scenario,
-    ) {
-        $this->onConnection('database');
-    }
+    ) {}
 
     public function handle(ScriptOrchestratorAgent $orchestrator): void
     {

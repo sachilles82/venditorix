@@ -4,7 +4,6 @@ namespace App\Livewire\Benchmarks;
 
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
-use App\Jobs\RunBenchmarkModel;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
@@ -65,24 +64,20 @@ class Create extends Component
             'selectedModels.*' => ['string'],
         ]);
 
-        $scenario = BenchmarkScenario::with(['beliefs', 'industry', 'product', 'targetAudience'])->findOrFail($this->scenarioId);
-
         $run = BenchmarkRun::create([
-            'benchmark_scenario_id' => $scenario->id,
+            'benchmark_scenario_id' => $this->scenarioId,
             'status' => BenchmarkRunStatus::Pending,
         ]);
 
         foreach ($this->selectedModels as $modelKey) {
             [$provider, $model] = explode(':', $modelKey, 2);
 
-            $result = BenchmarkResult::create([
+            BenchmarkResult::create([
                 'benchmark_run_id' => $run->id,
                 'ai_provider' => $provider,
                 'ai_model' => $model,
                 'status' => BenchmarkResultStatus::Pending,
             ]);
-
-            RunBenchmarkModel::dispatch($result, $scenario);
         }
 
         $this->redirect(route('benchmarks.show', $run), navigate: true);
