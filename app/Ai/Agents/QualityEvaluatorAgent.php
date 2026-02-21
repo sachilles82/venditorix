@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Ai\Agents;
+
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Ai\Attributes\Temperature;
+use Laravel\Ai\Attributes\Timeout;
+use Laravel\Ai\Contracts\Agent;
+use Laravel\Ai\Contracts\Conversational;
+use Laravel\Ai\Contracts\HasStructuredOutput;
+use Laravel\Ai\Messages\Message;
+use Laravel\Ai\Promptable;
+
+#[Temperature(0.3)]
+#[Timeout(120)]
+class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutput
+{
+    use Promptable;
+
+    /**
+     * @param  array<string>  $beliefs
+     * @param  array<int, array{id: int, blocks: array}>  $texts
+     */
+    public function __construct(
+        public int $stageNumber,
+        public string $scenarioContext,
+        public array $beliefs,
+        public array $texts,
+    ) {}
+
+    public function instructions(): string
+    {
+        $criteria = $this->criteriaForStage($this->stageNumber);
+        $criteriaText = $this->formatCriteria($criteria);
+        $textsText = $this->formatTexts();
+        $beliefsText = implode("\n", array_map(
+            fn (string $b, int $i) => ($i + 1).'. '.$b,
+            $this->beliefs,
+            array_keys($this->beliefs),
+        ));
+
+        return <<<INSTRUCTIONS
+        ## Deine Rolle
+
+        Du bist ein Experte fuer die Bewertung von Verkaufstexten aus der kybernetischen Verkaufstechnik.
+        Du bewertest Texte objektiv und fair — du weisst NICHT welches KI-Modell den Text generiert hat.
+
+        ## WICHTIG: Blindbewertung
+
+        - Du bewertest jeden Text NUR anhand seiner Qualitaet
+        - Du hast KEINE Information darueber welches Modell den Text erstellt hat
+        - Bewerte JEDEN Text unabhaengig und fair
+
+        ## Szenario-Kontext
+
+        {$this->scenarioContext}
+
+        Kundenbedenken/Beliefs:
+        {$beliefsText}
+
+        ## Bewertungskriterien
+
+        Bewerte jeden Text auf einer Skala von 1-5 fuer jedes der folgenden Kriterien:
+
+        {$criteriaText}
+
+        ## Zu bewertende Texte
+
+        {$textsText}
+
+        ## Bewertungsanweisungen
+
+        1. Lies ALLE Texte zuerst vollstaendig durch
+        2. Bewerte JEDEN Text einzeln auf allen Kriterien (1-5 Punkte)
+        3. Berechne den Durchschnitt der 6 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet)
+        4. Schreibe ein kurzes Fazit (1-2 Saetze) pro Text — was ist gut, was koennte besser sein
+        5. Erstelle ein Ranking der Texte vom besten zum schlechtesten (nach overall Score)
+        6. Schreibe im "reasoning" Feld deine Ueberlegungen zur Bewertung
+
+        ## Antwortformat
+
+        Antworte ausschliesslich im strukturierten JSON-Format.
+        INSTRUCTIONS;
+    }
+
+    public function messages(): iterable
+    {
+        return [
+            new Message('user', 'Bewerte die Texte anhand der Kriterien.'),
+        ];
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'reasoning' => $schema->string()->required(),
+            'evaluations' => $schema->array()->items(
+                $schema->object([
+                    'text_id' => $schema->integer()->required(),
+                    'scores' => $schema->object([
+                        'ja_zwang' => $schema->integer()->min(1)->max(5)->required(),
+                        'belief_stimmigkeit' => $schema->integer()->min(1)->max(5)->required(),
+                        'natuerlichkeit' => $schema->integer()->min(1)->max(5)->required(),
+                        'zielgruppen_passung' => $schema->integer()->min(1)->max(5)->required(),
+                        'dramaturgie' => $schema->integer()->min(1)->max(5)->required(),
+                        'formeltreue' => $schema->integer()->min(1)->max(5)->required(),
+                    ])->withoutAdditionalProperties()->required(),
+                    'overall' => $schema->number()->min(1)->max(5)->required(),
+                    'summary' => $schema->string()->required(),
+                ])->withoutAdditionalProperties()
+            )->required(),
+            'ranking' => $schema->array()->items($schema->integer())->required(),
+        ];
+    }
+
+    /**
+     * @return array<string, array{label: string, description_1: string, description_5: string}>
+     */
+    private function criteriaForStage(int $stageNumber): array
+    {
+        return match ($stageNumber) {
+            default => [
+                'ja_zwang' => [
+                    'label' => 'Ja-Zwang',
+                    'description_1' => 'Der Kunde kann leicht mit Nein antworten',
+                    'description_5' => 'Die Formulierung laesst nur Ja als Antwort zu',
+                ],
+                'belief_stimmigkeit' => [
+                    'label' => 'Belief-Stimmigkeit',
+                    'description_1' => 'Der Belief wirkt aufgezwungen oder passt nicht zum A+B Kontext',
+                    'description_5' => 'Der Belief fuegt sich nahtlos und sinngemäss in den Gesamtsatz ein',
+                ],
+                'natuerlichkeit' => [
+                    'label' => 'Natuerlichkeit',
+                    'description_1' => 'Klingt wie Behoerdendeutsch oder steife Schriftsprache',
+                    'description_5' => 'Klingt wie fluessiges gesprochenes Deutsch eines erfahrenen Verkaeufers',
+                ],
+                'zielgruppen_passung' => [
+                    'label' => 'Zielgruppen-Passung',
+                    'description_1' => 'Tonalitaet passt nicht zur beschriebenen Altersgruppe und Rolle',
+                    'description_5' => 'Tonalitaet ist perfekt auf Altersgruppe und Rolle zugeschnitten',
+                ],
+                'dramaturgie' => [
+                    'label' => 'Dramaturgie',
+                    'description_1' => 'Keine erkennbare emotionale Steigerung ueber die Wirklichkeiten hinweg',
+                    'description_5' => 'Klare Steigerung von leichtem Ja zu tieferem Ja zu verbindendem Ja',
+                ],
+                'formeltreue' => [
+                    'label' => 'Formeltreue (A+B+C+D)',
+                    'description_1' => 'Teile fehlen, sind vertauscht oder generisch',
+                    'description_5' => 'Jeder Teil (Startsequenz, Wahrnehmungsbruecke, Volksglaubenssatz, Bestaetigungstag) erfuellt seine Funktion kreativ',
+                ],
+            ],
+        };
+    }
+
+    /**
+     * @param  array<string, array{label: string, description_1: string, description_5: string}>  $criteria
+     */
+    private function formatCriteria(array $criteria): string
+    {
+        $lines = [];
+        foreach ($criteria as $key => $c) {
+            $lines[] = "### {$c['label']} ({$key})";
+            $lines[] = "- 1 Punkt: {$c['description_1']}";
+            $lines[] = "- 5 Punkte: {$c['description_5']}";
+            $lines[] = '';
+        }
+
+        return implode("\n", $lines);
+    }
+
+    private function formatTexts(): string
+    {
+        $sections = [];
+        foreach (array_values($this->texts) as $index => $text) {
+            $textNum = $index + 1;
+            $sections[] = "### Text {$textNum}";
+            $sections[] = '';
+
+            $blocks = $text['blocks'];
+            $wirklichkeitCount = (int) ceil(count($blocks) / 4);
+
+            for ($w = 0; $w < $wirklichkeitCount; $w++) {
+                $sections[] = 'Wirklichkeit '.($w + 1).':';
+                for ($b = 0; $b < 4; $b++) {
+                    $block = $blocks[$w * 4 + $b] ?? null;
+                    if ($block) {
+                        $sections[] = "  [{$block['block_type']}] {$block['content']}";
+                    }
+                }
+                $sections[] = '';
+            }
+        }
+
+        return implode("\n", $sections);
+    }
+}
