@@ -27,26 +27,59 @@
             <flux:tab name="charts" icon="chart-bar">{{ __('Charts') }}</flux:tab>
         </flux:tabs>
 
+        {{-- Global Scenario Filter --}}
+        <div class="mt-4 flex items-end justify-end">
+            <div class="w-52">
+                <flux:select wire:model.live="scenarioFilter" size="sm" placeholder="{{ __('Alle Szenarien') }}">
+                    <flux:select.option value="">{{ __('Alle Szenarien') }}</flux:select.option>
+                    @foreach($this->scenarios as $scenario)
+                        <flux:select.option value="{{ $scenario->id }}">{{ $scenario->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            </div>
+        </div>
+
         {{-- Runs Tab --}}
         <div x-show="$wire.tab === 'runs'" class="mt-4">
+            {{-- Cost Cards --}}
+            <div class="mb-4 grid grid-cols-3 gap-4">
+                <flux:card class="overflow-hidden">
+                    <flux:text>{{ __('Gesamtkosten') }}</flux:text>
+                    <flux:heading size="xl" class="mt-2 tabular-nums">${{ number_format($this->totalCost, 2) }}</flux:heading>
+
+                    @if(count($this->costPerRun) > 1)
+                        <flux:chart class="-mx-8 -mb-8 h-[3rem]" :value="$this->costPerRun">
+                            <flux:chart.svg gutter="0">
+                                <flux:chart.line class="text-sky-200 dark:text-sky-400" />
+                                <flux:chart.area class="text-sky-100 dark:text-sky-400/30" />
+                            </flux:chart.svg>
+                        </flux:chart>
+                    @endif
+                </flux:card>
+
+                <flux:card class="col-span-2 overflow-hidden">
+                    <flux:text>{{ __('Kosten pro Lauf') }}</flux:text>
+
+                    @if(count($this->costPerRun) > 1)
+                        <flux:chart class="-mx-8 -mb-8 mt-2 h-[5rem]" :value="$this->costPerRun">
+                            <flux:chart.svg gutter="0">
+                                <flux:chart.line class="text-sky-200 dark:text-sky-400" />
+                                <flux:chart.area class="text-sky-100 dark:text-sky-400/30" />
+                            </flux:chart.svg>
+                        </flux:chart>
+                    @else
+                        <flux:text class="mt-2 text-zinc-400">{{ __('Noch nicht genug Daten.') }}</flux:text>
+                    @endif
+                </flux:card>
+            </div>
+
             {{-- Filters --}}
-            <div class="mb-4 flex flex-wrap items-end gap-3">
-                <div class="min-w-48 flex-1">
-                    <flux:input wire:model.live.debounce.300ms="search" placeholder="{{ __('Szenario suchen...') }}" icon="magnifying-glass" size="sm" />
-                </div>
+            <div class="mb-4 flex flex-wrap items-end justify-end gap-3">
                 <div class="w-44">
                     <flux:select wire:model.live="statusFilter" size="sm" placeholder="{{ __('Alle Status') }}">
                         <flux:select.option value="">{{ __('Alle Status') }}</flux:select.option>
                         @foreach(\App\Enums\BenchmarkRunStatus::cases() as $status)
                             <flux:select.option value="{{ $status->value }}">{{ $status->label() }}</flux:select.option>
-                        @endforeach
-                    </flux:select>
-                </div>
-                <div class="w-52">
-                    <flux:select wire:model.live="scenarioFilter" size="sm" placeholder="{{ __('Alle Szenarien') }}">
-                        <flux:select.option value="">{{ __('Alle Szenarien') }}</flux:select.option>
-                        @foreach($this->scenarios as $scenario)
-                            <flux:select.option value="{{ $scenario->id }}">{{ $scenario->name }}</flux:select.option>
                         @endforeach
                     </flux:select>
                 </div>
@@ -72,7 +105,7 @@
 
                 <flux:table.rows>
                     @forelse($runs as $run)
-                        <flux:table.row :key="$run->id" class="cursor-pointer" x-on:click="Livewire.navigate('{{ route('benchmarks.show', $run) }}')">
+                        <flux:table.row :key="$run->id" class="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-700/50" x-on:click="Livewire.navigate('{{ route('benchmarks.show', $run) }}')">
                             <flux:table.cell variant="strong">{{ $run->scenario->name }}</flux:table.cell>
                             <flux:table.cell>{{ $run->results_count }}</flux:table.cell>
                             <flux:table.cell>
