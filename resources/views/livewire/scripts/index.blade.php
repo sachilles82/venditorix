@@ -23,6 +23,42 @@
 
     <flux:separator class="my-6" />
 
+    @if($this->scripts->isNotEmpty())
+        <div class="mb-6 grid grid-cols-3 gap-4">
+            {{-- Total Cost --}}
+            <flux:card>
+                <flux:text>{{ __('Gesamtkosten') }}</flux:text>
+                <flux:heading size="xl" class="mt-2 tabular-nums">${{ number_format($this->totalCost, 2) }}</flux:heading>
+            </flux:card>
+
+            {{-- Cost per Model Chart --}}
+            <flux:card class="col-span-2 !p-4">
+                <flux:heading size="sm" class="mb-2">{{ __('Kosten pro Modell') }}</flux:heading>
+                @if(count($this->costPerModel) > 0)
+                    <flux:chart wire:model="costPerModel" class="aspect-[3/1]">
+                        <flux:chart.svg>
+                            <flux:chart.bar field="cost" class="text-emerald-500 dark:text-emerald-400" radius="0" width="85%" />
+                            <flux:chart.axis axis="x" field="model" scale="categorical">
+                                <flux:chart.axis.tick />
+                                <flux:chart.axis.line />
+                            </flux:chart.axis>
+                            <flux:chart.axis axis="y" tick-prefix="$" :format="['maximumFractionDigits' => 4]">
+                                <flux:chart.axis.grid />
+                                <flux:chart.axis.tick />
+                            </flux:chart.axis>
+                        </flux:chart.svg>
+                        <flux:chart.tooltip>
+                            <flux:chart.tooltip.heading field="model" />
+                            <flux:chart.tooltip.value field="cost" label="{{ __('Kosten') }}" prefix="$" :format="['maximumFractionDigits' => 4]" />
+                        </flux:chart.tooltip>
+                    </flux:chart>
+                @else
+                    <flux:text class="mt-2 text-zinc-400">{{ __('Noch keine Kostendaten.') }}</flux:text>
+                @endif
+            </flux:card>
+        </div>
+    @endif
+
     @if($this->scripts->isEmpty())
         {{-- Empty State --}}
         <div class="rounded-xl border-2 border-dashed border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800/50">

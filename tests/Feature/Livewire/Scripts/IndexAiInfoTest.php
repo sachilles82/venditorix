@@ -49,5 +49,5 @@ it('does not display cost when stages have zero total cost', function () {
     ]);
 
     Livewire::test(Index::class)
-        ->assertDontSee('Kosten');
+        ->assertDontSee('Kosten: $');
 });
