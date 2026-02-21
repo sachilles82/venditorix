@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\BeliefScope;
 use App\Enums\CustomerMood;
+use App\Enums\ExampleSize;
 use App\Enums\Formality;
 use App\Enums\SpeechType;
 use App\Models\Belief;
@@ -85,22 +86,27 @@ class BenchmarkScenarioSeeder extends Seeder
                     'customer_mood' => $data['customer_mood'],
                     'speech_type' => SpeechType::VerkaufsleitfadenPos,
                     'example_count' => 3,
+                    'example_size' => ExampleSize::Mittel,
                     'is_seeded' => true,
                 ],
             );
 
-            // Attach relevant beliefs
+            // Attach relevant beliefs: 1 general + 1 industry + 1 product
             $beliefIds = collect();
 
-            // General beliefs (first 3)
             $beliefIds = $beliefIds->merge(
-                Belief::where('scope', BeliefScope::General)->whereNull('user_id')->limit(3)->pluck('id')
+                Belief::where('scope', BeliefScope::General)->whereNull('user_id')->limit(1)->pluck('id')
             );
 
-            // Industry beliefs (first 2)
             if ($industry) {
                 $beliefIds = $beliefIds->merge(
-                    Belief::where('scope', BeliefScope::Industry)->where('industry_id', $industry->id)->whereNull('user_id')->limit(2)->pluck('id')
+                    Belief::where('scope', BeliefScope::Industry)->where('industry_id', $industry->id)->whereNull('user_id')->limit(1)->pluck('id')
+                );
+            }
+
+            if ($product) {
+                $beliefIds = $beliefIds->merge(
+                    Belief::where('scope', BeliefScope::Product)->where('product_id', $product->id)->whereNull('user_id')->limit(1)->pluck('id')
                 );
             }
 

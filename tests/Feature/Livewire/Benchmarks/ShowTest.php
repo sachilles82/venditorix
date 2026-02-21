@@ -47,43 +47,34 @@ it('polls while run is in progress', function () {
         ->assertSee('Läuft');
 });
 
-it('sorts results by quality_score desc then total_cost asc', function () {
+it('sorts results by quality_score desc', function () {
     $run = BenchmarkRun::factory()->completed()->create();
 
     $lowQuality = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'quality_score' => 3.0,
-        'total_cost' => 0.001,
     ]);
-    $highQualityCheap = BenchmarkResult::factory()->completed()->create([
+    $highQuality = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'quality_score' => 5.0,
-        'total_cost' => 0.002,
-    ]);
-    $highQualityExpensive = BenchmarkResult::factory()->completed()->create([
-        'benchmark_run_id' => $run->id,
-        'quality_score' => 5.0,
-        'total_cost' => 0.050,
     ]);
 
     $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
     $results = $component->instance()->results();
 
-    expect($results->pluck('id')->all())->toBe([
-        $highQualityCheap->id,
-        $highQualityExpensive->id,
-        $lowQuality->id,
-    ]);
+    expect($results->first()->id)->toBe($highQuality->id)
+        ->and($results->last()->id)->toBe($lowQuality->id);
 });
 
-it('computes best values per metric for highlighting', function () {
+it('computes best values per metric for highlighting using current prices', function () {
     $run = BenchmarkRun::factory()->completed()->create();
 
+    // Both use deepseek/deepseek-chat (factory default)
+    // Config prices: input=$0.28/1M, output=$0.42/1M
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'prompt_tokens' => 1000,
         'completion_tokens' => 500,
-        'total_cost' => 0.010,
         'duration_ms' => 20000,
         'quality_score' => 4.0,
     ]);
@@ -91,7 +82,6 @@ it('computes best values per metric for highlighting', function () {
         'benchmark_run_id' => $run->id,
         'prompt_tokens' => 2000,
         'completion_tokens' => 1000,
-        'total_cost' => 0.002,
         'duration_ms' => 10000,
         'quality_score' => 5.0,
     ]);
@@ -99,8 +89,12 @@ it('computes best values per metric for highlighting', function () {
     $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
     $bestValues = $component->instance()->bestValues();
 
+    // Cost recalculated: (1000/1M * 0.28) + (500/1M * 0.42) = 0.00049
+    $expectedMinCost = (1000 / 1_000_000 * 0.28) + (500 / 1_000_000 * 0.42);
+
     expect($bestValues['tokens'])->toBe(1500)
-        ->and($bestValues['cost'])->toBe('0.002000')
+        ->and($bestValues['cost'])->toBeFloat()
+        ->and(round($bestValues['cost'], 6))->toBe(round($expectedMinCost, 6))
         ->and($bestValues['duration'])->toBe(10000)
         ->and($bestValues['quality'])->toBe('5.0');
 });
@@ -296,6 +290,77 @@ it('hides deselected model from comparison', function () {
         ->set('selectedModels', [$r2->id])
         ->assertSee('3.500')
         ->assertDontSee('6.000');
+});
+
+it('sorts selectedResults by cost ascending when sortBy is cost', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    $expensive = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-5-20250929',
+        'prompt_tokens' => 10000,
+        'completion_tokens' => 5000,
+        'quality_score' => 5.0,
+    ]);
+    $cheap = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'ai_provider' => 'deepseek',
+        'ai_model' => 'deepseek-chat',
+        'prompt_tokens' => 1000,
+        'completion_tokens' => 500,
+        'quality_score' => 3.0,
+    ]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->set('sortBy', 'cost');
+
+    $sorted = $component->instance()->selectedResults();
+
+    expect($sorted->first()->id)->toBe($cheap->id)
+        ->and($sorted->last()->id)->toBe($expensive->id);
+});
+
+it('sorts selectedResults by duration ascending when sortBy is speed', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    $slow = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'duration_ms' => 30000,
+        'quality_score' => 5.0,
+    ]);
+    $fast = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'duration_ms' => 5000,
+        'quality_score' => 3.0,
+    ]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->set('sortBy', 'speed');
+
+    $sorted = $component->instance()->selectedResults();
+
+    expect($sorted->first()->id)->toBe($fast->id)
+        ->and($sorted->last()->id)->toBe($slow->id);
+});
+
+it('defaults sortBy to quality and sorts by quality_score descending', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    $low = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'quality_score' => 2.0,
+    ]);
+    $high = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'quality_score' => 5.0,
+    ]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
+
+    expect($component->get('sortBy'))->toBe('quality');
+
+    $sorted = $component->instance()->selectedResults();
+
+    expect($sorted->first()->id)->toBe($high->id)
+        ->and($sorted->last()->id)->toBe($low->id);
 });
 
 it('renders Wirklichkeit grouped examples side by side', function () {

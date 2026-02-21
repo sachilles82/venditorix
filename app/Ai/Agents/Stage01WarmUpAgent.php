@@ -430,8 +430,9 @@ class Stage01WarmUpAgent extends StageAgent
                     'block_type' => $schema->string()->enum(['A', 'B', 'C', 'D'])->required(),
                     'label' => $schema->string()->required(),
                     'content' => $schema->string()->required(),
+                    'belief_reference' => $schema->string()->required(),
                     'sort_order' => $schema->integer()->min(0)->required(),
-                ])
+                ])->withoutAdditionalProperties()
             )->required(),
         ];
     }

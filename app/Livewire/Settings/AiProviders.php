@@ -109,22 +109,6 @@ class AiProviders extends Component
         return $result;
     }
 
-    public function toggleProvider(string $slug): void
-    {
-        $service = app(AiProviderService::class);
-        if (! $service->isActivatable($slug)) {
-            return;
-        }
-
-        $setting = AiProviderSetting::firstOrCreate(
-            ['provider_slug' => $slug],
-            ['sort_order' => (AiProviderSetting::max('sort_order') ?? 0) + 1],
-        );
-
-        $setting->update(['is_enabled' => ! $setting->is_enabled]);
-        unset($this->providers);
-    }
-
     public function updateSortOrder(string $id, int $position): void
     {
         $providers = $this->providers;

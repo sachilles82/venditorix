@@ -139,6 +139,12 @@ class BeliefSeeder extends Seeder
                     'Der günstige Neukundenbonus verfällt und danach zahlt man mehr als vorher',
                 ],
             ],
+            'IT' => [
+                'Cloud-Loesung' => [
+                    'Die Daten liegen auf fremden Servern und man verliert die Kontrolle',
+                    'Nach der Migration ist man vom Anbieter abhängig und kann nicht mehr wechseln',
+                ],
+            ],
             'Automobil' => [
                 'Neuwagen' => [
                     'Der Wertverlust im ersten Jahr ist enorm — bis zu 30%',

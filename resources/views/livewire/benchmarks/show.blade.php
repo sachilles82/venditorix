@@ -38,15 +38,15 @@
                 </div>
             </div>
         </div>
+
     </div>
 
     <flux:separator class="my-6" />
 
-    {{-- Section: Model Toggle Buttons --}}
+    {{-- Section: Model Toggle Buttons + Sort --}}
     @if($this->results->isNotEmpty())
-        <div class="mb-8">
-            <flux:heading size="sm" class="mb-3">{{ __('Modelle filtern') }}</flux:heading>
-            <div class="flex flex-wrap gap-2">
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
                 @foreach($this->results as $result)
                     <flux:button
                         wire:key="toggle-{{ $result->id }}"
@@ -56,6 +56,12 @@
                     >{{ $result->modelLabel() }}</flux:button>
                 @endforeach
             </div>
+
+            <flux:radio.group wire:model.live="sortBy" variant="segmented" size="sm">
+                <flux:radio value="quality" icon="sparkles" label="Beste" />
+                <flux:radio value="cost" icon="currency-dollar" label="Preis" />
+                <flux:radio value="speed" icon="bolt" label="Schnelligkeit" />
+            </flux:radio.group>
         </div>
     @endif
 
@@ -130,11 +136,12 @@
                         </td>
                         @foreach($this->selectedResults as $result)
                             @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
+                                @php $currentCost = $this->currentCosts[$result->id] ?? 0; @endphp
                                 <td wire:key="cost-{{ $result->id }}" @class([
                                     'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
-                                    '!text-green-600 dark:!text-green-400' => $result->total_cost === $this->bestValues['cost'],
+                                    '!text-green-600 dark:!text-green-400' => $this->bestValues['cost'] !== null && abs($currentCost - $this->bestValues['cost']) < 0.000001,
                                 ])>
-                                    ${{ number_format($result->total_cost, 4, ',', '.') }}
+                                    ${{ number_format($currentCost, 4, ',', '.') }}
                                 </td>
                             @else
                                 <td wire:key="cost-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">

@@ -215,8 +215,22 @@ return [
                     'suitability' => 'high',
                     'source_url' => 'https://ai.google.dev/gemini-api/docs/pricing',
                 ],
-                'gemini-2.5-pro-preview-06-05' => [
+                'gemini-2.5-pro' => [
                     'label' => 'Gemini 2.5 Pro',
+                    'openrouter_id' => 'google/gemini-2.5-pro',
+                    'default_input_price_per_1m' => 1.25,
+                    'default_output_price_per_1m' => 10.00,
+                    'context_window' => '1M',
+                    'max_output' => '65K',
+                    'json_support' => 'Ja (Schema)',
+                    'batch_discount' => '50%',
+                    'cache_discount' => '90%',
+                    'status' => 'current',
+                    'suitability' => 'high',
+                    'source_url' => 'https://ai.google.dev/gemini-api/docs/pricing',
+                ],
+                'gemini-2.5-pro-preview-06-05' => [
+                    'label' => 'Gemini 2.5 Pro (Preview)',
                     'openrouter_id' => 'google/gemini-2.5-pro-preview',
                     'default_input_price_per_1m' => 1.25,
                     'default_output_price_per_1m' => 10.00,

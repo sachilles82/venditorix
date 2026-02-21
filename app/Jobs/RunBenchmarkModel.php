@@ -21,7 +21,9 @@ class RunBenchmarkModel implements ShouldQueue
     public function __construct(
         public BenchmarkResult $result,
         public BenchmarkScenario $scenario,
-    ) {}
+    ) {
+        $this->onConnection('database');
+    }
 
     public function handle(ScriptOrchestratorAgent $orchestrator): void
     {

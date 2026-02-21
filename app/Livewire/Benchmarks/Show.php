@@ -5,6 +5,7 @@ namespace App\Livewire\Benchmarks;
 use App\Enums\BenchmarkResultStatus;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
+use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -17,6 +18,8 @@ class Show extends Component
     /** @var array<int> */
     public array $selectedModels = [];
 
+    public string $sortBy = 'quality';
+
     public function mount(BenchmarkRun $benchmarkRun): void
     {
         $this->benchmarkRun = $benchmarkRun->load(['scenario.industry', 'scenario.product', 'results']);
@@ -28,20 +31,50 @@ class Show extends Component
     {
         return $this->benchmarkRun->results()
             ->orderByDesc('quality_score')
-            ->orderBy('total_cost')
             ->get();
     }
 
     #[Computed]
     public function selectedResults(): Collection
     {
-        return $this->results->filter(
+        $filtered = $this->results->filter(
             fn (BenchmarkResult $r) => in_array($r->id, $this->selectedModels)
         );
+
+        return match ($this->sortBy) {
+            'cost' => $filtered->sortBy(fn (BenchmarkResult $r) => $this->currentCosts[$r->id] ?? PHP_FLOAT_MAX)->values(),
+            'speed' => $filtered->sortBy('duration_ms')->values(),
+            default => $filtered->sortByDesc('quality_score')->values(),
+        };
     }
 
     /**
-     * @return array{tokens: int|null, cost: string|null, duration: int|null, quality: string|null}
+     * Recalculate costs for all results using current prices from AiProviderService.
+     *
+     * @return array<int, float>
+     */
+    #[Computed]
+    public function currentCosts(): array
+    {
+        $service = app(AiProviderService::class);
+        $costs = [];
+
+        foreach ($this->results as $result) {
+            if ($result->status === BenchmarkResultStatus::Completed) {
+                $costs[$result->id] = $service->calculateCost(
+                    $result->ai_provider,
+                    $result->ai_model,
+                    $result->prompt_tokens,
+                    $result->completion_tokens,
+                );
+            }
+        }
+
+        return $costs;
+    }
+
+    /**
+     * @return array{tokens: int|null, cost: float|null, duration: int|null, quality: string|null}
      */
     #[Computed]
     public function bestValues(): array
@@ -50,9 +83,14 @@ class Show extends Component
             fn (BenchmarkResult $r) => $r->status === BenchmarkResultStatus::Completed
         );
 
+        $costs = $this->currentCosts;
+        $selectedCosts = $completed
+            ->map(fn (BenchmarkResult $r) => $costs[$r->id] ?? null)
+            ->filter();
+
         return [
             'tokens' => $completed->min(fn (BenchmarkResult $r) => $r->prompt_tokens + $r->completion_tokens),
-            'cost' => $completed->min('total_cost'),
+            'cost' => $selectedCosts->isNotEmpty() ? $selectedCosts->min() : null,
             'duration' => $completed->min('duration_ms'),
             'quality' => $completed->max('quality_score'),
         ];
@@ -66,7 +104,7 @@ class Show extends Component
             $this->selectedModels[] = $resultId;
         }
 
-        unset($this->selectedResults, $this->bestValues);
+        unset($this->selectedResults, $this->bestValues, $this->currentCosts);
     }
 
     public function rateResult(int $resultId, float $rating): void
@@ -82,7 +120,7 @@ class Show extends Component
         }
 
         $result->update(['user_rating' => (int) $rating]);
-        unset($this->results, $this->selectedResults);
+        unset($this->results, $this->selectedResults, $this->currentCosts);
     }
 
     public function render(): View

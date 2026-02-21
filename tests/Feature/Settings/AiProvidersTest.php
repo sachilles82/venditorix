@@ -29,38 +29,6 @@ test('ai providers page shows all configured providers', function () {
         ->assertSee('OpenAI');
 });
 
-test('can enable a provider with api key', function () {
-    config()->set('ai.providers.deepseek.key', 'test-key');
-    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => false, 'sort_order' => 1]);
-
-    Livewire::test(AiProviders::class)
-        ->call('toggleProvider', 'deepseek')
-        ->assertHasNoErrors();
-
-    expect(AiProviderSetting::where('provider_slug', 'deepseek')->first()->is_enabled)->toBeTrue();
-});
-
-test('can disable an enabled provider', function () {
-    config()->set('ai.providers.deepseek.key', 'test-key');
-    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => true, 'sort_order' => 1]);
-
-    Livewire::test(AiProviders::class)
-        ->call('toggleProvider', 'deepseek')
-        ->assertHasNoErrors();
-
-    expect(AiProviderSetting::where('provider_slug', 'deepseek')->first()->is_enabled)->toBeFalse();
-});
-
-test('cannot enable a provider without api key', function () {
-    config()->set('ai.providers.mistral.key', '');
-
-    Livewire::test(AiProviders::class)
-        ->call('toggleProvider', 'mistral');
-
-    $setting = AiProviderSetting::where('provider_slug', 'mistral')->first();
-    expect($setting)->toBeNull();
-});
-
 test('can set default model for a provider', function () {
     Livewire::test(AiProviders::class)
         ->call('setDefaultModel', 'anthropic', 'claude-opus-4-20250514')
