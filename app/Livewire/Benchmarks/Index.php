@@ -98,7 +98,9 @@ class Index extends Component
     #[Computed]
     public function totalCost(): float
     {
-        return (float) BenchmarkResult::sum('total_cost');
+        return (float) BenchmarkResult::query()
+            ->when($this->scenarioFilter, fn ($query) => $query->whereHas('run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter)))
+            ->sum('total_cost');
     }
 
     /** @return array<int, float> */
@@ -107,6 +109,7 @@ class Index extends Component
     {
         return BenchmarkRun::query()
             ->withSum('results', 'total_cost')
+            ->when($this->scenarioFilter, fn ($query) => $query->where('benchmark_scenario_id', $this->scenarioFilter))
             ->orderBy('created_at')
             ->pluck('results_sum_total_cost')
             ->map(fn ($cost) => round((float) ($cost ?? 0), 4))

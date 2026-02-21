@@ -129,6 +129,35 @@ it('filters by scenario using string value from dropdown', function () {
         ->assertViewHas('runs', fn ($runs) => $runs->contains($run));
 });
 
+it('filters total cost by scenario', function () {
+    $scenarioA = BenchmarkScenario::factory()->create();
+    $scenarioB = BenchmarkScenario::factory()->create();
+
+    $runA = BenchmarkRun::factory()->completed()->for($scenarioA, 'scenario')->create();
+    BenchmarkResult::factory()->completed()->for($runA, 'run')->create(['total_cost' => 0.010000]);
+
+    $runB = BenchmarkRun::factory()->completed()->for($scenarioB, 'scenario')->create();
+    BenchmarkResult::factory()->completed()->for($runB, 'run')->create(['total_cost' => 0.050000]);
+
+    $component = Livewire::test(Index::class)
+        ->set('scenarioFilter', (string) $scenarioA->id);
+
+    expect($component->get('totalCost'))->toBe(0.01);
+});
+
+it('filters cost per run by scenario', function () {
+    $scenarioA = BenchmarkScenario::factory()->create();
+    $scenarioB = BenchmarkScenario::factory()->create();
+
+    BenchmarkRun::factory()->completed()->for($scenarioA, 'scenario')->create();
+    BenchmarkRun::factory()->completed()->for($scenarioB, 'scenario')->create();
+
+    $component = Livewire::test(Index::class)
+        ->set('scenarioFilter', (string) $scenarioA->id);
+
+    expect($component->get('costPerRun'))->toHaveCount(1);
+});
+
 it('displays columns in correct order', function () {
     $run = BenchmarkRun::factory()->completed()->create();
     BenchmarkResult::factory()->completed()->for($run, 'run')->create(['total_cost' => 0.010000]);
