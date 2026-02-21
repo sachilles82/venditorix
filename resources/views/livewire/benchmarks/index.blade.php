@@ -34,6 +34,11 @@
                 <flux:card>
                     <flux:text>{{ __('Gesamtkosten') }}</flux:text>
                     <flux:heading size="xl" class="mt-2 tabular-nums">${{ number_format($this->totalCost, 2) }}</flux:heading>
+                    @if($this->totalEvaluationCost > 0)
+                        <flux:text class="mt-1 text-xs text-zinc-400">
+                            {{ __('davon Bewertung') }}: ${{ number_format($this->totalEvaluationCost, 4) }}
+                        </flux:text>
+                    @endif
                 </flux:card>
 
                 <flux:card class="col-span-2 !p-4">

@@ -127,6 +127,16 @@ class Index extends Component
             ->sum('total_cost');
     }
 
+    #[Computed]
+    public function totalEvaluationCost(): float
+    {
+        return (float) BenchmarkResult::query()
+            ->whereNotNull('evaluation_cost')
+            ->when($this->selectedRunId, fn ($query) => $query->where('benchmark_run_id', $this->selectedRunId))
+            ->when(! $this->selectedRunId && $this->scenarioFilter, fn ($query) => $query->whereHas('run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter)))
+            ->sum('evaluation_cost');
+    }
+
     public function showRunCost(int $runId): void
     {
         $this->selectedRunId = $runId;
