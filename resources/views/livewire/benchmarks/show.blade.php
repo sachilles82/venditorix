@@ -1,5 +1,6 @@
 @php
     $isRunning = !$benchmarkRun->isFinished();
+    $pendingResults = $this->results->filter(fn($r) => $r->status === \App\Enums\BenchmarkResultStatus::Pending);
     $qualityChecks = [
         'has_valid_json' => 'JSON valide',
         'has_abcd_structure' => 'A+B+C+D Struktur',
@@ -9,7 +10,12 @@
     ];
 @endphp
 
-<div @if($isRunning) wire:poll.2s @endif>
+<div
+    @if($isRunning) wire:poll.2s @endif
+    @if($pendingResults->isNotEmpty())
+        x-init="@foreach($pendingResults as $result) $wire.processResult({{ $result->id }}); @endforeach"
+    @endif
+>
     {{-- Breadcrumbs --}}
     <flux:breadcrumbs class="mb-6">
         <flux:breadcrumbs.item :href="route('benchmarks.index')" wire:navigate>{{ __('Benchmarks') }}</flux:breadcrumbs.item>
@@ -197,8 +203,10 @@
                                         @else
                                             <flux:icon.x-mark class="mx-auto size-4 text-red-500" />
                                         @endif
-                                    @else
+                                    @elseif($result->status === \App\Enums\BenchmarkResultStatus::Failed || $result->status === \App\Enums\BenchmarkResultStatus::Error)
                                         <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                    @else
+                                        <flux:skeleton class="mx-auto size-4 rounded" animate="shimmer" />
                                     @endif
                                 </td>
                             @endforeach
@@ -240,10 +248,14 @@
                                             {{ $result->user_rating ? number_format($result->user_rating, 1) : '—' }}
                                         </span>
                                     </div>
-                                @elseif($result->status === \App\Enums\BenchmarkResultStatus::Running)
-                                    <flux:icon.arrow-path class="mx-auto size-4 animate-spin text-amber-500" />
-                                @else
+                                @elseif($result->status === \App\Enums\BenchmarkResultStatus::Failed || $result->status === \App\Enums\BenchmarkResultStatus::Error)
                                     <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                @else
+                                    <div class="flex items-center justify-center gap-0.5">
+                                        @for($star = 1; $star <= 5; $star++)
+                                            <flux:skeleton class="size-5 rounded" animate="shimmer" />
+                                        @endfor
+                                    </div>
                                 @endif
                             </td>
                         @endforeach
@@ -302,6 +314,12 @@
                                                 />
                                             @endfor
                                         </div>
+                                    @elseif($result->status !== \App\Enums\BenchmarkResultStatus::Failed && $result->status !== \App\Enums\BenchmarkResultStatus::Error)
+                                        <div class="mt-1.5 flex items-center justify-center gap-0.5">
+                                            @for($star = 1; $star <= 5; $star++)
+                                                <flux:skeleton class="size-3.5 rounded" animate="shimmer" />
+                                            @endfor
+                                        </div>
                                     @endif
                                 </th>
                             @endforeach
@@ -326,27 +344,35 @@
 
                             {{-- ABCD block rows --}}
                             @foreach(['A', 'B', 'C', 'D'] as $blockIndex => $blockType)
-                                <tr x-show="wirklichkeit[{{ $w }}]" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
-                                    <td class="sticky left-0 z-10 bg-white px-4 py-2.5 dark:bg-zinc-800">
-                                        <span class="flex size-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold {{ $blockColors[$blockType] }}">
-                                            {{ $blockType }}
-                                        </span>
+                                <tr x-show="wirklichkeit[{{ $w }}]" x-collapse>
+                                    <td class="sticky left-0 z-10 h-px bg-white px-4 py-2.5 align-top dark:bg-zinc-800">
+                                        <div class="flex h-full flex-col items-center">
+                                            <span class="flex size-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold {{ $blockColors[$blockType] }}">
+                                                {{ $blockType }}
+                                            </span>
+                                            @if($blockType !== 'D')
+                                                <div class="mt-1.5 w-px flex-1 bg-zinc-300 dark:bg-zinc-600"></div>
+                                            @endif
+                                        </div>
                                     </td>
                                     @foreach($this->selectedResults as $result)
-                                        <td wire:key="block-{{ $w }}-{{ $blockType }}-{{ $result->id }}" class="min-w-[250px] px-4 py-2.5 align-top">
+                                        <td wire:key="block-{{ $w }}-{{ $blockType }}-{{ $result->id }}" class="min-w-[250px] px-4 py-1.5 align-top">
                                             @if($result->status === \App\Enums\BenchmarkResultStatus::Completed && $result->generated_blocks)
                                                 @php
                                                     $block = $result->generated_blocks[$w * $blocksPerWirklichkeit + $blockIndex] ?? null;
                                                 @endphp
                                                 @if($block)
-                                                    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">{{ $block['content'] }}</p>
+                                                    <p class="rounded-md px-2 py-1 text-sm leading-relaxed italic text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-700/50 dark:hover:text-zinc-200">{{ $block['content'] }}</p>
                                                 @else
-                                                    <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                                    <span class="text-zinc-600 dark:text-zinc-300">&mdash;</span>
                                                 @endif
-                                            @elseif($result->status === \App\Enums\BenchmarkResultStatus::Running)
-                                                <flux:icon.arrow-path class="size-4 animate-spin text-amber-500" />
-                                            @else
+                                            @elseif($result->status === \App\Enums\BenchmarkResultStatus::Failed || $result->status === \App\Enums\BenchmarkResultStatus::Error)
                                                 <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                            @else
+                                                <flux:skeleton.group animate="shimmer" class="px-2 py-1">
+                                                    <flux:skeleton.line />
+                                                    <flux:skeleton.line class="w-3/4" />
+                                                </flux:skeleton.group>
                                             @endif
                                         </td>
                                     @endforeach
