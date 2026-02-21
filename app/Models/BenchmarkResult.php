@@ -29,6 +29,13 @@ class BenchmarkResult extends Model
         'quality_score',
         'quality_details',
         'user_rating',
+        'evaluation_scores',
+        'evaluation_summary',
+        'evaluation_overall',
+        'evaluation_cost',
+        'evaluation_provider',
+        'evaluation_model',
+        'evaluation_tokens',
         'error_message',
     ];
 
@@ -47,6 +54,10 @@ class BenchmarkResult extends Model
             'quality_score' => 'decimal:1',
             'quality_details' => 'array',
             'user_rating' => 'decimal:1',
+            'evaluation_scores' => 'array',
+            'evaluation_overall' => 'decimal:1',
+            'evaluation_cost' => 'decimal:6',
+            'evaluation_tokens' => 'integer',
         ];
     }
 
