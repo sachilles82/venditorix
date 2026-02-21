@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Benchmarks;
 
+use App\Enums\BenchmarkResultStatus;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
@@ -36,6 +37,12 @@ class Index extends Component
     /** @var array<int, array{model: string, cost: float}> */
     public array $costPerModel = [];
 
+    public string $costChartHeading = '';
+
+    public int $selectedRunId = 0;
+
+    public string $selectedRunLabel = '';
+
     public function sort(string $column): void
     {
         if ($this->sortBy === $column) {
@@ -56,6 +63,8 @@ class Index extends Component
     public function updatedScenarioFilter(): void
     {
         $this->resetPage();
+        $this->selectedRunId = 0;
+        $this->selectedRunLabel = '';
         $this->loadCostPerModel();
     }
 
@@ -103,8 +112,22 @@ class Index extends Component
     public function totalCost(): float
     {
         return (float) BenchmarkResult::query()
-            ->when($this->scenarioFilter, fn ($query) => $query->whereHas('run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter)))
+            ->when($this->selectedRunId, fn ($query) => $query->where('benchmark_run_id', $this->selectedRunId))
+            ->when(! $this->selectedRunId && $this->scenarioFilter, fn ($query) => $query->whereHas('run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter)))
             ->sum('total_cost');
+    }
+
+    public function showRunCost(int $runId): void
+    {
+        $this->selectedRunId = $runId;
+        $this->loadCostPerModel();
+    }
+
+    public function clearRunCost(): void
+    {
+        $this->selectedRunId = 0;
+        $this->selectedRunLabel = '';
+        $this->loadCostPerModel();
     }
 
     public function mount(): void
@@ -114,12 +137,34 @@ class Index extends Component
 
     private function loadCostPerModel(): void
     {
-        $this->costPerModel = BenchmarkResult::query()
-            ->where('status', \App\Enums\BenchmarkResultStatus::Completed)
-            ->when($this->scenarioFilter, fn ($query) => $query->whereHas('run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter)))
-            ->where('total_cost', '>', 0)
-            ->selectRaw('ai_provider, ai_model, AVG(total_cost) as cost')
-            ->groupBy('ai_provider', 'ai_model')
+        $query = BenchmarkResult::query()
+            ->where('status', BenchmarkResultStatus::Completed)
+            ->where('total_cost', '>', 0);
+
+        if ($this->selectedRunId) {
+            $run = BenchmarkRun::with('scenario')->find($this->selectedRunId);
+
+            if ($run) {
+                $label = $run->scenario->name.' — '.$run->created_at->format('d.m.Y H:i');
+                $this->costChartHeading = __('Kosten').' — '.$label;
+                $this->selectedRunLabel = $label;
+            } else {
+                $this->costChartHeading = __('Kosten pro Modell (Ø)');
+                $this->selectedRunLabel = '';
+            }
+
+            $query->where('benchmark_run_id', $this->selectedRunId)
+                ->selectRaw('ai_provider, ai_model, total_cost as cost');
+        } else {
+            $this->costChartHeading = __('Kosten pro Modell (Ø)');
+            $this->selectedRunLabel = '';
+
+            $query->when($this->scenarioFilter, fn ($q) => $q->whereHas('run', fn ($r) => $r->where('benchmark_scenario_id', $this->scenarioFilter)))
+                ->selectRaw('ai_provider, ai_model, AVG(total_cost) as cost')
+                ->groupBy('ai_provider', 'ai_model');
+        }
+
+        $this->costPerModel = $query
             ->get()
             ->map(fn ($row) => [
                 'model' => config("ai.providers.{$row->ai_provider}.models.{$row->ai_model}.label", $row->ai_model),

@@ -61,11 +61,12 @@ it('renders the benchmark table with correct columns', function () {
         ->assertSee(__('Datum'));
 });
 
-it('navigates to benchmark detail when clicking a run row', function () {
+it('renders scenario name as link to show page', function () {
     $run = BenchmarkRun::factory()->completed()->create();
 
     Livewire::test(Index::class)
-        ->assertSeeHtml(route('benchmarks.show', $run));
+        ->assertSeeHtml('href="'.route('benchmarks.show', $run).'"')
+        ->assertSeeHtml('wire:navigate');
 });
 
 it('filters benchmark runs by scenario', function () {
@@ -184,4 +185,75 @@ it('displays columns in correct order', function () {
             __('Status'),
             __('Datum'),
         ]);
+});
+
+it('shows cost for a specific run when clicking chart button', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create([
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-6',
+        'total_cost' => 0.030000,
+    ]);
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create([
+        'ai_provider' => 'openai',
+        'ai_model' => 'gpt-4o',
+        'total_cost' => 0.020000,
+    ]);
+
+    $component = Livewire::test(Index::class)
+        ->call('showRunCost', $run->id);
+
+    expect($component->get('selectedRunId'))->toBe($run->id);
+    expect($component->get('totalCost'))->toBe(0.05);
+    expect($component->get('selectedRunLabel'))->toContain($run->scenario->name);
+
+    $costPerModel = $component->get('costPerModel');
+    expect($costPerModel)->toHaveCount(2);
+});
+
+it('clears run cost filter and resets to average', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create([
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-6',
+        'total_cost' => 0.010000,
+    ]);
+
+    $component = Livewire::test(Index::class)
+        ->call('showRunCost', $run->id);
+
+    expect($component->get('selectedRunId'))->toBe($run->id);
+
+    $component->call('clearRunCost');
+
+    expect($component->get('selectedRunId'))->toBe(0);
+    expect($component->get('selectedRunLabel'))->toBe('');
+    expect($component->get('costChartHeading'))->toBe(__('Kosten pro Modell (Ø)'));
+});
+
+it('shows selected run badge above table', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create(['total_cost' => 0.010000]);
+
+    Livewire::test(Index::class)
+        ->assertDontSee($run->scenario->name.' — '.$run->created_at->format('d.m.Y H:i'))
+        ->call('showRunCost', $run->id)
+        ->assertSee($run->scenario->name.' — '.$run->created_at->format('d.m.Y H:i'))
+        ->call('clearRunCost')
+        ->assertDontSee($run->scenario->name.' — '.$run->created_at->format('d.m.Y H:i'));
+});
+
+it('resets selected run when scenario filter changes', function () {
+    $scenario = BenchmarkScenario::factory()->create();
+    $run = BenchmarkRun::factory()->completed()->for($scenario, 'scenario')->create();
+    BenchmarkResult::factory()->completed()->for($run, 'run')->create(['total_cost' => 0.010000]);
+
+    $component = Livewire::test(Index::class)
+        ->call('showRunCost', $run->id);
+
+    expect($component->get('selectedRunId'))->toBe($run->id);
+
+    $component->set('scenarioFilter', (string) $scenario->id);
+
+    expect($component->get('selectedRunId'))->toBe(0);
 });

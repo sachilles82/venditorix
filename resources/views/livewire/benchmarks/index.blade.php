@@ -37,7 +37,7 @@
                 </flux:card>
 
                 <flux:card class="col-span-2 !p-4">
-                    <flux:heading size="sm" class="mb-2">{{ __('Kosten pro Modell (Ø)') }}</flux:heading>
+                    <flux:heading size="sm" class="mb-2">{{ $this->costChartHeading }}</flux:heading>
                     @if(count($this->costPerModel) > 0)
                         <flux:chart wire:model="costPerModel" class="aspect-[3/1]">
                             <flux:chart.svg>
@@ -89,9 +89,23 @@
                 </div>
             </div>
 
+            {{-- Selected Run Badge --}}
+            @if($this->selectedRunId)
+                <div class="mb-2">
+                    <flux:badge color="blue" size="sm">
+                        <flux:icon.chart-bar class="size-3" />
+                        <span>{{ $this->selectedRunLabel }}</span>
+                        <button type="button" wire:click="clearRunCost" class="-mr-1 ml-1">
+                            <flux:icon.x-mark class="size-3" />
+                        </button>
+                    </flux:badge>
+                </div>
+            @endif
+
             {{-- Table --}}
             <flux:table :paginate="$runs">
                 <flux:table.columns>
+                    <flux:table.column class="w-12"></flux:table.column>
                     <flux:table.column sortable :sorted="$sortBy === 'scenario'" :direction="$sortDirection" wire:click="sort('scenario')">{{ __('Szenario') }}</flux:table.column>
                     <flux:table.column sortable :sorted="$sortBy === 'results_count'" :direction="$sortDirection" wire:click="sort('results_count')">{{ __('Modelle') }}</flux:table.column>
                     <flux:table.column>{{ __('Größen') }}</flux:table.column>
@@ -102,8 +116,13 @@
 
                 <flux:table.rows>
                     @forelse($runs as $run)
-                        <flux:table.row :key="$run->id" class="cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-700/50" x-on:click="Livewire.navigate('{{ route('benchmarks.show', $run) }}')">
-                            <flux:table.cell variant="strong">{{ $run->scenario->name }}</flux:table.cell>
+                        <flux:table.row :key="$run->id">
+                            <flux:table.cell>
+                                <flux:button variant="ghost" size="xs" icon="chart-bar" wire:click="showRunCost({{ $run->id }})" />
+                            </flux:table.cell>
+                            <flux:table.cell variant="strong">
+                                <a href="{{ route('benchmarks.show', $run) }}" wire:navigate class="underline decoration-zinc-300 underline-offset-4 hover:decoration-zinc-500 dark:decoration-zinc-600 dark:hover:decoration-zinc-400">{{ $run->scenario->name }}</a>
+                            </flux:table.cell>
                             <flux:table.cell>{{ $run->results_count }}</flux:table.cell>
                             <flux:table.cell>
                                 <div class="flex gap-1">
@@ -120,7 +139,7 @@
                         </flux:table.row>
                     @empty
                         <flux:table.row>
-                            <flux:table.cell colspan="6" class="text-center">
+                            <flux:table.cell colspan="7" class="text-center">
                                 <flux:text>{{ __('Keine Benchmark-Läufe gefunden.') }}</flux:text>
                             </flux:table.cell>
                         </flux:table.row>
