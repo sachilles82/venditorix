@@ -34,7 +34,6 @@ it('dispatches jobs for selected models and redirects', function () {
 
     $run = BenchmarkRun::first();
     expect($run->status)->toBe(BenchmarkRunStatus::Pending)
-        ->and($run->user_id)->toBe($this->user->id)
         ->and($run->benchmark_scenario_id)->toBe($this->scenario->id);
 
     Queue::assertPushed(RunBenchmarkModel::class, 2);

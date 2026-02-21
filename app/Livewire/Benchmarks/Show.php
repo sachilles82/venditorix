@@ -6,7 +6,6 @@ use App\Enums\BenchmarkResultStatus;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -20,7 +19,6 @@ class Show extends Component
 
     public function mount(BenchmarkRun $benchmarkRun): void
     {
-        abort_unless($benchmarkRun->user_id === Auth::id(), 403);
         $this->benchmarkRun = $benchmarkRun->load(['scenario.industry', 'scenario.product', 'results']);
         $this->selectedModels = $this->results->pluck('id')->all();
     }

@@ -10,7 +10,6 @@ use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -58,18 +57,6 @@ class Create extends Component
         return $providers;
     }
 
-    public function toggleModel(string $key): void
-    {
-        if (in_array($key, $this->selectedModels)) {
-            $this->selectedModels = array_values(array_filter(
-                $this->selectedModels,
-                fn (string $k) => $k !== $key,
-            ));
-        } else {
-            $this->selectedModels[] = $key;
-        }
-    }
-
     public function startBenchmark(): void
     {
         $this->validate([
@@ -81,7 +68,6 @@ class Create extends Component
         $scenario = BenchmarkScenario::with(['beliefs', 'industry', 'product', 'targetAudience'])->findOrFail($this->scenarioId);
 
         $run = BenchmarkRun::create([
-            'user_id' => Auth::id(),
             'benchmark_scenario_id' => $scenario->id,
             'status' => BenchmarkRunStatus::Pending,
         ]);

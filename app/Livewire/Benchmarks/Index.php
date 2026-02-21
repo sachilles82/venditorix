@@ -5,7 +5,6 @@ namespace App\Livewire\Benchmarks;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -25,7 +24,6 @@ class Index extends Component
     public function recentRuns(): Collection
     {
         return BenchmarkRun::with(['scenario', 'results'])
-            ->where('user_id', Auth::id())
             ->latest()
             ->limit(20)
             ->get();

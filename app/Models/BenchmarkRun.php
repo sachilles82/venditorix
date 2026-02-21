@@ -14,7 +14,6 @@ class BenchmarkRun extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
         'benchmark_scenario_id',
         'status',
     ];
@@ -24,11 +23,6 @@ class BenchmarkRun extends Model
         return [
             'status' => BenchmarkRunStatus::class,
         ];
-    }
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
     }
 
     public function scenario(): BelongsTo

@@ -23,7 +23,7 @@ it('displays benchmark scenarios', function () {
 });
 
 it('displays recent benchmark runs', function () {
-    $run = BenchmarkRun::factory()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->create();
 
     Livewire::test(Index::class)
         ->assertSee($run->scenario->name);

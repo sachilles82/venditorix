@@ -13,20 +13,14 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
-it('renders the show page for own run', function () {
-    $run = BenchmarkRun::factory()->create(['user_id' => $this->user->id]);
+it('renders the show page', function () {
+    $run = BenchmarkRun::factory()->create();
 
     $this->get(route('benchmarks.show', $run))->assertOk();
 });
 
-it('denies access to other users run', function () {
-    $run = BenchmarkRun::factory()->create();
-
-    $this->get(route('benchmarks.show', $run))->assertForbidden();
-});
-
 it('displays completed results with metrics', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $result = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'ai_provider' => 'deepseek',
@@ -42,7 +36,6 @@ it('displays completed results with metrics', function () {
 
 it('polls while run is in progress', function () {
     $run = BenchmarkRun::factory()->create([
-        'user_id' => $this->user->id,
         'status' => BenchmarkRunStatus::Running,
     ]);
     BenchmarkResult::factory()->create([
@@ -55,7 +48,7 @@ it('polls while run is in progress', function () {
 });
 
 it('sorts results by quality_score desc then total_cost asc', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
 
     $lowQuality = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
@@ -84,7 +77,7 @@ it('sorts results by quality_score desc then total_cost asc', function () {
 });
 
 it('computes best values per metric for highlighting', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
 
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
@@ -113,7 +106,7 @@ it('computes best values per metric for highlighting', function () {
 });
 
 it('allows user to rate a result', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $result = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'user_rating' => null,
@@ -126,7 +119,7 @@ it('allows user to rate a result', function () {
 });
 
 it('rejects invalid rating values', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $result = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'user_rating' => null,
@@ -138,14 +131,14 @@ it('rejects invalid rating values', function () {
     expect($result->fresh()->user_rating)->toBeNull();
 });
 
-it('prevents rating results from other users runs', function () {
+it('prevents rating results from other runs', function () {
     $otherRun = BenchmarkRun::factory()->completed()->create();
     $otherResult = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $otherRun->id,
         'user_rating' => null,
     ]);
 
-    $myRun = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $myRun = BenchmarkRun::factory()->completed()->create();
 
     Livewire::test(Show::class, ['benchmarkRun' => $myRun])
         ->call('rateResult', $otherResult->id, 4);
@@ -154,7 +147,7 @@ it('prevents rating results from other users runs', function () {
 });
 
 it('renders metrics comparison table with all completed results', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
 
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
@@ -185,7 +178,7 @@ it('renders metrics comparison table with all completed results', function () {
 });
 
 it('displays star rating for rated results', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'user_rating' => 4.0,
@@ -196,7 +189,7 @@ it('displays star rating for rated results', function () {
 });
 
 it('renders accordion with generated blocks', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'generated_blocks' => [
@@ -211,7 +204,7 @@ it('renders accordion with generated blocks', function () {
 });
 
 it('initializes selectedModels with all result IDs on mount', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $r1 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
     $r2 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
 
@@ -222,7 +215,7 @@ it('initializes selectedModels with all result IDs on mount', function () {
 });
 
 it('filters selectedResults to only selected model IDs', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $r1 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
     $r2 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
 
@@ -236,7 +229,7 @@ it('filters selectedResults to only selected model IDs', function () {
 });
 
 it('toggles a model on and off', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $r1 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
     $r2 = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
 
@@ -256,7 +249,7 @@ it('toggles a model on and off', function () {
 });
 
 it('accepts whole-star ratings 1 through 5', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $result = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'user_rating' => null,
@@ -269,7 +262,7 @@ it('accepts whole-star ratings 1 through 5', function () {
 });
 
 it('rejects half-star ratings after simplification', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $result = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'user_rating' => null,
@@ -282,7 +275,7 @@ it('rejects half-star ratings after simplification', function () {
 });
 
 it('hides deselected model from comparison', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     $r1 = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'ai_provider' => 'anthropic',
@@ -306,7 +299,7 @@ it('hides deselected model from comparison', function () {
 });
 
 it('renders Wirklichkeit grouped examples side by side', function () {
-    $run = BenchmarkRun::factory()->completed()->create(['user_id' => $this->user->id]);
+    $run = BenchmarkRun::factory()->completed()->create();
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'generated_blocks' => [
