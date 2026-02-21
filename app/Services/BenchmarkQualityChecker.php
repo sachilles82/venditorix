@@ -10,7 +10,7 @@ class BenchmarkQualityChecker
     private array $stopWords = ['der', 'die', 'das', 'ein', 'eine', 'und', 'oder', 'ist', 'sind', 'hat', 'haben', 'wird', 'werden', 'zu', 'von', 'mit', 'auf', 'in', 'an', 'für', 'nicht', 'sich', 'es', 'dass', 'auch', 'man', 'noch', 'wie', 'nur', 'aber', 'so', 'bei', 'nach', 'aus', 'wenn', 'dann', 'schon', 'sehr', 'viele', 'immer'];
 
     /**
-     * @param  array<int, array{block_type: string, label: string, content: string}>  $blocks
+     * @param  array<int, array{block_type: string, label: string, content: string, belief_reference?: string}>  $blocks
      * @param  array<string>  $beliefs
      * @return array{has_valid_json: bool, has_abcd_structure: bool, formality_consistent: bool, belief_referenced: bool, block_count_correct: bool, score: int}
      */
@@ -34,7 +34,7 @@ class BenchmarkQualityChecker
         ];
     }
 
-    /** @param array<int, array{block_type: string, label: string, content: string}> $blocks */
+    /** @param array<int, array{block_type: string, label: string, content: string, belief_reference?: string}> $blocks */
     private function checkValidJson(array $blocks): bool
     {
         if (empty($blocks)) {
@@ -50,7 +50,7 @@ class BenchmarkQualityChecker
         return true;
     }
 
-    /** @param array<int, array{block_type: string, label: string, content: string}> $blocks */
+    /** @param array<int, array{block_type: string, label: string, content: string, belief_reference?: string}> $blocks */
     private function checkAbcdStructure(array $blocks): bool
     {
         if (count($blocks) < 4) {
@@ -70,7 +70,7 @@ class BenchmarkQualityChecker
         return true;
     }
 
-    /** @param array<int, array{block_type: string, label: string, content: string}> $blocks */
+    /** @param array<int, array{block_type: string, label: string, content: string, belief_reference?: string}> $blocks */
     private function checkFormality(array $blocks, Formality $formality): bool
     {
         $text = implode(' ', array_column($blocks, 'content'));
@@ -86,7 +86,7 @@ class BenchmarkQualityChecker
     }
 
     /**
-     * @param  array<int, array{block_type: string, label: string, content: string}>  $blocks
+     * @param  array<int, array{block_type: string, label: string, content: string, belief_reference?: string}>  $blocks
      * @param  array<string>  $beliefs
      */
     private function checkBeliefReference(array $blocks, array $beliefs): bool
@@ -97,6 +97,21 @@ class BenchmarkQualityChecker
             return false;
         }
 
+        // Check 1: belief_reference field (explicit grounding signal)
+        foreach ($cBlocks as $block) {
+            $ref = $block['belief_reference'] ?? null;
+            if ($ref) {
+                $refWords = $this->extractMeaningfulWords(mb_strtolower($ref));
+                foreach ($beliefs as $belief) {
+                    $beliefWords = $this->extractMeaningfulWords(mb_strtolower($belief));
+                    if (count(array_intersect($refWords, $beliefWords)) >= 3) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        // Check 2: C-block content word overlap (existing fallback)
         $cText = mb_strtolower(implode(' ', array_column($cBlocks, 'content')));
         $cWords = $this->extractMeaningfulWords($cText);
 
@@ -112,7 +127,7 @@ class BenchmarkQualityChecker
         return false;
     }
 
-    /** @param array<int, array{block_type: string, label: string, content: string}> $blocks */
+    /** @param array<int, array{block_type: string, label: string, content: string, belief_reference?: string}> $blocks */
     private function checkBlockCount(array $blocks, int $expectedExamples): bool
     {
         return count($blocks) === $expectedExamples * 4;

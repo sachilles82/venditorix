@@ -66,6 +66,7 @@ class RunBenchmarkModel implements ShouldQueue
                 'block_type' => $b['block_type'],
                 'label' => $b['label'],
                 'content' => $b['content'],
+                'belief_reference' => $b['belief_reference'] ?? null,
             ])->all();
 
             $checker = new BenchmarkQualityChecker;

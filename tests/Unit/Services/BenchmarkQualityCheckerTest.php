@@ -98,3 +98,37 @@ it('detects wrong block count', function () {
 
     expect($result['block_count_correct'])->toBeFalse();
 });
+
+it('passes belief check when belief_reference matches even if content does not overlap', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'kennen Sie das Gefühl, wenn man'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'das Beste für sein Geld bekommen möchte', 'belief_reference' => 'Qualität stimmt oft nicht mit dem Preis überein'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'oder?'],
+    ];
+
+    $beliefs = ['Qualität stimmt oft nicht mit dem Preis überein'];
+
+    $result = $checker->evaluate($blocks, Formality::Sie, $beliefs, 1);
+
+    expect($result['belief_referenced'])->toBeTrue();
+});
+
+it('fails belief check when belief_reference does not match any belief', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'kennen Sie das Gefühl'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'unrelated content here without overlap', 'belief_reference' => 'völlig anderes Thema ohne Bezug'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'oder?'],
+    ];
+
+    $beliefs = ['Qualität stimmt oft nicht mit dem Preis überein'];
+
+    $result = $checker->evaluate($blocks, Formality::Sie, $beliefs, 1);
+
+    expect($result['belief_referenced'])->toBeFalse();
+});
