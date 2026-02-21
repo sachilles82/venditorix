@@ -2,9 +2,11 @@
 
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
+use App\Enums\ExampleSize;
 use App\Livewire\Benchmarks\Show;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
+use App\Models\BenchmarkScenario;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -390,4 +392,77 @@ it('renders Wirklichkeit grouped examples side by side', function () {
         ->assertSee('W1 block A unique')
         ->assertSee('W2 block A unique')
         ->assertSee('W3 block A unique');
+});
+
+it('initializes selectedSize from run selected_sizes', function () {
+    $scenario = BenchmarkScenario::factory()->create();
+    $run = BenchmarkRun::factory()->create([
+        'benchmark_scenario_id' => $scenario->id,
+        'selected_sizes' => ['kurz', 'lang'],
+    ]);
+    BenchmarkResult::factory()->create(['benchmark_run_id' => $run->id, 'example_size' => ExampleSize::Kurz]);
+    BenchmarkResult::factory()->create(['benchmark_run_id' => $run->id, 'example_size' => ExampleSize::Lang]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSet('selectedSize', 'kurz');
+});
+
+it('filters results by selectedSize', function () {
+    $scenario = BenchmarkScenario::factory()->create();
+    $run = BenchmarkRun::factory()->create([
+        'benchmark_scenario_id' => $scenario->id,
+        'selected_sizes' => ['kurz', 'lang'],
+    ]);
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'example_size' => ExampleSize::Kurz,
+        'ai_provider' => 'deepseek',
+        'ai_model' => 'deepseek-chat',
+    ]);
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'example_size' => ExampleSize::Lang,
+        'ai_provider' => 'deepseek',
+        'ai_model' => 'deepseek-chat',
+    ]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
+
+    // selectedSize is 'kurz' (first in selected_sizes), so only 1 result shown
+    expect($component->get('selectedModels'))->toHaveCount(1);
+});
+
+it('resets selectedModels when selectedSize changes', function () {
+    $scenario = BenchmarkScenario::factory()->create();
+    $run = BenchmarkRun::factory()->create([
+        'benchmark_scenario_id' => $scenario->id,
+        'selected_sizes' => ['kurz', 'lang'],
+    ]);
+    BenchmarkResult::factory()->create([
+        'benchmark_run_id' => $run->id,
+        'example_size' => ExampleSize::Kurz,
+    ]);
+    $langResult = BenchmarkResult::factory()->create([
+        'benchmark_run_id' => $run->id,
+        'example_size' => ExampleSize::Lang,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSet('selectedSize', 'kurz')
+        ->set('selectedSize', 'lang')
+        ->assertSet('selectedModels', [$langResult->id]);
+});
+
+it('shows all results when selectedSize is null (old runs)', function () {
+    $scenario = BenchmarkScenario::factory()->create();
+    $run = BenchmarkRun::factory()->create([
+        'benchmark_scenario_id' => $scenario->id,
+        'selected_sizes' => null,
+    ]);
+    BenchmarkResult::factory()->create(['benchmark_run_id' => $run->id]);
+    BenchmarkResult::factory()->create(['benchmark_run_id' => $run->id]);
+
+    $component = Livewire::test(Show::class, ['benchmarkRun' => $run]);
+    expect($component->get('selectedSize'))->toBeNull()
+        ->and($component->get('selectedModels'))->toHaveCount(2);
 });

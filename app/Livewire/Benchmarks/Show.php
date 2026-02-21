@@ -22,18 +22,33 @@ class Show extends Component
 
     public string $sortBy = 'quality';
 
+    public ?string $selectedSize = null;
+
     public function mount(BenchmarkRun $benchmarkRun): void
     {
         $this->benchmarkRun = $benchmarkRun->load(['scenario.industry', 'scenario.product', 'results']);
+        $this->selectedSize = $this->benchmarkRun->selected_sizes[0] ?? null;
         $this->selectedModels = $this->results->pluck('id')->all();
     }
 
     #[Computed]
     public function results(): Collection
     {
-        return $this->benchmarkRun->results()
-            ->orderByDesc('quality_score')
-            ->get();
+        $query = $this->benchmarkRun->results()
+            ->orderByDesc('quality_score');
+
+        if ($this->selectedSize) {
+            $query->where('example_size', $this->selectedSize);
+        }
+
+        return $query->get();
+    }
+
+    /** @return array<string>|null */
+    #[Computed]
+    public function availableSizes(): ?array
+    {
+        return $this->benchmarkRun->selected_sizes;
     }
 
     #[Computed]
@@ -114,6 +129,12 @@ class Show extends Component
             ->first();
 
         RunBenchmarkModel::dispatchSync($result, $scenario);
+    }
+
+    public function updatedSelectedSize(): void
+    {
+        unset($this->results, $this->selectedResults, $this->bestValues, $this->currentCosts);
+        $this->selectedModels = $this->results->pluck('id')->all();
     }
 
     public function toggleModel(int $resultId): void
