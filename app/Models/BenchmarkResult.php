@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BenchmarkResultStatus;
+use App\Enums\ExampleSize;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ class BenchmarkResult extends Model
         'benchmark_run_id',
         'ai_provider',
         'ai_model',
+        'example_size',
         'status',
         'prompt_tokens',
         'completion_tokens',
@@ -33,6 +35,7 @@ class BenchmarkResult extends Model
     {
         return [
             'status' => BenchmarkResultStatus::class,
+            'example_size' => ExampleSize::class,
             'prompt_tokens' => 'integer',
             'completion_tokens' => 'integer',
             'total_cost' => 'decimal:6',

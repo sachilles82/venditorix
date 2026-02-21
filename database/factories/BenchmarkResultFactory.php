@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\BenchmarkResultStatus;
+use App\Enums\ExampleSize;
 use App\Models\BenchmarkRun;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -15,6 +16,7 @@ class BenchmarkResultFactory extends Factory
             'benchmark_run_id' => BenchmarkRun::factory(),
             'ai_provider' => 'deepseek',
             'ai_model' => 'deepseek-chat',
+            'example_size' => ExampleSize::Mittel,
             'status' => BenchmarkResultStatus::Pending,
         ];
     }

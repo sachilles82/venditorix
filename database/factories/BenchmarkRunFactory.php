@@ -14,6 +14,7 @@ class BenchmarkRunFactory extends Factory
         return [
             'benchmark_scenario_id' => BenchmarkScenario::factory(),
             'status' => BenchmarkRunStatus::Pending,
+            'selected_sizes' => ['mittel'],
         ];
     }
 

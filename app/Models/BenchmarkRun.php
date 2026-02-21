@@ -16,12 +16,14 @@ class BenchmarkRun extends Model
     protected $fillable = [
         'benchmark_scenario_id',
         'status',
+        'selected_sizes',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => BenchmarkRunStatus::class,
+            'selected_sizes' => 'array',
         ];
     }
 
