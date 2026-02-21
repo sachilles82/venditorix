@@ -25,37 +25,25 @@
             <flux:description>{{ __('Welches Verkaufsszenario soll getestet werden?') }}</flux:description>
 
             <div class="mt-4">
-                <flux:radio.group wire:model.live="scenarioId" variant="cards" class="flex-col">
+                <flux:radio.group wire:model.live="scenarioId" variant="cards" :indicator="false" class="flex-col">
                     @foreach($this->scenarios as $scenario)
                         <flux:radio :value="$scenario->id">
-                            <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <flux:heading size="sm">{{ $scenario->name }}</flux:heading>
-                                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                                         <flux:badge size="sm" color="zinc">{{ $scenario->industry->name }}</flux:badge>
                                         @if($scenario->product)
                                             <flux:badge size="sm" color="zinc">{{ $scenario->product->name }}</flux:badge>
                                         @endif
+                                        <flux:badge size="sm" color="zinc">{{ $scenario->formality->label() }}</flux:badge>
+                                        <flux:badge size="sm" color="zinc">{{ $scenario->customer_mood->label() }}</flux:badge>
                                     </div>
                                 </div>
+                                @if($scenarioId == $scenario->id)
+                                    <flux:badge color="green" size="sm" class="shrink-0">{{ __('Ausgewählt') }}</flux:badge>
+                                @endif
                             </div>
-                            <flux:accordion transition class="mt-2 -mx-1">
-                                <flux:accordion.item>
-                                    <flux:accordion.heading>
-                                        <flux:text class="text-xs">{{ __('Details') }}</flux:text>
-                                    </flux:accordion.heading>
-                                    <flux:accordion.content>
-                                        <div class="flex flex-wrap items-center gap-1.5">
-                                            @if($scenario->targetAudience)
-                                                <flux:badge size="sm" color="zinc" icon="users">{{ $scenario->targetAudience->name }}</flux:badge>
-                                            @endif
-                                            <flux:badge size="sm" color="zinc">{{ $scenario->formality->label() }}</flux:badge>
-                                            <flux:badge size="sm" color="zinc">{{ $scenario->customer_mood->label() }}</flux:badge>
-                                            <flux:badge size="sm" color="zinc">{{ $scenario->speech_type->label() }}</flux:badge>
-                                        </div>
-                                    </flux:accordion.content>
-                                </flux:accordion.item>
-                            </flux:accordion>
                         </flux:radio>
                     @endforeach
                 </flux:radio.group>
