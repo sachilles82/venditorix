@@ -2,6 +2,7 @@
 
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
+use App\Enums\ExampleSize;
 use App\Livewire\Benchmarks\Create;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
@@ -31,10 +32,25 @@ it('creates pending results for selected models and redirects', function () {
 
     $run = BenchmarkRun::first();
     expect($run->status)->toBe(BenchmarkRunStatus::Pending)
-        ->and($run->benchmark_scenario_id)->toBe($this->scenario->id);
+        ->and($run->benchmark_scenario_id)->toBe($this->scenario->id)
+        ->and($run->selected_sizes)->toBe(['mittel']);
 
     $results = BenchmarkResult::all();
-    expect($results->every(fn ($r) => $r->status === BenchmarkResultStatus::Pending))->toBeTrue();
+    expect($results->every(fn ($r) => $r->status === BenchmarkResultStatus::Pending))->toBeTrue()
+        ->and($results->every(fn ($r) => $r->example_size === ExampleSize::Mittel))->toBeTrue();
+});
+
+it('creates results for each model and size combination', function () {
+    Livewire::test(Create::class)
+        ->set('scenarioId', $this->scenario->id)
+        ->set('selectedModels', ['deepseek:deepseek-chat'])
+        ->set('selectedSizes', ['kurz', 'lang'])
+        ->call('startBenchmark')
+        ->assertRedirect();
+
+    expect(BenchmarkResult::count())->toBe(2);
+    expect(BenchmarkResult::where('example_size', 'kurz')->count())->toBe(1);
+    expect(BenchmarkResult::where('example_size', 'lang')->count())->toBe(1);
 });
 
 it('requires scenario and at least one model', function () {
@@ -43,4 +59,13 @@ it('requires scenario and at least one model', function () {
         ->set('selectedModels', [])
         ->call('startBenchmark')
         ->assertHasErrors(['scenarioId', 'selectedModels']);
+});
+
+it('requires at least one size', function () {
+    Livewire::test(Create::class)
+        ->set('scenarioId', $this->scenario->id)
+        ->set('selectedModels', ['deepseek:deepseek-chat'])
+        ->set('selectedSizes', [])
+        ->call('startBenchmark')
+        ->assertHasErrors(['selectedSizes']);
 });

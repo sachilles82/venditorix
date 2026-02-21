@@ -4,6 +4,7 @@ namespace App\Livewire\Benchmarks;
 
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
+use App\Models\AiModelPrice;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
@@ -20,6 +21,9 @@ class Create extends Component
     /** @var array<int, string> Format: "provider:model" */
     public array $selectedModels = [];
 
+    /** @var array<int, string> */
+    public array $selectedSizes = ['mittel'];
+
     /** @return Collection<int, BenchmarkScenario> */
     #[Computed]
     public function scenarios(): Collection
@@ -28,13 +32,14 @@ class Create extends Component
     }
 
     /**
-     * @return array<string, array{label: string, models: array<string, string>}>
+     * @return array<string, array{label: string, models: array<string, array{label: string, blended_price: float, input_price: float, output_price: float, status: string}>}>
      */
     #[Computed]
     public function availableProviders(): array
     {
         $service = app(AiProviderService::class);
         $providers = [];
+        $prices = AiModelPrice::all()->groupBy('provider_slug');
 
         foreach ($service->getActiveProviders() as $setting) {
             $config = config("ai.providers.{$setting->provider_slug}");
@@ -42,9 +47,21 @@ class Create extends Component
                 continue;
             }
 
+            $providerPrices = $prices->get($setting->provider_slug, collect())->keyBy('model_slug');
             $models = [];
+
             foreach ($config['models'] ?? [] as $modelSlug => $modelConfig) {
-                $models["{$setting->provider_slug}:{$modelSlug}"] = $modelConfig['label'] ?? $modelSlug;
+                $dbPrice = $providerPrices->get($modelSlug);
+                $inputPrice = $dbPrice ? (float) $dbPrice->input_price_per_1m : $modelConfig['default_input_price_per_1m'];
+                $outputPrice = $dbPrice ? (float) $dbPrice->output_price_per_1m : $modelConfig['default_output_price_per_1m'];
+
+                $models["{$setting->provider_slug}:{$modelSlug}"] = [
+                    'label' => $modelConfig['label'] ?? $modelSlug,
+                    'input_price' => $inputPrice,
+                    'output_price' => $outputPrice,
+                    'blended_price' => round((3 * $inputPrice + $outputPrice) / 4, 4),
+                    'status' => $modelConfig['status'] ?? 'current',
+                ];
             }
 
             $providers[$setting->provider_slug] = [
@@ -56,28 +73,43 @@ class Create extends Component
         return $providers;
     }
 
+    public function toggleModel(string $key): void
+    {
+        if (in_array($key, $this->selectedModels)) {
+            $this->selectedModels = array_values(array_diff($this->selectedModels, [$key]));
+        } else {
+            $this->selectedModels[] = $key;
+        }
+    }
+
     public function startBenchmark(): void
     {
         $this->validate([
             'scenarioId' => ['required', 'integer', 'exists:benchmark_scenarios,id'],
             'selectedModels' => ['required', 'array', 'min:1'],
             'selectedModels.*' => ['string'],
+            'selectedSizes' => ['required', 'array', 'min:1'],
+            'selectedSizes.*' => ['string', 'in:kurz,mittel,lang'],
         ]);
 
         $run = BenchmarkRun::create([
             'benchmark_scenario_id' => $this->scenarioId,
             'status' => BenchmarkRunStatus::Pending,
+            'selected_sizes' => $this->selectedSizes,
         ]);
 
         foreach ($this->selectedModels as $modelKey) {
             [$provider, $model] = explode(':', $modelKey, 2);
 
-            BenchmarkResult::create([
-                'benchmark_run_id' => $run->id,
-                'ai_provider' => $provider,
-                'ai_model' => $model,
-                'status' => BenchmarkResultStatus::Pending,
-            ]);
+            foreach ($this->selectedSizes as $size) {
+                BenchmarkResult::create([
+                    'benchmark_run_id' => $run->id,
+                    'ai_provider' => $provider,
+                    'ai_model' => $model,
+                    'example_size' => $size,
+                    'status' => BenchmarkResultStatus::Pending,
+                ]);
+            }
         }
 
         $this->redirect(route('benchmarks.show', $run), navigate: true);
