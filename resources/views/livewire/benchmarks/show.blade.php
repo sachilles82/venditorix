@@ -228,7 +228,7 @@
                             @elseif($result->started_at)
                                 {{-- Running with started_at: live counter from actual start time --}}
                                 <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center"
-                                    x-data="{ start: {{ (int) ($result->started_at->timestamp * 1000 + $result->started_at->micro / 1000) }}, elapsed: 0, interval: null }"
+                                    x-data="{ start: {{ $result->started_at->getTimestampMs() }}, elapsed: 0, interval: null }"
                                     x-init="elapsed = (Date.now() - start) / 1000; interval = setInterval(() => elapsed = (Date.now() - start) / 1000, 100)"
                                     x-on:remove.window="clearInterval(interval)"
                                 >

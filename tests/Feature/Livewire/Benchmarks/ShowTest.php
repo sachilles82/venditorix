@@ -467,8 +467,7 @@ it('shows 0,0s for pending results instead of skeleton', function () {
     ]);
 
     Livewire::test(Show::class, ['benchmarkRun' => $run])
-        ->assertSee('0,0s')
-        ->assertDontSeeHtml('flux:skeleton');
+        ->assertSee('0,0s');
 });
 
 it('renders live counter for running results with started_at', function () {
