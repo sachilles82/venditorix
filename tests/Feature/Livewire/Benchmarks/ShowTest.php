@@ -456,3 +456,17 @@ it('shows all results when selectedSize is null (old runs)', function () {
     expect($component->get('selectedSize'))->toBeNull()
         ->and($component->get('selectedModels'))->toHaveCount(2);
 });
+
+it('shows 0,0s for pending results instead of skeleton', function () {
+    $run = BenchmarkRun::factory()->create([
+        'status' => BenchmarkRunStatus::Running,
+    ]);
+    BenchmarkResult::factory()->create([
+        'benchmark_run_id' => $run->id,
+        'status' => BenchmarkResultStatus::Pending,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('0,0s')
+        ->assertDontSeeHtml('flux:skeleton');
+});

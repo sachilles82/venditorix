@@ -221,17 +221,23 @@
                                         </div>
                                     @endif
                                 </td>
-                            @elseif($result->status === \App\Enums\BenchmarkResultStatus::Running)
+                            @elseif($result->status === \App\Enums\BenchmarkResultStatus::Failed || $result->status === \App\Enums\BenchmarkResultStatus::Error)
+                                <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                </td>
+                            @elseif($result->started_at)
+                                {{-- Running with started_at: live counter from actual start time --}}
                                 <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center"
-                                    x-data="{ elapsed: 0, interval: null }"
-                                    x-init="interval = setInterval(() => elapsed += 0.1, 100)"
+                                    x-data="{ start: {{ (int) ($result->started_at->timestamp * 1000 + $result->started_at->micro / 1000) }}, elapsed: 0, interval: null }"
+                                    x-init="elapsed = (Date.now() - start) / 1000; interval = setInterval(() => elapsed = (Date.now() - start) / 1000, 100)"
                                     x-on:remove.window="clearInterval(interval)"
                                 >
-                                    <span class="tabular-nums text-amber-600 dark:text-amber-400" x-text="elapsed.toFixed(1).replace('.', ',') + 's'">0,0s</span>
+                                    <span class="tabular-nums font-semibold text-amber-600 dark:text-amber-400" x-text="elapsed.toFixed(1).replace('.', ',') + 's'">0,0s</span>
                                 </td>
                             @else
+                                {{-- Pending, no started_at yet: static 0,0s --}}
                                 <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
-                                    @include('livewire.benchmarks.partials.status-cell', ['result' => $result])
+                                    <span class="tabular-nums font-semibold text-zinc-400 dark:text-zinc-500">0,0s</span>
                                 </td>
                             @endif
                         @endforeach
