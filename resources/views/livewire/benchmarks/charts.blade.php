@@ -30,50 +30,8 @@
         </div>
     @else
       <div wire:key="charts-{{ $selectedRunId ?: 'all' }}">
-        {{-- Overview Chart (full width) --}}
-        <div class="mt-4">
-            <flux:card class="!p-4">
-                <flux:heading size="sm" class="mb-2">{{ __('Gesamtbewertung') }}</flux:heading>
-                <flux:chart wire:model="overviewData" class="aspect-[4/1]">
-                    <flux:chart.svg>
-                        <flux:chart.group>
-                            <flux:chart.bar field="cost_pct" class="text-emerald-500 dark:text-emerald-400" radius="0" />
-                            <flux:chart.bar field="speed_pct" class="text-sky-500 dark:text-sky-400" radius="0" />
-                            <flux:chart.bar field="quality_pct" class="text-violet-500 dark:text-violet-400" radius="0" />
-                        </flux:chart.group>
-                        <flux:chart.axis axis="x" field="model" scale="categorical">
-                            <flux:chart.axis.tick />
-                            <flux:chart.axis.line />
-                        </flux:chart.axis>
-                        <flux:chart.axis axis="y" tick-suffix="%" tick-start="0" tick-end="100">
-                            <flux:chart.axis.grid />
-                            <flux:chart.axis.tick />
-                        </flux:chart.axis>
-                        <flux:chart.cursor type="area" />
-                    </flux:chart.svg>
-                    <div class="flex justify-center gap-4 pt-2 text-xs">
-                        <flux:chart.legend label="{{ __('Kosten') }}">
-                            <flux:chart.legend.indicator class="bg-emerald-500" />
-                        </flux:chart.legend>
-                        <flux:chart.legend label="{{ __('Geschwindigkeit') }}">
-                            <flux:chart.legend.indicator class="bg-sky-500" />
-                        </flux:chart.legend>
-                        <flux:chart.legend label="{{ __('Qualität') }}">
-                            <flux:chart.legend.indicator class="bg-violet-500" />
-                        </flux:chart.legend>
-                    </div>
-                    <flux:chart.tooltip>
-                        <flux:chart.tooltip.heading field="model" />
-                        <flux:chart.tooltip.value field="cost_pct" label="{{ __('Kosten') }}" suffix="%" />
-                        <flux:chart.tooltip.value field="speed_pct" label="{{ __('Geschwindigkeit') }}" suffix="%" />
-                        <flux:chart.tooltip.value field="quality_pct" label="{{ __('Qualität') }}" suffix="%" />
-                    </flux:chart.tooltip>
-                </flux:chart>
-            </flux:card>
-        </div>
-
-        {{-- Detail Charts (2-column grid) --}}
-        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        {{-- Row 1: Kosten, Geschwindigkeit, Qualität (each 1/3) --}}
+        <div class="mt-4 grid gap-3 sm:grid-cols-3">
             {{-- Kosten Chart --}}
             <flux:card class="!p-4">
                 <flux:heading size="sm" class="mb-2">{{ __('Kosten (Ø)') }}</flux:heading>
@@ -142,8 +100,51 @@
                     </flux:chart.tooltip>
                 </flux:chart>
             </flux:card>
+        </div>
 
-            {{-- Token-Nutzung Chart (Stacked) --}}
+        {{-- Row 2: Gesamtbewertung (2/3) + Token-Nutzung (1/3) --}}
+        <div class="mt-3 grid gap-3 sm:grid-cols-3">
+            {{-- Gesamtbewertung Chart (2/3) --}}
+            <flux:card class="!p-4 sm:col-span-2">
+                <flux:heading size="sm" class="mb-2">{{ __('Gesamtbewertung') }}</flux:heading>
+                <flux:chart wire:model="overviewData" class="aspect-[3/1]">
+                    <flux:chart.svg>
+                        <flux:chart.group>
+                            <flux:chart.bar field="cost_pct" class="text-emerald-500 dark:text-emerald-400" radius="0" />
+                            <flux:chart.bar field="speed_pct" class="text-sky-500 dark:text-sky-400" radius="0" />
+                            <flux:chart.bar field="quality_pct" class="text-violet-500 dark:text-violet-400" radius="0" />
+                        </flux:chart.group>
+                        <flux:chart.axis axis="x" field="model" scale="categorical">
+                            <flux:chart.axis.tick />
+                            <flux:chart.axis.line />
+                        </flux:chart.axis>
+                        <flux:chart.axis axis="y" tick-suffix="%" tick-start="0" tick-end="100">
+                            <flux:chart.axis.grid />
+                            <flux:chart.axis.tick />
+                        </flux:chart.axis>
+                        <flux:chart.cursor type="area" />
+                    </flux:chart.svg>
+                    <div class="flex justify-center gap-4 pt-2 text-xs">
+                        <flux:chart.legend label="{{ __('Kosten') }}">
+                            <flux:chart.legend.indicator class="bg-emerald-500" />
+                        </flux:chart.legend>
+                        <flux:chart.legend label="{{ __('Geschwindigkeit') }}">
+                            <flux:chart.legend.indicator class="bg-sky-500" />
+                        </flux:chart.legend>
+                        <flux:chart.legend label="{{ __('Qualität') }}">
+                            <flux:chart.legend.indicator class="bg-violet-500" />
+                        </flux:chart.legend>
+                    </div>
+                    <flux:chart.tooltip>
+                        <flux:chart.tooltip.heading field="model" />
+                        <flux:chart.tooltip.value field="cost_pct" label="{{ __('Kosten') }}" suffix="%" />
+                        <flux:chart.tooltip.value field="speed_pct" label="{{ __('Geschwindigkeit') }}" suffix="%" />
+                        <flux:chart.tooltip.value field="quality_pct" label="{{ __('Qualität') }}" suffix="%" />
+                    </flux:chart.tooltip>
+                </flux:chart>
+            </flux:card>
+
+            {{-- Token-Nutzung Chart (1/3) --}}
             <flux:card class="!p-4">
                 <flux:heading size="sm" class="mb-2">{{ __('Token-Nutzung (Ø)') }}</flux:heading>
                 <flux:chart wire:model="chartData" class="aspect-[2/1]">
