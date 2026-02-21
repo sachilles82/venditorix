@@ -19,6 +19,7 @@ class BenchmarkResult extends Model
         'ai_model',
         'example_size',
         'status',
+        'started_at',
         'prompt_tokens',
         'completion_tokens',
         'total_cost',
@@ -35,6 +36,7 @@ class BenchmarkResult extends Model
     {
         return [
             'status' => BenchmarkResultStatus::class,
+            'started_at' => 'datetime',
             'example_size' => ExampleSize::class,
             'prompt_tokens' => 'integer',
             'completion_tokens' => 'integer',

@@ -25,6 +25,7 @@ class BenchmarkResultFactory extends Factory
     {
         return $this->state(fn () => [
             'status' => BenchmarkResultStatus::Completed,
+            'started_at' => fake()->dateTimeBetween('-1 hour', '-1 minute'),
             'prompt_tokens' => fake()->numberBetween(500, 5000),
             'completion_tokens' => fake()->numberBetween(200, 2000),
             'total_cost' => fake()->randomFloat(6, 0.0001, 0.05),

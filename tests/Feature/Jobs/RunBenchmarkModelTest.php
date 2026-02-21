@@ -5,6 +5,7 @@ use App\Ai\Agents\StageAgent;
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
 use App\Jobs\RunBenchmarkModel;
+use App\Models\AiModelPrice;
 use App\Models\Belief;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
@@ -75,7 +76,53 @@ it('generates benchmark result and scores quality', function () {
         ->and($this->result->duration_ms)->toBeGreaterThan(0)
         ->and($this->result->generated_blocks)->toBeArray()
         ->and($this->result->quality_score)->not->toBeNull()
-        ->and($this->result->quality_details)->toBeArray();
+        ->and($this->result->quality_details)->toBeArray()
+        ->and($this->result->started_at)->not->toBeNull();
+});
+
+it('calculates cost using config slug even when API returns versioned model name', function () {
+    AiModelPrice::factory()->create([
+        'provider_slug' => 'openai',
+        'model_slug' => 'gpt-5.1',
+        'input_price_per_1m' => 1.25,
+        'output_price_per_1m' => 10.0,
+    ]);
+
+    $result = BenchmarkResult::factory()->create([
+        'benchmark_run_id' => $this->run->id,
+        'ai_provider' => 'openai',
+        'ai_model' => 'gpt-5.1',
+        'status' => BenchmarkResultStatus::Pending,
+    ]);
+
+    $mockResponse = new StructuredAgentResponse(
+        invocationId: 'test-invocation',
+        structured: [
+            'reasoning' => 'Test reasoning',
+            'blocks' => [
+                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Test A', 'sort_order' => 0],
+                ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Test B', 'sort_order' => 1],
+                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test C', 'sort_order' => 2],
+                ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'Test D', 'sort_order' => 3],
+            ],
+        ],
+        text: '',
+        usage: new Usage(promptTokens: 2000, completionTokens: 1000),
+        meta: new Meta(provider: 'openai', model: 'gpt-5.1-2025-04-14'),
+    );
+
+    $mockAgent = Mockery::mock(StageAgent::class);
+    $mockAgent->shouldReceive('prompt')->once()->andReturn($mockResponse);
+
+    $orchestrator = Mockery::mock(ScriptOrchestratorAgent::class);
+    $orchestrator->shouldReceive('resolveAgent')->once()->andReturn($mockAgent);
+
+    (new RunBenchmarkModel($result, $this->scenario))->handle($orchestrator);
+
+    $result->refresh();
+    // Cost = (2000 / 1_000_000 * 1.25) + (1000 / 1_000_000 * 10.0) = 0.0025 + 0.01 = 0.0125
+    expect($result->status)->toBe(BenchmarkResultStatus::Completed)
+        ->and((float) $result->total_cost)->toBe(0.0125);
 });
 
 it('marks result as error on exception and completes run', function () {
