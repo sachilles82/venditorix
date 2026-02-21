@@ -21,3 +21,7 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+.playwright-mcp/
+*.png
+docs/.~lock.*
+ki-modell-analyse-*.html
