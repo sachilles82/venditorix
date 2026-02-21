@@ -69,3 +69,9 @@ it('requires at least one size', function () {
         ->call('startBenchmark')
         ->assertHasErrors(['selectedSizes']);
 });
+
+it('displays scenarios with industry badges', function () {
+    Livewire::test(Create::class)
+        ->assertSee($this->scenario->name)
+        ->assertSee($this->scenario->industry->name);
+});
