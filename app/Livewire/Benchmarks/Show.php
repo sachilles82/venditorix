@@ -23,6 +23,10 @@ class Show extends Component
 
     public ?string $selectedSize = null;
 
+    public string $evaluatorProvider = 'anthropic';
+
+    public string $evaluatorModel = 'claude-sonnet-4-6';
+
     public function mount(BenchmarkRun $benchmarkRun): void
     {
         $this->benchmarkRun = $benchmarkRun->load(['scenario.industry', 'scenario.product', 'results']);
@@ -99,6 +103,55 @@ class Show extends Component
             'duration' => $completed->min('duration_ms'),
             'quality' => $completed->max('quality_score'),
         ];
+    }
+
+    /** @return array<string, array{label: string, models: array<string, array{label: string}>}> */
+    #[Computed]
+    public function evaluatorModels(): array
+    {
+        return app(\App\Services\AiProviderService::class)
+            ->getActiveProviders()
+            ->mapWithKeys(fn ($setting) => [
+                $setting->provider_slug => [
+                    'label' => config("ai.providers.{$setting->provider_slug}.label", $setting->provider_slug),
+                    'models' => config("ai.providers.{$setting->provider_slug}.models", []),
+                ],
+            ])
+            ->all();
+    }
+
+    #[Computed]
+    public function totalEvaluationCost(): float
+    {
+        return (float) $this->benchmarkRun->results()
+            ->whereNotNull('evaluation_cost')
+            ->sum('evaluation_cost');
+    }
+
+    #[Computed]
+    public function hasEvaluation(): bool
+    {
+        return $this->benchmarkRun->results()
+            ->whereNotNull('evaluation_overall')
+            ->exists();
+    }
+
+    #[Async]
+    public function evaluateRun(): void
+    {
+        set_time_limit(120);
+
+        if (! $this->benchmarkRun->isFinished()) {
+            return;
+        }
+
+        \App\Jobs\EvaluateBenchmarkRun::dispatchSync(
+            $this->benchmarkRun,
+            $this->evaluatorProvider,
+            $this->evaluatorModel,
+        );
+
+        unset($this->results, $this->selectedResults, $this->bestValues);
     }
 
     #[Async]
