@@ -114,7 +114,7 @@
                     </flux:chart.viewport>
                     <flux:chart.tooltip>
                         <flux:chart.tooltip.heading field="model" />
-                        <flux:chart.tooltip.value field="duration" label="{{ __('Dauer') }}" :format="['useGrouping' => true]" />
+                        <flux:chart.tooltip.value field="duration" label="{{ __('Dauer') }}" :format="['useGrouping' => true]" suffix=" ms" />
                     </flux:chart.tooltip>
                 </flux:chart>
             </flux:card>
@@ -130,7 +130,7 @@
                                 <flux:chart.axis.tick />
                                 <flux:chart.axis.line />
                             </flux:chart.axis>
-                            <flux:chart.axis axis="y" tick-start="0" tick-end="5">
+                            <flux:chart.axis axis="y" tick-values="[0, 1, 2, 3, 4, 5]">
                                 <flux:chart.axis.grid />
                                 <flux:chart.axis.tick />
                             </flux:chart.axis>
