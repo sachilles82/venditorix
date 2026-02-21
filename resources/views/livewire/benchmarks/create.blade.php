@@ -24,29 +24,34 @@
             <flux:legend>{{ __('1. Szenario auswählen') }}</flux:legend>
             <flux:description>{{ __('Welches Verkaufsszenario soll getestet werden?') }}</flux:description>
 
-            <div class="mt-4">
-                <flux:radio.group wire:model.live="scenarioId" variant="cards" :indicator="false" class="flex-col">
-                    @foreach($this->scenarios as $scenario)
-                        <flux:radio :value="$scenario->id">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <flux:heading size="sm">{{ $scenario->name }}</flux:heading>
-                                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                        <flux:badge size="sm" color="zinc">{{ $scenario->industry->name }}</flux:badge>
-                                        @if($scenario->product)
-                                            <flux:badge size="sm" color="zinc">{{ $scenario->product->name }}</flux:badge>
-                                        @endif
-                                        <flux:badge size="sm" color="zinc">{{ $scenario->formality->label() }}</flux:badge>
-                                        <flux:badge size="sm" color="zinc">{{ $scenario->customer_mood->label() }}</flux:badge>
-                                    </div>
-                                </div>
-                                @if($scenarioId === $scenario->id)
-                                    <flux:badge color="green" size="sm" class="shrink-0">{{ __('Ausgewählt') }}</flux:badge>
-                                @endif
-                            </div>
-                        </flux:radio>
-                    @endforeach
-                </flux:radio.group>
+            <div class="mt-4 space-y-2.5">
+                @foreach($this->scenarios as $scenario)
+                    @php $isSelected = $scenarioId === $scenario->id; @endphp
+                    <div
+                        wire:key="scenario-{{ $scenario->id }}"
+                        wire:click="$set('scenarioId', {{ $scenario->id }})"
+                        @class([
+                            'group relative cursor-pointer rounded-lg border px-4 py-3 transition-all',
+                            'border-emerald-500/60 bg-emerald-50 dark:border-emerald-400/30 dark:bg-emerald-500/[8%]' => $isSelected,
+                            'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800/50 dark:hover:border-zinc-600' => ! $isSelected,
+                        ])
+                    >
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $scenario->name }}</span>
+                            @if($isSelected)
+                                <flux:icon.check-circle class="size-5 shrink-0 text-emerald-500" />
+                            @endif
+                        </div>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <flux:badge size="sm" color="zinc">{{ $scenario->industry->name }}</flux:badge>
+                            @if($scenario->product)
+                                <flux:badge size="sm" color="zinc">{{ $scenario->product->name }}</flux:badge>
+                            @endif
+                            <flux:badge size="sm" color="zinc">{{ $scenario->formality->label() }}</flux:badge>
+                            <flux:badge size="sm" color="zinc">{{ $scenario->customer_mood->label() }}</flux:badge>
+                        </div>
+                    </div>
+                @endforeach
                 @error('scenarioId') <flux:text class="mt-1 text-sm text-red-500">{{ $message }}</flux:text> @enderror
             </div>
         </flux:fieldset>
@@ -59,10 +64,10 @@
             @error('selectedSizes') <flux:text class="mt-3 text-sm text-red-500">{{ $message }}</flux:text> @enderror
 
             <div class="mt-4">
-                <flux:checkbox.group wire:model.live="selectedSizes" variant="cards" class="max-sm:flex-col">
-                    <flux:checkbox value="kurz" icon="bolt" label="Kurz" description="Prägnanter Einzeiler — Telefonakquise" />
-                    <flux:checkbox value="mittel" icon="document-text" label="Mittel" description="Kompakter Absatz — Standard-Verkaufsgespräche" />
-                    <flux:checkbox value="lang" icon="book-open" label="Lang" description="Volle Mini-Geschichte — ausführliche Beratung" />
+                <flux:checkbox.group wire:model.live="selectedSizes" variant="pills">
+                    <flux:checkbox value="kurz" icon="bolt" label="Kurz" />
+                    <flux:checkbox value="mittel" icon="document-text" label="Mittel" />
+                    <flux:checkbox value="lang" icon="book-open" label="Lang" />
                 </flux:checkbox.group>
             </div>
         </flux:fieldset>
