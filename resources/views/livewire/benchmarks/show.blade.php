@@ -177,11 +177,24 @@
                         </td>
                         @foreach($this->selectedResults as $result)
                             @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
+                                @php
+                                    $isFastest = $result->duration_ms === $this->bestValues['duration'];
+                                    $durationMultiplier = ($this->bestValues['duration'] && $this->bestValues['duration'] > 0) ? $result->duration_ms / $this->bestValues['duration'] : null;
+                                @endphp
                                 <td wire:key="duration-{{ $result->id }}" @class([
-                                    'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
-                                    '!text-green-600 dark:!text-green-400' => $result->duration_ms === $this->bestValues['duration'],
+                                    'min-w-[180px] px-4 py-2.5 text-center text-zinc-900 dark:text-zinc-100',
+                                    '!text-green-600 dark:!text-green-400' => $isFastest,
                                 ])>
-                                    {{ number_format($result->duration_ms / 1000, 1, ',', '.') }}s
+                                    <span class="font-semibold">{{ number_format($result->duration_ms / 1000, 1, ',', '.') }}s</span>
+                                    @if($durationMultiplier !== null)
+                                        <div class="mt-0.5">
+                                            @if($isFastest)
+                                                <span class="text-[10px] font-medium text-green-600 dark:text-green-400">{{ __('schnellste') }}</span>
+                                            @else
+                                                <span class="text-[10px] font-medium text-zinc-400 dark:text-zinc-500">{{ number_format($durationMultiplier, 1, ',', '.') }}x</span>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </td>
                             @elseif($result->status === \App\Enums\BenchmarkResultStatus::Running)
                                 <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center"
