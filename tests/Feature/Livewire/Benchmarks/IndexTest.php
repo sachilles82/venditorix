@@ -66,10 +66,11 @@ it('renders the benchmark table with correct columns', function () {
     BenchmarkRun::factory()->completed()->create();
 
     Livewire::test(Index::class)
-        ->assertSee(__('Status'))
         ->assertSee(__('Szenario'))
         ->assertSee(__('Modelle'))
         ->assertSee(__('Größen'))
+        ->assertSee(__('Kosten'))
+        ->assertSee(__('Status'))
         ->assertSee(__('Datum'));
 });
 
