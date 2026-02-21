@@ -15,6 +15,8 @@ class Charts extends Component
 {
     public string $selectedRunId = '';
 
+    public string $scenarioFilter = '';
+
     /** @var array<int, array{model: string, provider: string, cost: float, duration: float, quality: float, prompt_tokens: int, completion_tokens: int}> */
     public array $chartData = [];
 
@@ -31,12 +33,19 @@ class Charts extends Component
     {
         return BenchmarkRun::with('scenario')
             ->where('status', BenchmarkRunStatus::Completed)
+            ->when($this->scenarioFilter, fn ($query) => $query->where('benchmark_scenario_id', $this->scenarioFilter))
             ->latest()
             ->get();
     }
 
     public function updatedSelectedRunId(): void
     {
+        $this->loadChartData();
+    }
+
+    public function updatedScenarioFilter(): void
+    {
+        $this->selectedRunId = '';
         $this->loadChartData();
     }
 
@@ -61,6 +70,10 @@ class Charts extends Component
 
         if ($this->selectedRunId) {
             $query->where('benchmark_run_id', $this->selectedRunId);
+        }
+
+        if ($this->scenarioFilter) {
+            $query->whereHas('run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter));
         }
 
         return $query

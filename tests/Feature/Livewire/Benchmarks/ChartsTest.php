@@ -3,6 +3,7 @@
 use App\Livewire\Benchmarks\Charts;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
+use App\Models\BenchmarkScenario;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -93,6 +94,31 @@ it('filters data to a specific run when selected', function () {
     // Should only have the result from run1
     expect($chartData)->toHaveCount(1);
     expect($chartData[0]['model'])->toBe('Claude Sonnet 4.6');
+});
+
+it('filters chart data by scenario', function () {
+    $scenarioA = BenchmarkScenario::factory()->create();
+    $scenarioB = BenchmarkScenario::factory()->create();
+
+    $runA = BenchmarkRun::factory()->completed()->for($scenarioA, 'scenario')->create();
+    BenchmarkResult::factory()->completed()->for($runA, 'run')->create([
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-6',
+        'total_cost' => 0.01,
+    ]);
+
+    $runB = BenchmarkRun::factory()->completed()->for($scenarioB, 'scenario')->create();
+    BenchmarkResult::factory()->completed()->for($runB, 'run')->create([
+        'ai_provider' => 'openai',
+        'ai_model' => 'gpt-4o',
+        'total_cost' => 0.02,
+    ]);
+
+    $component = Livewire::test(Charts::class, ['scenarioFilter' => (string) $scenarioA->id]);
+
+    $chartData = $component->get('chartData');
+    expect($chartData)->toHaveCount(1);
+    expect($chartData[0]['provider'])->toBe('anthropic');
 });
 
 it('computes overview data with normalized values', function () {

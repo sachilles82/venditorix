@@ -134,7 +134,7 @@
 
         {{-- Charts Tab --}}
         <div x-show="$wire.tab === 'charts'" class="mt-4">
-            <livewire:benchmarks.charts />
+            <livewire:benchmarks.charts :scenario-filter="$scenarioFilter" />
         </div>
     @else
         {{-- Empty State --}}
