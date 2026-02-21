@@ -40,7 +40,7 @@
                                         <flux:badge size="sm" color="zinc">{{ $scenario->customer_mood->label() }}</flux:badge>
                                     </div>
                                 </div>
-                                @if($scenarioId == $scenario->id)
+                                @if($scenarioId === $scenario->id)
                                     <flux:badge color="green" size="sm" class="shrink-0">{{ __('Ausgewählt') }}</flux:badge>
                                 @endif
                             </div>
