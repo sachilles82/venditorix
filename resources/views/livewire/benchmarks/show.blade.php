@@ -8,6 +8,14 @@
         'belief_referenced' => 'Belief referenziert',
         'block_count_correct' => 'Block-Anzahl korrekt',
     ];
+    $evaluationCriteria = [
+        'ja_zwang' => 'Ja-Zwang',
+        'belief_stimmigkeit' => 'Belief-Stimmigkeit',
+        'natuerlichkeit' => 'Natürlichkeit',
+        'zielgruppen_passung' => 'Zielgruppen-Passung',
+        'dramaturgie' => 'Dramaturgie',
+        'formeltreue' => 'Formeltreue',
+    ];
 @endphp
 
 <div
@@ -45,6 +53,30 @@
             </div>
         </div>
 
+        @if($benchmarkRun->isFinished())
+            <div class="flex items-center gap-2 shrink-0" wire:key="eval-controls">
+                <flux:select wire:model.live="evaluatorProvider" size="sm" class="w-40">
+                    @foreach($this->evaluatorModels as $slug => $provider)
+                        <flux:select.option value="{{ $slug }}">{{ $provider['label'] }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:select wire:model.live="evaluatorModel" size="sm" class="w-48">
+                    @foreach($this->evaluatorModels[$evaluatorProvider]['models'] ?? [] as $modelSlug => $modelConfig)
+                        <flux:select.option value="{{ $modelSlug }}">{{ $modelConfig['label'] }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:button
+                    wire:click="evaluateRun"
+                    wire:loading.attr="disabled"
+                    size="sm"
+                    variant="primary"
+                    icon="sparkles"
+                >
+                    <span wire:loading.remove wire:target="evaluateRun">{{ __('KI-Bewertung') }}</span>
+                    <span wire:loading wire:target="evaluateRun">{{ __('Bewerte...') }}</span>
+                </flux:button>
+            </div>
+        @endif
     </div>
 
     <flux:separator class="my-6" />
@@ -125,7 +157,7 @@
                     </tr>
                 </thead>
 
-                <tbody x-data="{ metriken: true, qualitaet: false }">
+                <tbody x-data="{ metriken: true, qualitaet: false, kiBewertung: true }">
                     {{-- Metriken sub-header (collapsible) --}}
                     <tr class="cursor-pointer select-none" @click="metriken = !metriken">
                         <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
@@ -243,6 +275,29 @@
                         @endforeach
                     </tr>
 
+                    {{-- Bewertungskosten row --}}
+                    @if($this->hasEvaluation)
+                        <tr x-show="metriken" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                            <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                {{ __('Bewertung') }}
+                            </td>
+                            @foreach($this->selectedResults as $result)
+                                <td wire:key="eval-cost-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    @if($result->evaluation_cost)
+                                        <span class="font-semibold text-zinc-900 dark:text-zinc-100">${{ number_format($result->evaluation_cost, 4, ',', '.') }}</span>
+                                        <div class="mt-0.5">
+                                            <span class="text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
+                                                {{ config("ai.providers.{$result->evaluation_provider}.models.{$result->evaluation_model}.label", $result->evaluation_model) }}
+                                            </span>
+                                        </div>
+                                    @else
+                                        <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                    @endif
+                                </td>
+                            @endforeach
+                        </tr>
+                    @endif
+
                     {{-- Qualitätsprüfungen sub-header (collapsible) --}}
                     <tr class="cursor-pointer select-none border-t border-zinc-200 dark:border-zinc-700" @click="qualitaet = !qualitaet">
                         <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
@@ -277,6 +332,99 @@
                             @endforeach
                         </tr>
                     @endforeach
+
+                    {{-- KI-Bewertung sub-header (collapsible) --}}
+                    @if($this->hasEvaluation)
+                        <tr class="cursor-pointer select-none border-t border-zinc-200 dark:border-zinc-700" @click="kiBewertung = !kiBewertung">
+                            <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="whitespace-nowrap text-xs font-bold tracking-wider text-zinc-600 uppercase dark:text-zinc-300">
+                                            {{ __('KI-Bewertung') }}
+                                        </span>
+                                        <flux:badge size="sm" color="blue">
+                                            {{ config("ai.providers.{$this->selectedResults->first()?->evaluation_provider}.models.{$this->selectedResults->first()?->evaluation_model}.label", '') }}
+                                        </flux:badge>
+                                    </div>
+                                    <flux:icon.chevron-down class="size-4 text-zinc-400 transition-transform duration-200" ::class="kiBewertung ? 'rotate-180' : ''" />
+                                </div>
+                            </td>
+                        </tr>
+
+                        {{-- Overall score row --}}
+                        <tr x-show="kiBewertung" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                            <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                {{ __('Gesamt') }}
+                            </td>
+                            @foreach($this->selectedResults as $result)
+                                <td wire:key="eval-overall-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    @if($result->evaluation_overall)
+                                        <div class="flex items-center justify-center gap-1">
+                                            @for($star = 1; $star <= 5; $star++)
+                                                <flux:icon.star
+                                                    variant="solid"
+                                                    @class([
+                                                        'size-4',
+                                                        'text-amber-400' => $result->evaluation_overall >= $star,
+                                                        'text-amber-400/50' => $result->evaluation_overall >= ($star - 0.5) && $result->evaluation_overall < $star,
+                                                        'text-zinc-300 dark:text-zinc-600' => $result->evaluation_overall < ($star - 0.5),
+                                                    ])
+                                                />
+                                            @endfor
+                                            <span class="ml-1 text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ number_format($result->evaluation_overall, 1) }}</span>
+                                        </div>
+                                    @else
+                                        <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                    @endif
+                                </td>
+                            @endforeach
+                        </tr>
+
+                        {{-- Individual criteria rows --}}
+                        @foreach($evaluationCriteria as $key => $label)
+                            <tr x-show="kiBewertung" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                                <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                    {{ $label }}
+                                </td>
+                                @foreach($this->selectedResults as $result)
+                                    <td wire:key="eval-{{ $key }}-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                        @if($result->evaluation_scores && isset($result->evaluation_scores[$key]))
+                                            @php $score = $result->evaluation_scores[$key]; @endphp
+                                            <div class="flex items-center justify-center gap-2">
+                                                <div class="h-1.5 w-16 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+                                                    <div @class([
+                                                        'h-full rounded-full',
+                                                        'bg-red-500' => $score <= 2,
+                                                        'bg-amber-500' => $score === 3,
+                                                        'bg-green-500' => $score >= 4,
+                                                    ]) style="width: {{ $score * 20 }}%"></div>
+                                                </div>
+                                                <span class="text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300">{{ $score }}/5</span>
+                                            </div>
+                                        @else
+                                            <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                        @endif
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+
+                        {{-- Summary row --}}
+                        <tr x-show="kiBewertung" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                            <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                {{ __('Fazit') }}
+                            </td>
+                            @foreach($this->selectedResults as $result)
+                                <td wire:key="eval-summary-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5">
+                                    @if($result->evaluation_summary)
+                                        <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{{ $result->evaluation_summary }}</p>
+                                    @else
+                                        <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                    @endif
+                                </td>
+                            @endforeach
+                        </tr>
+                    @endif
 
                     {{-- Meine Wertung sub-header --}}
                     <tr class="border-t border-zinc-200 dark:border-zinc-700">
@@ -328,6 +476,14 @@
                 </tbody>
             </table>
         </div>
+
+        @if($this->hasEvaluation)
+            <div class="mt-2 flex items-center justify-end gap-2">
+                <flux:text class="text-xs text-zinc-400">
+                    {{ __('Bewertungskosten') }}: ${{ number_format($this->totalEvaluationCost, 4) }}
+                </flux:text>
+            </div>
+        @endif
     @endif
 
     {{-- Section: Generated Examples (one continuous table, grouped by Wirklichkeit) --}}
