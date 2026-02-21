@@ -40,6 +40,8 @@ class RunBenchmarkModel implements ShouldQueue
                 $this->result->example_size ?? $this->scenario->example_size,
             );
 
+            $this->result->update(['started_at' => now()]);
+
             $start = microtime(true);
 
             $response = $agent->prompt(
@@ -51,12 +53,14 @@ class RunBenchmarkModel implements ShouldQueue
             $durationMs = max(1, (int) ((microtime(true) - $start) * 1000));
 
             $usage = $response->usage;
-            $meta = $response->meta;
-            $provider = $meta->provider ?? $this->result->ai_provider;
-            $model = $meta->model ?? $this->result->ai_model;
 
             $providerService = app(AiProviderService::class);
-            $cost = $providerService->calculateCost($provider, $model, $usage->promptTokens, $usage->completionTokens);
+            $cost = $providerService->calculateCost(
+                $this->result->ai_provider,
+                $this->result->ai_model,
+                $usage->promptTokens,
+                $usage->completionTokens,
+            );
 
             $blocks = collect($response['blocks'])->map(fn (array $b) => [
                 'block_type' => $b['block_type'],
