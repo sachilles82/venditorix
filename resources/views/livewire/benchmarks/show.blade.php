@@ -142,12 +142,25 @@
                         </td>
                         @foreach($this->selectedResults as $result)
                             @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
-                                @php $currentCost = $this->currentCosts[$result->id] ?? 0; @endphp
+                                @php
+                                    $currentCost = $this->currentCosts[$result->id] ?? 0;
+                                    $isCheapest = $this->bestValues['cost'] !== null && abs($currentCost - $this->bestValues['cost']) < 0.000001;
+                                    $costMultiplier = ($this->bestValues['cost'] && $this->bestValues['cost'] > 0) ? $currentCost / $this->bestValues['cost'] : null;
+                                @endphp
                                 <td wire:key="cost-{{ $result->id }}" @class([
-                                    'min-w-[180px] px-4 py-2.5 text-center font-semibold text-zinc-900 dark:text-zinc-100',
-                                    '!text-green-600 dark:!text-green-400' => $this->bestValues['cost'] !== null && abs($currentCost - $this->bestValues['cost']) < 0.000001,
+                                    'min-w-[180px] px-4 py-2.5 text-center text-zinc-900 dark:text-zinc-100',
+                                    '!text-green-600 dark:!text-green-400' => $isCheapest,
                                 ])>
-                                    ${{ number_format($currentCost, 4, ',', '.') }}
+                                    <span class="font-semibold">${{ number_format($currentCost, 4, ',', '.') }}</span>
+                                    @if($costMultiplier !== null)
+                                        <div class="mt-0.5">
+                                            @if($isCheapest)
+                                                <span class="text-[10px] font-medium text-green-600 dark:text-green-400">{{ __('günstigste') }}</span>
+                                            @else
+                                                <span class="text-[10px] font-medium text-zinc-400 dark:text-zinc-500">{{ number_format($costMultiplier, 1, ',', '.') }}x</span>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </td>
                             @else
                                 <td wire:key="cost-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
@@ -169,6 +182,14 @@
                                     '!text-green-600 dark:!text-green-400' => $result->duration_ms === $this->bestValues['duration'],
                                 ])>
                                     {{ number_format($result->duration_ms / 1000, 1, ',', '.') }}s
+                                </td>
+                            @elseif($result->status === \App\Enums\BenchmarkResultStatus::Running)
+                                <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center"
+                                    x-data="{ elapsed: 0, interval: null }"
+                                    x-init="interval = setInterval(() => elapsed += 0.1, 100)"
+                                    x-on:remove.window="clearInterval(interval)"
+                                >
+                                    <span class="tabular-nums text-amber-600 dark:text-amber-400" x-text="elapsed.toFixed(1).replace('.', ',') + 's'">0,0s</span>
                                 </td>
                             @else
                                 <td wire:key="duration-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
@@ -362,7 +383,7 @@
                                                     $block = $result->generated_blocks[$w * $blocksPerWirklichkeit + $blockIndex] ?? null;
                                                 @endphp
                                                 @if($block)
-                                                    <p class="rounded-md px-2 py-1 text-sm leading-relaxed italic text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-700/50 dark:hover:text-zinc-200">{{ $block['content'] }}</p>
+                                                    <p class="rounded-md px-2 py-1 text-sm leading-relaxed italic text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-700/50 dark:hover:text-zinc-200">{{ $block['content'] }}</p>
                                                 @else
                                                     <span class="text-zinc-600 dark:text-zinc-300">&mdash;</span>
                                                 @endif
