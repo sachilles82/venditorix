@@ -43,32 +43,33 @@
         <div x-show="$wire.tab === 'runs'" class="mt-4">
             {{-- Cost Cards --}}
             <div class="mb-4 grid grid-cols-3 gap-4">
-                <flux:card class="overflow-hidden">
+                <flux:card>
                     <flux:text>{{ __('Gesamtkosten') }}</flux:text>
                     <flux:heading size="xl" class="mt-2 tabular-nums">${{ number_format($this->totalCost, 2) }}</flux:heading>
-
-                    @if(count($this->costPerRun) > 1)
-                        <flux:chart class="-mx-8 -mb-8 h-[3rem]" :value="$this->costPerRun">
-                            <flux:chart.svg gutter="0">
-                                <flux:chart.line class="text-sky-200 dark:text-sky-400" />
-                                <flux:chart.area class="text-sky-100 dark:text-sky-400/30" />
-                            </flux:chart.svg>
-                        </flux:chart>
-                    @endif
                 </flux:card>
 
-                <flux:card class="col-span-2 overflow-hidden">
-                    <flux:text>{{ __('Kosten pro Lauf') }}</flux:text>
-
-                    @if(count($this->costPerRun) > 1)
-                        <flux:chart class="-mx-8 -mb-8 mt-2 h-[5rem]" :value="$this->costPerRun">
-                            <flux:chart.svg gutter="0">
-                                <flux:chart.line class="text-sky-200 dark:text-sky-400" />
-                                <flux:chart.area class="text-sky-100 dark:text-sky-400/30" />
+                <flux:card class="col-span-2 !p-4">
+                    <flux:heading size="sm" class="mb-2">{{ __('Kosten pro Modell (Ø)') }}</flux:heading>
+                    @if(count($this->costPerModel) > 0)
+                        <flux:chart wire:model="costPerModel" class="aspect-[3/1]">
+                            <flux:chart.svg>
+                                <flux:chart.bar field="cost" class="text-emerald-500 dark:text-emerald-400" radius="0" width="85%" />
+                                <flux:chart.axis axis="x" field="model" scale="categorical">
+                                    <flux:chart.axis.tick />
+                                    <flux:chart.axis.line />
+                                </flux:chart.axis>
+                                <flux:chart.axis axis="y" tick-prefix="$" :format="['maximumFractionDigits' => 4]">
+                                    <flux:chart.axis.grid />
+                                    <flux:chart.axis.tick />
+                                </flux:chart.axis>
                             </flux:chart.svg>
+                            <flux:chart.tooltip>
+                                <flux:chart.tooltip.heading field="model" />
+                                <flux:chart.tooltip.value field="cost" label="{{ __('Kosten') }}" prefix="$" :format="['maximumFractionDigits' => 4]" />
+                            </flux:chart.tooltip>
                         </flux:chart>
                     @else
-                        <flux:text class="mt-2 text-zinc-400">{{ __('Noch nicht genug Daten.') }}</flux:text>
+                        <flux:text class="mt-2 text-zinc-400">{{ __('Noch keine Kostendaten.') }}</flux:text>
                     @endif
                 </flux:card>
             </div>

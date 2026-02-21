@@ -145,17 +145,30 @@ it('filters total cost by scenario', function () {
     expect($component->get('totalCost'))->toBe(0.01);
 });
 
-it('filters cost per run by scenario', function () {
+it('filters cost per model by scenario', function () {
     $scenarioA = BenchmarkScenario::factory()->create();
     $scenarioB = BenchmarkScenario::factory()->create();
 
-    BenchmarkRun::factory()->completed()->for($scenarioA, 'scenario')->create();
-    BenchmarkRun::factory()->completed()->for($scenarioB, 'scenario')->create();
+    $runA = BenchmarkRun::factory()->completed()->for($scenarioA, 'scenario')->create();
+    BenchmarkResult::factory()->completed()->for($runA, 'run')->create([
+        'ai_provider' => 'anthropic',
+        'ai_model' => 'claude-sonnet-4-6',
+        'total_cost' => 0.010000,
+    ]);
+
+    $runB = BenchmarkRun::factory()->completed()->for($scenarioB, 'scenario')->create();
+    BenchmarkResult::factory()->completed()->for($runB, 'run')->create([
+        'ai_provider' => 'openai',
+        'ai_model' => 'gpt-4o',
+        'total_cost' => 0.020000,
+    ]);
 
     $component = Livewire::test(Index::class)
         ->set('scenarioFilter', (string) $scenarioA->id);
 
-    expect($component->get('costPerRun'))->toHaveCount(1);
+    $costPerModel = $component->get('costPerModel');
+    expect($costPerModel)->toHaveCount(1);
+    expect($costPerModel[0]['cost'])->toBe(0.01);
 });
 
 it('displays columns in correct order', function () {

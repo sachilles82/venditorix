@@ -33,6 +33,9 @@ class Index extends Component
 
     public string $sortDirection = 'desc';
 
+    /** @var array<int, array{model: string, cost: float}> */
+    public array $costPerModel = [];
+
     public function sort(string $column): void
     {
         if ($this->sortBy === $column) {
@@ -53,6 +56,7 @@ class Index extends Component
     public function updatedScenarioFilter(): void
     {
         $this->resetPage();
+        $this->loadCostPerModel();
     }
 
     public function updatedPerPage(): void
@@ -103,16 +107,25 @@ class Index extends Component
             ->sum('total_cost');
     }
 
-    /** @return array<int, float> */
-    #[Computed]
-    public function costPerRun(): array
+    public function mount(): void
     {
-        return BenchmarkRun::query()
-            ->withSum('results', 'total_cost')
-            ->when($this->scenarioFilter, fn ($query) => $query->where('benchmark_scenario_id', $this->scenarioFilter))
-            ->orderBy('created_at')
-            ->pluck('results_sum_total_cost')
-            ->map(fn ($cost) => round((float) ($cost ?? 0), 4))
+        $this->loadCostPerModel();
+    }
+
+    private function loadCostPerModel(): void
+    {
+        $this->costPerModel = BenchmarkResult::query()
+            ->where('status', \App\Enums\BenchmarkResultStatus::Completed)
+            ->when($this->scenarioFilter, fn ($query) => $query->whereHas('run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter)))
+            ->where('total_cost', '>', 0)
+            ->selectRaw('ai_provider, ai_model, AVG(total_cost) as cost')
+            ->groupBy('ai_provider', 'ai_model')
+            ->get()
+            ->map(fn ($row) => [
+                'model' => config("ai.providers.{$row->ai_provider}.models.{$row->ai_model}.label", $row->ai_model),
+                'cost' => round((float) $row->cost, 4),
+            ])
+            ->sortByDesc('cost')
             ->values()
             ->all();
     }
