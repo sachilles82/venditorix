@@ -28,7 +28,7 @@ class Create extends Component
     #[Computed]
     public function scenarios(): Collection
     {
-        return BenchmarkScenario::with(['industry'])->orderBy('name')->get();
+        return BenchmarkScenario::with(['industry', 'product', 'targetAudience'])->orderBy('name')->get();
     }
 
     /**
