@@ -34,7 +34,13 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "exclude-from-classmap": [
+            "vendor/prism-php/prism/src/Providers/Gemini/Maps/SchemaMap.php"
+        ],
+        "classmap": [
+            "app/Ai/Support/GeminiSchemaMap.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
