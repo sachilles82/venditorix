@@ -3,11 +3,11 @@
 namespace App\Jobs;
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
-use App\Enums\ExampleSize;
 use App\Enums\GenerationType;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Models\GenerationLog;
+use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Services\AiProviderService;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -57,7 +57,6 @@ class GenerateScriptStage implements ShouldQueue
                     $script,
                     $this->stage->stage_number,
                     $this->stage->example_count ?? 3,
-                    $this->stage->example_size ?? ExampleSize::Mittel,
                 );
 
                 Log::info('Stage reasoning', [
@@ -69,6 +68,9 @@ class GenerateScriptStage implements ShouldQueue
                 foreach ($result['blocks'] as $blockData) {
                     $this->stage->blocks()->create($blockData);
                 }
+
+                // Run quality evaluation for certification
+                $this->certifyBlocks($script, $this->stage);
 
                 $generatedText = $this->stage->blocks()
                     ->orderBy('sort_order')
@@ -142,5 +144,49 @@ class GenerateScriptStage implements ShouldQueue
         $script->update(['status' => ScriptStatus::Error]);
 
         throw $lastException;
+    }
+
+    private function certifyBlocks(Script $script, ScriptStage $stage): void
+    {
+        $blocks = $stage->blocks()->orderBy('sort_order')->get();
+        if ($blocks->isEmpty()) {
+            return;
+        }
+
+        try {
+            $evaluator = new \App\Ai\Agents\QualityEvaluatorAgent(
+                stageNumber: $stage->stage_number,
+                scenarioContext: (new \App\Ai\Agents\Stage01WarmUpAgent($script, $stage->example_count ?? 3))->scriptContext(),
+                beliefs: $script->beliefs->pluck('text')->all(),
+                texts: [['id' => 1, 'blocks' => $blocks->map(fn ($b) => [
+                    'block_type' => $b->block_type,
+                    'content' => $b->content,
+                ])->all()]],
+            );
+
+            $provider = $script->ai_provider ?: config('ai.default');
+            $model = app(\App\Services\AiProviderService::class)->resolveModel($provider, $script->ai_model);
+
+            $result = $evaluator->prompt(
+                'Bewerte die Texte anhand der Kriterien.',
+                provider: $provider,
+                model: $model,
+            );
+
+            $isCertified = $result['recommends_certification'] ?? false;
+            $vagueTerms = $result['detected_vague_terms'] ?? [];
+            $summary = $result['evaluations'][0]['summary'] ?? null;
+
+            $stage->blocks()->update([
+                'is_resonance_certified' => $isCertified,
+                'detected_vague_terms' => json_encode($vagueTerms),
+                'fuchs_ritterschlag' => $isCertified ? $summary : null,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Certification evaluation failed', [
+                'stage_id' => $stage->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

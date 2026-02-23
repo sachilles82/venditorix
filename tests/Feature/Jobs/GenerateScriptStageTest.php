@@ -1,7 +1,6 @@
 <?php
 
 use App\Ai\Agents\Stage01WarmUpAgent;
-use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
@@ -56,7 +55,7 @@ test('job sets error status on failure', function () {
     expect($script->status)->toBe(ScriptStatus::Error);
 });
 
-test('job passes example count and size to orchestrator', function () {
+test('job passes example count to orchestrator', function () {
     Stage01WarmUpAgent::fake([
         ['reasoning' => 'Test reasoning', 'blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
@@ -71,7 +70,6 @@ test('job passes example count and size to orchestrator', function () {
         'script_id' => $script->id,
         'stage_number' => 1,
         'example_count' => 4,
-        'example_size' => ExampleSize::Lang,
     ]);
 
     GenerateScriptStage::dispatchSync($stage);
