@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\BeliefScope;
+use App\Enums\PsychologicalLayer;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
@@ -36,6 +37,8 @@ class BeliefSeeder extends Seeder
                 'industry_id' => null,
                 'product_id' => null,
                 'user_id' => null,
+            ], [
+                'psychological_layer' => PsychologicalLayer::Environment,
             ]);
         }
     }
@@ -98,6 +101,8 @@ class BeliefSeeder extends Seeder
                     'industry_id' => $industry->id,
                     'product_id' => null,
                     'user_id' => null,
+                ], [
+                    'psychological_layer' => PsychologicalLayer::Experience,
                 ]);
             }
         }
@@ -182,6 +187,8 @@ class BeliefSeeder extends Seeder
                         'industry_id' => $industry->id,
                         'product_id' => $product->id,
                         'user_id' => null,
+                    ], [
+                        'psychological_layer' => PsychologicalLayer::Values,
                     ]);
                 }
             }

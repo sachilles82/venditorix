@@ -36,7 +36,6 @@ test('full flow: create script, generate stage, edit block', function () {
         ->set('customerMood', 'skeptisch')
         ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', 3)
-        ->set('exampleSize', 'mittel')
         ->call('generate')
         ->assertRedirect();
 

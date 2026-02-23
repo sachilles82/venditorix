@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\BeliefScope;
-use App\Enums\ExampleSize;
 use App\Enums\ScriptStatus;
 use App\Enums\SpeechType;
 use App\Jobs\GenerateScriptStage;
@@ -38,7 +37,6 @@ test('wizard creates script with selected beliefs and dispatches job', function 
         ->set('targetAudienceId', $this->targetAudience->id)
         ->set('selectedBeliefIds', [$this->generalBelief->id, $this->industryBelief->id])
         ->set('exampleCount', 3)
-        ->set('exampleSize', 'mittel')
         ->set('speechType', 'verkaufsleitfaden-pos')
         ->call('generate')
         ->assertRedirect();
@@ -51,8 +49,7 @@ test('wizard creates script with selected beliefs and dispatches job', function 
         ->and($script->status)->toBe(ScriptStatus::Generating)
         ->and($script->beliefs)->toHaveCount(2)
         ->and($script->stages)->toHaveCount(1)
-        ->and($script->stages->first()->example_count)->toBe(3)
-        ->and($script->stages->first()->example_size)->toBe(ExampleSize::Mittel);
+        ->and($script->stages->first()->example_count)->toBe(3);
 
     Queue::assertPushed(GenerateScriptStage::class);
 });
@@ -72,7 +69,6 @@ test('wizard validates at least one belief must be selected', function () {
         ->set('targetAudienceId', $this->targetAudience->id)
         ->set('selectedBeliefIds', [])
         ->set('exampleCount', 3)
-        ->set('exampleSize', 'mittel')
         ->call('generate')
         ->assertHasErrors(['selectedBeliefIds']);
 });
@@ -82,13 +78,6 @@ test('wizard validates example count range', function () {
         ->set('exampleCount', 5)
         ->call('generate')
         ->assertHasErrors(['exampleCount']);
-});
-
-test('wizard validates example size', function () {
-    Livewire::test(\App\Livewire\Scripts\Create::class)
-        ->set('exampleSize', 'riesig')
-        ->call('generate')
-        ->assertHasErrors(['exampleSize']);
 });
 
 test('toggleBelief adds and removes beliefs from selection', function () {
@@ -163,7 +152,6 @@ test('wizard creates script with selected speech type', function () {
         ->set('targetAudienceId', $this->targetAudience->id)
         ->set('selectedBeliefIds', [$this->generalBelief->id])
         ->set('exampleCount', 3)
-        ->set('exampleSize', 'mittel')
         ->call('generate')
         ->assertRedirect();
 
@@ -190,7 +178,6 @@ test('wizard saves sales tone to script', function () {
         ->set('targetAudienceId', $this->targetAudience->id)
         ->set('selectedBeliefIds', [$this->generalBelief->id])
         ->set('exampleCount', 3)
-        ->set('exampleSize', 'mittel')
         ->call('generate')
         ->assertRedirect();
 

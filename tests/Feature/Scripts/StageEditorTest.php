@@ -1,7 +1,6 @@
 <?php
 
 use App\Ai\Agents\Stage01WarmUpAgent;
-use App\Enums\ExampleSize;
 use App\Jobs\GenerateScriptStage;
 use App\Livewire\Scripts\Show;
 use App\Models\Script;
@@ -253,18 +252,15 @@ test('regenerate example calls AI agent', function () {
         ->and($blocks[1]->is_user_edited)->toBeFalse();
 });
 
-test('regenerate stage with size option updates stage and dispatches job', function () {
+test('regenerate stage dispatches job', function () {
     Livewire::test(Show::class, ['script' => $this->script])
         ->call('openStage', $this->stage->id)
-        ->call('regenerateStage', 'lang');
+        ->call('regenerateStage');
 
     Queue::assertPushed(GenerateScriptStage::class);
-
-    $this->stage->refresh();
-    expect($this->stage->example_size)->toBe(ExampleSize::Lang);
 });
 
-test('regenerate example with size option updates stage size', function () {
+test('regenerate example calls AI and replaces blocks', function () {
     Stage01WarmUpAgent::fake([
         ['blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Neuer A-Text'],
@@ -274,9 +270,6 @@ test('regenerate example with size option updates stage size', function () {
 
     Livewire::test(Show::class, ['script' => $this->script])
         ->call('openStage', $this->stage->id)
-        ->call('regenerateExample', 0, 'kurz')
+        ->call('regenerateExample', 0)
         ->assertHasNoErrors();
-
-    $this->stage->refresh();
-    expect($this->stage->example_size)->toBe(ExampleSize::Kurz);
 });

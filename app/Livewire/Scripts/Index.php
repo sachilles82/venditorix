@@ -11,6 +11,9 @@ use Livewire\Component;
 
 class Index extends Component
 {
+    /** @var array<int, array{model: string, cost: float}> */
+    public array $costPerModel = [];
+
     #[Computed]
     public function scripts(): Collection
     {
@@ -25,11 +28,14 @@ class Index extends Component
             ->sum('total_cost');
     }
 
-    /** @return array<int, array{model: string, cost: float}> */
-    #[Computed]
-    public function costPerModel(): array
+    public function mount(): void
     {
-        return ScriptStage::query()
+        $this->loadCostPerModel();
+    }
+
+    private function loadCostPerModel(): void
+    {
+        $this->costPerModel = ScriptStage::query()
             ->whereHas('script', fn ($q) => $q->where('user_id', Auth::id()))
             ->where('total_cost', '>', 0)
             ->selectRaw('ai_provider, ai_model, SUM(total_cost) as cost')

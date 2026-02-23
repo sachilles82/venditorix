@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ExampleSize;
 use App\Enums\StageStatus;
 use App\Models\Script;
 use App\Models\ScriptStage;
@@ -29,16 +28,4 @@ test('script stage has default example count of 3', function () {
     $stage = ScriptStage::factory()->create();
 
     expect($stage->example_count)->toBe(3);
-});
-
-test('script stage has default example size of mittel', function () {
-    $stage = ScriptStage::factory()->create();
-
-    expect($stage->example_size)->toBe(ExampleSize::Mittel);
-});
-
-test('script stage casts example_size to enum', function () {
-    $stage = ScriptStage::factory()->create(['example_size' => 'lang']);
-
-    expect($stage->example_size)->toBe(ExampleSize::Lang);
 });
