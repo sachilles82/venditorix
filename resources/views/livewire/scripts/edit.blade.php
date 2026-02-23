@@ -188,12 +188,6 @@
                         <flux:select.option value="3">3 ({{ __('Empfohlen') }})</flux:select.option>
                         <flux:select.option value="4">4</flux:select.option>
                     </flux:select>
-
-                    <flux:select wire:model="exampleSize" :label="__('Ausfuehrlichkeit')">
-                        <flux:select.option value="kurz">{{ __('Praegnanter Einzeiler') }}</flux:select.option>
-                        <flux:select.option value="mittel">{{ __('Kompakter Absatz') }} ({{ __('Empfohlen') }})</flux:select.option>
-                        <flux:select.option value="lang">{{ __('Volle Mini-Geschichte') }}</flux:select.option>
-                    </flux:select>
                 </div>
             </div>
         </flux:card>
