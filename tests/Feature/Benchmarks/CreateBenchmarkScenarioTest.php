@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BeliefScope;
+use App\Livewire\Benchmarks\ScenarioForm;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
@@ -20,58 +21,48 @@ beforeEach(function () {
 });
 
 test('computed industries returns available industries', function () {
-    $component = Livewire::test(\App\Livewire\Benchmarks\Create::class);
+    $component = Livewire::test(ScenarioForm::class);
     expect($component->instance()->industries)->toHaveCount(1);
 });
 
 test('computed products returns products for selected industry', function () {
-    $component = Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    $component = Livewire::test(ScenarioForm::class)
         ->set('industryId', $this->industry->id);
     expect($component->instance()->products)->toHaveCount(1);
 });
 
 test('computed products returns empty when no industry selected', function () {
-    $component = Livewire::test(\App\Livewire\Benchmarks\Create::class);
+    $component = Livewire::test(ScenarioForm::class);
     expect($component->instance()->products)->toHaveCount(0);
 });
 
 test('computed target audiences returns available target audiences', function () {
-    $component = Livewire::test(\App\Livewire\Benchmarks\Create::class);
+    $component = Livewire::test(ScenarioForm::class);
     expect($component->instance()->targetAudiences)->toHaveCount(1);
 });
 
 test('computed general beliefs returns general beliefs', function () {
-    $component = Livewire::test(\App\Livewire\Benchmarks\Create::class);
+    $component = Livewire::test(ScenarioForm::class);
     expect($component->instance()->generalBeliefs)->toHaveCount(1);
 });
 
 test('computed industry beliefs returns beliefs for selected industry', function () {
-    $component = Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    $component = Livewire::test(ScenarioForm::class)
         ->set('industryId', $this->industry->id);
     expect($component->instance()->industryBeliefs)->toHaveCount(1);
 });
 
 test('computed product beliefs returns beliefs for selected product', function () {
-    $component = Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    $component = Livewire::test(ScenarioForm::class)
         ->set('industryId', $this->industry->id)
         ->set('productId', $this->product->id);
     expect($component->instance()->productBeliefs)->toHaveCount(1);
 });
 
-// -- Task 2: Scenario CRUD --
-
-test('openCreateScenario sets mode and resets form', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->set('scenarioName', 'leftover')
-        ->call('openCreateScenario')
-        ->assertSet('scenarioMode', 'create')
-        ->assertSet('editingScenarioId', null)
-        ->assertSet('scenarioName', '');
-});
+// -- Scenario CRUD --
 
 test('saveScenario in create mode creates a new scenario with beliefs', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('openCreateScenario')
+    Livewire::test(ScenarioForm::class)
         ->set('scenarioName', 'Neues Test-Szenario')
         ->set('speechCategory', 'pos')
         ->set('speechType', 'verkaufsleitfaden-pos')
@@ -97,31 +88,6 @@ test('saveScenario in create mode creates a new scenario with beliefs', function
         ->and($scenario->beliefs)->toHaveCount(2);
 });
 
-test('editScenario loads scenario data into form', function () {
-    $scenario = \App\Models\BenchmarkScenario::factory()->create([
-        'name' => 'Existing Scenario',
-        'industry_id' => $this->industry->id,
-        'product_id' => $this->product->id,
-        'target_audience_id' => $this->targetAudience->id,
-        'formality' => 'sie',
-        'customer_mood' => 'skeptisch',
-        'speech_type' => 'verkaufsleitfaden-pos',
-    ]);
-    $scenario->beliefs()->attach([$this->generalBelief->id]);
-
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('editScenario', $scenario->id)
-        ->assertSet('scenarioMode', 'edit')
-        ->assertSet('editingScenarioId', $scenario->id)
-        ->assertSet('scenarioName', 'Existing Scenario')
-        ->assertSet('industryId', $this->industry->id)
-        ->assertSet('productId', $this->product->id)
-        ->assertSet('targetAudienceId', $this->targetAudience->id)
-        ->assertSet('speechCategory', 'pos')
-        ->assertSet('speechType', 'verkaufsleitfaden-pos')
-        ->assertSet('selectedBeliefIds', [$this->generalBelief->id]);
-});
-
 test('saveScenario in edit mode updates existing scenario', function () {
     $scenario = \App\Models\BenchmarkScenario::factory()->create([
         'name' => 'Original Name',
@@ -131,30 +97,20 @@ test('saveScenario in edit mode updates existing scenario', function () {
     ]);
     $scenario->beliefs()->attach([$this->generalBelief->id]);
 
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('editScenario', $scenario->id)
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioMode', 'edit')
+        ->set('editingScenarioId', $scenario->id)
         ->set('scenarioName', 'Updated Name')
+        ->set('speechType', $scenario->speech_type->value)
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('formality', $scenario->formality->value)
+        ->set('customerMood', $scenario->customer_mood->value)
+        ->set('selectedBeliefIds', [$this->generalBelief->id])
         ->call('saveScenario');
 
     expect($scenario->fresh()->name)->toBe('Updated Name');
-});
-
-test('copyScenario prefills form with copy prefix and sets mode to copy', function () {
-    $scenario = \App\Models\BenchmarkScenario::factory()->create([
-        'name' => 'Original Scenario',
-        'industry_id' => $this->industry->id,
-        'product_id' => $this->product->id,
-        'target_audience_id' => $this->targetAudience->id,
-    ]);
-    $scenario->beliefs()->attach([$this->generalBelief->id]);
-
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('copyScenario', $scenario->id)
-        ->assertSet('scenarioMode', 'copy')
-        ->assertSet('editingScenarioId', null)
-        ->assertSet('scenarioName', 'Kopie von Original Scenario')
-        ->assertSet('industryId', $this->industry->id)
-        ->assertSet('selectedBeliefIds', [$this->generalBelief->id]);
 });
 
 test('saveScenario in copy mode creates a new scenario', function () {
@@ -167,9 +123,16 @@ test('saveScenario in copy mode creates a new scenario', function () {
     ]);
     $scenario->beliefs()->attach([$this->generalBelief->id]);
 
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('copyScenario', $scenario->id)
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioMode', 'copy')
         ->set('scenarioName', 'Kopie von Original')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('formality', $scenario->formality->value)
+        ->set('customerMood', $scenario->customer_mood->value)
+        ->set('selectedBeliefIds', [$this->generalBelief->id])
         ->call('saveScenario');
 
     expect(\App\Models\BenchmarkScenario::where('name', 'Kopie von Original')->count())->toBe(1)
@@ -177,30 +140,28 @@ test('saveScenario in copy mode creates a new scenario', function () {
 });
 
 test('saveScenario validates required fields', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('openCreateScenario')
+    Livewire::test(ScenarioForm::class)
         ->set('scenarioName', '')
         ->call('saveScenario')
         ->assertHasErrors(['scenarioName', 'speechType', 'industryId']);
 });
 
-test('saveScenario auto-selects the newly created scenario', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('openCreateScenario')
-        ->set('scenarioName', 'Auto-Select Test')
+test('saveScenario redirects to benchmark create with scenario id', function () {
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioName', 'Redirect Test')
         ->set('speechType', 'verkaufsleitfaden-pos')
         ->set('industryId', $this->industry->id)
         ->set('productId', $this->product->id)
         ->set('targetAudienceId', $this->targetAudience->id)
         ->set('selectedBeliefIds', [$this->generalBelief->id])
         ->call('saveScenario')
-        ->assertSet('scenarioId', fn ($id) => $id === \App\Models\BenchmarkScenario::where('name', 'Auto-Select Test')->first()->id);
+        ->assertRedirect();
 });
 
-// -- Task 3: Inline entity creation & helpers --
+// -- Inline entity creation & helpers --
 
 test('createIndustry creates new industry and sets industryId', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    Livewire::test(ScenarioForm::class)
         ->set('newIndustryName', 'Pharma')
         ->call('createIndustry');
 
@@ -210,7 +171,7 @@ test('createIndustry creates new industry and sets industryId', function () {
 });
 
 test('createProduct creates new product for selected industry', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    Livewire::test(ScenarioForm::class)
         ->set('industryId', $this->industry->id)
         ->set('newProductName', 'Unfallversicherung')
         ->set('newProductDescription', 'Test')
@@ -223,7 +184,7 @@ test('createProduct creates new product for selected industry', function () {
 });
 
 test('createTargetAudience creates new target audience', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    Livewire::test(ScenarioForm::class)
         ->set('newTargetAudienceName', 'Freelancer')
         ->set('newTargetAudienceRole', 'entscheider')
         ->set('newTargetAudienceAgeGroup', '30-39')
@@ -235,7 +196,7 @@ test('createTargetAudience creates new target audience', function () {
 });
 
 test('createBelief creates new belief and auto-selects it', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    Livewire::test(ScenarioForm::class)
         ->set('industryId', $this->industry->id)
         ->set('newBeliefText', 'Neuer Glaubenssatz')
         ->set('newBeliefScope', 'industry')
@@ -249,7 +210,7 @@ test('createBelief creates new belief and auto-selects it', function () {
 });
 
 test('toggleBelief adds and removes beliefs', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    Livewire::test(ScenarioForm::class)
         ->call('toggleBelief', $this->generalBelief->id)
         ->assertSet('selectedBeliefIds', [$this->generalBelief->id])
         ->call('toggleBelief', $this->generalBelief->id)
@@ -259,7 +220,7 @@ test('toggleBelief adds and removes beliefs', function () {
 test('changing industry resets product and belief selections', function () {
     $otherIndustry = Industry::factory()->create();
 
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    Livewire::test(ScenarioForm::class)
         ->set('industryId', $this->industry->id)
         ->call('toggleBelief', $this->industryBelief->id)
         ->set('industryId', $otherIndustry->id)
@@ -268,7 +229,7 @@ test('changing industry resets product and belief selections', function () {
 });
 
 test('switching speech category resets speech type', function () {
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
+    Livewire::test(ScenarioForm::class)
         ->set('speechCategory', 'telefon')
         ->set('speechType', 'termine-neukunden')
         ->set('speechCategory', 'pos')
@@ -281,8 +242,9 @@ test('deleteScenario removes non-seeded scenario', function () {
         'is_seeded' => false,
     ]);
 
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('editScenario', $scenario->id)
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioMode', 'edit')
+        ->set('editingScenarioId', $scenario->id)
         ->call('deleteScenario');
 
     expect(\App\Models\BenchmarkScenario::find($scenario->id))->toBeNull();
@@ -293,8 +255,9 @@ test('deleteScenario does not remove seeded scenario', function () {
         'industry_id' => $this->industry->id,
     ]);
 
-    Livewire::test(\App\Livewire\Benchmarks\Create::class)
-        ->call('editScenario', $scenario->id)
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioMode', 'edit')
+        ->set('editingScenarioId', $scenario->id)
         ->call('deleteScenario');
 
     expect(\App\Models\BenchmarkScenario::find($scenario->id))->not->toBeNull();

@@ -75,3 +75,15 @@ it('displays scenarios with industry badges', function () {
         ->assertSee($this->scenario->name)
         ->assertSee($this->scenario->industry->name);
 });
+
+it('pre-selects scenario from query parameter', function () {
+    Livewire::withQueryParams(['scenario' => $this->scenario->id])
+        ->test(Create::class)
+        ->assertSet('scenarioId', $this->scenario->id);
+});
+
+it('ignores invalid scenario query parameter', function () {
+    Livewire::withQueryParams(['scenario' => 99999])
+        ->test(Create::class)
+        ->assertSet('scenarioId', null);
+});
