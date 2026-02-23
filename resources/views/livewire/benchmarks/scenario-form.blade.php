@@ -300,7 +300,46 @@
                 <flux:heading size="lg">{{ __('Neuen Glaubenssatz erstellen') }}</flux:heading>
                 <flux:text class="mt-2">{{ __('Dieser Glaubenssatz wird dauerhaft gespeichert.') }}</flux:text>
             </div>
-            <flux:textarea wire:model="newBeliefText" :label="__('Glaubenssatz')" :placeholder="__('z.B. Viele haben erlebt, dass...')" rows="3" required />
+            <div>
+                <div class="flex items-end gap-2">
+                    <div class="flex-1">
+                        <flux:textarea wire:model="newBeliefText" :label="__('Glaubenssatz')" :placeholder="__('z.B. Verkaeufer wollen nur Provision...')" rows="3" required />
+                    </div>
+                    <flux:button
+                        type="button"
+                        wire:click="suggestReframeLogic"
+                        wire:loading.attr="disabled"
+                        variant="ghost"
+                        size="sm"
+                        class="mb-1 shrink-0"
+                        :title="__('Fuchs-Vorschlag generieren')"
+                    >
+                        <span wire:loading.remove wire:target="suggestReframeLogic">&#10024;</span>
+                        <flux:icon.arrow-path wire:loading wire:target="suggestReframeLogic" class="size-4 animate-spin" />
+                    </flux:button>
+                </div>
+            </div>
+            <div>
+                <flux:textarea
+                    wire:model="newBeliefReframeLogic"
+                    :label="__('Positive Reframe-Logik (optional)')"
+                    :placeholder="__('KI-Vorschlag oder eigene Logik eingeben...')"
+                    rows="3"
+                />
+                @if($newBeliefReframeLogic)
+                    <flux:button
+                        type="button"
+                        wire:click="suggestReframeLogic"
+                        wire:loading.attr="disabled"
+                        variant="ghost"
+                        size="xs"
+                        class="mt-1"
+                    >
+                        <span wire:loading.remove wire:target="suggestReframeLogic">&#8635; {{ __('Neu generieren') }}</span>
+                        <span wire:loading wire:target="suggestReframeLogic">{{ __('Generiert...') }}</span>
+                    </flux:button>
+                @endif
+            </div>
             <div class="flex">
                 <flux:spacer />
                 <flux:button type="submit" variant="primary">{{ __('Erstellen') }}</flux:button>

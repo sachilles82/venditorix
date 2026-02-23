@@ -64,6 +64,8 @@ class Create extends Component
 
     public string $newBeliefScope = 'general';
 
+    public string $newBeliefReframeLogic = '';
+
     public int $exampleCount = 3;
 
     public string $exampleSize = 'mittel';
@@ -244,6 +246,7 @@ class Create extends Component
             'text' => $this->newBeliefText,
             'scope' => $scope,
             'psychological_layer' => self::mapScopeToLayer($scope),
+            'positive_reframe_logic' => $this->newBeliefReframeLogic ?: null,
             'industry_id' => in_array($scope, [BeliefScope::Industry, BeliefScope::Product]) ? $this->industryId : null,
             'product_id' => $scope === BeliefScope::Product ? $this->productId : null,
             'user_id' => Auth::id(),
@@ -252,6 +255,7 @@ class Create extends Component
         $this->selectedBeliefIds[] = $belief->id;
         $this->newBeliefText = '';
         $this->newBeliefScope = 'general';
+        $this->newBeliefReframeLogic = '';
 
         if ($scope === BeliefScope::General) {
             unset($this->generalBeliefs);
@@ -262,6 +266,18 @@ class Create extends Component
         }
 
         $this->modal('create-belief')->close();
+    }
+
+    public function suggestReframeLogic(): void
+    {
+        $this->validate([
+            'newBeliefText' => ['required', 'string', 'min:5'],
+        ]);
+
+        $agent = new \App\Ai\Agents\ReframeLogicAgent($this->newBeliefText);
+        $response = $agent->prompt($this->newBeliefText);
+
+        $this->newBeliefReframeLogic = $response['suggestion'] ?? '';
     }
 
     private static function mapScopeToLayer(BeliefScope $scope): PsychologicalLayer

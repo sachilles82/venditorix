@@ -70,6 +70,8 @@ class ScenarioForm extends Component
 
     public string $newBeliefScope = 'general';
 
+    public string $newBeliefReframeLogic = '';
+
     public function mount(?BenchmarkScenario $scenario = null): void
     {
         $routeName = request()->route()->getName();
@@ -352,6 +354,7 @@ class ScenarioForm extends Component
             'text' => $this->newBeliefText,
             'scope' => $scope,
             'psychological_layer' => self::mapScopeToLayer($scope),
+            'positive_reframe_logic' => $this->newBeliefReframeLogic ?: null,
             'industry_id' => in_array($scope, [BeliefScope::Industry, BeliefScope::Product]) ? $this->industryId : null,
             'product_id' => $scope === BeliefScope::Product ? $this->productId : null,
             'user_id' => Auth::id(),
@@ -360,6 +363,7 @@ class ScenarioForm extends Component
         $this->selectedBeliefIds[] = $belief->id;
         $this->newBeliefText = '';
         $this->newBeliefScope = 'general';
+        $this->newBeliefReframeLogic = '';
 
         if ($scope === BeliefScope::General) {
             unset($this->generalBeliefs);
@@ -370,6 +374,18 @@ class ScenarioForm extends Component
         }
 
         $this->modal('create-belief')->close();
+    }
+
+    public function suggestReframeLogic(): void
+    {
+        $this->validate([
+            'newBeliefText' => ['required', 'string', 'min:5'],
+        ]);
+
+        $agent = new \App\Ai\Agents\ReframeLogicAgent($this->newBeliefText);
+        $response = $agent->prompt($this->newBeliefText);
+
+        $this->newBeliefReframeLogic = $response['suggestion'] ?? '';
     }
 
     private static function mapScopeToLayer(BeliefScope $scope): PsychologicalLayer

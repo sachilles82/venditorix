@@ -197,6 +197,18 @@ test('wizard saves sales tone to script', function () {
     expect(Script::first()->sales_tone->value)->toBe('analytical');
 });
 
+test('creates belief with positive reframe logic', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('newBeliefText', 'Verkaeufer wollen nur Provision')
+        ->set('newBeliefScope', 'general')
+        ->set('newBeliefReframeLogic', 'Mein Verdienst ist die Folge Ihres Nutzens.')
+        ->call('createBelief');
+
+    $belief = Belief::where('text', 'Verkaeufer wollen nur Provision')->first();
+    expect($belief)->not->toBeNull()
+        ->and($belief->positive_reframe_logic)->toBe('Mein Verdienst ist die Folge Ihres Nutzens.');
+});
+
 test('switching speech category resets speech type selection', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('speechCategory', 'telefon')
