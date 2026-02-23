@@ -41,8 +41,11 @@ it('exposes evaluatorModels computed property with active providers', function (
 });
 
 it('exposes totalEvaluationCost computed property', function () {
-    BenchmarkResult::factory()->evaluated()->create([
+    $result = BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $this->run->id,
+    ]);
+    \App\Models\BenchmarkEvaluation::factory()->create([
+        'benchmark_result_id' => $result->id,
     ]);
 
     $component = Livewire::test(\App\Livewire\Benchmarks\Show::class, ['benchmarkRun' => $this->run]);
@@ -55,4 +58,25 @@ it('has evaluateRun method', function () {
 
     expect($component->get('evaluatorProvider'))->toBeString()
         ->and($component->get('evaluatorModel'))->toBeString();
+});
+
+it('shows evaluation tabs when evaluations exist', function () {
+    $result = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $this->run->id,
+    ]);
+    \App\Models\BenchmarkEvaluation::factory()->create([
+        'benchmark_result_id' => $result->id,
+        'provider' => 'anthropic',
+        'model' => 'claude-sonnet-4-6',
+    ]);
+    \App\Models\BenchmarkEvaluation::factory()->create([
+        'benchmark_result_id' => $result->id,
+        'provider' => 'deepseek',
+        'model' => 'deepseek-chat',
+    ]);
+
+    $component = Livewire::test(\App\Livewire\Benchmarks\Show::class, ['benchmarkRun' => $this->run]);
+
+    expect($component->get('evaluationTabs'))->toHaveCount(2)
+        ->and($component->get('activeEvaluationTab'))->not->toBeNull();
 });
