@@ -3,7 +3,6 @@
 namespace App\Ai\Agents;
 
 use App\Enums\ExampleSize;
-use App\Enums\Formality;
 use App\Models\Script;
 use App\Models\StageLibraryExample;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -15,54 +14,11 @@ use Laravel\Ai\Messages\Message;
 #[Timeout(120)]
 class Stage01WarmUpAgent extends StageAgent
 {
-    /** @var array<string, string> */
-    private const SIE_ZU_DU_MAPPINGS = [
-        // Specific Startsequenzen patterns (longer matches first)
-        'Haben Sie nicht manchmal auch das Gefuehl' => 'Hast du nicht manchmal auch das Gefuehl',
-        'Haben Sie nicht auch schon oft daran gedacht' => 'Hast du nicht auch schon oft daran gedacht',
-        'haben Sie vermutlich auch' => 'hast du vermutlich auch',
-        'haben Sie die Erfahrung gemacht' => 'hast du die Erfahrung gemacht',
-        'haben Sie auch schon mal' => 'hast du auch schon mal',
-        'haben Sie schon mal' => 'hast du schon mal',
-        'haben Sie sich' => 'hast du dich',
-        'Kommt es Ihnen' => 'Kommt es dir',
-        'lieber Herr Kunde, ' => '',
-        'Sie sind ein Mensch' => 'Du bist ein Mensch',
-        'Sie brauchen' => 'Du brauchst',
-        'Sie fragen sich' => 'Du fragst dich',
-        'Sie denken' => 'Du denkst',
-        'Sie verstehen' => 'Du verstehst',
-        'wissen Sie' => 'weisst du',
-        // General conjunction/preposition + Sie patterns
-        'sind Sie' => 'bist du',
-        'bevor Sie' => 'bevor du',
-        'dass Sie' => 'dass du',
-        'weil Sie' => 'weil du',
-        'ob Sie' => 'ob du',
-        // Dative
-        'was Ihnen' => 'was dir',
-        // Fallback example specific
-        'Sie gerade' => 'du gerade',
-    ];
-
     public function __construct(
         public Script $script,
         public int $exampleCount = 3,
         public ExampleSize $exampleSize = ExampleSize::Mittel,
     ) {}
-
-    private function adaptFormality(string $text): string
-    {
-        if ($this->script->formality === Formality::Sie) {
-            return $text;
-        }
-
-        return str_replace(
-            array_keys(self::SIE_ZU_DU_MAPPINGS),
-            array_values(self::SIE_ZU_DU_MAPPINGS),
-            $text,
-        );
-    }
 
     public function stageNumber(): int
     {
@@ -86,7 +42,7 @@ class Stage01WarmUpAgent extends StageAgent
             'pos' => 'Du befindest dich in einem persoenlichen Gespraech vor Ort. Der Kunde steht vor dir. Sprich direkt und warmherzig. Du hast Zeit fuer ausfuehrlichere Saetze.',
         };
 
-        $startSequenzen = $this->adaptFormality(<<<'SEQ'
+        $startSequenzen = <<<'SEQ'
         1. Vermutlich
         2. Unter Umstaenden
         3. Moeglicherweise
@@ -128,9 +84,9 @@ class Stage01WarmUpAgent extends StageAgent
         39. Kosten senken wird von Jahr zu Jahr wichtiger, ...
         40. Man kann, wenn man will, ...
         41. Man hat ja schon lange erkannt, dass ...
-        SEQ);
+        SEQ;
 
-        $negativbeispiele = $this->adaptFormality(<<<'NEG'
+        $negativbeispiele = <<<'NEG'
         ## Negativbeispiele (SO NICHT generieren!)
 
         SCHLECHT (zu generisch, kein Bezug zum Belief):
@@ -152,7 +108,7 @@ class Stage01WarmUpAgent extends StageAgent
         SCHLECHT (kein Ja-Zwang):
         "Moeglicherweise haben Sie schon mal ein Angebot abgelehnt, weil der Preis zu hoch war, stimmt's?"
         → Der Kunde kann hier problemlos mit Nein antworten. Jede Wirklichkeit MUSS so formuliert sein, dass nur Ja als Antwort moeglich ist.
-        NEG);
+        NEG;
 
         return <<<INSTRUCTIONS
         ## Deine Rolle
@@ -318,10 +274,10 @@ class Stage01WarmUpAgent extends StageAgent
                 new Message('assistant', json_encode([
                     'reasoning' => "Belief '{$example->category}' als Grundlage fuer den Volksglaubenssatz. Startsequenz und Bestaetigungstag variieren.",
                     'blocks' => [
-                        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $this->adaptFormality($example->block_a), 'sort_order' => 0],
-                        ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality($example->block_b), 'sort_order' => 1],
-                        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $this->adaptFormality($example->block_c), 'belief_reference' => $example->category, 'sort_order' => 2],
-                        ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $this->adaptFormality($example->block_d ?? ''), 'sort_order' => 3],
+                        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $example->block_a, 'sort_order' => 0],
+                        ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $example->block_b, 'sort_order' => 1],
+                        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $example->block_c, 'belief_reference' => $example->category, 'sort_order' => 2],
+                        ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $example->block_d ?? '', 'sort_order' => 3],
                     ],
                 ])),
             ])->all();
@@ -353,7 +309,7 @@ class Stage01WarmUpAgent extends StageAgent
                 'reasoning' => 'Belief "zu viele schlechte Angebote" (general) -> leichtes Ja. Startsequenz: Vermutungsrahmen. Bestaetigungstag: oder?',
                 'blocks' => [
                     ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality('haben Sie sich an uns gewandt, weil Sie auf der Suche nach'), 'sort_order' => 1],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie sich an uns gewandt, weil Sie auf der Suche nach', 'sort_order' => 1],
                     ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'einem wirklich guten Angebot sind', 'belief_reference' => 'zu viele schlechte Angebote am Markt', 'sort_order' => 2],
                     ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
                 ],
@@ -383,8 +339,8 @@ class Stage01WarmUpAgent extends StageAgent
                 'reasoning' => 'Belief "Anbieter hoeren nicht zu" (industry) -> tieferes Ja. Startsequenz: Eventuell. Bestaetigungstag: sehe ich das richtig?',
                 'blocks' => [
                     ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell', 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality('sind Sie ja schon einmal auf den einen oder anderen Anbieter gestossen, der viel zu schnell ein Angebot unterbreitet, ohne sich vorher genau im Klaren zu sein,'), 'sort_order' => 1],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $this->adaptFormality('was Ihnen wirklich wichtig ist'), 'belief_reference' => 'Anbieter hoeren nicht zu, machen zu schnell Angebote', 'sort_order' => 2],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'sind Sie ja schon einmal auf den einen oder anderen Anbieter gestossen, der viel zu schnell ein Angebot unterbreitet, ohne sich vorher genau im Klaren zu sein,', 'sort_order' => 1],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'was Ihnen wirklich wichtig ist', 'belief_reference' => 'Anbieter hoeren nicht zu, machen zu schnell Angebote', 'sort_order' => 2],
                     ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'sort_order' => 3],
                 ],
             ])),
@@ -413,7 +369,7 @@ class Stage01WarmUpAgent extends StageAgent
                 'reasoning' => 'Belief "unsicher ob der richtige Partner" (product) -> verbindendes Ja. Startsequenz: Ich waere nicht ueberrascht. Bestaetigungstag: nicht wahr?',
                 'blocks' => [
                     ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn', 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $this->adaptFormality('Sie gerade aus diesen Gruenden besonders sicher sein moechten,'), 'sort_order' => 1],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Sie gerade aus diesen Gruenden besonders sicher sein moechten,', 'sort_order' => 1],
                     ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'den richtigen Anbieter gefunden zu haben', 'belief_reference' => 'unsicher ob der richtige Partner', 'sort_order' => 2],
                     ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
                 ],
