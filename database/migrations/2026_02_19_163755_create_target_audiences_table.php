@@ -21,7 +21,7 @@ return new class extends Migration
             $table->unique(['name', 'user_id']);
         });
 
-        DB::statement("CREATE UNIQUE INDEX target_audiences_name_global_unique ON target_audiences (name) WHERE user_id IS NULL");
+        DB::statement('CREATE UNIQUE INDEX target_audiences_name_global_unique ON target_audiences (name) WHERE user_id IS NULL');
     }
 
     public function down(): void
