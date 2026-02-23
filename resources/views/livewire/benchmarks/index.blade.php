@@ -36,7 +36,13 @@
                     <flux:heading size="xl" class="mt-2 tabular-nums">${{ number_format($this->totalCost, 2) }}</flux:heading>
                     @if($this->totalEvaluationCost > 0)
                         <flux:text class="mt-1 text-xs text-zinc-400">
-                            {{ __('davon Bewertung') }}: ${{ number_format($this->totalEvaluationCost, 4) }}
+                            {{ __('davon Bewertung') }}:
+                            @foreach($this->evaluationCostBreakdown as $label => $cost)
+                                {{ $label }}: ${{ number_format($cost, 4) }}@if(! $loop->last) · @endif
+                            @endforeach
+                            @if(count($this->evaluationCostBreakdown) > 1)
+                                · {{ __('Gesamt') }}: ${{ number_format($this->totalEvaluationCost, 4) }}
+                            @endif
                         </flux:text>
                     @endif
                 </flux:card>

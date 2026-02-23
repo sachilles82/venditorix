@@ -3,6 +3,7 @@
 namespace App\Livewire\Benchmarks;
 
 use App\Enums\BenchmarkResultStatus;
+use App\Models\BenchmarkEvaluation;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
@@ -127,14 +128,26 @@ class Index extends Component
             ->sum('total_cost');
     }
 
+    /** @return array<string, float> model label => total cost */
+    #[Computed]
+    public function evaluationCostBreakdown(): array
+    {
+        return BenchmarkEvaluation::query()
+            ->when($this->selectedRunId, fn ($query) => $query->whereHas('result', fn ($q) => $q->where('benchmark_run_id', $this->selectedRunId)))
+            ->when(! $this->selectedRunId && $this->scenarioFilter, fn ($query) => $query->whereHas('result.run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter)))
+            ->selectRaw('provider, model, SUM(cost) as total_cost')
+            ->groupBy('provider', 'model')
+            ->get()
+            ->mapWithKeys(fn ($row) => [
+                config("ai.providers.{$row->provider}.models.{$row->model}.label", $row->model) => round((float) $row->total_cost, 4),
+            ])
+            ->all();
+    }
+
     #[Computed]
     public function totalEvaluationCost(): float
     {
-        return (float) BenchmarkResult::query()
-            ->whereNotNull('evaluation_cost')
-            ->when($this->selectedRunId, fn ($query) => $query->where('benchmark_run_id', $this->selectedRunId))
-            ->when(! $this->selectedRunId && $this->scenarioFilter, fn ($query) => $query->whereHas('run', fn ($q) => $q->where('benchmark_scenario_id', $this->scenarioFilter)))
-            ->sum('evaluation_cost');
+        return array_sum($this->evaluationCostBreakdown);
     }
 
     public function showRunCost(int $runId): void
