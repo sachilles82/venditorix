@@ -132,6 +132,17 @@
             </div>
         </flux:fieldset>
 
+        {{-- Verkaufs-Tonalitaet --}}
+        <flux:fieldset>
+            <flux:legend>{{ __('Verkaufs-Tonalitaet') }}</flux:legend>
+
+            <flux:radio.group wire:model="salesTone" :label="__('Tonalitaet')" variant="cards" class="flex-wrap">
+                @foreach(\App\Enums\SalesTone::cases() as $tone)
+                    <flux:radio :value="$tone->value" :label="$tone->label()" :description="$tone->description()" />
+                @endforeach
+            </flux:radio.group>
+        </flux:fieldset>
+
         {{-- Glaubenssaetze --}}
         <flux:fieldset>
             <flux:legend>{{ __('Glaubenssaetze') }}</flux:legend>

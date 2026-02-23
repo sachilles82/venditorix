@@ -137,6 +137,36 @@ it('creates an industry inline', function () {
         ->and($industry->user_id)->toBe($this->user->id);
 });
 
+it('saves sales tone to scenario', function () {
+    $industry = Industry::factory()->create();
+    $belief = Belief::factory()->general()->create();
+
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioName', 'Tone Test')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('industryId', $industry->id)
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'empathetic')
+        ->set('selectedBeliefIds', [$belief->id])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->call('saveScenario')
+        ->assertRedirect();
+
+    expect(BenchmarkScenario::first()->sales_tone->value)->toBe('empathetic');
+});
+
+it('loads sales tone from existing scenario on edit page', function () {
+    $scenario = BenchmarkScenario::factory()->create([
+        'sales_tone' => 'direct',
+    ]);
+
+    $this->get(route('benchmarks.scenarios.edit', $scenario))
+        ->assertOk()
+        ->assertSeeLivewire(ScenarioForm::class);
+});
+
 it('toggles belief selection', function () {
     $belief = Belief::factory()->general()->create();
 

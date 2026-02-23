@@ -6,6 +6,7 @@ use App\Enums\BeliefScope;
 use App\Enums\CustomerMood;
 use App\Enums\Formality;
 use App\Enums\PsychologicalLayer;
+use App\Enums\SalesTone;
 use App\Enums\SpeechType;
 use App\Models\Belief;
 use App\Models\BenchmarkScenario;
@@ -40,6 +41,8 @@ class ScenarioForm extends Component
     public string $formality = 'sie';
 
     public string $customerMood = 'skeptisch';
+
+    public string $salesTone = 'balanced';
 
     /** @var array<int, int> */
     public array $selectedBeliefIds = [];
@@ -165,6 +168,7 @@ class ScenarioForm extends Component
             'targetAudienceId' => ['nullable', 'integer', 'exists:target_audiences,id'],
             'formality' => ['required', 'string', Rule::enum(Formality::class)],
             'customerMood' => ['required', 'string', Rule::enum(CustomerMood::class)],
+            'salesTone' => ['required', 'string', Rule::enum(SalesTone::class)],
             'selectedBeliefIds' => ['required', 'array', 'min:1'],
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
@@ -179,6 +183,7 @@ class ScenarioForm extends Component
             'target_audience_id' => $validated['targetAudienceId'],
             'formality' => $validated['formality'],
             'customer_mood' => $validated['customerMood'],
+            'sales_tone' => $validated['salesTone'],
             'example_count' => $validated['exampleCount'],
             'example_size' => $validated['exampleSize'],
             'is_seeded' => false,
@@ -388,6 +393,7 @@ class ScenarioForm extends Component
         $this->targetAudienceId = $scenario->target_audience_id;
         $this->formality = $scenario->formality->value;
         $this->customerMood = $scenario->customer_mood->value;
+        $this->salesTone = $scenario->sales_tone->value;
         $this->selectedBeliefIds = $scenario->beliefs->pluck('id')->all();
         $this->exampleCount = $scenario->example_count;
         $this->exampleSize = $scenario->example_size->value;
