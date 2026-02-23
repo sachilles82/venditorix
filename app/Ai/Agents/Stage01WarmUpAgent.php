@@ -42,49 +42,7 @@ class Stage01WarmUpAgent extends StageAgent
             'pos' => 'Du befindest dich in einem persoenlichen Gespraech vor Ort. Der Kunde steht vor dir. Sprich direkt und warmherzig. Du hast Zeit fuer ausfuehrlichere Saetze.',
         };
 
-        $startSequenzen = <<<'SEQ'
-        1. Vermutlich
-        2. Unter Umstaenden
-        3. Moeglicherweise
-        4. Vielleicht
-        5. Wahrscheinlich
-        6. Eventuell
-        7. Gegebenenfalls
-        8. Kommt es Ihnen nicht manchmal auch so vor, dass ...
-        9. Haben Sie nicht manchmal auch das Gefuehl, dass ...
-        10. Ich waere jetzt ueberhaupt nicht ueberrascht, wenn ...
-        11. Was macht man nicht alles, um ...
-        12. Manchmal kommt es einem so vor, als ob ...
-        13. Gluecklicherweise hat man die Moeglichkeit, ...
-        14. Es ist immer besser, wenn man sich ...
-        15. Man kann, lieber Herr Kunde, wenn man den richtigen ...
-        16. Es ist gut zu wissen, dass man ...
-        17. Ich frage mich, ob Sie ...
-        18. Es gibt Menschen, die ...
-        19. Sie sind ein Mensch, der sich ...
-        20. Haben Sie nicht auch schon oft daran gedacht, dass ...
-        21. Man merkt, dass etwas wirklich gut ist, wenn man ...
-        22. Kann es sein, dass Sie ...
-        23. Ich habe das Gefuehl, dass Sie ...
-        24. Sie brauchen mehr/etwas/zusaetzlich XY und Z, bevor Sie ...
-        25. Es ist bemerkenswert, wie ...
-        26. Sie fragen sich jetzt, wie ...
-        27. Sie denken, dass ...
-        28. Sie verstehen, was es bedeutet, wenn man ...
-        29. Gelegentlich ist man/sind wir Menschen/ist man selbst ...
-        30. Es gibt Augenblicke, da denkt man ...
-        31. Jeder denkt doch frueher oder spaeter mal darueber nach, dass ...
-        32. Als Unternehmer haben Sie vermutlich auch ...
-        33. Sehr wahrscheinlich haben Sie auch schon mal ...
-        34. Heutzutage muss man immer mehr ...
-        35. Heutigentags wird es ja immer schwieriger, die ...
-        36. Es hat sich in der Vergangenheit haeufig gezeigt, dass ...
-        37. Immer mehr Menschen achten darauf, dass ...
-        38. Der Trend zeigt immer deutlicher, dass ...
-        39. Kosten senken wird von Jahr zu Jahr wichtiger, ...
-        40. Man kann, wenn man will, ...
-        41. Man hat ja schon lange erkannt, dass ...
-        SEQ;
+        $startSequenzen = $this->startSequencesForTone();
 
         $negativbeispiele = <<<'NEG'
         ## Negativbeispiele (SO NICHT generieren!)
@@ -110,6 +68,9 @@ class Stage01WarmUpAgent extends StageAgent
         → Der Kunde kann hier problemlos mit Nein antworten. Jede Wirklichkeit MUSS so formuliert sein, dass nur Ja als Antwort moeglich ist.
         NEG;
 
+        $sizeInstruction = $this->exampleSize->promptInstruction();
+        $toneInstruction = $this->script->sales_tone->promptInstruction();
+
         return <<<INSTRUCTIONS
         ## Deine Rolle
         Du bist ein Experte fuer kybernetische Verkaufstechnik — Stufe 1: Aufwaermphase und Vertrauensaufbau.
@@ -128,11 +89,34 @@ class Stage01WarmUpAgent extends StageAgent
 
         {$negativbeispiele}
 
+        {$sizeInstruction}
+
+        ## Kybernetische Kette — Dramaturgie der Wirklichkeiten
+
+        Die Wirklichkeiten folgen einer psychologischen Steigerungslogik:
+
+        | Block | Ebene | Ziel | Belief-Quelle |
+        |-------|-------|------|---------------|
+        | Block 1 | Umwelt-Ebene | Leichtes Ja — muehelos zustimmen | Umwelt-Beliefs |
+        | Block 2 | Erfahrungs-Ebene | Tieferes Ja — branchenspezifisch | Erfahrungs-Beliefs |
+        | Block 3 | Werte-Ebene | Verbindendes Ja — emotionale Bruecke | Werte-Beliefs |
+
+        Jeder Block greift genau einen Belief der jeweiligen Ebene auf.
+        Die Reihenfolge ist FEST — von aussen (Umwelt) nach innen (Werte).
+        Beruecksichtige Zielgruppe ({$audienceName}, {$roleName}, {$ageGroup}) und emotionalen Zustand ({$mood->label()}).
+
+        ## Wahrheits-Transformator (wenn Reframe-Logik vorhanden)
+
+        Wenn ein Belief eine Reframe-Logik hat, nutze sie fuer den C-Teil:
+        - Greife den negativen Belief auf, aber verwandle ihn in eine positive Aussage
+        - Baue den Interessens-Gleichlauf ein: Zeige, dass der Erfolg des Verkaeufers direkt am Nutzen des Kunden haengt
+        - Die Reframe-Logik ist dein logisches Fundament — formuliere daraus die unbestreitbare Wirklichkeit
+
         ## Denkschritt vor der Generierung (PFLICHT)
 
         Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen Plan:
 
-        1. **Belief-Zuordnung**: Ordne jeden verfuegbaren Belief einer Dramaturgie-Stufe zu (leichtes Ja / tieferes Ja / verbindendes Ja). Begruende kurz warum.
+        1. **Belief-Zuordnung**: Ordne jeden verfuegbaren Belief einer Ebene der Kybernetischen Kette zu (Umwelt / Erfahrung / Werte). Begruende kurz warum.
         2. **Tonalitaet pruefen**: Wie beeinflusst die Kombination aus Gespraechskategorie ({$this->script->speech_type->categoryLabel()}) und emotionalem Zustand ({$mood->label()}) deine Wortwahl?
         3. **Startsequenz-Auswahl**: Welche Startsequenzen passen zur Stimmung und Altersgruppe?
         4. **Bestaetigungstag-Variation**: Plane verschiedene Tags fuer jede Wirklichkeit.
@@ -156,6 +140,8 @@ class Stage01WarmUpAgent extends StageAgent
         {$mood->promptInstruction()}
 
         {$speechCategoryTonality}
+
+        {$toneInstruction}
 
         Gespraechstyp: {$speechType->label()}
         Zielgruppen-Rolle: {$roleName}
@@ -229,17 +215,14 @@ class Stage01WarmUpAgent extends StageAgent
         - stimmt's?
         - sehe ich das richtig?
 
-        ## Dramaturgie der Reihenfolge
+        ## Kontextuelle Deduktion
 
-        Beruecksichtige bei der Abstufung die Zielgruppe ({$audienceName}, {$roleName}, {$ageGroup}):
+        Wenn fuer eine Ebene keine Beliefs geliefert werden (markiert als "keine — kontextuelle Deduktion erforderlich"):
+        - Leite einen passenden Belief aus dem Gespraechskontext ab (Branche, Produkt, Zielgruppe)
+        - Markiere diesen Block mit `is_deduced: true`
+        - Der deduzierte Belief muss zur Ebene passen und allgemein genug sein, um als unbestreitbare Wirklichkeit zu funktionieren
 
-        1. **Leichtes Ja** — Waehle einen ALLGEMEINER Belief als Grundlage. Beginne mit einer leichten Wirklichkeit die zur Lebenserfahrung der Zielgruppe und zum emotionalen Zustand ({$mood->label()}) passt. Der Kunde soll muehelos zustimmen koennen.
-        2. **Tieferes Ja** — Waehle einen BRANCHENSPEZIFISCHER Belief als Grundlage. Greife ein konkretes Kundenbedenken auf das zur Rolle ({$roleName}) besonders relevant ist. Zeige Verstaendnis fuer eine spezifische Erfahrung.
-        3. **Verbindendes Ja** — Waehle einen PRODUKTSPEZIFISCHER Belief als Grundlage. Baue eine emotionale Bruecke die zeigt: du verstehst die Welt dieses Menschen. Schliesse mit dem emotional staerksten Belief.
-
-        Bei weniger als 3 Belief-Scopes: Verteile frei auf die verfuegbaren Beliefs, aber behalte die emotionale Steigerungslogik bei.
-
-        Dokumentiere deine Belief-Zuordnung im "reasoning"-Feld bevor du generierst.
+        Wenn Beliefs vorhanden sind, setze `is_deduced: false`.
 
         ## Qualitaetsregeln und Laenge
 
@@ -253,9 +236,95 @@ class Stage01WarmUpAgent extends StageAgent
         - Gesprochenes Deutsch: Natuerlich, fliessend, so wie ein erfahrener empathischer Verkaeufer wirklich spricht. Keine steife Schriftsprache.
         - Fuer jeden Block mit block_type "C" MUSS das Feld "belief_reference" den woertlichen Text des verwendeten Kundenbedenken/Beliefs enthalten
         - Antworte ausschliesslich im strukturierten JSON-Format
-
-        {$this->exampleSize->promptInstruction()}
         INSTRUCTIONS;
+    }
+
+    private function startSequencesForTone(): string
+    {
+        $all = [
+            'analytical' => [
+                '36. Es hat sich in der Vergangenheit haeufig gezeigt, dass ...',
+                '37. Immer mehr Menschen achten darauf, dass ...',
+                '38. Der Trend zeigt immer deutlicher, dass ...',
+                '39. Kosten senken wird von Jahr zu Jahr wichtiger, ...',
+                '41. Man hat ja schon lange erkannt, dass ...',
+                '34. Heutzutage muss man immer mehr ...',
+                '35. Heutigentags wird es ja immer schwieriger, die ...',
+            ],
+            'direct' => [
+                '1. Vermutlich',
+                '5. Wahrscheinlich',
+                '24. Sie brauchen mehr/etwas/zusaetzlich XY und Z, bevor Sie ...',
+                '27. Sie denken, dass ...',
+                '32. Als Unternehmer haben Sie vermutlich auch ...',
+                '33. Sehr wahrscheinlich haben Sie auch schon mal ...',
+                '40. Man kann, wenn man will, ...',
+            ],
+            'empathetic' => [
+                '8. Kommt es Ihnen nicht manchmal auch so vor, dass ...',
+                '9. Haben Sie nicht manchmal auch das Gefuehl, dass ...',
+                '17. Ich frage mich, ob Sie ...',
+                '22. Kann es sein, dass Sie ...',
+                '23. Ich habe das Gefuehl, dass Sie ...',
+                '19. Sie sind ein Mensch, der sich ...',
+                '12. Manchmal kommt es einem so vor, als ob ...',
+            ],
+        ];
+
+        $tone = $this->script->sales_tone?->value ?? 'balanced';
+
+        if ($tone === 'balanced' || ! isset($all[$tone])) {
+            return $this->allStartSequences();
+        }
+
+        return implode("\n", $all[$tone]);
+    }
+
+    private function allStartSequences(): string
+    {
+        return <<<'SEQ'
+        1. Vermutlich
+        2. Unter Umstaenden
+        3. Moeglicherweise
+        4. Vielleicht
+        5. Wahrscheinlich
+        6. Eventuell
+        7. Gegebenenfalls
+        8. Kommt es Ihnen nicht manchmal auch so vor, dass ...
+        9. Haben Sie nicht manchmal auch das Gefuehl, dass ...
+        10. Ich waere jetzt ueberhaupt nicht ueberrascht, wenn ...
+        11. Was macht man nicht alles, um ...
+        12. Manchmal kommt es einem so vor, als ob ...
+        13. Gluecklicherweise hat man die Moeglichkeit, ...
+        14. Es ist immer besser, wenn man sich ...
+        15. Man kann, lieber Herr Kunde, wenn man den richtigen ...
+        16. Es ist gut zu wissen, dass man ...
+        17. Ich frage mich, ob Sie ...
+        18. Es gibt Menschen, die ...
+        19. Sie sind ein Mensch, der sich ...
+        20. Haben Sie nicht auch schon oft daran gedacht, dass ...
+        21. Man merkt, dass etwas wirklich gut ist, wenn man ...
+        22. Kann es sein, dass Sie ...
+        23. Ich habe das Gefuehl, dass Sie ...
+        24. Sie brauchen mehr/etwas/zusaetzlich XY und Z, bevor Sie ...
+        25. Es ist bemerkenswert, wie ...
+        26. Sie fragen sich jetzt, wie ...
+        27. Sie denken, dass ...
+        28. Sie verstehen, was es bedeutet, wenn man ...
+        29. Gelegentlich ist man/sind wir Menschen/ist man selbst ...
+        30. Es gibt Augenblicke, da denkt man ...
+        31. Jeder denkt doch frueher oder spaeter mal darueber nach, dass ...
+        32. Als Unternehmer haben Sie vermutlich auch ...
+        33. Sehr wahrscheinlich haben Sie auch schon mal ...
+        34. Heutzutage muss man immer mehr ...
+        35. Heutigentags wird es ja immer schwieriger, die ...
+        36. Es hat sich in der Vergangenheit haeufig gezeigt, dass ...
+        37. Immer mehr Menschen achten darauf, dass ...
+        38. Der Trend zeigt immer deutlicher, dass ...
+        39. Kosten senken wird von Jahr zu Jahr wichtiger, ...
+        40. Man kann, wenn man will, ...
+        41. Man hat ja schon lange erkannt, dass ...
+        SEQ;
     }
 
     public function messages(): iterable
@@ -387,6 +456,8 @@ class Stage01WarmUpAgent extends StageAgent
                     'label' => $schema->string()->required(),
                     'content' => $schema->string()->required(),
                     'belief_reference' => $schema->string()->required(),
+                    'psychological_layer' => $schema->string()->enum(['environment', 'experience', 'values'])->required(),
+                    'is_deduced' => $schema->boolean()->required(),
                     'sort_order' => $schema->integer()->min(0)->required(),
                 ])->withoutAdditionalProperties()
             )->required(),

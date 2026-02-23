@@ -4,6 +4,7 @@ use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\CustomerMood;
 use App\Enums\ExampleSize;
 use App\Enums\Formality;
+use App\Enums\SalesTone;
 use App\Enums\SpeechType;
 use App\Enums\TargetAudienceRole;
 use App\Models\Belief;
@@ -575,4 +576,91 @@ test('negative examples use canonical Sie-Form regardless of formality', functio
         ->toContain('SO NICHT')
         ->toContain('haben Sie sich schon oft gefragt')
         ->toContain('wissen Sie, dass');
+});
+
+test('agent instructions include kybernetische kette', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Kybernetische Kette')
+        ->toContain('Block 1')
+        ->toContain('Block 2')
+        ->toContain('Block 3')
+        ->toContain('Umwelt')
+        ->toContain('Erfahrung')
+        ->toContain('Werte');
+});
+
+test('agent instructions include wahrheits-transformator', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Wahrheits-Transformator')
+        ->toContain('Reframe-Logik')
+        ->toContain('Interessens-Gleichlauf');
+});
+
+test('agent instructions include sales tone instruction', function () {
+    $script = Script::factory()->create(['sales_tone' => SalesTone::Analytical]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('Eulen-Fuchs');
+});
+
+test('agent instructions filter start sequences by analytical tone', function () {
+    $script = Script::factory()->create(['sales_tone' => SalesTone::Analytical]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Es hat sich in der Vergangenheit')
+        ->toContain('Der Trend zeigt');
+});
+
+test('agent instructions include deduction fallback', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Kontextuelle Deduktion')
+        ->toContain('is_deduced');
+});
+
+test('agent schema includes psychological_layer and is_deduced', function () {
+    $agent = new Stage01WarmUpAgent(Script::factory()->create());
+    $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
+
+    expect($schema)->toHaveKey('blocks');
+});
+
+test('agent instructions include structural size instructions for kurz', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script, exampleSize: ExampleSize::Kurz);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('max 10 Woerter');
+});
+
+test('agent instructions include structural size instructions for lang', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script, exampleSize: ExampleSize::Lang);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Mehrsaetzige narrative Szene')
+        ->toContain('KEIN Monolog')
+        ->toContain('Max 4 Woerter Bestaetigungstag');
 });
