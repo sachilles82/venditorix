@@ -170,6 +170,9 @@ class Index extends Component
 
     private function loadCostPerModel(): void
     {
+        $this->costChartHeading = __('Kosten pro Modell (Ø)');
+        $this->selectedRunLabel = '';
+
         $query = BenchmarkResult::query()
             ->where('status', BenchmarkResultStatus::Completed)
             ->where('total_cost', '>', 0);
@@ -181,18 +184,12 @@ class Index extends Component
                 $label = $run->scenario->name.' — '.$run->created_at->format('d.m.Y H:i');
                 $this->costChartHeading = __('Kosten').' — '.$label;
                 $this->selectedRunLabel = $label;
-            } else {
-                $this->costChartHeading = __('Kosten pro Modell (Ø)');
-                $this->selectedRunLabel = '';
             }
 
             $query->where('benchmark_run_id', $this->selectedRunId)
                 ->selectRaw('ai_provider, ai_model, SUM(total_cost) as cost')
                 ->groupBy('ai_provider', 'ai_model');
         } else {
-            $this->costChartHeading = __('Kosten pro Modell (Ø)');
-            $this->selectedRunLabel = '';
-
             $query->when($this->scenarioFilter, fn ($q) => $q->whereHas('run', fn ($r) => $r->where('benchmark_scenario_id', $this->scenarioFilter)))
                 ->selectRaw('ai_provider, ai_model, AVG(total_cost) as cost')
                 ->groupBy('ai_provider', 'ai_model');

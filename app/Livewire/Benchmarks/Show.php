@@ -47,14 +47,10 @@ class Show extends Component
     #[Computed]
     public function results(): Collection
     {
-        $query = $this->benchmarkRun->results()
-            ->orderByDesc('quality_score');
-
-        if ($this->selectedSize) {
-            $query->where('example_size', $this->selectedSize);
-        }
-
-        return $query->get();
+        return $this->benchmarkRun->results()
+            ->orderByDesc('quality_score')
+            ->when($this->selectedSize, fn ($query) => $query->where('example_size', $this->selectedSize))
+            ->get();
     }
 
     /** @return array<string>|null */
