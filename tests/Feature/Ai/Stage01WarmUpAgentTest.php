@@ -2,7 +2,6 @@
 
 use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\CustomerMood;
-use App\Enums\ExampleSize;
 use App\Enums\Formality;
 use App\Enums\SalesTone;
 use App\Enums\SpeechType;
@@ -139,22 +138,34 @@ test('agent instructions contain example count', function () {
     expect($instructions)->toContain('4');
 });
 
-test('agent instructions contain size-specific instructions for kurz', function () {
-    $script = Script::factory()->create();
-    $agent = new Stage01WarmUpAgent($script, exampleSize: ExampleSize::Kurz);
+test('agent instructions contain rhythm-mapped size instructions per layer', function () {
+    $script = Script::factory()->create(['sales_tone' => SalesTone::Balanced]);
+    $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain(ExampleSize::Kurz->promptInstruction());
+    expect($instructions)
+        ->toContain('Umwelt-Ebene')
+        ->toContain('Erfahrungs-Ebene')
+        ->toContain('Werte-Ebene');
 });
 
-test('agent instructions contain size-specific instructions for lang', function () {
-    $script = Script::factory()->create();
-    $agent = new Stage01WarmUpAgent($script, exampleSize: ExampleSize::Lang);
+test('agent instructions for direct tone use kurz for all layers', function () {
+    $script = Script::factory()->create(['sales_tone' => SalesTone::Direct]);
+    $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain(ExampleSize::Lang->promptInstruction());
+    expect($instructions)->toContain('KURZ');
+});
+
+test('agent instructions for empathetic tone contain lang size instructions', function () {
+    $script = Script::factory()->create(['sales_tone' => SalesTone::Empathetic]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('LANG');
 });
 
 test('agent instructions contain quality rule about emotional depth', function () {
@@ -642,25 +653,4 @@ test('agent schema includes psychological_layer and is_deduced', function () {
     $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
 
     expect($schema)->toHaveKey('blocks');
-});
-
-test('agent instructions include structural size instructions for kurz', function () {
-    $script = Script::factory()->create();
-    $agent = new Stage01WarmUpAgent($script, exampleSize: ExampleSize::Kurz);
-
-    $instructions = (string) $agent->instructions();
-
-    expect($instructions)->toContain('max 10 Woerter');
-});
-
-test('agent instructions include structural size instructions for lang', function () {
-    $script = Script::factory()->create();
-    $agent = new Stage01WarmUpAgent($script, exampleSize: ExampleSize::Lang);
-
-    $instructions = (string) $agent->instructions();
-
-    expect($instructions)
-        ->toContain('Mehrsaetzige narrative Szene')
-        ->toContain('KEIN Monolog')
-        ->toContain('Max 4 Woerter Bestaetigungstag');
 });

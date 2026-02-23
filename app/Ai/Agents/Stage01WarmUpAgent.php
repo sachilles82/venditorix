@@ -2,7 +2,7 @@
 
 namespace App\Ai\Agents;
 
-use App\Enums\ExampleSize;
+use App\Enums\PsychologicalLayer;
 use App\Models\Script;
 use App\Models\StageLibraryExample;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -17,7 +17,6 @@ class Stage01WarmUpAgent extends StageAgent
     public function __construct(
         public Script $script,
         public int $exampleCount = 3,
-        public ExampleSize $exampleSize = ExampleSize::Mittel,
     ) {}
 
     public function stageNumber(): int
@@ -68,7 +67,18 @@ class Stage01WarmUpAgent extends StageAgent
         → Der Kunde kann hier problemlos mit Nein antworten. Jede Wirklichkeit MUSS so formuliert sein, dass nur Ja als Antwort moeglich ist.
         NEG;
 
-        $sizeInstruction = $this->exampleSize->promptInstruction();
+        $rhythmMap = $this->script->sales_tone->rhythmMap();
+        $layers = [
+            [PsychologicalLayer::Environment, 'Umwelt-Ebene (Block 1)'],
+            [PsychologicalLayer::Experience, 'Erfahrungs-Ebene (Block 2)'],
+            [PsychologicalLayer::Values, 'Werte-Ebene (Block 3)'],
+        ];
+        $sizeInstructions = '';
+        foreach ($layers as [$layer, $label]) {
+            $size = $rhythmMap[$layer->value];
+            $sizeInstructions .= "\n### Laengen-Vorgabe {$label}: {$size->label()}\n{$size->promptInstruction()}\n";
+        }
+
         $toneInstruction = $this->script->sales_tone->promptInstruction();
 
         return <<<INSTRUCTIONS
@@ -89,7 +99,7 @@ class Stage01WarmUpAgent extends StageAgent
 
         {$negativbeispiele}
 
-        {$sizeInstruction}
+        {$sizeInstructions}
 
         ## Kybernetische Kette — Dramaturgie der Wirklichkeiten
 
