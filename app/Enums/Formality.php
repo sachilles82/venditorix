@@ -18,8 +18,13 @@ enum Formality: string
     public function promptInstruction(): string
     {
         return match ($this) {
-            self::Sie => 'Verwende ausschliesslich die Sie-Form. Sprich den Kunden mit "Sie" und "Ihnen" an.',
-            self::Du => 'Verwende ausschliesslich die Du-Form. Sprich den Kunden mit "du" und "dir" an.',
+            self::Sie => 'Schreibe alle Ausgaben konsequent in der Sie-Form (Sie, Ihnen, Ihr). '
+                .'Achte auf grammatikalische Korrektheit in allen Kasus (Nominativ, Dativ, Akkusativ). '
+                .'Wechsle unter keinen Umstaenden zur Du-Form.',
+            self::Du => 'Schreibe alle Ausgaben konsequent in der Du-Form (du, dir, dein). '
+                .'Achte auf grammatikalische Korrektheit in allen Kasus (Nominativ, Dativ, Akkusativ). '
+                .'Wechsle unter keinen Umstaenden zur Sie-Form. '
+                .'Hinweis: Referenzbeispiele im Prompt koennen in Sie-Form vorliegen — generiere trotzdem ausschliesslich in Du-Form.',
         };
     }
 }

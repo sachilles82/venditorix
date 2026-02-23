@@ -275,7 +275,10 @@ test('agent instructions contain formality instruction', function () {
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain('Du-Form');
+    expect($instructions)
+        ->toContain('Du-Form')
+        ->toContain('grammatikalische Korrektheit')
+        ->toContain('Wechsle unter keinen Umstaenden');
 });
 
 test('agent instructions contain customer mood instruction', function () {
