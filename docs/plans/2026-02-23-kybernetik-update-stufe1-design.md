@@ -229,10 +229,12 @@ Die `exampleSize` beeinflusst die gesamte Satzstruktur, nicht nur die Laenge. Di
 | Size | A (Start) | B (Wahrnehmung) | C (Volksglaubenssatz) | D (Tag) |
 |------|-----------|------------------|-----------------------|---------|
 | kurz | 1-2 Woerter | 1 kurzer Halbsatz | Kompakter Kern (max. 10 Woerter) | 1 Wort |
-| mittel | 2-4 Woerter | 1-2 Saetze, emotionale Szene | Ausformuliert (15-25 Woerter) | 2-4 Woerter |
-| lang | 3-6 Woerter | Mehrsaetzige narrative Szene | Vollstaendiges Reframing-Szenario (30+ Woerter) | 2-4 Woerter |
+| mittel | 2-4 Woerter | 1-2 Saetze, emotionale Szene | Ausformuliert (15-25 Woerter) | Max 4 Woerter |
+| lang | 3-6 Woerter | Mehrsaetzige narrative Szene | Vollstaendiges Reframing-Szenario (30+ Woerter) | Max 4 Woerter |
 
-Fuer Reframing: kurz -> knapper Interessens-Gleichlauf. lang -> vollstaendige Ehrlichkeits-Argumentation mit Beweis.
+WICHTIG: Block D (Bestaetigungstag) bleibt IMMER kurz und knackig (max 4 Woerter), auch bei "lang". Ein Yes-Set lebt von Resonanz, nicht von Monologen. Die narrative Tiefe fliesst in B (Szene aufbauen) und C (Transformations-Logik), aber der Abschluss muss ein praeziser Klick-Moment sein, der den Ball sofort zurueck zum Kunden spielt.
+
+Fuer Reframing: kurz -> knapper Interessens-Gleichlauf. lang -> vollstaendige Ehrlichkeits-Argumentation mit Beweis in C, aber D bleibt ein praeziser Klick-Moment.
 
 ---
 
