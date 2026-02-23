@@ -44,8 +44,6 @@ class Edit extends Component
 
     public int $exampleCount = 3;
 
-    public string $exampleSize = 'mittel';
-
     public string $newIndustryName = '';
 
     public string $newProductName = '';
@@ -95,8 +93,6 @@ class Edit extends Component
 
         $latestStage = $script->stages()->latest('stage_number')->first();
         $this->exampleCount = $latestStage?->example_count ?? 3;
-        $this->exampleSize = $latestStage?->example_size?->value ?? 'mittel';
-
         $this->originalIndustryId = $this->industryId;
         $this->originalProductId = $this->productId;
         $this->originalTargetAudienceId = $this->targetAudienceId;
@@ -337,7 +333,7 @@ class Edit extends Component
             'selectedBeliefIds' => ['required', 'array', 'min:1'],
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
-            'exampleSize' => ['required', 'string', 'in:kurz,mittel,lang'],
+
         ]);
 
         $this->script->update([

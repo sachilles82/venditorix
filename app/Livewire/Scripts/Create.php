@@ -69,8 +69,6 @@ class Create extends Component
 
     public int $exampleCount = 3;
 
-    public string $exampleSize = 'mittel';
-
     public ?string $aiProvider = null;
 
     public ?string $aiModel = null;
@@ -377,7 +375,6 @@ class Create extends Component
             'selectedBeliefIds' => ['required', 'array', 'min:1'],
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
-            'exampleSize' => ['required', 'string', 'in:kurz,mittel,lang'],
             'aiProvider' => ['nullable', 'string'],
             'aiModel' => ['nullable', 'string'],
         ]);
@@ -403,7 +400,6 @@ class Create extends Component
             'name' => 'Aufwärmphase und Vertrauensaufbau',
             'status' => StageStatus::Generating,
             'example_count' => $validated['exampleCount'],
-            'example_size' => $validated['exampleSize'],
         ]);
 
         GenerateScriptStage::dispatch($stage);
