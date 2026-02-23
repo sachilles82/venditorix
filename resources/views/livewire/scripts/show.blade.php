@@ -1,3 +1,5 @@
+@use(App\Enums\PsychologicalLayer)
+
 <div>
     {{-- Breadcrumbs --}}
     <flux:breadcrumbs class="mb-6">
@@ -159,10 +161,10 @@
                             <div wire:key="example-{{ $group['firstBlockId'] }}" wire:sort:item="{{ $group['firstBlockId'] }}">
                                 <div @class([
                                     'divide-y divide-zinc-100 overflow-hidden rounded-md bg-white shadow-sm outline -outline-offset-1 outline-zinc-200/80 dark:divide-zinc-700/80 dark:bg-zinc-800/50 dark:shadow-zinc-950/10 dark:outline-white/10',
-                                    'border-l-4 border-sky-500' => $group['layer'] === \App\Enums\PsychologicalLayer::Environment,
-                                    'border-l-4 border-orange-500' => $group['layer'] === \App\Enums\PsychologicalLayer::Experience,
-                                    'border-l-4 border-amber-500' => $group['layer'] === \App\Enums\PsychologicalLayer::Values,
-                                    'bg-amber-50/50 shadow-md shadow-amber-200/30 dark:bg-amber-900/10 dark:shadow-amber-500/10' => ($group['layer'] === \App\Enums\PsychologicalLayer::Values) && ($group['isCertified'] ?? false),
+                                    'border-l-4 border-sky-500' => $group['layer'] === PsychologicalLayer::Environment,
+                                    'border-l-4 border-orange-500' => $group['layer'] === PsychologicalLayer::Experience,
+                                    'border-l-4 border-amber-500' => $group['layer'] === PsychologicalLayer::Values,
+                                    'bg-amber-50/50 shadow-md shadow-amber-200/30 dark:bg-amber-900/10 dark:shadow-amber-500/10' => ($group['layer'] === PsychologicalLayer::Values) && ($group['isCertified'] ?? false),
                                 ])>
                                     {{-- Card Header --}}
                                     <div class="flex items-center justify-between px-4 py-3.5">

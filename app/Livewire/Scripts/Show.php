@@ -12,6 +12,7 @@ use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Models\StageBlock;
 use App\Services\AiProviderService;
+use App\Support\VagueTerms;
 use Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -111,7 +112,7 @@ class Show extends Component
                 'layer' => $layerValue ? PsychologicalLayer::tryFrom($layerValue) : null,
                 'isDeduced' => $firstBlock->is_deduced,
                 'isCertified' => $firstBlock->is_resonance_certified ?? false,
-                'vagueTerms' => \App\Support\VagueTerms::allForBlock($firstBlock),
+                'vagueTerms' => VagueTerms::allForBlock($firstBlock),
             ];
         }
 

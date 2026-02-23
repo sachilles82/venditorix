@@ -16,6 +16,7 @@ use App\Models\TargetAudience;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -333,7 +334,6 @@ class Edit extends Component
             'selectedBeliefIds' => ['required', 'array', 'min:1'],
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
-
         ]);
 
         $this->script->update([
@@ -404,7 +404,7 @@ class Edit extends Component
             || $sortedNewBeliefs !== $sortedOriginalBeliefs;
     }
 
-    public function render(): \Illuminate\View\View
+    public function render(): View
     {
         return view('livewire.scripts.edit');
     }
