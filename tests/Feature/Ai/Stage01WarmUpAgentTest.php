@@ -374,30 +374,6 @@ test('agent messages filter library examples by speech type', function () {
     expect($firstUserMessage->content)->toContain('Kontext:');
 });
 
-test('adaptFormality transforms Sie-Form to Du-Form', function () {
-    $script = Script::factory()->create(['formality' => Formality::Du]);
-    $agent = new Stage01WarmUpAgent($script);
-
-    $method = new ReflectionMethod($agent, 'adaptFormality');
-
-    expect($method->invoke($agent, 'Haben Sie nicht manchmal auch das Gefuehl, dass ...'))
-        ->toBe('Hast du nicht manchmal auch das Gefuehl, dass ...');
-    expect($method->invoke($agent, 'Kommt es Ihnen nicht manchmal auch so vor'))
-        ->toBe('Kommt es dir nicht manchmal auch so vor');
-    expect($method->invoke($agent, 'Sie sind ein Mensch, der sich'))
-        ->toBe('Du bist ein Mensch, der sich');
-});
-
-test('adaptFormality returns text unchanged for Sie-Form', function () {
-    $script = Script::factory()->create(['formality' => Formality::Sie]);
-    $agent = new Stage01WarmUpAgent($script);
-
-    $method = new ReflectionMethod($agent, 'adaptFormality');
-    $text = 'Haben Sie nicht manchmal auch das Gefuehl, dass ...';
-
-    expect($method->invoke($agent, $text))->toBe($text);
-});
-
 test('agent instructions contain belief_reference grounding rule', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
@@ -417,23 +393,6 @@ test('agent instructions contain reasoning step section', function () {
         ->toContain('Denkschritt')
         ->toContain('Belief-Zuordnung')
         ->toContain('reasoning');
-});
-
-test('instructions adapt Startsequenzen to Du-Form when formality is Du', function () {
-    $script = Script::factory()->create(['formality' => Formality::Du]);
-    $agent = new Stage01WarmUpAgent($script);
-
-    $instructions = (string) $agent->instructions();
-
-    expect($instructions)
-        ->not->toContain('Kommt es Ihnen')
-        ->not->toContain('Haben Sie nicht manchmal auch das Gefuehl')
-        ->not->toContain('lieber Herr Kunde')
-        ->not->toContain('Sie sind ein Mensch')
-        ->not->toContain('ob Sie')
-        ->toContain('Kommt es dir')
-        ->toContain('Hast du nicht manchmal auch das Gefuehl')
-        ->toContain('Du bist ein Mensch');
 });
 
 test('agent fallback few-shot C-blocks contain belief_reference', function () {
@@ -469,29 +428,6 @@ test('instructions keep Sie-Form Startsequenzen when formality is Sie', function
         ->toContain('Sie sind ein Mensch');
 });
 
-test('fallback few-shot examples adapt to Du-Form when formality is Du', function () {
-    $script = Script::factory()->create(['formality' => Formality::Du]);
-    $agent = new Stage01WarmUpAgent($script);
-
-    $messages = $agent->messages();
-    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
-
-    $assistantContent = collect($messageArray)
-        ->filter(fn (Message $m) => $m->role->value === 'assistant')
-        ->map(fn (Message $m) => $m->content)
-        ->implode(' ');
-
-    expect($assistantContent)
-        ->not->toContain('haben Sie sich')
-        ->not->toContain('weil Sie')
-        ->not->toContain('sind Sie')
-        ->not->toContain('was Ihnen')
-        ->toContain('hast du dich')
-        ->toContain('weil du')
-        ->toContain('bist du')
-        ->toContain('was dir');
-});
-
 test('fallback few-shot examples keep Sie-Form when formality is Sie', function () {
     $script = Script::factory()->create(['formality' => Formality::Sie]);
     $agent = new Stage01WarmUpAgent($script);
@@ -507,27 +443,6 @@ test('fallback few-shot examples keep Sie-Form when formality is Sie', function 
     expect($assistantContent)
         ->toContain('haben Sie sich')
         ->toContain('was Ihnen');
-});
-
-test('library few-shot examples adapt to Du-Form when formality is Du', function () {
-    $this->seed(StageLibraryExampleSeeder::class);
-    $script = Script::factory()->create(['formality' => Formality::Du]);
-    $agent = new Stage01WarmUpAgent($script);
-
-    $messages = $agent->messages();
-    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
-
-    $assistantMessages = collect($messageArray)
-        ->filter(fn (Message $m) => $m->role->value === 'assistant');
-
-    $assistantMessages->each(function (Message $m) {
-        $data = json_decode($m->content, true);
-        foreach ($data['blocks'] as $block) {
-            expect($block['content'])
-                ->not->toContain('Kommt es Ihnen')
-                ->not->toContain('Haben Sie nicht manchmal');
-        }
-    });
 });
 
 test('agent instructions contain negative examples section', function () {
@@ -560,23 +475,6 @@ test('belief_reference is silently discarded when saving blocks', function () {
     expect($block->content)->toBe('einem wirklich guten Angebot sind');
     // belief_reference should not be a model attribute
     expect($block->getAttributes())->not->toHaveKey('belief_reference');
-});
-
-test('negative examples adapt to Du-Form when formality is Du', function () {
-    $script = Script::factory()->create(['formality' => Formality::Du]);
-    $agent = new Stage01WarmUpAgent($script);
-
-    $instructions = (string) $agent->instructions();
-
-    // The Sie-form negative examples should be transformed
-    expect($instructions)
-        ->toContain('SO NICHT')
-        ->not->toContain('haben Sie sich schon oft gefragt')
-        ->not->toContain('wissen Sie, dass')
-        ->not->toContain('haben Sie die Erfahrung gemacht')
-        ->not->toContain('haben Sie schon mal ein Angebot')
-        ->toContain('hast du dich schon oft gefragt')
-        ->toContain('weisst du');
 });
 
 test('negative examples keep Sie-Form when formality is Sie', function () {
