@@ -5,11 +5,17 @@ namespace App\Livewire\Benchmarks;
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
 use App\Models\AiModelPrice;
+use App\Models\Belief;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
+use App\Models\Industry;
+use App\Models\Product;
+use App\Models\TargetAudience;
 use App\Services\AiProviderService;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -23,6 +29,53 @@ class Create extends Component
 
     /** @var array<int, string> */
     public array $selectedSizes = ['mittel'];
+
+    // -- Scenario form --
+    public ?string $scenarioMode = null;
+
+    public ?int $editingScenarioId = null;
+
+    public string $scenarioName = '';
+
+    public string $speechCategory = 'pos';
+
+    public ?string $speechType = null;
+
+    public ?int $industryId = null;
+
+    public ?int $productId = null;
+
+    public ?int $targetAudienceId = null;
+
+    public string $formality = 'sie';
+
+    public string $customerMood = 'skeptisch';
+
+    /** @var array<int, int> */
+    public array $selectedBeliefIds = [];
+
+    public int $exampleCount = 3;
+
+    public string $exampleSize = 'mittel';
+
+    // -- Inline create fields --
+    public string $newIndustryName = '';
+
+    public string $newProductName = '';
+
+    public string $newProductDescription = '';
+
+    public string $newTargetAudienceName = '';
+
+    public string $newTargetAudienceRole = 'entscheider';
+
+    public string $newTargetAudienceAgeGroup = '30-39';
+
+    public string $newTargetAudienceDescription = '';
+
+    public string $newBeliefText = '';
+
+    public string $newBeliefScope = 'general';
 
     /** @return Collection<int, BenchmarkScenario> */
     #[Computed]
@@ -71,6 +124,69 @@ class Create extends Component
         }
 
         return $providers;
+    }
+
+    /** @return EloquentCollection<int, Industry> */
+    #[Computed]
+    public function industries(): EloquentCollection
+    {
+        return Industry::availableFor(Auth::user())->orderBy('name')->get();
+    }
+
+    /** @return EloquentCollection<int, Product> */
+    #[Computed]
+    public function products(): EloquentCollection
+    {
+        if (! $this->industryId) {
+            return new EloquentCollection;
+        }
+
+        return Product::availableFor(Auth::user())
+            ->forIndustry($this->industryId)
+            ->orderBy('name')
+            ->get();
+    }
+
+    /** @return EloquentCollection<int, TargetAudience> */
+    #[Computed]
+    public function targetAudiences(): EloquentCollection
+    {
+        return TargetAudience::availableFor(Auth::user())->orderBy('name')->get();
+    }
+
+    /** @return EloquentCollection<int, Belief> */
+    #[Computed]
+    public function generalBeliefs(): EloquentCollection
+    {
+        return Belief::availableFor(Auth::user())->general()->orderBy('text')->get();
+    }
+
+    /** @return EloquentCollection<int, Belief> */
+    #[Computed]
+    public function industryBeliefs(): EloquentCollection
+    {
+        if (! $this->industryId) {
+            return new EloquentCollection;
+        }
+
+        return Belief::availableFor(Auth::user())
+            ->forIndustry($this->industryId)
+            ->orderBy('text')
+            ->get();
+    }
+
+    /** @return EloquentCollection<int, Belief> */
+    #[Computed]
+    public function productBeliefs(): EloquentCollection
+    {
+        if (! $this->productId) {
+            return new EloquentCollection;
+        }
+
+        return Belief::availableFor(Auth::user())
+            ->forProduct($this->productId)
+            ->orderBy('text')
+            ->get();
     }
 
     public function toggleSize(string $size): void
