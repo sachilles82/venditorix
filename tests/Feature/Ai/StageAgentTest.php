@@ -154,11 +154,11 @@ test('stage agent formats beliefs as numbered lists grouped by scope', function 
     $context = $agent->getScriptContext();
 
     expect($context)
-        ->toContain('Allgemeine Verkaufer-Vorbehalte:')
+        ->toContain('Umwelt-Ebene (Block 1')
         ->toContain('1. Zu teuer')
-        ->toContain('Branchenspezifische Kundenbedenken')
+        ->toContain('Erfahrungs-Ebene (Block 2')
         ->toContain('1. Nur Provision')
-        ->toContain('Produktspezifische Kundenbedenken')
+        ->toContain('Werte-Ebene (Block 3')
         ->toContain('1. Brauche ich nicht');
 });
 

@@ -2,7 +2,7 @@
 
 namespace App\Ai\Agents;
 
-use App\Enums\BeliefScope;
+use App\Enums\PsychologicalLayer;
 use App\Models\Script;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
@@ -28,7 +28,7 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
 
     protected function scriptContext(): string
     {
-        $beliefs = $this->script->beliefs->groupBy('scope');
+        $beliefs = $this->script->beliefs->groupBy(fn ($b) => $b->psychological_layer->value);
         $audience = $this->script->targetAudience;
 
         return implode("\n", array_filter([
@@ -52,21 +52,30 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
                 ? "- Persona-Beschreibung: {$audience->description}"
                 : null,
             '',
-            'Allgemeine Verkaufer-Vorbehalte:',
-            $this->formatBeliefs($beliefs->get(BeliefScope::General->value, collect())),
+            'Umwelt-Ebene (Block 1 — Leichtes Ja):',
+            $this->formatLayerBeliefs($beliefs->get(PsychologicalLayer::Environment->value, collect())),
             '',
-            "Branchenspezifische Kundenbedenken ({$this->script->industry->name}):",
-            $this->formatBeliefs($beliefs->get(BeliefScope::Industry->value, collect())),
+            'Erfahrungs-Ebene (Block 2 — Tieferes Ja):',
+            $this->formatLayerBeliefs($beliefs->get(PsychologicalLayer::Experience->value, collect())),
             '',
-            "Produktspezifische Kundenbedenken ({$this->script->product?->name}):",
-            $this->formatBeliefs($beliefs->get(BeliefScope::Product->value, collect())),
+            'Werte-Ebene (Block 3 — Verbindendes Ja):',
+            $this->formatLayerBeliefs($beliefs->get(PsychologicalLayer::Values->value, collect())),
         ]));
     }
 
-    private function formatBeliefs(Collection $beliefs): string
+    private function formatLayerBeliefs(Collection $beliefs): string
     {
-        return $beliefs->pluck('text')
-            ->map(fn (string $t, int $i) => ($i + 1).'. '.$t)
-            ->implode("\n") ?: '- keine';
+        if ($beliefs->isEmpty()) {
+            return '- keine (kontextuelle Deduktion erforderlich)';
+        }
+
+        return $beliefs->values()->map(function ($belief, int $i) {
+            $line = ($i + 1).'. '.$belief->text;
+            if ($belief->positive_reframe_logic) {
+                $line .= "\n   Reframe-Logik: {$belief->positive_reframe_logic}";
+            }
+
+            return $line;
+        })->implode("\n");
     }
 }

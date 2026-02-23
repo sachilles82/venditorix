@@ -314,16 +314,49 @@ test('agent instructions contain persona-aware dramaturgy', function () {
         ->toContain('Entscheider');
 });
 
-test('agent instructions contain belief-scope-to-dramaturgy mapping', function () {
+test('agent instructions contain psychological layer grouping', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('ALLGEMEINER')
-        ->toContain('BRANCHENSPEZIFISCHER')
-        ->toContain('PRODUKTSPEZIFISCHER');
+        ->toContain('Umwelt-Ebene')
+        ->toContain('Erfahrungs-Ebene')
+        ->toContain('Werte-Ebene');
+});
+
+test('agent instructions group beliefs by psychological layer with reframe logic', function () {
+    $industry = Industry::factory()->create();
+    $product = Product::factory()->forIndustry($industry)->create();
+    $targetAudience = TargetAudience::factory()->create();
+
+    $script = Script::factory()->create([
+        'industry_id' => $industry->id,
+        'product_id' => $product->id,
+        'target_audience_id' => $targetAudience->id,
+    ]);
+
+    $envBelief = Belief::factory()->general()->create(['text' => 'Markt ist schwierig']);
+    $expBelief = Belief::factory()->forIndustry($industry)->create(['text' => 'Branche hat Probleme']);
+    $valBelief = Belief::factory()->forProduct($product)->create([
+        'text' => 'Verkaeufer wollen nur Provision',
+        'positive_reframe_logic' => 'Mein Verdienst ist die Folge Ihres Nutzens.',
+    ]);
+
+    $script->beliefs()->attach([$envBelief->id, $expBelief->id, $valBelief->id]);
+
+    $agent = new Stage01WarmUpAgent($script->fresh(['beliefs', 'industry', 'product', 'targetAudience']));
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Umwelt-Ebene')
+        ->toContain('Erfahrungs-Ebene')
+        ->toContain('Werte-Ebene')
+        ->toContain('Markt ist schwierig')
+        ->toContain('Branche hat Probleme')
+        ->toContain('Verkaeufer wollen nur Provision')
+        ->toContain('Mein Verdienst ist die Folge Ihres Nutzens.');
 });
 
 test('agent instructions contain NUR-directive for context', function () {
