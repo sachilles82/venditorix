@@ -1,8 +1,12 @@
 <?php
 
 use App\Enums\BeliefScope;
+use App\Enums\CustomerMood;
+use App\Enums\Formality;
+use App\Enums\SpeechType;
 use App\Livewire\Benchmarks\ScenarioForm;
 use App\Models\Belief;
+use App\Models\BenchmarkScenario;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\TargetAudience;
@@ -76,20 +80,20 @@ test('saveScenario in create mode creates a new scenario with beliefs', function
         ->set('exampleSize', 'mittel')
         ->call('saveScenario');
 
-    $scenario = \App\Models\BenchmarkScenario::where('name', 'Neues Test-Szenario')->first();
+    $scenario = BenchmarkScenario::where('name', 'Neues Test-Szenario')->first();
     expect($scenario)->not->toBeNull()
         ->and($scenario->industry_id)->toBe($this->industry->id)
         ->and($scenario->product_id)->toBe($this->product->id)
         ->and($scenario->target_audience_id)->toBe($this->targetAudience->id)
-        ->and($scenario->speech_type)->toBe(\App\Enums\SpeechType::VerkaufsleitfadenPos)
-        ->and($scenario->formality)->toBe(\App\Enums\Formality::Sie)
-        ->and($scenario->customer_mood)->toBe(\App\Enums\CustomerMood::Skeptisch)
+        ->and($scenario->speech_type)->toBe(SpeechType::VerkaufsleitfadenPos)
+        ->and($scenario->formality)->toBe(Formality::Sie)
+        ->and($scenario->customer_mood)->toBe(CustomerMood::Skeptisch)
         ->and($scenario->is_seeded)->toBeFalse()
         ->and($scenario->beliefs)->toHaveCount(2);
 });
 
 test('saveScenario in edit mode updates existing scenario', function () {
-    $scenario = \App\Models\BenchmarkScenario::factory()->create([
+    $scenario = BenchmarkScenario::factory()->create([
         'name' => 'Original Name',
         'industry_id' => $this->industry->id,
         'product_id' => $this->product->id,
@@ -114,7 +118,7 @@ test('saveScenario in edit mode updates existing scenario', function () {
 });
 
 test('saveScenario in copy mode creates a new scenario', function () {
-    $scenario = \App\Models\BenchmarkScenario::factory()->create([
+    $scenario = BenchmarkScenario::factory()->create([
         'name' => 'Original',
         'industry_id' => $this->industry->id,
         'product_id' => $this->product->id,
@@ -135,8 +139,8 @@ test('saveScenario in copy mode creates a new scenario', function () {
         ->set('selectedBeliefIds', [$this->generalBelief->id])
         ->call('saveScenario');
 
-    expect(\App\Models\BenchmarkScenario::where('name', 'Kopie von Original')->count())->toBe(1)
-        ->and(\App\Models\BenchmarkScenario::count())->toBe(2);
+    expect(BenchmarkScenario::where('name', 'Kopie von Original')->count())->toBe(1)
+        ->and(BenchmarkScenario::count())->toBe(2);
 });
 
 test('saveScenario validates required fields', function () {
@@ -237,7 +241,7 @@ test('switching speech category resets speech type', function () {
 });
 
 test('deleteScenario removes non-seeded scenario', function () {
-    $scenario = \App\Models\BenchmarkScenario::factory()->create([
+    $scenario = BenchmarkScenario::factory()->create([
         'industry_id' => $this->industry->id,
         'is_seeded' => false,
     ]);
@@ -247,11 +251,11 @@ test('deleteScenario removes non-seeded scenario', function () {
         ->set('editingScenarioId', $scenario->id)
         ->call('deleteScenario');
 
-    expect(\App\Models\BenchmarkScenario::find($scenario->id))->toBeNull();
+    expect(BenchmarkScenario::find($scenario->id))->toBeNull();
 });
 
 test('deleteScenario does not remove seeded scenario', function () {
-    $scenario = \App\Models\BenchmarkScenario::factory()->seeded()->create([
+    $scenario = BenchmarkScenario::factory()->seeded()->create([
         'industry_id' => $this->industry->id,
     ]);
 
@@ -260,5 +264,5 @@ test('deleteScenario does not remove seeded scenario', function () {
         ->set('editingScenarioId', $scenario->id)
         ->call('deleteScenario');
 
-    expect(\App\Models\BenchmarkScenario::find($scenario->id))->not->toBeNull();
+    expect(BenchmarkScenario::find($scenario->id))->not->toBeNull();
 });

@@ -188,18 +188,15 @@
         {{-- Footer --}}
         <div class="flex items-center justify-between border-t border-zinc-200 pt-6 dark:border-zinc-700">
             <div>
-                @if($scenarioMode === 'edit' && $editingScenarioId)
-                    @php $editingScenario = \App\Models\BenchmarkScenario::find($editingScenarioId); @endphp
-                    @if($editingScenario && ! $editingScenario->is_seeded)
-                        <flux:button
-                            size="sm"
-                            variant="danger"
-                            icon="trash"
-                            x-on:click="$flux.modal('delete-scenario-confirm').show()"
-                        >
-                            {{ __('Loeschen') }}
-                        </flux:button>
-                    @endif
+                @if($scenarioMode === 'edit' && $this->editingScenario && ! $this->editingScenario->is_seeded)
+                    <flux:button
+                        size="sm"
+                        variant="danger"
+                        icon="trash"
+                        x-on:click="$flux.modal('delete-scenario-confirm').show()"
+                    >
+                        {{ __('Loeschen') }}
+                    </flux:button>
                 @endif
             </div>
             <div class="flex items-center gap-4">

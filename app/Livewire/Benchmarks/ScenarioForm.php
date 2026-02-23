@@ -73,13 +73,22 @@ class ScenarioForm extends Component
         if ($routeName === 'benchmarks.scenarios.edit' && $scenario?->exists) {
             $this->scenarioMode = 'edit';
             $this->editingScenarioId = $scenario->id;
-            $this->loadScenarioIntoForm($scenario->id);
+            $this->loadScenarioIntoForm($scenario);
         } elseif ($routeName === 'benchmarks.scenarios.copy' && $scenario?->exists) {
             $this->scenarioMode = 'copy';
-            $this->editingScenarioId = null;
-            $this->loadScenarioIntoForm($scenario->id);
+            $this->loadScenarioIntoForm($scenario);
             $this->scenarioName = 'Kopie von '.$this->scenarioName;
         }
+    }
+
+    #[Computed]
+    public function editingScenario(): ?BenchmarkScenario
+    {
+        if (! $this->editingScenarioId) {
+            return null;
+        }
+
+        return BenchmarkScenario::find($this->editingScenarioId);
     }
 
     /** @return EloquentCollection<int, Industry> */
@@ -356,9 +365,9 @@ class ScenarioForm extends Component
         $this->modal('create-belief')->close();
     }
 
-    private function loadScenarioIntoForm(int $id): void
+    private function loadScenarioIntoForm(BenchmarkScenario $scenario): void
     {
-        $scenario = BenchmarkScenario::with('beliefs')->findOrFail($id);
+        $scenario->loadMissing('beliefs');
 
         $this->scenarioName = $scenario->name;
         $this->speechType = $scenario->speech_type->value;
