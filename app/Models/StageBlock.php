@@ -17,6 +17,9 @@ class StageBlock extends Model
         'label',
         'content',
         'original_content',
+        'belief_reference',
+        'psychological_layer',
+        'is_deduced',
         'sort_order',
         'is_user_edited',
     ];
@@ -25,6 +28,7 @@ class StageBlock extends Model
     {
         return [
             'is_user_edited' => 'boolean',
+            'is_deduced' => 'boolean',
             'embedding' => 'array',
         ];
     }

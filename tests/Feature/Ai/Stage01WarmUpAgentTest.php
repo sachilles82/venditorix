@@ -535,8 +535,8 @@ test('belief_reference is silently discarded when saving blocks', function () {
 
     expect($block->exists)->toBeTrue();
     expect($block->content)->toBe('einem wirklich guten Angebot sind');
-    // belief_reference should not be a model attribute
-    expect($block->getAttributes())->not->toHaveKey('belief_reference');
+    // belief_reference is now a fillable field on StageBlock
+    expect($block->belief_reference)->toBe('zu viele schlechte Angebote am Markt');
 });
 
 test('library few-shot examples use original form regardless of formality', function () {

@@ -5,6 +5,7 @@ namespace App\Livewire\Scripts;
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Enums\ExampleSize;
 use App\Enums\GenerationType;
+use App\Enums\PsychologicalLayer;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Models\GenerationLog;
@@ -91,20 +92,25 @@ class Show extends Component
         return $this->blocks->pluck('content')->implode(' ');
     }
 
-    /** @return array<int, array{index: int, number: int, blocks: \Illuminate\Support\Collection, preview: string, hasUserEdits: bool, firstBlockId: int}> */
+    /** @return array<int, array{index: int, number: int, blocks: \Illuminate\Support\Collection, preview: string, hasUserEdits: bool, firstBlockId: int, layer: ?PsychologicalLayer, isDeduced: bool}> */
     #[Computed]
     public function exampleGroups(): array
     {
         $groups = [];
 
         foreach ($this->blocks->groupBy(fn (StageBlock $block) => intdiv($block->sort_order, 4)) as $index => $blocks) {
+            $firstBlock = $blocks->first();
+            $layerValue = $firstBlock->psychological_layer;
+
             $groups[] = [
                 'index' => $index,
                 'number' => $index + 1,
                 'blocks' => $blocks->values(),
                 'preview' => $blocks->pluck('content')->implode(' '),
                 'hasUserEdits' => $blocks->contains('is_user_edited', true),
-                'firstBlockId' => $blocks->first()->id,
+                'firstBlockId' => $firstBlock->id,
+                'layer' => $layerValue ? PsychologicalLayer::tryFrom($layerValue) : null,
+                'isDeduced' => (bool) $firstBlock->is_deduced,
             ];
         }
 

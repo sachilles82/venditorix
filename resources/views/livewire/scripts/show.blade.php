@@ -158,7 +158,14 @@
                                             <div wire:sort:handle class="cursor-grab rounded-md p-1 text-zinc-300 transition-all hover:bg-zinc-100 hover:text-zinc-500 dark:text-zinc-600 dark:hover:bg-zinc-700/50 dark:hover:text-zinc-400">
                                                 <flux:icon.bars-3 class="size-4" />
                                             </div>
+                                            @if($group['layer'])
+                                                <span class="text-sm">{{ $group['layer']->icon() }}</span>
+                                                <flux:badge size="sm" color="zinc">{{ $group['layer']->label() }}</flux:badge>
+                                            @endif
                                             <flux:heading size="sm">{{ __('Beispiel :number', ['number' => $group['number']]) }}</flux:heading>
+                                            @if($group['isDeduced'] ?? false)
+                                                <flux:badge size="sm" color="zinc" icon="cpu-chip">{{ __('KI-deduziert') }}</flux:badge>
+                                            @endif
                                         </div>
                                         @if($group['hasUserEdits'])
                                             <flux:badge color="sky" size="sm" icon="pencil-square">{{ __('Bearbeitet') }}</flux:badge>
