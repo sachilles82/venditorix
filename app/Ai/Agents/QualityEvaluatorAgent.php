@@ -118,40 +118,38 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
      */
     private function criteriaForStage(int $stageNumber): array
     {
-        return match ($stageNumber) {
-            default => [
-                'ja_zwang' => [
-                    'label' => 'Ja-Zwang',
-                    'description_1' => 'Der Kunde kann leicht mit Nein antworten',
-                    'description_5' => 'Die Formulierung laesst nur Ja als Antwort zu',
-                ],
-                'belief_stimmigkeit' => [
-                    'label' => 'Belief-Stimmigkeit',
-                    'description_1' => 'Der Belief wirkt aufgezwungen oder passt nicht zum A+B Kontext',
-                    'description_5' => 'Der Belief fuegt sich nahtlos und sinngemäss in den Gesamtsatz ein',
-                ],
-                'natuerlichkeit' => [
-                    'label' => 'Natuerlichkeit',
-                    'description_1' => 'Klingt wie Behoerdendeutsch oder steife Schriftsprache',
-                    'description_5' => 'Klingt wie fluessiges gesprochenes Deutsch eines erfahrenen Verkaeufers',
-                ],
-                'zielgruppen_passung' => [
-                    'label' => 'Zielgruppen-Passung',
-                    'description_1' => 'Tonalitaet passt nicht zur beschriebenen Altersgruppe und Rolle',
-                    'description_5' => 'Tonalitaet ist perfekt auf Altersgruppe und Rolle zugeschnitten',
-                ],
-                'dramaturgie' => [
-                    'label' => 'Dramaturgie',
-                    'description_1' => 'Keine erkennbare emotionale Steigerung ueber die Wirklichkeiten hinweg',
-                    'description_5' => 'Klare Steigerung von leichtem Ja zu tieferem Ja zu verbindendem Ja',
-                ],
-                'formeltreue' => [
-                    'label' => 'Formeltreue (A+B+C+D)',
-                    'description_1' => 'Teile fehlen, sind vertauscht oder generisch',
-                    'description_5' => 'Jeder Teil (Startsequenz, Wahrnehmungsbruecke, Volksglaubenssatz, Bestaetigungstag) erfuellt seine Funktion kreativ',
-                ],
+        return [
+            'ja_zwang' => [
+                'label' => 'Ja-Zwang',
+                'description_1' => 'Der Kunde kann leicht mit Nein antworten',
+                'description_5' => 'Die Formulierung laesst nur Ja als Antwort zu',
             ],
-        };
+            'belief_stimmigkeit' => [
+                'label' => 'Belief-Stimmigkeit',
+                'description_1' => 'Der Belief wirkt aufgezwungen oder passt nicht zum A+B Kontext',
+                'description_5' => 'Der Belief fuegt sich nahtlos und sinngemäss in den Gesamtsatz ein',
+            ],
+            'natuerlichkeit' => [
+                'label' => 'Natuerlichkeit',
+                'description_1' => 'Klingt wie Behoerdendeutsch oder steife Schriftsprache',
+                'description_5' => 'Klingt wie fluessiges gesprochenes Deutsch eines erfahrenen Verkaeufers',
+            ],
+            'zielgruppen_passung' => [
+                'label' => 'Zielgruppen-Passung',
+                'description_1' => 'Tonalitaet passt nicht zur beschriebenen Altersgruppe und Rolle',
+                'description_5' => 'Tonalitaet ist perfekt auf Altersgruppe und Rolle zugeschnitten',
+            ],
+            'dramaturgie' => [
+                'label' => 'Dramaturgie',
+                'description_1' => 'Keine erkennbare emotionale Steigerung ueber die Wirklichkeiten hinweg',
+                'description_5' => 'Klare Steigerung von leichtem Ja zu tieferem Ja zu verbindendem Ja',
+            ],
+            'formeltreue' => [
+                'label' => 'Formeltreue (A+B+C+D)',
+                'description_1' => 'Teile fehlen, sind vertauscht oder generisch',
+                'description_5' => 'Jeder Teil (Startsequenz, Wahrnehmungsbruecke, Volksglaubenssatz, Bestaetigungstag) erfuellt seine Funktion kreativ',
+            ],
+        ];
     }
 
     /**

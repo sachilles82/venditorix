@@ -3,9 +3,11 @@
 namespace App\Livewire\Benchmarks;
 
 use App\Enums\BenchmarkResultStatus;
+use App\Jobs\EvaluateBenchmarkRun;
 use App\Jobs\RunBenchmarkModel;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
+use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Async;
@@ -109,7 +111,7 @@ class Show extends Component
     #[Computed]
     public function evaluatorModels(): array
     {
-        return app(\App\Services\AiProviderService::class)
+        return app(AiProviderService::class)
             ->getActiveProviders()
             ->mapWithKeys(fn ($setting) => [
                 $setting->provider_slug => [
@@ -145,7 +147,7 @@ class Show extends Component
             return;
         }
 
-        \App\Jobs\EvaluateBenchmarkRun::dispatchSync(
+        EvaluateBenchmarkRun::dispatchSync(
             $this->benchmarkRun,
             $this->evaluatorProvider,
             $this->evaluatorModel,

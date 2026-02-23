@@ -6,6 +6,7 @@ use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Enums\BenchmarkResultStatus;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
+use App\Models\BenchmarkScenario;
 use App\Services\AiProviderService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -29,10 +30,7 @@ class EvaluateBenchmarkRun implements ShouldQueue
             ->with(['beliefs', 'industry', 'product', 'targetAudience'])
             ->first();
 
-        $completedResults = $this->run->results()
-            ->where('status', BenchmarkResultStatus::Completed)
-            ->whereNotNull('generated_blocks')
-            ->get();
+        $completedResults = $this->completedResults();
 
         if ($completedResults->isEmpty()) {
             return;
@@ -53,14 +51,13 @@ class EvaluateBenchmarkRun implements ShouldQueue
 
     public function handleWithAgent(object $agent): void
     {
-        $completedResults = $this->run->results()
-            ->where('status', BenchmarkResultStatus::Completed)
-            ->whereNotNull('generated_blocks')
-            ->get();
+        $completedResults = $this->completedResults();
 
         if ($completedResults->isEmpty()) {
             return;
         }
+
+        $resultCount = $completedResults->count();
 
         try {
             $response = $agent->prompt(
@@ -70,28 +67,18 @@ class EvaluateBenchmarkRun implements ShouldQueue
             );
 
             $usage = $response->usage;
-            $providerService = app(AiProviderService::class);
-            $totalCost = $providerService->calculateCost(
+            $totalCost = app(AiProviderService::class)->calculateCost(
                 $this->provider,
                 $this->model,
                 $usage->promptTokens,
                 $usage->completionTokens,
             );
 
-            $costPerResult = $completedResults->count() > 0
-                ? $totalCost / $completedResults->count()
-                : 0;
-
             $totalTokens = $usage->promptTokens + $usage->completionTokens;
-            $tokensPerResult = $completedResults->count() > 0
-                ? (int) ceil($totalTokens / $completedResults->count())
-                : 0;
-
             $evaluations = collect($response['evaluations']);
 
             foreach ($completedResults->values() as $index => $result) {
-                $textId = $index + 1;
-                $evaluation = $evaluations->firstWhere('text_id', $textId);
+                $evaluation = $evaluations->firstWhere('text_id', $index + 1);
 
                 if (! $evaluation) {
                     continue;
@@ -101,10 +88,10 @@ class EvaluateBenchmarkRun implements ShouldQueue
                     'evaluation_scores' => $evaluation['scores'],
                     'evaluation_summary' => $evaluation['summary'],
                     'evaluation_overall' => $evaluation['overall'],
-                    'evaluation_cost' => $costPerResult,
+                    'evaluation_cost' => $totalCost / $resultCount,
                     'evaluation_provider' => $this->provider,
                     'evaluation_model' => $this->model,
-                    'evaluation_tokens' => $tokensPerResult,
+                    'evaluation_tokens' => (int) ceil($totalTokens / $resultCount),
                 ]);
             }
         } catch (\Throwable $e) {
@@ -117,7 +104,18 @@ class EvaluateBenchmarkRun implements ShouldQueue
         }
     }
 
-    private function buildScenarioContext(mixed $scenario): string
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, BenchmarkResult>
+     */
+    private function completedResults(): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->run->results()
+            ->where('status', BenchmarkResultStatus::Completed)
+            ->whereNotNull('generated_blocks')
+            ->get();
+    }
+
+    private function buildScenarioContext(BenchmarkScenario $scenario): string
     {
         return implode("\n", array_filter([
             "- Branche: {$scenario->industry->name}",
