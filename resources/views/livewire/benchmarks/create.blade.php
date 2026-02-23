@@ -181,7 +181,7 @@
     </form>
 
     {{-- Scenario Form Flyout --}}
-    <flux:modal name="scenario-form" variant="flyout" class="w-[28rem]">
+    <flux:modal name="scenario-form" variant="flyout" class="w-[33vw]">
         <form wire:submit="saveScenario" class="flex h-full flex-col">
             <div class="flex-1 space-y-6 overflow-y-auto">
                 <div>

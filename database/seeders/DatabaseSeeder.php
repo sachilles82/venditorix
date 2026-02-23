@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
             BeliefSeeder::class,
             StageLibraryExampleSeeder::class,
             BenchmarkScenarioSeeder::class,
+            AiProviderSettingSeeder::class,
+            AiModelPriceSeeder::class,
         ]);
     }
 }

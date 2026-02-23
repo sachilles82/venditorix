@@ -174,6 +174,12 @@ class Show extends Component
         RunBenchmarkModel::dispatchSync($result, $scenario);
     }
 
+    public function updatedEvaluatorProvider(): void
+    {
+        $models = $this->evaluatorModels[$this->evaluatorProvider]['models'] ?? [];
+        $this->evaluatorModel = array_key_first($models) ?? '';
+    }
+
     public function updatedSelectedSize(): void
     {
         unset($this->results, $this->selectedResults, $this->bestValues, $this->currentCosts);
