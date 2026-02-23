@@ -13,7 +13,7 @@
                     'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700' => ! in_array($belief->id, $selectedBeliefIds),
                 ])
             >
-                {{ $belief->text }}
+                <span class="mr-1 text-xs opacity-70">{{ $belief->psychological_layer?->icon() }}</span>{{ $belief->text }}
             </button>
         @endforeach
         <button
