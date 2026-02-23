@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\ExampleSize;
 use App\Enums\StageStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,7 +21,6 @@ class ScriptStage extends Model
         'reasoning',
         'status',
         'example_count',
-        'example_size',
         'ai_provider',
         'ai_model',
         'prompt_tokens',
@@ -34,7 +32,6 @@ class ScriptStage extends Model
     {
         return [
             'status' => StageStatus::class,
-            'example_size' => ExampleSize::class,
             'prompt_tokens' => 'integer',
             'completion_tokens' => 'integer',
             'total_cost' => 'decimal:6',
