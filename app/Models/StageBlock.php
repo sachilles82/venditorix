@@ -20,6 +20,9 @@ class StageBlock extends Model
         'belief_reference',
         'psychological_layer',
         'is_deduced',
+        'is_resonance_certified',
+        'detected_vague_terms',
+        'fuchs_ritterschlag',
         'sort_order',
         'is_user_edited',
     ];
@@ -29,6 +32,8 @@ class StageBlock extends Model
         return [
             'is_user_edited' => 'boolean',
             'is_deduced' => 'boolean',
+            'is_resonance_certified' => 'boolean',
+            'detected_vague_terms' => 'array',
             'embedding' => 'array',
         ];
     }
