@@ -27,6 +27,12 @@
                     <flux:icon.users variant="micro" class="size-3.5 text-zinc-400" />
                     <flux:text class="text-sm">{{ $script->targetAudience?->name }}</flux:text>
                 </div>
+                @if($script->sales_tone)
+                    <div class="flex items-center gap-1.5">
+                        <flux:icon.speaker-wave variant="micro" class="size-3.5 text-zinc-400" />
+                        <flux:text class="text-sm">{{ $script->sales_tone->label() }}</flux:text>
+                    </div>
+                @endif
             </div>
         </div>
         <flux:button variant="ghost" :href="route('scripts.edit', $script)" wire:navigate icon="pencil-square" class="shrink-0">
