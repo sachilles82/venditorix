@@ -142,10 +142,27 @@
             </div>
         </flux:card>
 
-        {{-- Section 5: Glaubenssaetze / Beliefs --}}
+        {{-- Section 5: Verkaufs-Tonalitaet --}}
         <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">5</span>
+                <flux:heading size="lg">{{ __('Verkaufs-Tonalitaet') }}</flux:heading>
+            </div>
+            <flux:text class="mt-1 pl-10">{{ __('Wie soll der Verkaufstext klingen? Die Tonalitaet beeinflusst Wortwahl und Startsequenzen.') }}</flux:text>
+
+            <div class="mt-4 pl-10">
+                <flux:radio.group wire:model="salesTone" :label="__('Tonalitaet')" variant="cards" class="flex-wrap">
+                    @foreach(\App\Enums\SalesTone::cases() as $tone)
+                        <flux:radio :value="$tone->value" :label="$tone->label()" :description="$tone->description()" />
+                    @endforeach
+                </flux:radio.group>
+            </div>
+        </flux:card>
+
+        {{-- Section 6: Glaubenssaetze / Beliefs --}}
+        <flux:card>
+            <div class="flex items-center gap-3">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">6</span>
                 <flux:heading size="lg">{{ __('Glaubenssaetze') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie typische Bedenken und Vorurteile aus, die Ihre Kunden haben.') }}</flux:text>
@@ -180,10 +197,10 @@
             </div>
         </flux:card>
 
-        {{-- Section 6: Generation Settings --}}
+        {{-- Section 7: Generation Settings --}}
         <flux:card>
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">6</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">7</span>
                 <flux:heading size="lg">{{ __('Generierungseinstellungen') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Legen Sie Anzahl und Ausfuehrlichkeit der Wirklichkeiten fest.') }}</flux:text>

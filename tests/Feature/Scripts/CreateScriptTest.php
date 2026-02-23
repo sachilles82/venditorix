@@ -171,6 +171,32 @@ test('wizard creates script with selected speech type', function () {
     expect($script->speech_type)->toBe(SpeechType::TermineNeukunden);
 });
 
+test('wizard validates sales tone', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('salesTone', 'invalid_tone')
+        ->call('generate')
+        ->assertHasErrors(['salesTone']);
+});
+
+test('wizard saves sales tone to script', function () {
+    Livewire::test(\App\Livewire\Scripts\Create::class)
+        ->set('name', 'Tone Test Script')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'analytical')
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('selectedBeliefIds', [$this->generalBelief->id])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->call('generate')
+        ->assertRedirect();
+
+    expect(Script::first()->sales_tone->value)->toBe('analytical');
+});
+
 test('switching speech category resets speech type selection', function () {
     Livewire::test(\App\Livewire\Scripts\Create::class)
         ->set('speechCategory', 'telefon')

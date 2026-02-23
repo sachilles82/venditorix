@@ -6,6 +6,7 @@ use App\Enums\BeliefScope;
 use App\Enums\CustomerMood;
 use App\Enums\Formality;
 use App\Enums\PsychologicalLayer;
+use App\Enums\SalesTone;
 use App\Enums\ScriptStatus;
 use App\Enums\SpeechType;
 use App\Enums\StageStatus;
@@ -45,6 +46,8 @@ class Create extends Component
     public string $formality = 'sie';
 
     public string $customerMood = 'skeptisch';
+
+    public string $salesTone = 'balanced';
 
     public string $newTargetAudienceName = '';
 
@@ -350,6 +353,7 @@ class Create extends Component
             'speechType' => ['required', 'string', Rule::enum(SpeechType::class)],
             'formality' => ['required', 'string', Rule::enum(Formality::class)],
             'customerMood' => ['required', 'string', Rule::enum(CustomerMood::class)],
+            'salesTone' => ['required', 'string', Rule::enum(SalesTone::class)],
             'industryId' => ['required', 'integer', 'exists:industries,id'],
             'productId' => ['required', 'integer', 'exists:products,id'],
             'targetAudienceId' => ['required', 'integer', 'exists:target_audiences,id'],
@@ -366,6 +370,7 @@ class Create extends Component
             'speech_type' => $validated['speechType'],
             'formality' => $validated['formality'],
             'customer_mood' => $validated['customerMood'],
+            'sales_tone' => $validated['salesTone'],
             'industry_id' => $validated['industryId'],
             'product_id' => $validated['productId'],
             'target_audience_id' => $validated['targetAudienceId'],
