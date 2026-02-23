@@ -26,7 +26,7 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
 
     abstract public function schema(JsonSchema $schema): array;
 
-    protected function scriptContext(): string
+    public function scriptContext(): string
     {
         $beliefs = $this->script->beliefs->groupBy(fn ($b) => $b->psychological_layer->value);
         $audience = $this->script->targetAudience;

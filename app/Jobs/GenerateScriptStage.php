@@ -2,7 +2,9 @@
 
 namespace App\Jobs;
 
+use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
+use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\GenerationType;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
@@ -154,9 +156,9 @@ class GenerateScriptStage implements ShouldQueue
         }
 
         try {
-            $evaluator = new \App\Ai\Agents\QualityEvaluatorAgent(
+            $evaluator = new QualityEvaluatorAgent(
                 stageNumber: $stage->stage_number,
-                scenarioContext: (new \App\Ai\Agents\Stage01WarmUpAgent($script, $stage->example_count ?? 3))->scriptContext(),
+                scenarioContext: (new Stage01WarmUpAgent($script, $stage->example_count ?? 3))->scriptContext(),
                 beliefs: $script->beliefs->pluck('text')->all(),
                 texts: [['id' => 1, 'blocks' => $blocks->map(fn ($b) => [
                     'block_type' => $b->block_type,
@@ -165,7 +167,7 @@ class GenerateScriptStage implements ShouldQueue
             );
 
             $provider = $script->ai_provider ?: config('ai.default');
-            $model = app(\App\Services\AiProviderService::class)->resolveModel($provider, $script->ai_model);
+            $model = app(AiProviderService::class)->resolveModel($provider, $script->ai_model);
 
             $result = $evaluator->prompt(
                 'Bewerte die Texte anhand der Kriterien.',
