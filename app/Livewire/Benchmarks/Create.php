@@ -2,8 +2,12 @@
 
 namespace App\Livewire\Benchmarks;
 
+use App\Enums\BeliefScope;
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
+use App\Enums\CustomerMood;
+use App\Enums\Formality;
+use App\Enums\SpeechType;
 use App\Models\AiModelPrice;
 use App\Models\Belief;
 use App\Models\BenchmarkResult;
@@ -16,6 +20,7 @@ use App\Services\AiProviderService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -238,6 +243,294 @@ class Create extends Component
         }
 
         $this->redirect(route('benchmarks.show', $run), navigate: true);
+    }
+
+    public function openCreateScenario(): void
+    {
+        $this->resetScenarioForm();
+        $this->scenarioMode = 'create';
+        $this->modal('scenario-form')->show();
+    }
+
+    public function editScenario(int $id): void
+    {
+        $this->loadScenarioIntoForm($id);
+        $this->scenarioMode = 'edit';
+        $this->editingScenarioId = $id;
+        $this->modal('scenario-form')->show();
+    }
+
+    public function copyScenario(int $id): void
+    {
+        $this->loadScenarioIntoForm($id);
+        $this->scenarioMode = 'copy';
+        $this->editingScenarioId = null;
+        $this->scenarioName = 'Kopie von '.$this->scenarioName;
+        $this->modal('scenario-form')->show();
+    }
+
+    public function saveScenario(): void
+    {
+        $validated = $this->validate([
+            'scenarioName' => ['required', 'string', 'max:255'],
+            'speechType' => ['required', 'string', Rule::enum(SpeechType::class)],
+            'industryId' => ['required', 'integer', 'exists:industries,id'],
+            'productId' => ['nullable', 'integer', 'exists:products,id'],
+            'targetAudienceId' => ['nullable', 'integer', 'exists:target_audiences,id'],
+            'formality' => ['required', 'string', Rule::enum(Formality::class)],
+            'customerMood' => ['required', 'string', Rule::enum(CustomerMood::class)],
+            'selectedBeliefIds' => ['required', 'array', 'min:1'],
+            'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
+            'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
+            'exampleSize' => ['required', 'string', 'in:kurz,mittel,lang'],
+        ]);
+
+        $data = [
+            'name' => $validated['scenarioName'],
+            'speech_type' => $validated['speechType'],
+            'industry_id' => $validated['industryId'],
+            'product_id' => $validated['productId'],
+            'target_audience_id' => $validated['targetAudienceId'],
+            'formality' => $validated['formality'],
+            'customer_mood' => $validated['customerMood'],
+            'example_count' => $validated['exampleCount'],
+            'example_size' => $validated['exampleSize'],
+            'is_seeded' => false,
+        ];
+
+        if ($this->scenarioMode === 'edit' && $this->editingScenarioId) {
+            $scenario = BenchmarkScenario::findOrFail($this->editingScenarioId);
+            $scenario->update($data);
+        } else {
+            $scenario = BenchmarkScenario::create($data);
+        }
+
+        $scenario->beliefs()->sync($validated['selectedBeliefIds']);
+
+        $this->scenarioId = $scenario->id;
+        unset($this->scenarios);
+        $this->modal('scenario-form')->close();
+        $this->resetScenarioForm();
+    }
+
+    public function deleteScenario(): void
+    {
+        if (! $this->editingScenarioId) {
+            return;
+        }
+
+        $scenario = BenchmarkScenario::findOrFail($this->editingScenarioId);
+
+        if ($scenario->is_seeded) {
+            return;
+        }
+
+        $scenario->beliefs()->detach();
+        $scenario->delete();
+
+        if ($this->scenarioId === $this->editingScenarioId) {
+            $this->scenarioId = null;
+        }
+
+        unset($this->scenarios);
+        $this->modal('scenario-form')->close();
+        $this->modal('delete-scenario-confirm')->close();
+        $this->resetScenarioForm();
+    }
+
+    public function updatedSpeechCategory(): void
+    {
+        $this->speechType = null;
+    }
+
+    public function updatedIndustryId(): void
+    {
+        $this->productId = null;
+        unset($this->products);
+
+        $generalBeliefIds = Belief::availableFor(Auth::user())
+            ->general()
+            ->pluck('id')
+            ->all();
+
+        $this->selectedBeliefIds = array_values(array_filter(
+            $this->selectedBeliefIds,
+            fn (int $id) => in_array($id, $generalBeliefIds),
+        ));
+
+        unset($this->industryBeliefs);
+        unset($this->productBeliefs);
+    }
+
+    public function updatedProductId(): void
+    {
+        $productBeliefIds = $this->productBeliefs->pluck('id')->all();
+
+        $this->selectedBeliefIds = array_values(array_filter(
+            $this->selectedBeliefIds,
+            fn (int $id) => ! in_array($id, $productBeliefIds),
+        ));
+
+        unset($this->productBeliefs);
+    }
+
+    public function toggleBelief(int $id): void
+    {
+        if (in_array($id, $this->selectedBeliefIds)) {
+            $this->selectedBeliefIds = array_values(array_filter(
+                $this->selectedBeliefIds,
+                fn (int $beliefId) => $beliefId !== $id,
+            ));
+        } else {
+            $this->selectedBeliefIds[] = $id;
+        }
+    }
+
+    public function createIndustry(): void
+    {
+        $validated = $this->validate([
+            'newIndustryName' => ['required', 'string', 'max:255'],
+        ]);
+
+        $industry = Industry::firstOrCreate([
+            'name' => $validated['newIndustryName'],
+            'user_id' => Auth::id(),
+        ]);
+
+        $this->industryId = $industry->id;
+        $this->newIndustryName = '';
+        unset($this->industries);
+
+        $this->modal('create-industry')->close();
+    }
+
+    public function createProduct(): void
+    {
+        $validated = $this->validate([
+            'newProductName' => ['required', 'string', 'max:255'],
+            'newProductDescription' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $product = Product::firstOrCreate(
+            [
+                'name' => $validated['newProductName'],
+                'industry_id' => $this->industryId,
+                'user_id' => Auth::id(),
+            ],
+            ['description' => $validated['newProductDescription'] ?: null],
+        );
+
+        $this->productId = $product->id;
+        $this->newProductName = '';
+        $this->newProductDescription = '';
+        unset($this->products);
+
+        $this->modal('create-product')->close();
+    }
+
+    public function createTargetAudience(): void
+    {
+        $validated = $this->validate([
+            'newTargetAudienceName' => ['required', 'string', 'max:255'],
+            'newTargetAudienceRole' => ['required', 'string', 'in:entscheider,beeinflusser,nutzer'],
+            'newTargetAudienceAgeGroup' => ['required', 'string', 'in:18-29,30-39,40-49,50-59,60+'],
+            'newTargetAudienceDescription' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $targetAudience = TargetAudience::firstOrCreate(
+            [
+                'name' => $validated['newTargetAudienceName'],
+                'user_id' => Auth::id(),
+            ],
+            [
+                'role' => $validated['newTargetAudienceRole'],
+                'age_group' => $validated['newTargetAudienceAgeGroup'],
+                'description' => $validated['newTargetAudienceDescription'] ?: null,
+            ],
+        );
+
+        $this->targetAudienceId = $targetAudience->id;
+        $this->newTargetAudienceName = '';
+        $this->newTargetAudienceRole = 'entscheider';
+        $this->newTargetAudienceAgeGroup = '30-39';
+        $this->newTargetAudienceDescription = '';
+        unset($this->targetAudiences);
+
+        $this->modal('create-target-audience')->close();
+    }
+
+    public function createBelief(): void
+    {
+        $this->validate([
+            'newBeliefText' => ['required', 'string', 'max:500'],
+        ]);
+
+        $scope = BeliefScope::from($this->newBeliefScope);
+
+        $belief = Belief::create([
+            'text' => $this->newBeliefText,
+            'scope' => $scope,
+            'industry_id' => in_array($scope, [BeliefScope::Industry, BeliefScope::Product]) ? $this->industryId : null,
+            'product_id' => $scope === BeliefScope::Product ? $this->productId : null,
+            'user_id' => Auth::id(),
+        ]);
+
+        $this->selectedBeliefIds[] = $belief->id;
+        $this->newBeliefText = '';
+        $this->newBeliefScope = 'general';
+
+        if ($scope === BeliefScope::General) {
+            unset($this->generalBeliefs);
+        } elseif ($scope === BeliefScope::Industry) {
+            unset($this->industryBeliefs);
+        } else {
+            unset($this->productBeliefs);
+        }
+
+        $this->modal('create-belief')->close();
+    }
+
+    private function loadScenarioIntoForm(int $id): void
+    {
+        $scenario = BenchmarkScenario::with('beliefs')->findOrFail($id);
+
+        $this->scenarioName = $scenario->name;
+        $this->speechType = $scenario->speech_type->value;
+        $this->speechCategory = $scenario->speech_type->category();
+        $this->industryId = $scenario->industry_id;
+        $this->productId = $scenario->product_id;
+        $this->targetAudienceId = $scenario->target_audience_id;
+        $this->formality = $scenario->formality->value;
+        $this->customerMood = $scenario->customer_mood->value;
+        $this->selectedBeliefIds = $scenario->beliefs->pluck('id')->all();
+        $this->exampleCount = $scenario->example_count;
+        $this->exampleSize = $scenario->example_size->value;
+    }
+
+    private function resetScenarioForm(): void
+    {
+        $this->scenarioMode = null;
+        $this->editingScenarioId = null;
+        $this->scenarioName = '';
+        $this->speechCategory = 'pos';
+        $this->speechType = null;
+        $this->industryId = null;
+        $this->productId = null;
+        $this->targetAudienceId = null;
+        $this->formality = 'sie';
+        $this->customerMood = 'skeptisch';
+        $this->selectedBeliefIds = [];
+        $this->exampleCount = 3;
+        $this->exampleSize = 'mittel';
+        $this->newIndustryName = '';
+        $this->newProductName = '';
+        $this->newProductDescription = '';
+        $this->newTargetAudienceName = '';
+        $this->newTargetAudienceRole = 'entscheider';
+        $this->newTargetAudienceAgeGroup = '30-39';
+        $this->newTargetAudienceDescription = '';
+        $this->newBeliefText = '';
+        $this->newBeliefScope = 'general';
     }
 
     public function render(): View
