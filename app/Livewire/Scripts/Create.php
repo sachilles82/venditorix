@@ -5,6 +5,7 @@ namespace App\Livewire\Scripts;
 use App\Enums\BeliefScope;
 use App\Enums\CustomerMood;
 use App\Enums\Formality;
+use App\Enums\PsychologicalLayer;
 use App\Enums\ScriptStatus;
 use App\Enums\SpeechType;
 use App\Enums\StageStatus;
@@ -239,6 +240,7 @@ class Create extends Component
         $belief = Belief::create([
             'text' => $this->newBeliefText,
             'scope' => $scope,
+            'psychological_layer' => self::mapScopeToLayer($scope),
             'industry_id' => in_array($scope, [BeliefScope::Industry, BeliefScope::Product]) ? $this->industryId : null,
             'product_id' => $scope === BeliefScope::Product ? $this->productId : null,
             'user_id' => Auth::id(),
@@ -257,6 +259,15 @@ class Create extends Component
         }
 
         $this->modal('create-belief')->close();
+    }
+
+    private static function mapScopeToLayer(BeliefScope $scope): PsychologicalLayer
+    {
+        return match ($scope) {
+            BeliefScope::General => PsychologicalLayer::Environment,
+            BeliefScope::Industry => PsychologicalLayer::Experience,
+            BeliefScope::Product => PsychologicalLayer::Values,
+        };
     }
 
     public function createIndustry(): void

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BeliefScope;
+use App\Enums\PsychologicalLayer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,8 @@ class Belief extends Model
     protected $fillable = [
         'text',
         'scope',
+        'psychological_layer',
+        'positive_reframe_logic',
         'industry_id',
         'product_id',
         'user_id',
@@ -26,6 +29,7 @@ class Belief extends Model
     {
         return [
             'scope' => BeliefScope::class,
+            'psychological_layer' => PsychologicalLayer::class,
         ];
     }
 

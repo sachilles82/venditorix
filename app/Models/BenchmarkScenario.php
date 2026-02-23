@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CustomerMood;
 use App\Enums\ExampleSize;
 use App\Enums\Formality;
+use App\Enums\SalesTone;
 use App\Enums\SpeechType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,7 @@ class BenchmarkScenario extends Model
         'target_audience_id',
         'formality',
         'customer_mood',
+        'sales_tone',
         'speech_type',
         'example_count',
         'example_size',
@@ -36,6 +38,7 @@ class BenchmarkScenario extends Model
         return [
             'formality' => Formality::class,
             'customer_mood' => CustomerMood::class,
+            'sales_tone' => SalesTone::class,
             'speech_type' => SpeechType::class,
             'example_size' => ExampleSize::class,
             'example_count' => 'integer',

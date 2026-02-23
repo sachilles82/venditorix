@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\CustomerMood;
 use App\Enums\ExampleSize;
 use App\Enums\Formality;
+use App\Enums\SalesTone;
 use App\Enums\SpeechType;
 use App\Models\Industry;
 use App\Models\Product;
@@ -24,6 +25,7 @@ class BenchmarkScenarioFactory extends Factory
             'target_audience_id' => TargetAudience::factory(),
             'formality' => Formality::Sie,
             'customer_mood' => CustomerMood::Skeptisch,
+            'sales_tone' => SalesTone::Balanced,
             'speech_type' => SpeechType::VerkaufsleitfadenPos,
             'example_count' => 3,
             'example_size' => ExampleSize::Mittel,

@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\CustomerMood;
 use App\Enums\Formality;
+use App\Enums\SalesTone;
 use App\Enums\ScriptStatus;
 use App\Enums\SpeechType;
 use App\Models\Industry;
@@ -25,6 +26,7 @@ class ScriptFactory extends Factory
             'speech_type' => SpeechType::VerkaufsleitfadenPos,
             'formality' => Formality::Sie,
             'customer_mood' => CustomerMood::Skeptisch,
+            'sales_tone' => SalesTone::Balanced,
             'industry_id' => Industry::factory(),
             'product_id' => Product::factory(),
             'target_audience_id' => TargetAudience::factory(),
