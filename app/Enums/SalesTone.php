@@ -38,4 +38,43 @@ enum SalesTone: string
             self::Empathetic => 'Tonalitaet: Empathisch (Schmuser-Fuchs). Bevorzuge einfuehlsame Startsequenzen. Baue emotionale Bruecken. Nutze Gefuehls-Formulierungen wie "Haben Sie nicht manchmal das Gefuehl", "Kann es sein".',
         };
     }
+
+    /**
+     * @return array<string, ExampleSize>
+     */
+    public function rhythmMap(): array
+    {
+        return match ($this) {
+            self::Direct => [
+                PsychologicalLayer::Environment->value => ExampleSize::Kurz,
+                PsychologicalLayer::Experience->value => ExampleSize::Kurz,
+                PsychologicalLayer::Values->value => ExampleSize::Kurz,
+            ],
+            self::Balanced => [
+                PsychologicalLayer::Environment->value => ExampleSize::Mittel,
+                PsychologicalLayer::Experience->value => ExampleSize::Kurz,
+                PsychologicalLayer::Values->value => ExampleSize::Lang,
+            ],
+            self::Empathetic => [
+                PsychologicalLayer::Environment->value => ExampleSize::Lang,
+                PsychologicalLayer::Experience->value => ExampleSize::Mittel,
+                PsychologicalLayer::Values->value => ExampleSize::Lang,
+            ],
+            self::Analytical => [
+                PsychologicalLayer::Environment->value => ExampleSize::Mittel,
+                PsychologicalLayer::Experience->value => ExampleSize::Mittel,
+                PsychologicalLayer::Values->value => ExampleSize::Lang,
+            ],
+        };
+    }
+
+    public function fuchsName(): string
+    {
+        return match ($this) {
+            self::Direct => 'Fuchssprung',
+            self::Balanced => 'Faehrtenleser',
+            self::Empathetic => 'Goldener Bau',
+            self::Analytical => 'Zahlenleser',
+        };
+    }
 }
