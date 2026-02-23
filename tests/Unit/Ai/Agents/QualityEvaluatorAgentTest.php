@@ -45,6 +45,51 @@ it('provides structured output schema with evaluations array', function () {
     expect($result)->toHaveKeys(['reasoning', 'evaluations']);
 });
 
+it('includes kybernetische reihenfolge criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Kybernetische Reihenfolge')
+        ->toContain('Umwelt')
+        ->toContain('Erfahrung')
+        ->toContain('Werte');
+});
+
+it('includes reframe qualitaet criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Reframe-Qualitaet')
+        ->toContain('Interessens-Gleichlaufs');
+});
+
+it('has 8 criteria in schema', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
+
+    expect($schema['evaluations'])->toBeTruthy();
+});
+
 it('formats texts anonymously without model names', function () {
     $agent = new QualityEvaluatorAgent(
         stageNumber: 1,

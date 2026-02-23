@@ -64,6 +64,11 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
 
         {$criteriaText}
 
+        ## REJECT-Kriterien (automatisch 1 Punkt bei kybernetische_reihenfolge)
+        - Bloecke stehen in falscher Reihenfolge (z.B. Werte vor Umwelt)
+        - Ein Block provoziert ein "Nein" beim Kunden
+        - Der Provisions-Gedanke bleibt negativ stehen (kein Reframing erkennbar)
+
         ## Zu bewertende Texte
 
         {$textsText}
@@ -72,7 +77,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
 
         1. Lies ALLE Texte zuerst vollstaendig durch
         2. Bewerte JEDEN Text einzeln auf allen Kriterien (1-5 Punkte)
-        3. Berechne den Durchschnitt der 6 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet)
+        3. Berechne den Durchschnitt der 8 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet)
         4. Schreibe ein kurzes Fazit (1-2 Saetze) pro Text — was ist gut, was koennte besser sein
         5. Erstelle ein Ranking der Texte vom besten zum schlechtesten (nach overall Score)
         6. Schreibe im "reasoning" Feld deine Ueberlegungen zur Bewertung
@@ -104,6 +109,8 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                         'zielgruppen_passung' => $schema->integer()->min(1)->max(5)->required(),
                         'dramaturgie' => $schema->integer()->min(1)->max(5)->required(),
                         'formeltreue' => $schema->integer()->min(1)->max(5)->required(),
+                        'kybernetische_reihenfolge' => $schema->integer()->min(1)->max(5)->required(),
+                        'reframe_qualitaet' => $schema->integer()->min(1)->max(5)->required(),
                     ])->withoutAdditionalProperties()->required(),
                     'overall' => $schema->number()->min(1)->max(5)->required(),
                     'summary' => $schema->string()->required(),
@@ -148,6 +155,16 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                 'label' => 'Formeltreue (A+B+C+D)',
                 'description_1' => 'Teile fehlen, sind vertauscht oder generisch',
                 'description_5' => 'Jeder Teil (Startsequenz, Wahrnehmungsbruecke, Volksglaubenssatz, Bestaetigungstag) erfuellt seine Funktion kreativ',
+            ],
+            'kybernetische_reihenfolge' => [
+                'label' => 'Kybernetische Reihenfolge',
+                'description_1' => 'Die Bloecke folgen keiner erkennbaren Umwelt->Erfahrung->Werte Leiter',
+                'description_5' => 'Klare 3-Stufen-Leiter: Umwelt-Realitaet -> Branchen-Erfahrung -> Werte-Gleichlauf',
+            ],
+            'reframe_qualitaet' => [
+                'label' => 'Reframe-Qualitaet',
+                'description_1' => 'Der negative Belief wird wiederholt oder der Provisions-Gedanke bleibt negativ stehen',
+                'description_5' => 'Radikale Ehrlichkeit mit logischem Beweis des Interessens-Gleichlaufs',
             ],
         ];
     }
