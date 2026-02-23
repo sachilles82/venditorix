@@ -157,7 +157,13 @@
                     <div class="flex-1 space-y-5 overflow-y-auto pt-6" wire:sort="handleExampleSort">
                         @foreach($this->exampleGroups as $group)
                             <div wire:key="example-{{ $group['firstBlockId'] }}" wire:sort:item="{{ $group['firstBlockId'] }}">
-                                <div class="divide-y divide-zinc-100 overflow-hidden rounded-md bg-white shadow-sm outline -outline-offset-1 outline-zinc-200/80 dark:divide-zinc-700/80 dark:bg-zinc-800/50 dark:shadow-zinc-950/10 dark:outline-white/10">
+                                <div @class([
+                                    'divide-y divide-zinc-100 overflow-hidden rounded-md bg-white shadow-sm outline -outline-offset-1 outline-zinc-200/80 dark:divide-zinc-700/80 dark:bg-zinc-800/50 dark:shadow-zinc-950/10 dark:outline-white/10',
+                                    'border-l-4 border-sky-500' => $group['layer'] === \App\Enums\PsychologicalLayer::Environment,
+                                    'border-l-4 border-orange-500' => $group['layer'] === \App\Enums\PsychologicalLayer::Experience,
+                                    'border-l-4 border-amber-500' => $group['layer'] === \App\Enums\PsychologicalLayer::Values,
+                                    'bg-amber-50/50 shadow-md shadow-amber-200/30 dark:bg-amber-900/10 dark:shadow-amber-500/10' => ($group['layer'] === \App\Enums\PsychologicalLayer::Values) && ($group['isCertified'] ?? false),
+                                ])>
                                     {{-- Card Header --}}
                                     <div class="flex items-center justify-between px-4 py-3.5">
                                         <div class="flex items-center gap-2.5">
@@ -173,9 +179,23 @@
                                                 <flux:badge size="sm" color="zinc" icon="cpu-chip">{{ __('KI-deduziert') }}</flux:badge>
                                             @endif
                                         </div>
-                                        @if($group['hasUserEdits'])
-                                            <flux:badge color="sky" size="sm" icon="pencil-square">{{ __('Bearbeitet') }}</flux:badge>
-                                        @endif
+                                        <div class="flex items-center gap-2">
+                                            @if($group['hasUserEdits'])
+                                                <flux:badge color="sky" size="sm" icon="pencil-square">{{ __('Bearbeitet') }}</flux:badge>
+                                            @endif
+                                            <button
+                                                type="button"
+                                                wire:click="toggleCertification({{ $group['index'] }})"
+                                                @class([
+                                                    'flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-all',
+                                                    'bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900/40 dark:text-amber-300' => $group['isCertified'] ?? false,
+                                                    'bg-zinc-100 text-zinc-400 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-500' => ! ($group['isCertified'] ?? false),
+                                                ])
+                                                title="{{ ($group['isCertified'] ?? false) ? __('Zertifizierung entziehen') : __('Du markierst diese Faehrte als meisterhaft. Waidmannsheil!') }}"
+                                            >
+                                                <span>🏅</span>
+                                            </button>
+                                        </div>
                                     </div>
 
                                     {{-- Card Body --}}
