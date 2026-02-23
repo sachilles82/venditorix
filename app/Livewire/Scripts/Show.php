@@ -3,7 +3,6 @@
 namespace App\Livewire\Scripts;
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
-use App\Enums\ExampleSize;
 use App\Enums\GenerationType;
 use App\Enums\PsychologicalLayer;
 use App\Enums\StageStatus;
@@ -111,6 +110,7 @@ class Show extends Component
                 'firstBlockId' => $firstBlock->id,
                 'layer' => $layerValue ? PsychologicalLayer::tryFrom($layerValue) : null,
                 'isDeduced' => $firstBlock->is_deduced,
+                'isCertified' => $firstBlock->is_resonance_certified ?? false,
             ];
         }
 
@@ -159,10 +159,8 @@ class Show extends Component
         $this->clearComputedCaches();
     }
 
-    public function regenerateExample(int $exampleIndex, string $size = 'mittel'): void
+    public function regenerateExample(int $exampleIndex): void
     {
-        $exampleSize = ExampleSize::from($size);
-
         $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
         if (! $group) {
             return;
@@ -171,14 +169,11 @@ class Show extends Component
         $firstBlock = $group['blocks']->first();
         abort_unless($firstBlock->stage->script_id === $this->script->id, 403);
 
-        $firstBlock->stage->update(['example_size' => $exampleSize]);
-
         $orchestrator = app(ScriptOrchestratorAgent::class);
         $agent = $orchestrator->resolveAgent(
             $this->script,
             $firstBlock->stage->stage_number,
             $firstBlock->stage->example_count ?? 3,
-            $exampleSize,
         );
 
         $currentText = $group['blocks']->map(fn (StageBlock $b) => "{$b->block_type} ({$b->label}): \"{$b->content}\"")->implode(', ');
@@ -291,7 +286,6 @@ class Show extends Component
             $this->script,
             $block->stage->stage_number,
             $block->stage->example_count ?? 3,
-            $block->stage->example_size ?? ExampleSize::Mittel,
         );
 
         $start = microtime(true);
@@ -316,10 +310,8 @@ class Show extends Component
         $this->clearComputedCaches();
     }
 
-    public function regenerateStage(string $size = 'mittel'): void
+    public function regenerateStage(): void
     {
-        $exampleSize = ExampleSize::from($size);
-
         $stage = $this->selectedStage;
         abort_unless($stage && $stage->script_id === $this->script->id, 403);
 
@@ -327,10 +319,28 @@ class Show extends Component
         $stage->update([
             'status' => StageStatus::Generating,
             'generated_text' => null,
-            'example_size' => $exampleSize,
         ]);
 
         GenerateScriptStage::dispatch($stage);
+        $this->clearComputedCaches();
+    }
+
+    public function toggleCertification(int $exampleIndex): void
+    {
+        $group = collect($this->exampleGroups)->firstWhere('index', $exampleIndex);
+        if (! $group) {
+            return;
+        }
+
+        $firstBlock = $group['blocks']->first();
+        abort_unless($firstBlock->stage->script_id === $this->script->id, 403);
+
+        $newValue = ! $firstBlock->is_resonance_certified;
+
+        foreach ($group['blocks'] as $block) {
+            $block->update(['is_resonance_certified' => $newValue]);
+        }
+
         $this->clearComputedCaches();
     }
 
