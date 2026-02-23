@@ -84,15 +84,19 @@ class EvaluateBenchmarkRun implements ShouldQueue
                     continue;
                 }
 
-                $result->update([
-                    'evaluation_scores' => $evaluation['scores'],
-                    'evaluation_summary' => $evaluation['summary'],
-                    'evaluation_overall' => $evaluation['overall'],
-                    'evaluation_cost' => $totalCost / $resultCount,
-                    'evaluation_provider' => $this->provider,
-                    'evaluation_model' => $this->model,
-                    'evaluation_tokens' => (int) ceil($totalTokens / $resultCount),
-                ]);
+                $result->evaluations()->updateOrCreate(
+                    [
+                        'provider' => $this->provider,
+                        'model' => $this->model,
+                    ],
+                    [
+                        'scores' => $evaluation['scores'],
+                        'summary' => $evaluation['summary'],
+                        'overall' => $evaluation['overall'],
+                        'cost' => $totalCost / $resultCount,
+                        'tokens' => (int) ceil($totalTokens / $resultCount),
+                    ],
+                );
             }
         } catch (\Throwable $e) {
             Log::warning('Benchmark evaluation failed', [
