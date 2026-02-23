@@ -57,23 +57,14 @@ class BenchmarkResultFactory extends Factory
         ]);
     }
 
-    public function evaluated(): static
+    public function withEvaluation(string $provider = 'anthropic', string $model = 'claude-sonnet-4-6'): static
     {
-        return $this->completed()->state(fn () => [
-            'evaluation_scores' => [
-                'ja_zwang' => fake()->numberBetween(1, 5),
-                'belief_stimmigkeit' => fake()->numberBetween(1, 5),
-                'natuerlichkeit' => fake()->numberBetween(1, 5),
-                'zielgruppen_passung' => fake()->numberBetween(1, 5),
-                'dramaturgie' => fake()->numberBetween(1, 5),
-                'formeltreue' => fake()->numberBetween(1, 5),
-            ],
-            'evaluation_summary' => fake()->sentence(),
-            'evaluation_overall' => fake()->randomFloat(1, 1, 5),
-            'evaluation_cost' => fake()->randomFloat(6, 0.001, 0.05),
-            'evaluation_provider' => 'anthropic',
-            'evaluation_model' => 'claude-sonnet-4-6',
-            'evaluation_tokens' => fake()->numberBetween(1000, 5000),
-        ]);
+        return $this->completed()->afterCreating(function (\App\Models\BenchmarkResult $result) use ($provider, $model) {
+            \App\Models\BenchmarkEvaluation::factory()->create([
+                'benchmark_result_id' => $result->id,
+                'provider' => $provider,
+                'model' => $model,
+            ]);
+        });
     }
 }
