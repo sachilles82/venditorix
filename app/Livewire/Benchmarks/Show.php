@@ -29,11 +29,19 @@ class Show extends Component
 
     public string $evaluatorModel = 'claude-sonnet-4-6';
 
+    public ?string $activeEvaluationTab = null;
+
     public function mount(BenchmarkRun $benchmarkRun): void
     {
-        $this->benchmarkRun = $benchmarkRun->load(['scenario.industry', 'scenario.product', 'results']);
+        $this->benchmarkRun = $benchmarkRun->load(['scenario.industry', 'scenario.product', 'results.evaluations']);
         $this->selectedSize = $this->benchmarkRun->selected_sizes[0] ?? null;
         $this->selectedModels = $this->results->pluck('id')->all();
+
+        $this->activeEvaluationTab = $this->benchmarkRun->results
+            ->flatMap->evaluations
+            ->map(fn ($e) => "{$e->provider}|{$e->model}")
+            ->unique()
+            ->first();
     }
 
     #[Computed]
@@ -122,20 +130,53 @@ class Show extends Component
             ->all();
     }
 
+    /** @return array<string, string> Tab key (provider|model) => model label */
+    #[Computed]
+    public function evaluationTabs(): array
+    {
+        return $this->benchmarkRun->results
+            ->flatMap->evaluations
+            ->unique(fn ($e) => "{$e->provider}|{$e->model}")
+            ->mapWithKeys(fn ($e) => [
+                "{$e->provider}|{$e->model}" => $e->modelLabel(),
+            ])
+            ->all();
+    }
+
+    /** @return array<int, \App\Models\BenchmarkEvaluation> Keyed by benchmark_result_id */
+    #[Computed]
+    public function activeEvaluations(): array
+    {
+        if (! $this->activeEvaluationTab) {
+            return [];
+        }
+
+        [$provider, $model] = explode('|', $this->activeEvaluationTab);
+
+        return $this->benchmarkRun->results
+            ->mapWithKeys(function ($result) use ($provider, $model) {
+                $eval = $result->evaluations
+                    ->first(fn ($e) => $e->provider === $provider && $e->model === $model);
+
+                return $eval ? [$result->id => $eval] : [];
+            })
+            ->all();
+    }
+
     #[Computed]
     public function totalEvaluationCost(): float
     {
-        return (float) $this->benchmarkRun->results()
-            ->whereNotNull('evaluation_cost')
-            ->sum('evaluation_cost');
+        return (float) $this->benchmarkRun->results
+            ->flatMap->evaluations
+            ->sum('cost');
     }
 
     #[Computed]
     public function hasEvaluation(): bool
     {
-        return $this->benchmarkRun->results()
-            ->whereNotNull('evaluation_overall')
-            ->exists();
+        return $this->benchmarkRun->results
+            ->flatMap->evaluations
+            ->isNotEmpty();
     }
 
     #[Async]
@@ -153,7 +194,9 @@ class Show extends Component
             $this->evaluatorModel,
         );
 
-        unset($this->results, $this->selectedResults, $this->bestValues);
+        $this->benchmarkRun->load('results.evaluations');
+        unset($this->results, $this->selectedResults, $this->bestValues, $this->hasEvaluation, $this->totalEvaluationCost, $this->evaluationTabs, $this->activeEvaluations);
+        $this->activeEvaluationTab = "{$this->evaluatorProvider}|{$this->evaluatorModel}";
     }
 
     #[Async]
