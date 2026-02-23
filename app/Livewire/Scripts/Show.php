@@ -111,6 +111,7 @@ class Show extends Component
                 'layer' => $layerValue ? PsychologicalLayer::tryFrom($layerValue) : null,
                 'isDeduced' => $firstBlock->is_deduced,
                 'isCertified' => $firstBlock->is_resonance_certified ?? false,
+                'vagueTerms' => \App\Support\VagueTerms::allForBlock($firstBlock),
             ];
         }
 

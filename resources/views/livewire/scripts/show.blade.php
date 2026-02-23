@@ -213,6 +213,14 @@
                                                     x-data="{
                                                         editing: false,
                                                         originalContent: '',
+                                                        vagueTerms: @js($group['vagueTerms'] ?? []),
+                                                        highlightVagueTerms(el) {
+                                                            if (this.editing) return;
+                                                            const text = el.innerText;
+                                                            if (!this.vagueTerms.length) return;
+                                                            const pattern = new RegExp('\\b(' + this.vagueTerms.join('|') + ')\\b', 'gi');
+                                                            el.innerHTML = text.replace(pattern, '<span class=\'underline decoration-wavy decoration-yellow-400 cursor-help\' title=\'Achtung: Abstrakter Begriff. In Stufe 5 (Konkretisierung) hinterfragen!\'>$1</span>');
+                                                        },
                                                         startEditing() {
                                                             if (this.editing) return;
                                                             window.dispatchEvent(new CustomEvent('save-active-editor'));
@@ -227,6 +235,7 @@
                                                             this.$refs.content.innerText = this.originalContent;
                                                             this.$refs.content.removeAttribute('contenteditable');
                                                             this.editing = false;
+                                                            this.$nextTick(() => this.highlightVagueTerms(this.$refs.content));
                                                         },
                                                         save() {
                                                             if (!this.editing) return;
@@ -236,11 +245,13 @@
                                                             if (content !== this.originalContent.trim()) {
                                                                 $wire.saveBlock({{ $block->id }}, content);
                                                             }
+                                                            this.$nextTick(() => this.highlightVagueTerms(this.$refs.content));
                                                         },
                                                         restore() {
                                                             this.$refs.content.removeAttribute('contenteditable');
                                                             this.editing = false;
                                                             $wire.restoreBlock({{ $block->id }});
+                                                            this.$nextTick(() => this.highlightVagueTerms(this.$refs.content));
                                                         },
                                                         handlePaste(e) {
                                                             e.preventDefault();
@@ -252,6 +263,7 @@
                                                             selection.collapseToEnd();
                                                         }
                                                     }"
+                                                    x-init="$nextTick(() => highlightVagueTerms($refs.content))"
                                                     @save-active-editor.window="if (editing) save()"
                                                     @click.outside="if (editing) save()"
                                                     class="group/block flex items-start gap-2.5"
