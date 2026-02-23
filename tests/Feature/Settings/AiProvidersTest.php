@@ -191,12 +191,12 @@ test('ai providers page shows priority labels', function () {
 });
 
 test('ai providers page shows selected model with badge', function () {
-    config()->set('ai.providers.deepseek.key', 'test-key');
-    AiProviderSetting::create(['provider_slug' => 'deepseek', 'is_enabled' => true, 'sort_order' => 0, 'default_model' => 'deepseek-chat']);
+    config()->set('ai.providers.anthropic.key', 'test-key');
+    AiProviderSetting::create(['provider_slug' => 'anthropic', 'is_enabled' => true, 'sort_order' => 0, 'default_model' => 'claude-sonnet-4-6']);
 
     Livewire::test(AiProviders::class)
-        ->assertSee('DeepSeek Chat')
-        ->assertSee('DeepSeek Reasoner')
+        ->assertSee('Claude Sonnet 4.6')
+        ->assertSee('Claude Sonnet 4.5')
         ->assertSee('ausgewählt')
         ->assertSee('verfügbar');
 });

@@ -136,7 +136,8 @@ it('computes overview data with normalized values', function () {
     BenchmarkResult::factory()->completed()->create([
         'benchmark_run_id' => $run->id,
         'ai_provider' => 'anthropic',
-        'ai_model' => 'claude-opus-4-6',
+        'ai_model' => 'deepseek-chat',
+        'ai_provider' => 'deepseek',
         'total_cost' => 0.020000,
         'duration_ms' => 4000,
         'quality_score' => 2.5,
@@ -152,14 +153,14 @@ it('computes overview data with normalized values', function () {
     // Cost: inverted, 0.01 is best -> 100%, 0.02 -> 50%
     // Duration: inverted, 2000 is best -> 100%, 4000 -> 50%
     $sonnet = collect($overviewData)->firstWhere('model', 'Claude Sonnet 4.6');
-    $opus = collect($overviewData)->firstWhere('model', 'Claude Opus 4.6');
+    $deepseek = collect($overviewData)->firstWhere('model', 'DeepSeek Chat');
 
     expect($sonnet['quality_pct'])->toBe(100.0);
     expect($sonnet['cost_pct'])->toBe(100.0);
     expect($sonnet['speed_pct'])->toBe(100.0);
-    expect($opus['quality_pct'])->toBe(50.0);
-    expect($opus['cost_pct'])->toBe(50.0);
-    expect($opus['speed_pct'])->toBe(50.0);
+    expect($deepseek['quality_pct'])->toBe(50.0);
+    expect($deepseek['cost_pct'])->toBe(50.0);
+    expect($deepseek['speed_pct'])->toBe(50.0);
 });
 
 it('gives 100% cost and speed score to zero-cost and zero-duration models', function () {
