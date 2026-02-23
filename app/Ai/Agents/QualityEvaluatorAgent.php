@@ -69,6 +69,21 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         - Ein Block provoziert ein "Nein" beim Kunden
         - Der Provisions-Gedanke bleibt negativ stehen (kein Reframing erkennbar)
 
+        ## Resonanz-Zertifizierung
+
+        Empfehle eine Zertifizierung (`recommends_certification: true`) NUR wenn ALLE folgenden Bedingungen erfuellt sind:
+        - Durchschnittlicher overall_score >= 4.5
+        - syntax_valid ist true (jeder Block folgt exakt der A+B+C+D Formel)
+        - Kein Einzelscore (ja_zwang, belief_stimmigkeit, etc.) liegt unter 4.0
+
+        Setze `syntax_valid` auf true, wenn JEDE Wirklichkeit korrekt der A+B+C+D Formel folgt.
+
+        ## Begriffs-Radar
+
+        Erkenne abstrakte Nominalisierungen und vage Begriffe im Text. Typische Beispiele: "Qualitaet", "Service", "Sicherheit", "Innovation", "Nachhaltigkeit", "zeitnah".
+        Gib alle erkannten vagen Begriffe im Feld `detected_vague_terms` als Array zurueck.
+        Diese werden spaeter in Stufe 5 (Konkretisierung) hinterfragt.
+
         ## Zu bewertende Texte
 
         {$textsText}
@@ -117,6 +132,9 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                 ])->withoutAdditionalProperties()
             )->required(),
             'ranking' => $schema->array()->items($schema->integer())->required(),
+            'recommends_certification' => $schema->boolean()->required(),
+            'detected_vague_terms' => $schema->array()->items($schema->string())->required(),
+            'syntax_valid' => $schema->boolean()->required(),
         ];
     }
 
