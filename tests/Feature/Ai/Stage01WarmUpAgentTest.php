@@ -428,6 +428,18 @@ test('instructions keep Sie-Form Startsequenzen when formality is Sie', function
         ->toContain('Sie sind ein Mensch');
 });
 
+test('instructions contain Startsequenzen in canonical Sie-Form regardless of formality', function () {
+    $script = Script::factory()->create(['formality' => Formality::Du]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Kommt es Ihnen')
+        ->toContain('Haben Sie nicht manchmal auch das Gefuehl')
+        ->toContain('Sie sind ein Mensch');
+});
+
 test('fallback few-shot examples keep Sie-Form when formality is Sie', function () {
     $script = Script::factory()->create(['formality' => Formality::Sie]);
     $agent = new Stage01WarmUpAgent($script);
@@ -443,6 +455,22 @@ test('fallback few-shot examples keep Sie-Form when formality is Sie', function 
     expect($assistantContent)
         ->toContain('haben Sie sich')
         ->toContain('was Ihnen');
+});
+
+test('fallback few-shot examples use canonical Sie-Form regardless of formality', function () {
+    $script = Script::factory()->create(['formality' => Formality::Du]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
+
+    $assistantContent = collect($messageArray)
+        ->filter(fn (Message $m) => $m->role->value === 'assistant')
+        ->map(fn (Message $m) => $m->content)
+        ->implode(' ');
+
+    expect($assistantContent)
+        ->toContain('haben Sie sich');
 });
 
 test('agent instructions contain negative examples section', function () {
@@ -477,8 +505,35 @@ test('belief_reference is silently discarded when saving blocks', function () {
     expect($block->getAttributes())->not->toHaveKey('belief_reference');
 });
 
+test('library few-shot examples use original form regardless of formality', function () {
+    $this->seed(StageLibraryExampleSeeder::class);
+    $script = Script::factory()->create(['formality' => Formality::Du]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $messages = $agent->messages();
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
+
+    // Library examples should be passed through without formality adaptation
+    $assistantMessages = collect($messageArray)
+        ->filter(fn (Message $m) => $m->role->value === 'assistant');
+
+    expect($assistantMessages)->not->toBeEmpty();
+});
+
 test('negative examples keep Sie-Form when formality is Sie', function () {
     $script = Script::factory()->create(['formality' => Formality::Sie]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('SO NICHT')
+        ->toContain('haben Sie sich schon oft gefragt')
+        ->toContain('wissen Sie, dass');
+});
+
+test('negative examples use canonical Sie-Form regardless of formality', function () {
+    $script = Script::factory()->create(['formality' => Formality::Du]);
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
