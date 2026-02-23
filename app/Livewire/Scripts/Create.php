@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Scripts;
 
+use App\Ai\Agents\ReframeLogicAgent;
 use App\Enums\BeliefScope;
 use App\Enums\CustomerMood;
 use App\Enums\Formality;
@@ -274,7 +275,7 @@ class Create extends Component
             'newBeliefText' => ['required', 'string', 'min:5'],
         ]);
 
-        $agent = new \App\Ai\Agents\ReframeLogicAgent($this->newBeliefText);
+        $agent = new ReframeLogicAgent($this->newBeliefText);
         $response = $agent->prompt($this->newBeliefText);
 
         $this->newBeliefReframeLogic = $response['suggestion'] ?? '';

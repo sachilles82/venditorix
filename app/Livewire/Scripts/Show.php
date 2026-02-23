@@ -110,7 +110,7 @@ class Show extends Component
                 'hasUserEdits' => $blocks->contains('is_user_edited', true),
                 'firstBlockId' => $firstBlock->id,
                 'layer' => $layerValue ? PsychologicalLayer::tryFrom($layerValue) : null,
-                'isDeduced' => (bool) $firstBlock->is_deduced,
+                'isDeduced' => $firstBlock->is_deduced,
             ];
         }
 
