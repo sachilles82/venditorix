@@ -666,3 +666,27 @@ it('rejects copyResultText for results from other runs', function () {
         ->call('copyResultText', $otherResult->id, false)
         ->assertNotDispatched('copy-to-clipboard');
 });
+
+it('shows KI-Bewertung placeholder when no evaluations exist', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('KI-Bewertung')
+        ->assertSee('Noch keine KI-Bewertung');
+});
+
+it('shows copy buttons when evaluations exist', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    $result = BenchmarkResult::factory()->completed()->create(['benchmark_run_id' => $run->id]);
+    \App\Models\BenchmarkEvaluation::factory()->create([
+        'benchmark_result_id' => $result->id,
+        'provider' => 'anthropic',
+        'model' => 'claude-sonnet-4-6',
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('KI-Bewertung')
+        ->assertDontSee('Noch keine KI-Bewertung')
+        ->assertSeeHtml('wire:click="copyResultText('.$result->id.', false)"');
+});
