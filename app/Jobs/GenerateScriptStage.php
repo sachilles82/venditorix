@@ -12,6 +12,7 @@ use App\Models\GenerationLog;
 use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Services\AiProviderService;
+use App\Services\BenchmarkQualityChecker;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -90,8 +91,14 @@ class GenerateScriptStage implements ShouldQueue
 
                     // Build correction feedback for next attempt
                     $correctionFeedback = 'Korrektur-Anweisung: Dein letzter Entwurf wurde abgelehnt. '
-                        ."Grund: {$certification->critique} "
-                        .'Bitte halte dich strikt an das Pitch-Verbot in Stufe 1 und generiere Teil C neu als reinen Truism.';
+                        ."Grund: {$certification->critique} ";
+
+                    if ($certification->hardCapApplied) {
+                        $correctionFeedback .= "HARD-CAP GRUND: {$certification->hardCapReason}. "
+                            .'Verwende KEINE Woerter aus dem Schmerz-Cluster des Beliefs im C-Teil! ';
+                    }
+
+                    $correctionFeedback .= 'Bitte halte dich strikt an das Pitch-Verbot in Stufe 1 und generiere Teil C neu als reinen Truism.';
 
                     Log::info('Stage correction triggered', [
                         'stage_id' => $this->stage->id,
@@ -204,10 +211,32 @@ class GenerateScriptStage implements ShouldQueue
                 model: $model,
             );
 
-            $isCertified = $result['recommends_certification'] ?? false;
-            $vagueTerms = $result['detected_vague_terms'] ?? [];
-            $summary = $result['evaluations'][0]['summary'] ?? '';
-            $overallScore = (float) ($result['evaluations'][0]['overall'] ?? 0);
+            // Phase 2: PHP-Sanitizer — enforce hard caps
+            $checker = app(BenchmarkQualityChecker::class);
+            $blockArrays = $blocks->map(fn ($b) => [
+                'block_type' => $b->block_type,
+                'content' => $b->content,
+                'psychological_layer' => $b->psychological_layer,
+            ])->all();
+
+            $capResult = $checker->enforceHardCaps(
+                $blockArrays,
+                $script->beliefs->pluck('text')->all(),
+                $result->toArray(),
+            );
+
+            $sanitizedEval = $capResult['evaluation'];
+
+            $isCertified = $sanitizedEval['recommends_certification'] ?? false;
+            $vagueTerms = $sanitizedEval['detected_vague_terms'] ?? [];
+            $summary = $sanitizedEval['evaluations'][0]['summary'] ?? '';
+            $overallScore = (float) ($sanitizedEval['evaluations'][0]['overall'] ?? 0);
+            $reframeLevel = $sanitizedEval['evaluations'][0]['reframe_level'] ?? null;
+
+            if ($capResult['hard_cap_applied']) {
+                $summary = "[HARD-CAP] {$capResult['hard_cap_reason']}. {$summary}";
+                $isCertified = false;
+            }
 
             $stage->blocks()->update([
                 'is_resonance_certified' => $isCertified,
@@ -221,6 +250,9 @@ class GenerateScriptStage implements ShouldQueue
                 critique: $summary,
                 isCertified: $isCertified,
                 vagueTerms: $vagueTerms,
+                hardCapApplied: $capResult['hard_cap_applied'],
+                hardCapReason: $capResult['hard_cap_reason'],
+                reframeLevel: $reframeLevel,
             );
         } catch (\Throwable $e) {
             Log::warning('Certification evaluation failed', [
