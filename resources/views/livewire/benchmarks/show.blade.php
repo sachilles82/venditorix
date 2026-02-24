@@ -334,32 +334,32 @@
                         </tr>
                     @endforeach
 
-                    {{-- KI-Bewertung sub-header (collapsible) --}}
-                    @if($this->hasEvaluation)
-                        <tr class="cursor-pointer select-none border-t border-zinc-200 dark:border-zinc-700" @click="kiBewertung = !kiBewertung">
-                            <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-2">
-                                        <span class="whitespace-nowrap text-xs font-bold tracking-wider text-zinc-600 uppercase dark:text-zinc-300">
-                                            {{ __('KI-Bewertung') }}
-                                        </span>
-                                        @foreach($this->evaluationTabs as $tabKey => $tabLabel)
-                                            <button
-                                                type="button"
-                                                wire:click.stop="$set('activeEvaluationTab', '{{ $tabKey }}')"
-                                                @class([
-                                                    'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium transition-colors',
-                                                    'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300' => $activeEvaluationTab === $tabKey,
-                                                    'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-600' => $activeEvaluationTab !== $tabKey,
-                                                ])
-                                            >{{ $tabLabel }}</button>
-                                        @endforeach
-                                    </div>
-                                    <flux:icon.chevron-down class="size-4 text-zinc-400 transition-transform duration-200" ::class="kiBewertung ? 'rotate-180' : ''" />
+                    {{-- KI-Bewertung sub-header (collapsible, always visible) --}}
+                    <tr class="cursor-pointer select-none border-t border-zinc-200 dark:border-zinc-700" @click="kiBewertung = !kiBewertung">
+                        <td class="sticky left-0 z-10 bg-zinc-50 px-4 py-2.5 dark:bg-zinc-900/50" colspan="{{ $this->selectedResults->count() + 1 }}">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="whitespace-nowrap text-xs font-bold tracking-wider text-zinc-600 uppercase dark:text-zinc-300">
+                                        {{ __('KI-Bewertung') }}
+                                    </span>
+                                    @foreach($this->evaluationTabs as $tabKey => $tabLabel)
+                                        <button
+                                            type="button"
+                                            wire:click.stop="$set('activeEvaluationTab', '{{ $tabKey }}')"
+                                            @class([
+                                                'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium transition-colors',
+                                                'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300' => $activeEvaluationTab === $tabKey,
+                                                'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-600' => $activeEvaluationTab !== $tabKey,
+                                            ])
+                                        >{{ $tabLabel }}</button>
+                                    @endforeach
                                 </div>
-                            </td>
-                        </tr>
+                                <flux:icon.chevron-down class="size-4 text-zinc-400 transition-transform duration-200" ::class="kiBewertung ? 'rotate-180' : ''" />
+                            </div>
+                        </td>
+                    </tr>
 
+                    @if($this->hasEvaluation)
                         {{-- Overall score row --}}
                         <tr x-show="kiBewertung" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
                             <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
@@ -433,6 +433,54 @@
                                     @else
                                         <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
                                     @endif
+                                </td>
+                            @endforeach
+                        </tr>
+
+                        {{-- Copy button row --}}
+                        <tr x-show="kiBewertung" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                            <td class="sticky left-0 z-10 bg-white px-4 py-2.5 text-left font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                {{ __('Kopieren') }}
+                            </td>
+                            @foreach($this->selectedResults as $result)
+                                @php $eval = $this->activeEvaluations[$result->id] ?? null; @endphp
+                                <td wire:key="copy-{{ $result->id }}-{{ $activeEvaluationTab }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    @if($eval)
+                                        <div
+                                            x-data="{ copied: false }"
+                                            x-on:copy-to-clipboard.window="if ($event.detail.resultId === {{ $result->id }}) { navigator.clipboard.writeText($event.detail.text).then(() => { copied = true; setTimeout(() => copied = false, 2000) }) }"
+                                            class="flex items-center justify-center gap-1"
+                                        >
+                                            <flux:button
+                                                size="xs"
+                                                variant="subtle"
+                                                wire:click="copyResultText({{ $result->id }}, false)"
+                                                x-show="!copied"
+                                                icon="clipboard-document"
+                                            />
+                                            <flux:button
+                                                size="xs"
+                                                variant="subtle"
+                                                wire:click="copyResultText({{ $result->id }}, true)"
+                                                x-show="!copied"
+                                                icon="clipboard-document-list"
+                                                x-bind:title="'{{ __('Alle Bewertungen kopieren') }}'"
+                                            />
+                                            <flux:icon.check x-show="copied" x-cloak class="size-4 text-green-500" />
+                                        </div>
+                                    @else
+                                        <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                    @endif
+                                </td>
+                            @endforeach
+                        </tr>
+                    @else
+                        {{-- Placeholder row when no evaluations exist --}}
+                        <tr x-show="kiBewertung" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                            <td class="sticky left-0 z-10 bg-white px-4 py-2.5 dark:bg-zinc-800"></td>
+                            @foreach($this->selectedResults as $result)
+                                <td wire:key="eval-placeholder-{{ $result->id }}" class="min-w-[180px] px-4 py-2.5 text-center">
+                                    <span class="text-xs text-zinc-400 dark:text-zinc-500">{{ __('Noch keine KI-Bewertung') }}</span>
                                 </td>
                             @endforeach
                         </tr>
