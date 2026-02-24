@@ -6,7 +6,7 @@ use Database\Seeders\StageLibraryExampleSeeder;
 test('seeder creates 34 stage 1 library examples', function () {
     $this->seed(StageLibraryExampleSeeder::class);
 
-    expect(StageLibraryExample::where('stage_number', 1)->count())->toBe(34);
+    expect(StageLibraryExample::where('stage_number', 1)->count())->toBe(37);
 });
 
 test('seeder examples have all required fields populated', function () {
@@ -25,5 +25,5 @@ test('seeder is idempotent', function () {
     $this->seed(StageLibraryExampleSeeder::class);
     $this->seed(StageLibraryExampleSeeder::class);
 
-    expect(StageLibraryExample::where('stage_number', 1)->count())->toBe(34);
+    expect(StageLibraryExample::where('stage_number', 1)->count())->toBe(37);
 });

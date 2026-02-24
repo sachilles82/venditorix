@@ -1,5 +1,6 @@
 <?php
 
+use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\ScriptStatus;
@@ -15,6 +16,20 @@ use App\Models\TargetAudience;
 use App\Models\User;
 use Illuminate\Support\Facades\Bus;
 use Livewire\Livewire;
+
+function fullFlowWirklichkeitenFake(string $reasoning = 'Test reasoning'): array
+{
+    return ['reasoning' => $reasoning, 'wirklichkeiten' => [
+        ['a' => 'Vermutlich', 'b' => 'haben Sie erlebt', 'c' => 'dass Versicherungen zu teuer sind', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
+        ['a' => 'Eventuell', 'b' => 'kennen Sie das Gefuehl', 'c' => 'dass echte Beratung zaehlt', 'd' => 'nicht wahr?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
+        ['a' => 'Vielleicht', 'b' => 'legen Sie Wert darauf', 'c' => 'dass Vertrauen entsteht', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'values', 'is_deduced' => true],
+    ]];
+}
+
+function fullFlowPassingCertFake(): array
+{
+    return ['reasoning' => 'Good', 'evaluations' => [['text_id' => 1, 'scores' => ['ja_zwang' => 5, 'belief_stimmigkeit' => 5, 'natuerlichkeit' => 5, 'zielgruppen_passung' => 5, 'dramaturgie' => 5, 'formeltreue' => 5, 'kybernetische_reihenfolge' => 5, 'reframe_qualitaet' => 5], 'overall' => 5.0, 'summary' => 'Excellent.']], 'ranking' => [1], 'recommends_certification' => true, 'detected_vague_terms' => [], 'syntax_valid' => true];
+}
 
 test('full flow: create script, generate stage, edit block', function () {
     Bus::fake([GenerateScriptStage::class]);
@@ -46,14 +61,8 @@ test('full flow: create script, generate stage, edit block', function () {
     Bus::assertDispatched(GenerateScriptStage::class);
 
     // Step 2: Run the generation job directly with faked agent
-    Stage01WarmUpAgent::fake([
-        ['reasoning' => 'Test reasoning', 'blocks' => [
-            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
-            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Versicherungen zu teuer sind', 'sort_order' => 2],
-            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
-        ]],
-    ]);
+    Stage01WarmUpAgent::fake([fullFlowWirklichkeitenFake()]);
+    QualityEvaluatorAgent::fake([fullFlowPassingCertFake()]);
 
     $stage = $script->stages->first();
     $job = new GenerateScriptStage($stage);
@@ -63,7 +72,7 @@ test('full flow: create script, generate stage, edit block', function () {
     $stage->refresh();
     expect($script->status)->toBe(ScriptStatus::Complete);
     expect($stage->status)->toBe(StageStatus::Generated);
-    expect($stage->blocks)->toHaveCount(4);
+    expect($stage->blocks)->toHaveCount(12);
 
     // Step 3: View cockpit
     $this->get(route('scripts.show', $script))
@@ -89,18 +98,12 @@ test('script stays draft when not all stages are generated', function () {
     $this->actingAs($user);
 
     Stage01WarmUpAgent::fake([
-        ['reasoning' => 'Test reasoning 1', 'blocks' => [
-            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
-            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test', 'sort_order' => 2],
-            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
-        ]],
-        ['reasoning' => 'Test reasoning 2', 'blocks' => [
-            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Möglicherweise', 'sort_order' => 0],
-            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'kennen Sie das', 'sort_order' => 1],
-            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test 2', 'sort_order' => 2],
-            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
-        ]],
+        fullFlowWirklichkeitenFake('Test reasoning 1'),
+        fullFlowWirklichkeitenFake('Test reasoning 2'),
+    ]);
+    QualityEvaluatorAgent::fake([
+        fullFlowPassingCertFake(),
+        fullFlowPassingCertFake(),
     ]);
 
     $script = Script::factory()->generating()->create([

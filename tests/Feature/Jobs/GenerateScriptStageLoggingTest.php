@@ -1,5 +1,6 @@
 <?php
 
+use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Enums\GenerationType;
 use App\Jobs\GenerateScriptStage;
@@ -16,6 +17,10 @@ beforeEach(function () {
 });
 
 it('creates a generation log entry on successful generation', function () {
+    QualityEvaluatorAgent::fake([
+        ['reasoning' => 'Good', 'evaluations' => [['text_id' => 1, 'scores' => ['ja_zwang' => 5, 'belief_stimmigkeit' => 5, 'natuerlichkeit' => 5, 'zielgruppen_passung' => 5, 'dramaturgie' => 5, 'formeltreue' => 5, 'kybernetische_reihenfolge' => 5, 'reframe_qualitaet' => 5], 'overall' => 5.0, 'summary' => 'Excellent.']], 'ranking' => [1], 'recommends_certification' => true, 'detected_vague_terms' => [], 'syntax_valid' => true],
+    ]);
+
     $mockUsage = new \stdClass;
     $mockUsage->promptTokens = 1500;
     $mockUsage->completionTokens = 800;
