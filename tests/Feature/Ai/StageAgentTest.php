@@ -185,3 +185,12 @@ test('stage agent includes formality in context', function () {
 
     expect($context)->toContain('informell');
 });
+
+test('stage agent transformResponse returns input unchanged by default', function () {
+    $script = Script::factory()->create();
+    $agent = createTestableStageAgent($script);
+
+    $input = ['reasoning' => 'test', 'blocks' => [['content' => 'foo']]];
+
+    expect($agent->transformResponse($input))->toBe($input);
+});

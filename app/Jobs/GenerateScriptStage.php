@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
-use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Ai\Support\CertificationResult;
 use App\Enums\GenerationType;
 use App\Enums\ScriptStatus;
@@ -188,7 +187,7 @@ class GenerateScriptStage implements ShouldQueue
         try {
             $evaluator = new QualityEvaluatorAgent(
                 stageNumber: $stage->stage_number,
-                scenarioContext: (new Stage01WarmUpAgent($script, $stage->example_count ?? 3))->scriptContext(),
+                scenarioContext: app(ScriptOrchestratorAgent::class)->resolveAgent($script, $stage->stage_number, $stage->example_count ?? 3)->scriptContext(),
                 beliefs: $script->beliefs->pluck('text')->all(),
                 texts: [['id' => 1, 'blocks' => $blocks->map(fn ($b) => [
                     'block_type' => $b->block_type,
