@@ -28,8 +28,8 @@ test('agent instructions contain theoretical foundation', function () {
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('Weltmodell')
-        ->toContain('Schnittmenge')
+        ->toContain('Verkaufs-Kybernetik')
+        ->toContain('unbestreitbare Wirklichkeiten')
         ->toContain('Vertrauen');
 });
 
@@ -71,13 +71,9 @@ test('agent instructions contain B-Teil technique catalog', function () {
 
     expect($instructions)
         ->toContain('Wahrnehmungsbruecke')
-        ->toContain('Erfahrungsfrage')
-        ->toContain('Emotionaler Zustand')
-        ->toContain('Szenario-Aufbau')
-        ->toContain('Charakter-Attribution')
-        ->toContain('Bedingungs-Bruecke')
-        ->toContain('Kontext-Bruecke')
-        ->toContain('Wahrnehmungsverb');
+        ->toContain('Erfahrungs-Szenario')
+        ->toContain('Wunsch-Szenario')
+        ->toContain('Alltags-Szenario');
 });
 
 test('agent instructions contain type D confirmation tags', function () {
@@ -113,8 +109,8 @@ test('agent instructions contain numbered beliefs', function () {
     expect($instructions)
         ->toContain('Versicherung')
         ->toContain('Lebensversicherung')
-        ->toContain('1. Zu teuer')
-        ->toContain('1. Nur Provision');
+        ->toContain('Zu teuer')
+        ->toContain('Nur Provision');
 });
 
 test('agent instructions contain dramaturgy progression', function () {
@@ -188,7 +184,7 @@ test('agent instructions contain quality rule about emotional depth', function (
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain('emotionale Erfahrung');
+    expect($instructions)->toContain('nachfuehlbare Erfahrung');
 });
 
 test('agent instructions contain ja-zwang rule', function () {
@@ -197,7 +193,7 @@ test('agent instructions contain ja-zwang rule', function () {
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain('nur mit Ja beantworten');
+    expect($instructions)->toContain('Ja-Zwang');
 });
 
 test('agent instructions contain spoken German rule', function () {
@@ -206,7 +202,7 @@ test('agent instructions contain spoken German rule', function () {
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain('Schriftsprache');
+    expect($instructions)->toContain('gesprochenes Deutsch');
 });
 
 test('agent loads few-shot messages from library when available', function () {
@@ -285,8 +281,8 @@ test('agent instructions contain anti-hallucination constraints', function () {
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('AUSSCHLIESSLICH')
-        ->toContain('Erfinde KEINE');
+        ->toContain('NUR diese Informationen')
+        ->toContain('NIEMALS');
 });
 
 test('agent instructions contain tonality section', function () {
@@ -400,14 +396,14 @@ test('agent instructions contain NUR-directive for context', function () {
     expect($instructions)->toContain('NUR diese Informationen verwenden');
 });
 
-test('agent instructions contain floskeln guidance not total ban', function () {
+test('agent instructions contain natural language guidance', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('NICHT pauschal verboten')
+        ->toContain('Natuerlich gesprochenes Deutsch')
         ->not->toContain('Verwende KEINE Floskeln');
 });
 
@@ -439,13 +435,13 @@ test('agent messages filter library examples by speech type', function () {
     expect($firstUserMessage->content)->toContain('Kontext:');
 });
 
-test('agent instructions contain belief_reference grounding rule', function () {
+test('agent instructions contain belief grounding rule', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain('belief_reference');
+    expect($instructions)->toContain('Belief der jeweiligen Ebene');
 });
 
 test('agent instructions contain reasoning step section', function () {
@@ -456,7 +452,7 @@ test('agent instructions contain reasoning step section', function () {
 
     expect($instructions)
         ->toContain('Denkschritt')
-        ->toContain('Belief-Zuordnung')
+        ->toContain('Dornen-Woerter')
         ->toContain('reasoning');
 });
 
@@ -543,10 +539,9 @@ test('agent instructions contain negative examples section', function () {
 
     expect($instructions)
         ->toContain('SO NICHT')
-        ->toContain('zu generisch')
-        ->toContain('halluziniert Fakten')
-        ->toContain('Schriftsprache')
-        ->toContain('Anrede-Wechsel')
+        ->toContain('woertliche Falle')
+        ->toContain('Wahrnehmungsbruecke')
+        ->toContain('Reframing')
         ->toContain('Ja-Zwang');
 });
 
@@ -590,8 +585,8 @@ test('negative examples keep Sie-Form when formality is Sie', function () {
 
     expect($instructions)
         ->toContain('SO NICHT')
-        ->toContain('haben Sie sich schon oft gefragt')
-        ->toContain('wissen Sie, dass');
+        ->toContain('haben Sie schon')
+        ->toContain('haben Sie auch schon');
 });
 
 test('negative examples use canonical Sie-Form regardless of formality', function () {
@@ -602,8 +597,8 @@ test('negative examples use canonical Sie-Form regardless of formality', functio
 
     expect($instructions)
         ->toContain('SO NICHT')
-        ->toContain('haben Sie sich schon oft gefragt')
-        ->toContain('wissen Sie, dass');
+        ->toContain('haben Sie schon')
+        ->toContain('haben Sie auch schon');
 });
 
 test('agent instructions include kybernetische kette', function () {
@@ -629,7 +624,7 @@ test('agent instructions include wahrheits-transformator', function () {
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('Wahrheits-Transformator')
+        ->toContain('ABSTRAKTIONS-LIFT')
         ->toContain('Reframe-Logik')
         ->toContain('Interessens-Gleichlauf');
 });

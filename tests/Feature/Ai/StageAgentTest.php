@@ -85,8 +85,8 @@ test('stage agent formats script context with all required fields', function () 
         ->toContain('POS')
         ->toContain('formell')
         ->toContain('Skeptisch')
-        ->toContain('1. Zu teuer')
-        ->toContain('1. Nur Provision');
+        ->toContain('Zu teuer')
+        ->toContain('Nur Provision');
 });
 
 test('stage agent uses speech type label instead of slug', function () {
@@ -155,11 +155,11 @@ test('stage agent formats beliefs as numbered lists grouped by scope', function 
 
     expect($context)
         ->toContain('Umwelt-Ebene (Block 1')
-        ->toContain('1. Zu teuer')
+        ->toContain('Zu teuer')
         ->toContain('Erfahrungs-Ebene (Block 2')
-        ->toContain('1. Nur Provision')
+        ->toContain('Nur Provision')
         ->toContain('Werte-Ebene (Block 3')
-        ->toContain('1. Brauche ich nicht');
+        ->toContain('Brauche ich nicht');
 });
 
 test('stage agent includes customer mood in context', function () {

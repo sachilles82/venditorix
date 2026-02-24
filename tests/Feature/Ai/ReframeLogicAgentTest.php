@@ -10,7 +10,7 @@ it('has correct system instructions', function () {
     expect($instructions)
         ->toContain('Strategie-Fuchs')
         ->toContain('Interessens-Gleichlauf')
-        ->toContain('Verneine den Bedenken niemals');
+        ->toContain('Verneine das Bedenken niemals');
 });
 
 it('includes prohibition rules', function () {
@@ -29,8 +29,8 @@ it('includes the belief text in messages', function () {
 
     $messages = iterator_to_array($agent->messages());
 
-    expect($messages)->toHaveCount(3)
-        ->and($messages[2]->content)->toContain($beliefText);
+    expect($messages)->toHaveCount(5)
+        ->and($messages[4]->content)->toContain($beliefText);
 });
 
 it('includes few-shot example in messages', function () {
