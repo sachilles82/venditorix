@@ -88,7 +88,7 @@
                                 <span class="text-zinc-400">&rarr;</span>
                                 <flux:badge color="purple" size="sm">Stage01WarmUpAgent</flux:badge>
                             </div>
-                            <flux:text size="sm" class="mt-3">Ausfuehrung via <strong>Concurrency::defer()</strong> (inline, kein Queue). Erzeugt BenchmarkResult Records.</flux:text>
+                            <flux:text size="sm" class="mt-3">Ausfuehrung via <strong>Queue Dispatch</strong> (async, parallel). Erzeugt BenchmarkResult Records.</flux:text>
                         </div>
                     </div>
                 </div>
@@ -102,9 +102,9 @@
                                 ['Agents (5)', 'purple', ['StageAgent (Abstract)', 'Stage01WarmUpAgent', 'QualityEvaluatorAgent', 'ReframeLogicAgent', 'ScriptOrchestratorAgent']],
                                 ['Jobs (3)', 'amber', ['GenerateScriptStage', 'RunBenchmarkModel', 'EvaluateBenchmarkRun']],
                                 ['Services (2)', 'green', ['AiProviderService', 'BenchmarkQualityChecker']],
-                                ['Models (9)', 'sky', ['Script', 'ScriptStage', 'StageBlock', 'Belief', 'TargetAudience', 'BenchmarkScenario', 'BenchmarkRun', 'BenchmarkResult', 'BenchmarkEvaluation']],
-                                ['Enums (12)', 'orange', ['PsychologicalLayer', 'SalesTone', 'Formality', 'CustomerMood', 'SpeechType', 'ExampleSize', 'AgeGroup', 'BeliefScope', 'TargetAudienceRole', 'ScriptStatus', 'StageStatus', 'BenchmarkRunStatus']],
-                                ['Livewire (5)', 'cyan', ['Scripts/Create', 'Scripts/Show', 'Benchmarks/Create', 'Benchmarks/Show', 'Benchmarks/Charts']],
+                                ['Models (16)', 'sky', ['Script', 'ScriptStage', 'StageBlock', 'Belief', 'TargetAudience', 'Industry', 'Product', 'User', 'BenchmarkScenario', 'BenchmarkRun', 'BenchmarkResult', 'BenchmarkEvaluation', 'AiProviderSetting', 'AiModelPrice', 'GenerationLog', 'StageLibraryExample']],
+                                ['Enums (14)', 'orange', ['PsychologicalLayer', 'SalesTone', 'Formality', 'CustomerMood', 'SpeechType', 'ExampleSize', 'AgeGroup', 'BeliefScope', 'TargetAudienceRole', 'ScriptStatus', 'StageStatus', 'BenchmarkRunStatus', 'BenchmarkResultStatus', 'GenerationType']],
+                                ['Livewire (18)', 'cyan', ['Scripts/Create', 'Scripts/Show', 'Scripts/Index', 'Scripts/Edit', 'Benchmarks/Create', 'Benchmarks/Show', 'Benchmarks/Index', 'Benchmarks/Charts', 'Benchmarks/ScenarioForm', 'Settings/Profile', 'Settings/Password', 'Settings/Appearance', 'Settings/Theme', 'Settings/AiProviders', 'Settings/TwoFactor', 'Settings/TwoFactor/RecoveryCodes', 'Settings/DeleteUserForm', 'Actions/Logout']],
                             ];
                         @endphp
                         @foreach ($groups as [$title, $color, $items])
@@ -138,6 +138,8 @@
                                 ['Temperature Tuning', 'Kreativ (0.55) fuer Generierung, Deterministisch (0.3) fuer Evaluation, Balanced (0.4) fuer Logik.'],
                                 ['Prompt Engineering', 'Umfangreiche Instruktionen + Few-Shot-Beispiele aus StageLibraryExample fuer Konsistenz.'],
                                 ['Vendor Override', 'GeminiSchemaMap Override behebt Prism-Bug fuer Gemini API transparent.'],
+                                ['Self-Correction', 'Correction-Loop mit BenchmarkQualityChecker: score < 4.0 triggert Neugenerierung mit Feedback (max 2 Runden).'],
+                                ['Response Transformation', 'AI-Schema (wirklichkeiten a/b/c/d) wird via transformResponse() in einheitliches blocks-Format umgewandelt.'],
                             ];
                         @endphp
                         @foreach ($principles as [$name, $desc])
@@ -212,9 +214,11 @@
                                     'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:29',
                                     'color' => 'green',
                                     'details' => [
+                                        'enrichBeliefsWithReframeLogic() - Auto-generiert fehlende Reframe-Logik via ReframeLogicAgent',
                                         'resolveAgent() routet nach stageNumber (1 = Stage01WarmUpAgent)',
                                         'Provider/Model aus Script oder Config lesen',
                                         'agent->prompt() mit System-Instruktionen + User-Message aufrufen',
+                                        'transformResponse() wandelt wirklichkeiten-Schema in blocks-Format',
                                         'Rueckgabe: reasoning + blocks + usage + meta',
                                     ],
                                 ],
@@ -226,10 +230,10 @@
                                     'color' => 'purple',
                                     'details' => [
                                         'Temperature: 0.55, Timeout: 120s',
-                                        'instructions(): ~250 Zeilen System-Prompt mit A+B+C+D Formel',
+                                        'instructions(): ~160 Zeilen System-Prompt mit A+B+C+D Formel',
                                         'scriptContext(): Beliefs nach PsychologicalLayer gruppiert',
-                                        'messages(): Few-Shot aus StageLibraryExample (max 5) oder Fallback-Beispiele',
-                                        'schema(): JSON-Schema mit reasoning + blocks[block_type, content, belief_reference, ...]',
+                                        'messages(): loadLayerAwareExamples() (max 2 pro Layer, max 6) oder fallbackFewShots()',
+                                        'schema(): JSON-Schema mit wirklichkeiten [{a, b, c, d, belief_reference, ...}]',
                                         'Generiert exampleCount "unbestreitbare Wirklichkeiten"',
                                     ],
                                 ],
@@ -237,17 +241,31 @@
                                     'nr' => 6,
                                     'title' => 'Blocks speichern',
                                     'component' => 'GenerateScriptStage (Fortsetzung)',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:81-83',
                                     'color' => 'amber',
                                     'details' => [
+                                        'transformResponse() wandelt wirklichkeiten (a/b/c/d) in 12 einzelne Blocks',
                                         'StageBlock Records erstellen (4 pro Wirklichkeit: A, B, C, D)',
                                         'belief_reference, psychological_layer, is_deduced speichern',
-                                        'Token-Usage + Cost berechnen',
-                                        'GenerationLog erstellen',
+                                        'sort_order global aufsteigend (0-11), nicht pro Wirklichkeit',
                                     ],
                                 ],
                                 [
                                     'nr' => 7,
+                                    'title' => 'Correction-Loop (Self-Correction)',
+                                    'component' => 'GenerateScriptStage (Korrektur)',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:57-102',
+                                    'color' => 'amber',
+                                    'details' => [
+                                        'BenchmarkQualityChecker prueft generierte Blocks (score 0-5)',
+                                        'Wenn score < 4.0: Blocks loeschen, correctionFeedback generieren',
+                                        'Agent erneut aufrufen mit Feedback zur Selbstkorrektur',
+                                        'Maximal 2 Korrekturrunden (maxCorrectionAttempts = 2)',
+                                        'CertificationResult Objekt: passed, score, critique, isCertified, vagueTerms',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 8,
                                     'title' => 'Qualitaetsbewertung',
                                     'component' => 'QualityEvaluatorAgent',
                                     'file' => 'app/Ai/Agents/QualityEvaluatorAgent.php',
@@ -256,21 +274,22 @@
                                         'Temperature: 0.3 (deterministische Bewertung)',
                                         '8 Kriterien: ja_zwang, belief_stimmigkeit, natuerlichkeit, ...',
                                         'Vague Terms Radar: erkennt abstrakte Nominalisierungen',
-                                        'Resonanz-Zertifizierung wenn avg >= 4.5',
-                                        'detected_vague_terms + is_resonance_certified auf StageBlock speichern',
+                                        'Resonanz-Zertifizierung wenn avg >= 4.5 (CertificationResult)',
+                                        'detected_vague_terms, is_resonance_certified, fuchs_ritterschlag auf StageBlock speichern',
                                     ],
                                 ],
                                 [
-                                    'nr' => 8,
+                                    'nr' => 9,
                                     'title' => 'Status aktualisieren',
                                     'component' => 'GenerateScriptStage (Abschluss)',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:121-149',
                                     'color' => 'amber',
                                     'details' => [
                                         'ScriptStage: status = Generated',
                                         'generated_text, reasoning, ai_provider, ai_model speichern',
                                         'prompt_tokens, completion_tokens, total_cost speichern',
                                         'Script: status = Draft oder Complete',
+                                        'Bei Totalausfall: Stage zurueck auf Pending, Script auf Error',
                                     ],
                                 ],
                             ];
@@ -360,7 +379,7 @@
                 {{-- Benchmark Show + Start Flow --}}
                 <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
                     <flux:heading size="lg" class="mb-2">Phase 2: Benchmark ausfuehren</flux:heading>
-                    <flux:text class="mb-4">Parallele AI-Generierung ueber Concurrency::defer().</flux:text>
+                    <flux:text class="mb-4">Parallele AI-Generierung ueber Queue Dispatch.</flux:text>
 
                     <div class="space-y-0">
                         @php
@@ -369,13 +388,13 @@
                                     'nr' => 1,
                                     'title' => 'startRun() triggern',
                                     'component' => 'Benchmarks\\Show::startRun()',
-                                    'file' => 'app/Livewire/Benchmarks/Show.php:203',
+                                    'file' => 'app/Livewire/Benchmarks/Show.php:330',
                                     'color' => 'sky',
                                     'details' => [
                                         'Alle pending BenchmarkResult IDs sammeln',
                                         'BenchmarkRun status auf Running setzen',
-                                        'Concurrency::defer() mit Task-Array (NICHT Queue!)',
-                                        'Jeder Task ist eine Closure die RunBenchmarkModel::handle() aufruft',
+                                        'RunBenchmarkModel::dispatch() pro Result (Queue, nicht inline!)',
+                                        'Jeder Job laeuft asynchron auf der "benchmark" Queue',
                                     ],
                                 ],
                                 [
@@ -497,12 +516,12 @@
                                     'nr' => 1,
                                     'title' => 'Evaluator auswaehlen & starten',
                                     'component' => 'Benchmarks\\Show::evaluateRun()',
-                                    'file' => 'app/Livewire/Benchmarks/Show.php:182',
+                                    'file' => 'app/Livewire/Benchmarks/Show.php:183',
                                     'color' => 'sky',
                                     'details' => [
                                         'User waehlt Evaluator Provider + Model in der UI',
                                         'Nur moeglich wenn Run finished (Completed/Failed)',
-                                        'Concurrency::defer() mit EvaluateBenchmarkRun',
+                                        'EvaluateBenchmarkRun::dispatch() (Queue)',
                                         'isEvaluating Flag fuer UI-Loading-State',
                                     ],
                                 ],
@@ -589,12 +608,13 @@
                             <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
                                 @php
                                     $comparison = [
-                                        ['Ausfuehrung', 'Queue Dispatch (async)', 'Concurrency::defer() (inline)'],
+                                        ['Ausfuehrung', 'Queue Dispatch (async)', 'Queue Dispatch (async, parallel)'],
                                         ['Provider/Model', 'Aus Script-Konfiguration', 'Aus BenchmarkResult (variiert pro Test)'],
                                         ['Daten-Quelle', 'Script Model (User-Input)', 'BenchmarkScenario (vordefiniert)'],
                                         ['Ergebnis', 'ScriptStage + StageBlock Records', 'BenchmarkResult.generated_blocks (JSON)'],
                                         ['Qualitaetspruefung', 'QualityEvaluatorAgent (8 Kriterien)', 'BenchmarkQualityChecker (5 Checks) + optional QualityEvaluatorAgent'],
                                         ['Mehrere Models', 'Nein - ein Model pro Script', 'Ja - N Models parallel A/B-getestet'],
+                                        ['Self-Correction', 'Ja - Correction-Loop (max 2 Runden)', 'Nein - einmalige Generierung'],
                                         ['Groessen-Variation', 'Nein - fixe Groesse', 'Ja - kurz/mittel/lang pro Result'],
                                         ['User-Rating', 'Nein', 'Ja - 1-5 Sterne manuell'],
                                         ['Kosten-Tracking', 'total_cost auf ScriptStage', 'total_cost auf BenchmarkResult + Evaluation-Kosten'],
@@ -628,15 +648,16 @@
                             'color' => 'zinc',
                             'temp' => null,
                             'timeout' => null,
-                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput'],
+                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput', 'Promptable'],
                             'constructor' => 'Script $script',
-                            'purpose' => 'Abstrakte Basisklasse fuer alle Stage-Agents. Definiert das Interface und stellt scriptContext() bereit.',
+                            'purpose' => 'Abstrakte Basisklasse fuer alle Stage-Agents. Definiert das Interface und stellt scriptContext() sowie transformResponse() bereit.',
                             'methods' => [
                                 'stageNumber(): int' => 'Abstract - Gibt die Stage-Nummer zurueck',
-                                'instructions(): string' => 'Abstract - System-Prompt fuer den AI-Agent',
+                                'instructions(): Stringable|string' => 'Abstract - System-Prompt fuer den AI-Agent',
                                 'messages(): iterable' => 'Abstract - Few-Shot-Beispiele',
                                 'schema(): array' => 'Abstract - JSON-Schema fuer strukturierte Ausgabe',
                                 'scriptContext(): string' => 'Formatiert Script-Metadaten + Beliefs nach PsychologicalLayer gruppiert',
+                                'transformResponse(array): array' => 'Hook: Transformiert AI-Response in einheitliches blocks-Format (Default: Durchreichen)',
                             ],
                             'schema' => null,
                         ],
@@ -651,12 +672,16 @@
                             'constructor' => 'Script $script, int $exampleCount = 3',
                             'purpose' => 'Generiert "unbestreitbare Wirklichkeiten" fuer Stufe 1: Aufwaermphase und Vertrauensaufbau. Kybernetische Verkaufstechnik.',
                             'methods' => [
-                                'instructions(): string' => '~250 Zeilen: A+B+C+D Formel, Anti-Halluzinationsregeln, Negativbeispiele, Startsequenzen, Wahrnehmungsbruecken',
-                                'messages(): iterable' => 'StageLibraryExample (max 5) oder 3 Hardcoded-Beispiele als Fallback',
-                                'startSequencesForTone()' => 'Tone-spezifische Startsequenzen (analytical/direct/empathetic/balanced)',
+                                'instructions(): string' => '~160 Zeilen: A+B+C+D Formel, Anti-Halluzinationsregeln, Negativbeispiele, Startsequenzen, Wahrnehmungsbruecken',
+                                'messages(): iterable' => 'loadLayerAwareExamples() (max 2 pro Layer, max 6) oder fallbackFewShots() (2 Messages)',
+                                'schema(): array' => 'JSON-Schema mit wirklichkeiten (a/b/c/d Felder) - wird via transformResponse() in blocks umgewandelt',
+                                'transformResponse(array): array' => 'Wandelt wirklichkeiten-Format (a/b/c/d) in blocks-Format (block_type, label, content, sort_order 0-11)',
+                                'startSequencesForTone()' => 'Tone-spezifische Startsequenzen (analytical/direct/empathetic: je 7, balanced: alle 41)',
                                 'allStartSequences()' => '41 universelle Startsequenzen',
+                                'loadLayerAwareExamples()' => 'Laedt StageLibraryExamples: max 2 pro PsychologicalLayer, priorisiert',
+                                'fallbackFewShots()' => 'Hardcoded Immobilien-Beispiel (2 Messages) als Fallback',
                             ],
-                            'schema' => '{ reasoning: string, blocks: [{ block_type: A|B|C|D, label, content, belief_reference, psychological_layer: environment|experience|values, is_deduced: bool, sort_order: int }] }',
+                            'schema' => '{ reasoning: string, wirklichkeiten: [{ a: string, b: string, c: string, d: string, belief_reference: string, psychological_layer: enum[environment|experience|values], is_deduced: bool }] }  -->  transformResponse() wandelt in: { reasoning, blocks: [{ block_type, label, content, belief_reference, psychological_layer, is_deduced, sort_order }] }',
                         ],
                         [
                             'name' => 'QualityEvaluatorAgent',
@@ -665,12 +690,12 @@
                             'color' => 'red',
                             'temp' => 0.3,
                             'timeout' => 120,
-                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput'],
+                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput', 'Promptable'],
                             'constructor' => 'int $stageNumber, string $scenarioContext, array $beliefs, array $texts',
                             'purpose' => 'Blind-Bewertung generierter Verkaufstexte gegen 8 Qualitaetskriterien. Kennt nicht welches Model den Text generiert hat.',
                             'methods' => [
-                                'instructions(): string' => '8 Bewertungskriterien, REJECT-Regeln, Resonanz-Zertifizierung, Vague Terms Radar',
-                                'messages(): iterable' => 'Minimale Instruction: "Bewerte die Texte anhand der Kriterien."',
+                                'instructions(): string' => '8 Bewertungskriterien, 4 REJECT-Regeln, Resonanz-Zertifizierung, Vague Terms Radar',
+                                'messages(): iterable' => 'Minimale Instruction: "Bewerte die Texte anhand der strengen Fuchs-Kriterien."',
                             ],
                             'schema' => '{ reasoning: string, evaluations: [{ text_id, scores: {8 dims}, overall: 1-5, summary }], ranking: [int], recommends_certification: bool, detected_vague_terms: [string], syntax_valid: bool }',
                         ],
@@ -681,12 +706,12 @@
                             'color' => 'teal',
                             'temp' => 0.4,
                             'timeout' => 30,
-                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput'],
+                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput', 'Promptable'],
                             'constructor' => 'string $beliefText',
-                            'purpose' => 'Transformiert negative Kundenbedenken in positive Reframe-Logik. "Venditorix Strategie-Fuchs". Goldene Regel: 1) Nie negieren, 2) Wirtschaftliche Realitaet bestaetigen, 3) Erfolg koppeln.',
+                            'purpose' => 'Transformiert negative Kundenbedenken in positive Reframe-Logik. "Venditorix Strategie-Fuchs". Goldene Regel: 1) Nie negieren, 2) Abstraktions-Lift, 3) Interessens-Gleichlauf, 4) Naturgesetz.',
                             'methods' => [
-                                'instructions(): string' => 'Goldene Regel (3 Schritte), max 30 Worte Output',
-                                'messages(): iterable' => '1 Few-Shot-Beispiel (Provisions-Belief)',
+                                'instructions(): string' => 'Goldene Regel (4 Schritte), Dornen-Vermeidung, max 30 Worte Output',
+                                'messages(): iterable' => '2 Few-Shot-Beispiele (Provisions-Belief + Software-Chaos-Belief)',
                             ],
                             'schema' => '{ suggestion: string }',
                         ],
@@ -702,8 +727,9 @@
                             'purpose' => 'Agent-Factory und Orchestrierung. Routet Scripts zum richtigen Stage-Agent, generiert Content, selektiert relevante Beliefs.',
                             'methods' => [
                                 'resolveAgent(Script, int, int): StageAgent' => 'Factory: Stage 1 = Stage01WarmUpAgent (erweiterbar)',
-                                'generate(Script, int, int): array' => 'Orchestriert: Agent aufloesen, prompt() aufrufen, Response parsen',
+                                'generate(Script, int, int, ?string): array' => 'Orchestriert: enrichBeliefs, Agent aufloesen, prompt(), transformResponse()',
                                 'selectBeliefs(Script): array' => 'Waehlt 1 Belief pro PsychologicalLayer. Prioritaet: product > industry > general',
+                                'enrichBeliefsWithReframeLogic(Script)' => 'Auto-generiert Reframe-Logik fuer Beliefs ohne via ReframeLogicAgent',
                             ],
                             'schema' => null,
                         ],
@@ -771,6 +797,38 @@
                         </div>
                     </div>
                 @endforeach
+
+                {{-- CertificationResult Value Object --}}
+                <div class="rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+                    <div class="flex flex-wrap items-center gap-3 border-b border-zinc-200 p-5 dark:border-zinc-700">
+                        <flux:heading size="lg">CertificationResult</flux:heading>
+                        <flux:badge color="zinc" size="sm">Value Object</flux:badge>
+                    </div>
+                    <div class="space-y-4 p-5">
+                        <flux:text>Ergebnis der Resonanz-Zertifizierung durch certifyBlocks(). Kapselt alle Qualitaetsinformationen.</flux:text>
+                        <div>
+                            <flux:heading size="sm" class="mb-2">Properties</flux:heading>
+                            <div class="space-y-1">
+                                @php
+                                    $certProps = [
+                                        'bool $passed' => 'Ob die Qualitaetspruefung bestanden wurde (score >= 4.0)',
+                                        'float $score' => 'Durchschnittlicher Overall-Score (1-5)',
+                                        'string $critique' => 'Textuelle Kritik/Feedback fuer Correction-Loop',
+                                        'bool $isCertified' => 'Resonanz-Zertifizierung (avg >= 4.5, kein Score < 4.0)',
+                                        'array $vagueTerms' => 'Erkannte abstrakte Nominalisierungen',
+                                    ];
+                                @endphp
+                                @foreach ($certProps as $prop => $desc)
+                                    <div class="flex items-start gap-2 rounded px-2 py-1 text-sm odd:bg-zinc-50 dark:odd:bg-zinc-800">
+                                        <code class="shrink-0 text-xs font-medium text-zinc-600 dark:text-zinc-400">{{ $prop }}</code>
+                                        <span class="text-zinc-500 dark:text-zinc-400">{{ $desc }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs text-zinc-400">Datei: app/Ai/Support/CertificationResult.php</div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -813,6 +871,7 @@
                                     'color' => 'blue',
                                     'fields' => [
                                         'script_id' => 'FK Script',
+                                        'name' => 'string',
                                         'stage_number' => 'int (1-12)',
                                         'status' => 'StageStatus Enum',
                                         'example_count' => 'int',
@@ -837,6 +896,9 @@
                                         'is_resonance_certified' => 'boolean',
                                         'detected_vague_terms' => 'JSON array',
                                         'sort_order' => 'int',
+                                        'original_content' => 'text (Original vor User-Edit)',
+                                        'fuchs_ritterschlag' => 'text (nullable, Zertifizierungs-Kommentar)',
+                                        'embedding' => 'JSON array (Vektor-Embedding)',
                                     ],
                                     'relations' => ['belongsTo: stage()'],
                                 ],
@@ -851,8 +913,52 @@
                                         'positive_reframe_logic' => 'text (nullable)',
                                         'industry_id' => 'FK Industry (nullable)',
                                         'product_id' => 'FK Product (nullable)',
+                                        'user_id' => 'FK User (nullable)',
                                     ],
-                                    'relations' => ['belongsToMany: scripts(), benchmarkScenarios()', 'belongsTo: industry(), product()'],
+                                    'relations' => ['belongsToMany: scripts()', 'belongsTo: industry(), product(), user()'],
+                                ],
+                                [
+                                    'name' => 'TargetAudience',
+                                    'file' => 'app/Models/TargetAudience.php',
+                                    'color' => 'blue',
+                                    'fields' => [
+                                        'name' => 'string',
+                                        'role' => 'TargetAudienceRole Enum',
+                                        'age_group' => 'AgeGroup Enum',
+                                        'description' => 'text (nullable)',
+                                        'user_id' => 'FK User (nullable)',
+                                    ],
+                                    'relations' => ['belongsTo: user()', 'hasMany: scripts()'],
+                                ],
+                                [
+                                    'name' => 'GenerationLog',
+                                    'file' => 'app/Models/GenerationLog.php',
+                                    'color' => 'blue',
+                                    'fields' => [
+                                        'script_stage_id' => 'FK ScriptStage',
+                                        'generation_type' => 'GenerationType Enum',
+                                        'ai_provider, ai_model' => 'string',
+                                        'prompt_tokens, completion_tokens' => 'int',
+                                        'total_cost' => 'decimal',
+                                        'duration_ms' => 'int',
+                                    ],
+                                    'relations' => ['belongsTo: scriptStage()'],
+                                ],
+                                [
+                                    'name' => 'StageLibraryExample',
+                                    'file' => 'app/Models/StageLibraryExample.php',
+                                    'color' => 'blue',
+                                    'fields' => [
+                                        'stage_number' => 'int',
+                                        'speech_type' => 'string',
+                                        'example_number' => 'int',
+                                        'block_a, block_b, block_c, block_d' => 'text',
+                                        'full_text' => 'text',
+                                        'category' => 'string (nullable)',
+                                        'example_context' => 'text (nullable)',
+                                        'psychological_layer' => 'string (nullable)',
+                                    ],
+                                    'relations' => [],
                                 ],
                                 [
                                     'name' => 'BenchmarkScenario',
@@ -900,6 +1006,9 @@
                                         'quality_score' => 'decimal (0-5)',
                                         'quality_details' => 'JSON (5 Checks)',
                                         'user_rating' => 'decimal (1-5, nullable)',
+                                        'started_at' => 'timestamp (nullable)',
+                                        'raw_output' => 'JSON (nullable, vollstaendige AI-Response)',
+                                        'error_message' => 'text (nullable)',
                                     ],
                                     'relations' => ['belongsTo: run()', 'hasMany: evaluations()'],
                                 ],
@@ -961,12 +1070,14 @@
     |              |                               |
     |              v                               v
     |          StageBlock                      BenchmarkRun
+    |              |                               |
+    |              v (few-shot)                     v
+    |          StageLibraryExample             BenchmarkResult
     |                                              |
-    |                                              v
-    +---< Belief (pivot)                      BenchmarkResult
-    |                                              |
-    v                                              v
-  Industry                                   BenchmarkEvaluation
+    +---< Belief (pivot)                           v
+    |                                         BenchmarkEvaluation
+    v
+  Industry                ScriptStage ----< GenerationLog
   Product
   TargetAudience
 
@@ -1099,6 +1210,67 @@
                                         'Nutzer' => 'Nutzt das Produkt/die Dienstleistung',
                                     ],
                                 ],
+                                [
+                                    'name' => 'ScriptStatus',
+                                    'file' => 'app/Enums/ScriptStatus.php',
+                                    'color' => 'blue',
+                                    'impact' => 'Steuert den Lebenszyklus eines Scripts von Entwurf bis Fertigstellung',
+                                    'cases' => [
+                                        'Draft ("draft")' => 'Entwurf, noch nicht alle Stages generiert',
+                                        'Generating ("generating")' => 'Generierung laeuft (Queue-Job aktiv)',
+                                        'Complete ("complete")' => 'Alle Stages erfolgreich generiert',
+                                        'Error ("error")' => 'Generierung fehlgeschlagen (nach Failover-Chain)',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'StageStatus',
+                                    'file' => 'app/Enums/StageStatus.php',
+                                    'color' => 'blue',
+                                    'impact' => 'Steuert den Lebenszyklus einer einzelnen Script-Stage',
+                                    'cases' => [
+                                        'Pending ("pending")' => 'Erstellt, wartet auf Generierung',
+                                        'Generating ("generating")' => 'AI-Generierung laeuft',
+                                        'Generated ("generated")' => 'Erfolgreich generiert, Blocks vorhanden',
+                                        'Edited ("edited")' => 'Manuell vom User bearbeitet',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'BenchmarkRunStatus',
+                                    'file' => 'app/Enums/BenchmarkRunStatus.php',
+                                    'color' => 'emerald',
+                                    'impact' => 'Steuert den Lebenszyklus eines Benchmark-Laufs',
+                                    'cases' => [
+                                        'Pending ("pending")' => 'Erstellt, noch nicht gestartet',
+                                        'Running ("running")' => 'Mindestens ein Result wird generiert',
+                                        'Completed ("completed")' => 'Alle Results fertig (mindestens einer erfolgreich)',
+                                        'Failed ("failed")' => 'Alle Results fehlgeschlagen',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'BenchmarkResultStatus',
+                                    'file' => 'app/Enums/BenchmarkResultStatus.php',
+                                    'color' => 'emerald',
+                                    'impact' => 'Steuert den Status eines einzelnen Benchmark-Ergebnisses',
+                                    'cases' => [
+                                        'Pending ("pending")' => 'Erstellt, wartet auf Ausfuehrung',
+                                        'Running ("running")' => 'AI-Generierung laeuft',
+                                        'Completed ("completed")' => 'Erfolgreich generiert mit quality_score',
+                                        'Failed ("failed")' => 'Fehlgeschlagen (Timeout oder Provider-Fehler)',
+                                        'Error ("error")' => 'Schwerwiegender Fehler (Exception)',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'GenerationType',
+                                    'file' => 'app/Enums/GenerationType.php',
+                                    'color' => 'amber',
+                                    'impact' => 'Kategorisiert den Typ einer AI-Generierung fuer GenerationLog-Tracking',
+                                    'cases' => [
+                                        'Initial ("initial")' => 'Erste Generierung einer Stage',
+                                        'StageRegen ("stage_regen")' => 'Komplette Stage-Neugenerierung',
+                                        'ExampleRegen ("example_regen")' => 'Einzelnes Beispiel (Wirklichkeit) neu generiert',
+                                        'BlockRegen ("block_regen")' => 'Einzelner Block (A/B/C/D) neu generiert',
+                                    ],
+                                ],
                             ];
                         @endphp
 
@@ -1150,9 +1322,9 @@
                         @php
                             $parts = [
                                 ['A', 'Startsequenz', 'sky', 'Vermutungsrahmen - Oeffnet die Frage sanft', '41 vordefinierte Sequenzen, tone-abhaengig. z.B. "Vermutlich", "Eventuell", "Kommt es Ihnen nicht manchmal auch so vor, dass..."'],
-                                ['B', 'Wahrnehmungsbruecke', 'teal', 'Emotionale Szene zwischen A und C', '6 Techniken: Erfahrungsfrage, Emotionaler Zustand, Szenario-Aufbau, Charakter-Attribution, Bedingungs-Bruecke, Kontext-Bruecke'],
+                                ['B', 'Wahrnehmungsbruecke', 'teal', 'Emotionale Szene zwischen A und C', '3 Techniken: Erfahrungs-Szenario, Wunsch-Szenario, Alltags-Szenario'],
                                 ['C', 'Volksglaubenssatz', 'orange', 'Branchenspezifisch - was die Masse glaubt', 'MUSS sich aus einem Belief ableiten. belief_reference Pflichtfeld. Keine Halluzination erlaubt.'],
-                                ['D', 'Bestaetigungstag', 'violet', 'Holt die Bestaetigung ein', '4 Optionen: "oder?", "nicht wahr?", "stimmts?", "sehe ich das richtig?"'],
+                                ['D', 'Bestaetigungstag', 'violet', 'Holt die Bestaetigung ein', '4 Optionen: "oder?", "nicht wahr?", "stimmt's?", "sehe ich das richtig?"'],
                             ];
                         @endphp
 
@@ -1248,16 +1420,13 @@
 
                 {{-- Wahrnehmungsbruecken --}}
                 <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
-                    <flux:heading size="lg" class="mb-4">6 Wahrnehmungsbruecken-Techniken (Teil B)</flux:heading>
-                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <flux:heading size="lg" class="mb-4">3 Wahrnehmungsbruecken-Techniken (Teil B)</flux:heading>
+                    <div class="grid gap-4 sm:grid-cols-3">
                         @php
                             $bridges = [
-                                ['Erfahrungsfrage', 'Fragt nach konkreter Vergangenheitserfahrung', '"haben Sie hierzu bereits..."', 'Skeptische oder erfahrene Kunden'],
-                                ['Emotionaler Zustand', 'Spiegelt aktuelles Gefuehl oder Wunsch', '"sind Sie schon neugierig,..."', 'Neugierige oder aufgeschlossene Kunden'],
-                                ['Szenario-Aufbau', 'Baut nachfuehlbare Szene auf', '"man hin und wieder von Verkaeufern angesprochen wird,..."', 'Genervte oder ueberforderte Kunden'],
-                                ['Charakter-Attribution', 'Schreibt positive Eigenschaft zu', '"sich gerne ueberzeugen laesst, wenn..."', 'Entscheider und selbstbewusste Zielgruppen'],
-                                ['Bedingungs-Bruecke', 'Wenn-Bedingung zum Glaubenssatz', '"man den richtigen Partner hat,..."', 'Partnerschaften, langfristige Entscheidungen'],
-                                ['Kontext-Bruecke', 'Verbindet mit Wert oder Motivation', '"fuer sein hart verdientes Geld auch wirklich..."', 'Preisbewusste oder qualitaetsorientierte Kunden'],
+                                ['Erfahrungs-Szenario', 'Fragt nach konkreter Vergangenheitserfahrung oder bekannter Situation', '"kennen Sie das, wenn man hin und wieder..."', 'Skeptische oder erfahrene Kunden'],
+                                ['Wunsch-Szenario', 'Malt ein erstrebenswertes Bild oder Wunschzustand', '"sich wuenschen, dass..."', 'Neugierige oder aufgeschlossene Kunden'],
+                                ['Alltags-Szenario', 'Baut eine alltaegliche, nachfuehlbare Szene auf', '"im Alltag manchmal das Gefuehl haben,..."', 'Genervte oder ueberforderte Kunden'],
                             ];
                         @endphp
 
@@ -1374,15 +1543,16 @@
 
                 {{-- REJECT-Kriterien --}}
                 <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
-                    <flux:heading size="lg" class="mb-4">REJECT-Kriterien (automatisch 1 Punkt)</flux:heading>
-                    <flux:text class="mb-4">Bei Auftreten einer dieser Bedingungen wird die kybernetische_reihenfolge automatisch auf 1 Punkt gesetzt.</flux:text>
+                    <flux:heading size="lg" class="mb-4">REJECT-Kriterien (maximal 1-2 Punkte)</flux:heading>
+                    <flux:text class="mb-4">Bei Auftreten einer dieser Bedingungen werden maximal 1 bis 2 Punkte im Overall-Score vergeben.</flux:text>
 
-                    <div class="grid gap-3 sm:grid-cols-3">
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         @php
                             $rejects = [
-                                ['Falsche Reihenfolge', 'Blocks in falscher Reihenfolge (z.B. Values vor Environment)'],
-                                ['Nein-Provokation', 'Block provoziert eine "Nein"-Antwort vom Kunden'],
-                                ['Negativer Reframe', 'Provisionsgedanke bleibt negativ statt positiv transformiert zu werden'],
+                                ['Dornen-Verletzung', 'C-Teil plappert negative Reizwoerter aus dem Belief nach statt positiv umzuformulieren'],
+                                ['Szenario-Verweigerung', 'B-Teil ohne echte Szene - nur ein Fuellwort statt nachfuehlbarer Wahrnehmungsbruecke'],
+                                ['Angst-Trigger', 'Block provoziert eine "Nein"-Antwort oder laesst Bedenken negativ stehen'],
+                                ['Struktur-Bruch', 'Blocks in falscher Reihenfolge (z.B. Values vor Environment)'],
                             ];
                         @endphp
                         @foreach ($rejects as [$title, $desc])
@@ -1400,7 +1570,7 @@
                     <flux:text class="mb-4">Erkennt abstrakte Nominalisierungen die in Verkaufstexten zu unspezifisch sind. Erkannte Terme werden auf StageBlock.detected_vague_terms gespeichert.</flux:text>
 
                     <div class="flex flex-wrap gap-2">
-                        @foreach (['Qualitaet', 'Service', 'Innovation', 'Loesung', 'Mehrwert', 'Kompetenz', 'Nachhaltigkeit', 'Effizienz', 'Optimierung', 'Exzellenz'] as $term)
+                        @foreach (['Qualitaet', 'Service', 'Sicherheit', 'Innovation', 'Nachhaltigkeit', 'zeitnah'] as $term)
                             <flux:badge variant="outline" color="amber" size="sm">{{ $term }}</flux:badge>
                         @endforeach
                         <flux:badge variant="outline" color="zinc" size="sm">... und weitere</flux:badge>
@@ -1456,10 +1626,10 @@
                                     'belief' => 'Schwer den richtigen Anbieter zu finden',
                                     'scope' => 'Industry',
                                     'blocks' => [
-                                        ['A', 'Startsequenz', '"Eventuell"', 0],
-                                        ['B', 'Wahrnehmung', '"sind Sie ja schon einmal auf Anbieter gestossen, die viel zu schnell ein Angebot unterbreiten, ohne sich im Klaren zu sein,"', 1],
-                                        ['C', 'Volksglaubenssatz', '"was Ihnen wirklich wichtig ist"', 2],
-                                        ['D', 'Bestaetigungstag', '"sehe ich das richtig?"', 3],
+                                        ['A', 'Startsequenz', '"Eventuell"', 4],
+                                        ['B', 'Wahrnehmung', '"sind Sie ja schon einmal auf Anbieter gestossen, die viel zu schnell ein Angebot unterbreiten, ohne sich im Klaren zu sein,"', 5],
+                                        ['C', 'Volksglaubenssatz', '"was Ihnen wirklich wichtig ist"', 6],
+                                        ['D', 'Bestaetigungstag', '"sehe ich das richtig?"', 7],
                                     ],
                                 ],
                                 [
@@ -1470,10 +1640,10 @@
                                     'belief' => 'Qualitaet stimmt oft nicht mit dem Preis ueberein',
                                     'scope' => 'Product',
                                     'blocks' => [
-                                        ['A', 'Startsequenz', '"Ich waere jetzt ueberhaupt nicht ueberrascht, wenn"', 0],
-                                        ['B', 'Wahrnehmung', '"Sie gerade aus diesen Gruenden besonders sicher sein moechten,"', 1],
-                                        ['C', 'Volksglaubenssatz', '"den richtigen Anbieter gefunden zu haben"', 2],
-                                        ['D', 'Bestaetigungstag', '"nicht wahr?"', 3],
+                                        ['A', 'Startsequenz', '"Ich waere jetzt ueberhaupt nicht ueberrascht, wenn"', 8],
+                                        ['B', 'Wahrnehmung', '"Sie gerade aus diesen Gruenden besonders sicher sein moechten,"', 9],
+                                        ['C', 'Volksglaubenssatz', '"den richtigen Anbieter gefunden zu haben"', 10],
+                                        ['D', 'Bestaetigungstag', '"nicht wahr?"', 11],
                                     ],
                                 ],
                             ];
@@ -1520,7 +1690,7 @@
                             </div>
                             <div class="text-sm text-zinc-600 dark:text-zinc-400">
                                 = 3 Wirklichkeiten &times; 4 Blocks (A+B+C+D)
-                                &nbsp;&bull;&nbsp; sort_order wiederholt sich: <code class="text-xs">0,1,2,3 | 0,1,2,3 | 0,1,2,3</code>
+                                &nbsp;&bull;&nbsp; sort_order global aufsteigend: <code class="text-xs">0,1,2,3 | 4,5,6,7 | 8,9,10,11</code>
                                 &nbsp;&bull;&nbsp; psychological_layer steigert sich: <code class="text-xs">environment &rarr; experience &rarr; values</code>
                             </div>
                         </div>
@@ -1541,7 +1711,7 @@
                                     'nr' => 1,
                                     'title' => 'Job wird getriggert',
                                     'actor' => 'GenerateScriptStage',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php:29-30',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:27-30',
                                     'color' => 'amber',
                                     'code' => '$script = $this->stage->script;' . "\n" . '$providerService = app(AiProviderService::class);',
                                     'explain' => 'Das Script-Model wird aus der ScriptStage-Beziehung geladen. Die Stage hat example_count (z.B. 3) und stage_number (1).',
@@ -1563,11 +1733,11 @@
                                     'nr' => 3,
                                     'title' => 'Orchestrator aufrufen',
                                     'actor' => 'GenerateScriptStage',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php:58-62',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:67-72',
                                     'color' => 'amber',
-                                    'code' => '$result = $orchestrator->generate(' . "\n" . '    $script,' . "\n" . '    $this->stage->stage_number,  // 1' . "\n" . '    $this->stage->example_count ?? 3,' . "\n" . ');',
-                                    'explain' => 'Der ScriptOrchestratorAgent wird mit Script, Stage-Nummer und Beispielanzahl aufgerufen. Ab hier uebernimmt der Orchestrator.',
-                                    'data_in' => 'Script, stageNumber=1, exampleCount=3',
+                                    'code' => '$result = $orchestrator->generate(' . "\n" . '    $script,' . "\n" . '    $this->stage->stage_number,  // 1' . "\n" . '    $this->stage->example_count ?? 3,' . "\n" . '    $correctionFeedback,          // null oder Feedback-Text' . "\n" . ');',
+                                    'explain' => 'Der ScriptOrchestratorAgent wird mit Script, Stage-Nummer, Beispielanzahl und optionalem Correction-Feedback aufgerufen. Ab hier uebernimmt der Orchestrator.',
+                                    'data_in' => 'Script, stageNumber=1, exampleCount=3, correctionFeedback=null',
                                     'data_out' => 'Weiter zu ScriptOrchestratorAgent::generate()',
                                 ],
                                 [
@@ -1585,7 +1755,7 @@
                                     'nr' => 5,
                                     'title' => 'Provider + Model aufloesen',
                                     'actor' => 'ScriptOrchestratorAgent',
-                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:33-34',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:31-32',
                                     'color' => 'green',
                                     'code' => '$provider = $script->ai_provider ?: config(\'ai.default\');' . "\n" . '$model = $this->providerService->resolveModel($provider, $script->ai_model);',
                                     'explain' => 'Provider aus Script oder Fallback aus Config. Model-Slug wird gegen DB-Override oder Config-Default aufgeloest.',
@@ -1596,12 +1766,12 @@
                                     'nr' => 6,
                                     'title' => 'Agent Prompt-Aufbau: instructions()',
                                     'actor' => 'Stage01WarmUpAgent',
-                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php:27-249',
+                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php:27-183',
                                     'color' => 'purple',
-                                    'code' => '// ~250 Zeilen System-Prompt wird gebaut:' . "\n" . '$context = $this->scriptContext();           // Beliefs nach Layer' . "\n" . '$startSequenzen = $this->startSequencesForTone(); // 7-41 Sequenzen' . "\n" . '$sizeInstructions = ...;                    // Laenge pro Layer' . "\n" . '$toneInstruction = $this->script->sales_tone->promptInstruction();',
+                                    'code' => '// ~160 Zeilen System-Prompt wird gebaut:' . "\n" . '$context = $this->scriptContext();           // Beliefs nach Layer' . "\n" . '$startSequenzen = $this->startSequencesForTone(); // 7-41 Sequenzen' . "\n" . '$sizeInstructions = ...;                    // Laenge pro Layer' . "\n" . '$toneInstruction = $this->script->sales_tone->promptInstruction();',
                                     'explain' => 'Der System-Prompt wird dynamisch zusammengebaut aus: Script-Kontext (Beliefs, Branche, Zielgruppe), tone-spezifischen Startsequenzen, Laengen-Vorgaben pro Layer, und der vollstaendigen A+B+C+D Formel-Beschreibung.',
                                     'data_in' => 'Script.beliefs (nach Layer), Script.sales_tone, Script.formality, Script.customer_mood, Script.speech_type',
-                                    'data_out' => '~250 Zeilen System-Prompt als String',
+                                    'data_out' => '~160 Zeilen System-Prompt als String',
                                 ],
                                 [
                                     'nr' => 7,
@@ -1610,7 +1780,7 @@
                                     'file' => 'app/Ai/Agents/StageAgent.php:29-64',
                                     'color' => 'purple',
                                     'code' => '$beliefs = $this->script->beliefs' . "\n" . '    ->groupBy(fn ($b) => $b->psychological_layer->value);' . "\n\n" . '// Ergebnis:' . "\n" . '// "environment" => [Belief1, Belief2]' . "\n" . '// "experience" => [Belief3]' . "\n" . '// "values"     => [Belief4]',
-                                    'explain' => 'Beliefs werden nach PsychologicalLayer gruppiert. Pro Layer wird formatiert: Belief-Text + optional Reframe-Logik. Wenn ein Layer keine Beliefs hat: "keine — kontextuelle Deduktion erforderlich".',
+                                    'explain' => 'Beliefs werden nach PsychologicalLayer gruppiert. Pro Layer wird formatiert: Belief-Text + optional Reframe-Logik. Wenn ein Layer keine Beliefs hat: "keine - kontextuelle Deduktion erforderlich".',
                                     'data_in' => 'Script.beliefs Collection, Script.targetAudience, Script.industry, Script.product',
                                     'data_out' => 'Formatierter Kontext-String mit Branche, Produkt, Beliefs nach Layer, Zielgruppen-Details',
                                 ],
@@ -1618,70 +1788,92 @@
                                     'nr' => 8,
                                     'title' => 'Agent Prompt-Aufbau: messages() Few-Shot',
                                     'actor' => 'Stage01WarmUpAgent',
-                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php:340-456',
+                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php:273',
                                     'color' => 'purple',
-                                    'code' => '$libraryExamples = StageLibraryExample' . "\n" . '    ::where(\'stage_number\', 1)' . "\n" . '    ->where(\'speech_type\', $this->script->speech_type->value)' . "\n" . '    ->inRandomOrder()->limit(5)->get();' . "\n\n" . '// Pro Beispiel: User-Message + Assistant-Message' . "\n" . '// mit exaktem JSON-Format als Vorlage',
-                                    'explain' => 'Bis zu 5 zufaellige Beispiele aus der StageLibraryExample-Tabelle. Jedes Beispiel zeigt dem AI exakt das gewuenschte Output-Format: {reasoning, blocks: [{A}, {B}, {C}, {D}]}. Falls keine DB-Beispiele vorhanden: 3 hardcoded Fallback-Beispiele.',
-                                    'data_in' => 'StageLibraryExample Records (stage_number=1, passender speech_type)',
-                                    'data_out' => 'Array von Message-Paaren (User-Context + Assistant-JSON)',
+                                    'code' => '// loadLayerAwareExamples():' . "\n" . '// Max 2 Beispiele pro PsychologicalLayer (3 Layers)' . "\n" . '// Priorisiert passende speech_type + Layer' . "\n" . '// Fallback: fallbackFewShots() ab Zeile 341' . "\n\n" . '// Pro Beispiel: User-Message + Assistant-Message' . "\n" . '// mit exaktem wirklichkeiten-JSON-Format als Vorlage',
+                                    'explain' => 'Layer-bewusste Beispiel-Ladung: max 2 StageLibraryExamples pro PsychologicalLayer. Wenn weniger als 3 gefunden, wird aufgefuellt. Fallback: 2 hardcoded Messages (1 User + 1 Assistant mit 3 Wirklichkeiten im wirklichkeiten-Format).',
+                                    'data_in' => 'StageLibraryExample Records (stage_number=1, passender speech_type, nach Layer priorisiert)',
+                                    'data_out' => 'Array von Message-Paaren (User-Context + Assistant-JSON im wirklichkeiten-Format)',
                                 ],
                                 [
                                     'nr' => 9,
                                     'title' => 'AI-Provider-Aufruf',
                                     'actor' => 'ScriptOrchestratorAgent',
-                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:36-40',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:47-51',
                                     'color' => 'green',
                                     'code' => '$response = $agent->prompt(' . "\n" . '    "Generiere die Bausteine fuer Stufe 1' . "\n" . '     basierend auf dem Kontext im System-Prompt.",' . "\n" . '    provider: $provider,  // "anthropic"' . "\n" . '    model: $model,        // "claude-sonnet-4-6"' . "\n" . ');',
                                     'explain' => 'Laravel AI ruft den externen AI-Provider auf mit: System-Prompt (instructions), Few-Shot-Messages, User-Message, und JSON-Schema. Die AI antwortet mit strukturiertem JSON das gegen das Schema validiert wird.',
-                                    'data_in' => 'System-Prompt (~250 Zeilen), Few-Shot-Messages (5-10 Paare), User-Message, JSON-Schema',
-                                    'data_out' => 'Strukturierte AI-Response: { reasoning: "...", blocks: [{...}, ...12 Stueck] }',
+                                    'data_in' => 'System-Prompt (~160 Zeilen), Few-Shot-Messages (bis zu 6 Paare), User-Message, JSON-Schema',
+                                    'data_out' => 'Strukturierte AI-Response: { reasoning: "...", wirklichkeiten: [{a,b,c,d,...}, ...3 Stueck] }',
                                 ],
                                 [
                                     'nr' => 10,
-                                    'title' => 'AI generiert 12 Blocks',
+                                    'title' => 'AI generiert 3 Wirklichkeiten',
                                     'actor' => 'AI Provider (extern)',
                                     'file' => '(externer API-Call)',
                                     'color' => 'indigo',
-                                    'code' => '// AI-Response (JSON, schema-validiert):' . "\n" . '{' . "\n" . '  "reasoning": "Belief-Zuordnung: .....",' . "\n" . '  "blocks": [' . "\n" . '    // Wirklichkeit 1 (environment):' . "\n" . '    {block_type:"A", sort_order:0, psychological_layer:"environment", ...},' . "\n" . '    {block_type:"B", sort_order:1, ...},' . "\n" . '    {block_type:"C", sort_order:2, belief_reference:"...", ...},' . "\n" . '    {block_type:"D", sort_order:3, ...},' . "\n" . '    // Wirklichkeit 2 (experience): sort 0,1,2,3' . "\n" . '    // Wirklichkeit 3 (values): sort 0,1,2,3' . "\n" . '  ]  // = 12 Blocks total' . "\n" . '}',
-                                    'explain' => 'Die AI denkt zuerst (reasoning), ordnet Beliefs den Layern zu, waehlt Startsequenzen und Bestaetigungstags. Dann generiert sie 3 Wirklichkeiten mit je 4 Blocks. sort_order ist 0-3 pro Wirklichkeit (wiederholt sich). psychological_layer steigert sich: environment → experience → values.',
+                                    'code' => '// AI-Response (JSON, schema-validiert):' . "\n" . '{' . "\n" . '  "reasoning": "Belief-Zuordnung: .....",' . "\n" . '  "wirklichkeiten": [' . "\n" . '    // Wirklichkeit 1 (environment):' . "\n" . '    {a:"Vermutlich", b:"haben Sie sich...", c:"einem guten Angebot",' . "\n" . '     d:"oder?", belief_reference:"...", psychological_layer:"environment",' . "\n" . '     is_deduced:false},' . "\n" . '    // Wirklichkeit 2 (experience): {...}' . "\n" . '    // Wirklichkeit 3 (values): {...}' . "\n" . '  ]  // = 3 Objekte mit a/b/c/d Feldern' . "\n" . '}',
+                                    'explain' => 'Die AI denkt zuerst (reasoning), ordnet Beliefs den Layern zu, waehlt Startsequenzen und Bestaetigungstags. Dann generiert sie 3 Wirklichkeiten als Objekte mit a/b/c/d String-Feldern. WICHTIG: Das AI-Schema nutzt "wirklichkeiten" (nicht "blocks"). Die Umwandlung erfolgt im naechsten Schritt.',
                                     'data_in' => 'Vollstaendiger Prompt mit Kontext, Regeln, Beispielen',
-                                    'data_out' => 'JSON mit reasoning + 12 Blocks (3 x A+B+C+D)',
+                                    'data_out' => 'JSON mit reasoning + 3 Wirklichkeiten-Objekte (je a/b/c/d + Metadaten)',
                                 ],
                                 [
                                     'nr' => 11,
-                                    'title' => 'Response parsen & Blocks extrahieren',
+                                    'title' => 'Response parsen',
                                     'actor' => 'ScriptOrchestratorAgent',
-                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:42-46',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:55-60',
                                     'color' => 'green',
-                                    'code' => 'return [' . "\n" . '    \'reasoning\' => $response[\'reasoning\'],' . "\n" . '    \'blocks\'    => $response[\'blocks\'],    // Array mit 12 Elementen' . "\n" . '    \'usage\'     => $response->usage,        // promptTokens, completionTokens' . "\n" . '    \'meta\'      => $response->meta,         // provider, model' . "\n" . '];',
-                                    'explain' => 'Der Orchestrator extrahiert die strukturierten Daten aus der AI-Response. Die blocks werden 1:1 weitergegeben - jeder Block hat: block_type, label, content, belief_reference, psychological_layer, is_deduced, sort_order.',
-                                    'data_in' => 'AI-Response Object (schema-validiert)',
-                                    'data_out' => 'Array mit reasoning (string), blocks (12 Elemente), usage (Token-Zaehler), meta (Provider-Info)',
+                                    'code' => '$transformed = $agent->transformResponse($response->toArray());' . "\n" . 'return [' . "\n" . '    \'reasoning\' => $transformed[\'reasoning\'],' . "\n" . '    \'blocks\'    => $transformed[\'blocks\'],    // 12 Elemente nach Transform' . "\n" . '    \'usage\'     => $response->usage,' . "\n" . '    \'meta\'      => $response->meta,' . "\n" . '];',
+                                    'explain' => 'Der Orchestrator ruft transformResponse() auf dem Agent auf, um die wirklichkeiten-Struktur in das flache blocks-Format umzuwandeln. Dann extrahiert er die strukturierten Daten.',
+                                    'data_in' => 'AI-Response Object mit wirklichkeiten (3 Objekte)',
+                                    'data_out' => 'Array mit reasoning, blocks (12 Elemente), usage (Token-Zaehler), meta (Provider-Info)',
                                 ],
                                 [
                                     'nr' => 12,
-                                    'title' => '12x StageBlock::create() in Schleife',
-                                    'actor' => 'GenerateScriptStage',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php:70-72',
-                                    'color' => 'amber',
-                                    'code' => 'foreach ($result[\'blocks\'] as $blockData) {' . "\n" . '    $this->stage->blocks()->create($blockData);' . "\n" . '}' . "\n\n" . '// Laeuft 12x - jedes $blockData wird zum StageBlock Record:' . "\n" . '// Iteration  1: {block_type:"A", sort:0, layer:"environment"}' . "\n" . '// Iteration  2: {block_type:"B", sort:1, layer:"environment"}' . "\n" . '// ...' . "\n" . '// Iteration 12: {block_type:"D", sort:3, layer:"values"}',
-                                    'explain' => 'KRITISCHER SCHRITT: Die Schleife laeuft genau 12x (3 Wirklichkeiten x 4 Blocks). Jede Iteration erstellt einen eigenen StageBlock-Datenbankrecord ueber die HasMany-Beziehung. Mass Assignment fuellt: block_type, label, content, belief_reference, psychological_layer, is_deduced, sort_order.',
-                                    'data_in' => '$result[\'blocks\'] Array (12 Elemente)',
-                                    'data_out' => '12 neue Zeilen in stage_blocks Tabelle (script_stage_id = aktuelle Stage)',
+                                    'title' => 'transformResponse() - Format-Wandlung',
+                                    'actor' => 'Stage01WarmUpAgent',
+                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php:432',
+                                    'color' => 'purple',
+                                    'code' => '// wirklichkeiten -> blocks Transformation:' . "\n" . '$sortOrder = 0;' . "\n" . 'foreach ($response[\'wirklichkeiten\'] as $w) {' . "\n" . '    foreach ([\'a\',\'b\',\'c\',\'d\'] as $key) {' . "\n" . '        $blocks[] = [' . "\n" . '            \'block_type\'  => strtoupper($key),' . "\n" . '            \'label\'       => match($key) {...},' . "\n" . '            \'content\'     => $w[$key],' . "\n" . '            \'sort_order\'  => $sortOrder++,  // 0-11 global!' . "\n" . '            \'belief_reference\'    => $w[\'belief_reference\'],' . "\n" . '            \'psychological_layer\' => $w[\'psychological_layer\'],' . "\n" . '            \'is_deduced\'  => $w[\'is_deduced\'],' . "\n" . '        ];' . "\n" . '    }' . "\n" . '}',
+                                    'explain' => 'KRITISCHER TRANSFORMATIONSSCHRITT: Die AI gibt 3 Wirklichkeiten mit a/b/c/d-Feldern zurueck. transformResponse() wandelt jede in 4 einzelne Block-Records um. sort_order zaehlt global von 0 bis 11 (NICHT pro Wirklichkeit). Labels: a=Startsequenz, b=Wahrnehmungsbruecke, c=Volksglaubenssatz, d=Bestaetigungstag.',
+                                    'data_in' => '3 Wirklichkeiten-Objekte mit a/b/c/d Strings',
+                                    'data_out' => '12 flache Block-Arrays mit block_type, label, content, sort_order 0-11',
                                 ],
                                 [
                                     'nr' => 13,
+                                    'title' => '12x StageBlock::create() in Schleife',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:81-83',
+                                    'color' => 'amber',
+                                    'code' => 'foreach ($result[\'blocks\'] as $blockData) {' . "\n" . '    $this->stage->blocks()->create($blockData);' . "\n" . '}' . "\n\n" . '// Laeuft 12x - jedes $blockData wird zum StageBlock Record:' . "\n" . '// Iteration  1: {block_type:"A", sort:0, layer:"environment"}' . "\n" . '// Iteration  2: {block_type:"B", sort:1, layer:"environment"}' . "\n" . '// ...' . "\n" . '// Iteration 12: {block_type:"D", sort:11, layer:"values"}',
+                                    'explain' => 'KRITISCHER SCHRITT: Die Schleife laeuft genau 12x (3 Wirklichkeiten x 4 Blocks). Jede Iteration erstellt einen eigenen StageBlock-Datenbankrecord ueber die HasMany-Beziehung. Mass Assignment fuellt: block_type, label, content, belief_reference, psychological_layer, is_deduced, sort_order.',
+                                    'data_in' => '$result[\'blocks\'] Array (12 Elemente, sort_order 0-11)',
+                                    'data_out' => '12 neue Zeilen in stage_blocks Tabelle (script_stage_id = aktuelle Stage)',
+                                ],
+                                [
+                                    'nr' => 14,
+                                    'title' => 'Correction-Loop (wenn noetig)',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:57-102',
+                                    'color' => 'amber',
+                                    'code' => 'if ($qualityScore < 4.0 && $correctionAttempt < $maxCorrectionAttempts) {' . "\n" . '    $this->stage->blocks()->delete();  // Alle 12 Blocks loeschen' . "\n" . '    $correctionFeedback = "Score: {$qualityScore}. Kritik: {$critique}";' . "\n" . '    continue;  // Naechste Iteration der Correction-Schleife' . "\n" . '}',
+                                    'explain' => 'SELF-CORRECTION: Wenn der BenchmarkQualityChecker-Score unter 4.0 liegt, werden alle Blocks geloescht und der Agent mit correctionFeedback erneut aufgerufen. Maximal 2 Korrekturrunden. Das Feedback enthaelt den Score und die textuelle Kritik aus dem CertificationResult.',
+                                    'data_in' => 'qualityScore < 4.0, Correction-Feedback aus CertificationResult',
+                                    'data_out' => 'Blocks geloescht, zurueck zu Schritt 3 mit correctionFeedback',
+                                ],
+                                [
+                                    'nr' => 15,
                                     'title' => 'generated_text zusammenbauen',
                                     'actor' => 'GenerateScriptStage',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php:77-80',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:104-107',
                                     'color' => 'amber',
                                     'code' => '$generatedText = $this->stage->blocks()' . "\n" . '    ->orderBy(\'sort_order\')' . "\n" . '    ->pluck(\'content\')' . "\n" . '    ->implode(\' \');',
-                                    'explain' => 'Alle 12 Blocks werden nach sort_order sortiert geladen, nur die content-Spalte extrahiert und mit Leerzeichen verbunden. Ergebnis: Ein zusammenhaengender Text aller 3 Wirklichkeiten.',
+                                    'explain' => 'Alle 12 Blocks werden nach sort_order (0-11) sortiert geladen, nur die content-Spalte extrahiert und mit Leerzeichen verbunden. Ergebnis: Ein zusammenhaengender Text aller 3 Wirklichkeiten.',
                                     'data_in' => '12 StageBlock Records aus DB',
                                     'data_out' => 'Langer String: "Vermutlich haben Sie sich... oder? Eventuell sind Sie... richtig? Ich waere..."',
                                 ],
                                 [
-                                    'nr' => 14,
+                                    'nr' => 16,
                                     'title' => 'Kosten berechnen',
                                     'actor' => 'AiProviderService',
                                     'file' => 'app/Services/AiProviderService.php',
@@ -1692,10 +1884,10 @@
                                     'data_out' => 'total_cost als Dezimalzahl (z.B. 0.004850)',
                                 ],
                                 [
-                                    'nr' => 15,
+                                    'nr' => 17,
                                     'title' => 'ScriptStage aktualisieren',
                                     'actor' => 'GenerateScriptStage',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php:94-103',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:121-130',
                                     'color' => 'amber',
                                     'code' => '$this->stage->update([' . "\n" . '    \'status\'            => StageStatus::Generated,' . "\n" . '    \'generated_text\'    => $generatedText,' . "\n" . '    \'reasoning\'         => $result[\'reasoning\'],' . "\n" . '    \'ai_provider\'       => $actualProvider,' . "\n" . '    \'ai_model\'          => $actualModel,' . "\n" . '    \'prompt_tokens\'     => $usage->promptTokens,' . "\n" . '    \'completion_tokens\' => $usage->completionTokens,' . "\n" . '    \'total_cost\'        => $cost,' . "\n" . ']);',
                                     'explain' => 'Die ScriptStage wird mit allen Ergebnissen aktualisiert: Status wechselt zu "Generated", der zusammengebaute Text, das AI-Reasoning, Provider/Model-Info, Token-Verbrauch und Kosten werden gespeichert.',
@@ -1703,26 +1895,26 @@
                                     'data_out' => 'ScriptStage Record (status=Generated, alle Felder gefuellt)',
                                 ],
                                 [
-                                    'nr' => 16,
+                                    'nr' => 18,
                                     'title' => 'Qualitaetsbewertung (certifyBlocks)',
                                     'actor' => 'GenerateScriptStage + QualityEvaluatorAgent',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php:75',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:85',
                                     'color' => 'red',
-                                    'code' => '$this->certifyBlocks($script, $this->stage);' . "\n\n" . '// Intern: QualityEvaluatorAgent wird aufgerufen' . "\n" . '// 8 Bewertungskriterien, Vague Terms Radar' . "\n" . '// Updates auf allen 12 StageBlocks:' . "\n" . '//   is_resonance_certified, detected_vague_terms',
-                                    'explain' => 'Die 12 Blocks werden dem QualityEvaluatorAgent (Temperature 0.3) zur Blind-Bewertung uebergeben. Der Agent bewertet 8 Dimensionen, erkennt vage Begriffe und entscheidet ueber Resonanz-Zertifizierung. Die Ergebnisse werden direkt auf den StageBlock-Records gespeichert.',
+                                    'code' => '$certification = $this->certifyBlocks($script, $this->stage);' . "\n\n" . '// Rueckgabe: CertificationResult' . "\n" . '//   ->passed (bool, score >= 4.0)' . "\n" . '//   ->isCertified (bool, avg >= 4.5)' . "\n" . '//   ->vagueTerms (array)' . "\n" . '//   ->critique (string, fuer Correction-Feedback)',
+                                    'explain' => 'Die 12 Blocks werden dem QualityEvaluatorAgent (Temperature 0.3) zur Blind-Bewertung uebergeben. Der Agent bewertet 8 Dimensionen, erkennt vage Begriffe und entscheidet ueber Resonanz-Zertifizierung. Ergebnis ist ein CertificationResult Objekt. Bei score < 4.0 wird die Correction-Loop getriggert (Schritt 14).',
                                     'data_in' => '12 StageBlock Records, Script-Kontext, Beliefs',
-                                    'data_out' => 'StageBlocks aktualisiert: is_resonance_certified, detected_vague_terms, fuchs_ritterschlag',
+                                    'data_out' => 'CertificationResult: passed, score, critique, isCertified, vagueTerms',
                                 ],
                                 [
-                                    'nr' => 17,
+                                    'nr' => 19,
                                     'title' => 'Script-Status finalisieren',
                                     'actor' => 'GenerateScriptStage',
-                                    'file' => 'app/Jobs/GenerateScriptStage.php:116-122',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:143-149',
                                     'color' => 'amber',
-                                    'code' => '// Pruefen ob alle Stages fertig:' . "\n" . '// Script.status = Draft (wenn noch Stages ausstehen)' . "\n" . '// Script.status = Complete (wenn alle Stages generiert)',
-                                    'explain' => 'Zum Schluss wird geprueft ob alle Stages des Scripts fertig generiert sind. Da aktuell nur Stage 1 implementiert ist, wird der Script-Status typischerweise auf Draft oder Complete gesetzt.',
+                                    'code' => '// Pruefen ob alle Stages fertig:' . "\n" . '$allStagesReady = $script->stages()' . "\n" . '    ->whereNotIn(\'status\', [\'generated\', \'edited\'])' . "\n" . '    ->doesntExist();' . "\n\n" . '// Script.status = Complete (wenn alle fertig)' . "\n" . '// Script.status = Draft (wenn noch Stages ausstehen)',
+                                    'explain' => 'Zum Schluss wird geprueft ob alle Stages des Scripts fertig generiert sind. Bei Totalausfall: Stage zurueck auf Pending, Script auf Error.',
                                     'data_in' => 'Script mit allen Stages',
-                                    'data_out' => 'Script.status = Draft oder Complete',
+                                    'data_out' => 'Script.status = Draft, Complete oder Error',
                                 ],
                             ];
                         @endphp
@@ -1795,12 +1987,13 @@
                         @php
                             $summary = [
                                 ['1. Job startet', 'amber', 'GenerateScriptStage erhaelt eine ScriptStage mit example_count=3 und laedt das zugehoerige Script mit allen Relationen (Beliefs, Branche, Produkt, Zielgruppe).'],
-                                ['2. Agent wird erstellt', 'green', 'ScriptOrchestratorAgent erkennt stageNumber=1 und erstellt einen neuen Stage01WarmUpAgent. Der Agent bekommt das Script und weiss dass er 3 Wirklichkeiten generieren soll.'],
-                                ['3. Prompt wird gebaut', 'purple', 'Der Agent baut einen ~250-Zeilen System-Prompt: Beliefs nach Layer sortiert, A+B+C+D Formel, Negativbeispiele, Startsequenzen. Dazu 5 Few-Shot-Beispiele aus der DB die das exakte JSON-Format zeigen.'],
-                                ['4. AI wird aufgerufen', 'indigo', 'Der komplette Prompt geht an den AI-Provider (z.B. Claude Sonnet). Die AI denkt zuerst (reasoning), ordnet Beliefs zu, und generiert dann 12 Blocks als JSON - validiert gegen das definierte Schema.'],
-                                ['5. 12 Blocks gespeichert', 'amber', 'Die 12 Blocks werden in einer Schleife einzeln als StageBlock-Records in die Datenbank geschrieben. Jeder Block hat: Typ (A/B/C/D), Content, Belief-Referenz, psychologische Ebene, sort_order.'],
-                                ['6. Qualitaet geprueft', 'red', 'Der QualityEvaluatorAgent bewertet alle 12 Blocks blind gegen 8 Kriterien. Ergebnis: Resonanz-Zertifizierung, erkannte vage Begriffe, Scores pro Dimension.'],
-                                ['7. Fertig', 'green', 'ScriptStage-Status wird auf "Generated" gesetzt mit allen Metriken (Tokens, Kosten, Duration). Der User sieht 3 ausformulierte Wirklichkeiten in der UI.'],
+                                ['2. Agent wird erstellt', 'green', 'ScriptOrchestratorAgent erkennt stageNumber=1 und erstellt einen neuen Stage01WarmUpAgent. enrichBeliefsWithReframeLogic() generiert fehlende Reframe-Logik automatisch.'],
+                                ['3. Prompt wird gebaut', 'purple', 'Der Agent baut einen ~160-Zeilen System-Prompt: Beliefs nach Layer sortiert, A+B+C+D Formel, Negativbeispiele, Startsequenzen. Dazu bis zu 6 Few-Shot-Beispiele (max 2 pro Layer) aus der DB.'],
+                                ['4. AI wird aufgerufen', 'indigo', 'Der komplette Prompt geht an den AI-Provider (z.B. Claude Sonnet). Die AI generiert 3 Wirklichkeiten als Objekte mit a/b/c/d Feldern im wirklichkeiten-Schema.'],
+                                ['5. Transform + Speichern', 'amber', 'transformResponse() wandelt 3 Wirklichkeiten in 12 flache Blocks (sort_order 0-11 global). Die Blocks werden einzeln als StageBlock-Records in die DB geschrieben.'],
+                                ['6. Correction-Loop', 'amber', 'BenchmarkQualityChecker prueft die Blocks. Bei score < 4.0: Blocks loeschen, Agent mit Feedback erneut aufrufen (max 2 Runden).'],
+                                ['7. Qualitaet geprueft', 'red', 'Der QualityEvaluatorAgent bewertet alle 12 Blocks blind gegen 8 Kriterien. CertificationResult: Resonanz-Zertifizierung, Vague Terms, fuchs_ritterschlag.'],
+                                ['8. Fertig', 'green', 'ScriptStage-Status wird auf "Generated" gesetzt mit allen Metriken (Tokens, Kosten). Der User sieht 3 ausformulierte Wirklichkeiten in der UI.'],
                             ];
                         @endphp
 
@@ -1821,7 +2014,7 @@
                 {{-- ================================================================ --}}
                 <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
                     <flux:heading size="lg" class="mb-4">Abweichung im Benchmark-Pfad</flux:heading>
-                    <flux:text class="mb-4">Beim Benchmark werden die gleichen Schritte 1-10 ausgefuehrt, aber ab Schritt 11 aendert sich die Verarbeitung:</flux:text>
+                    <flux:text class="mb-4">Beim Benchmark werden die gleichen Schritte 1-12 ausgefuehrt (inkl. transformResponse), aber ab Schritt 13 aendert sich die Verarbeitung:</flux:text>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="rounded-lg border border-blue-200 p-4 dark:border-blue-800">
