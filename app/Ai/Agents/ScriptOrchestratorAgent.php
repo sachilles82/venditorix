@@ -26,29 +26,35 @@ class ScriptOrchestratorAgent
     /**
      * @return array{reasoning: string, blocks: array<int, array{block_type: string, label: string, content: string, sort_order: int}>, usage: \Laravel\Ai\Responses\Data\Usage, meta: \Laravel\Ai\Responses\Data\Meta}
      */
-    public function generate(Script $script, int $stageNumber, int $exampleCount = 3): array
+    public function generate(Script $script, int $stageNumber, int $exampleCount = 3, ?string $correctionFeedback = null): array
     {
         $provider = $script->ai_provider ?: config('ai.default');
         $model = $this->providerService->resolveModel($provider, $script->ai_model);
 
-        // 🦊 FUCHS-LOGIK: Vorab-Kybernetik! Reframing-Gap schließen.
-        // Bevor der Stage-Agent generiert, stellen wir sicher, dass alle Beliefs
-        // eine positive_reframe_logic haben. Falls nicht, generieren wir sie on-the-fly.
-        $this->enrichBeliefsWithReframeLogic($script, $provider, $model);
+        if (! $correctionFeedback) {
+            $this->enrichBeliefsWithReframeLogic($script, $provider, $model);
+            $script->load('beliefs');
+        }
 
-        // Jetzt laden wir den Script-Kontext (der nun die Reframes enthält) neu in den Agenten
-        $script->load('beliefs');
         $agent = $this->resolveAgent($script, $stageNumber, $exampleCount);
 
+        $promptText = "Generiere die Bausteine fuer Stufe {$stageNumber} basierend auf dem Kontext im System-Prompt.";
+
+        if ($correctionFeedback) {
+            $promptText .= "\n\n{$correctionFeedback}";
+        }
+
         $response = $agent->prompt(
-            "Generiere die Bausteine fuer Stufe {$stageNumber} basierend auf dem Kontext im System-Prompt.",
+            $promptText,
             provider: $provider,
             model: $model,
         );
 
+        $transformed = $agent->transformResponse($response->toArray());
+
         return [
-            'reasoning' => $response['reasoning'],
-            'blocks' => $response['blocks'],
+            'reasoning' => $transformed['reasoning'],
+            'blocks' => $transformed['blocks'],
             'usage' => $response->usage,
             'meta' => $response->meta,
         ];

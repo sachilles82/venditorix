@@ -35,11 +35,10 @@ test('orchestrator generate returns blocks array', function () {
     $script->beliefs()->attach($belief);
 
     Stage01WarmUpAgent::fake([
-        ['reasoning' => 'Test reasoning', 'blocks' => [
-            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
-            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Versicherungen zu teuer sind', 'sort_order' => 2],
-            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
+        ['reasoning' => 'Test reasoning', 'wirklichkeiten' => [
+            ['a' => 'Vermutlich', 'b' => 'haben Sie erlebt', 'c' => 'dass Versicherungen zu teuer sind', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
+            ['a' => 'Eventuell', 'b' => 'kennen Sie das Gefuehl', 'c' => 'dass echte Beratung zaehlt', 'd' => 'nicht wahr?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
+            ['a' => 'Vielleicht', 'b' => 'legen Sie Wert darauf', 'c' => 'dass Vertrauen entsteht', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'values', 'is_deduced' => true],
         ]],
     ]);
 
@@ -47,7 +46,7 @@ test('orchestrator generate returns blocks array', function () {
     $result = $orchestrator->generate($script, 1);
 
     expect($result['blocks'])->toBeArray()
-        ->toHaveCount(4)
+        ->toHaveCount(12)
         ->and($result['blocks'][0]['block_type'])->toBe('A')
         ->and($result['blocks'][3]['block_type'])->toBe('D');
 
@@ -65,15 +64,11 @@ test('orchestrator generate returns reasoning and blocks', function () {
     $script->beliefs()->attach($belief);
 
     Stage01WarmUpAgent::fake([
-        [
-            'reasoning' => 'Test reasoning plan',
-            'blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Versicherungen zu teuer sind', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
-            ],
-        ],
+        ['reasoning' => 'Test reasoning plan', 'wirklichkeiten' => [
+            ['a' => 'Vermutlich', 'b' => 'haben Sie erlebt', 'c' => 'dass Versicherungen zu teuer sind', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
+            ['a' => 'Eventuell', 'b' => 'kennen Sie das Gefuehl', 'c' => 'dass echte Beratung zaehlt', 'd' => 'nicht wahr?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
+            ['a' => 'Vielleicht', 'b' => 'legen Sie Wert darauf', 'c' => 'dass Vertrauen entsteht', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'values', 'is_deduced' => true],
+        ]],
     ]);
 
     $orchestrator = app(ScriptOrchestratorAgent::class);
@@ -81,5 +76,31 @@ test('orchestrator generate returns reasoning and blocks', function () {
 
     expect($result)->toHaveKeys(['reasoning', 'blocks', 'usage', 'meta'])
         ->and($result['reasoning'])->toBe('Test reasoning plan')
-        ->and($result['blocks'])->toHaveCount(4);
+        ->and($result['blocks'])->toHaveCount(12);
+});
+
+test('orchestrator generate accepts correction feedback and includes it in prompt', function () {
+    $industry = Industry::factory()->create(['name' => 'Versicherung']);
+    $product = Product::factory()->forIndustry($industry)->create(['name' => 'Lebensversicherung']);
+    $script = Script::factory()->create([
+        'industry_id' => $industry->id,
+        'product_id' => $product->id,
+    ]);
+    $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $script->beliefs()->attach($belief);
+
+    Stage01WarmUpAgent::fake([
+        ['reasoning' => 'Corrected reasoning', 'wirklichkeiten' => [
+            ['a' => 'Vermutlich', 'b' => 'haben Sie erlebt', 'c' => 'dass Transparenz zaehlt', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
+            ['a' => 'Eventuell', 'b' => 'kennen Sie das Gefuehl', 'c' => 'dass echte Beratung zaehlt', 'd' => 'nicht wahr?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
+            ['a' => 'Vielleicht', 'b' => 'legen Sie Wert darauf', 'c' => 'dass Vertrauen entsteht', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'values', 'is_deduced' => true],
+        ]],
+    ]);
+
+    $orchestrator = app(ScriptOrchestratorAgent::class);
+    $result = $orchestrator->generate($script, 1, 3, 'Korrektur: Pitch-Verbot verletzt.');
+
+    expect($result['blocks'])->toBeArray()->toHaveCount(12);
+
+    Stage01WarmUpAgent::assertPrompted(fn ($prompt) => $prompt->contains('Korrektur: Pitch-Verbot verletzt.'));
 });
