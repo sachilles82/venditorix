@@ -28,10 +28,17 @@ class ScriptOrchestratorAgent
      */
     public function generate(Script $script, int $stageNumber, int $exampleCount = 3): array
     {
-        $agent = $this->resolveAgent($script, $stageNumber, $exampleCount);
-
         $provider = $script->ai_provider ?: config('ai.default');
         $model = $this->providerService->resolveModel($provider, $script->ai_model);
+
+        // 🦊 FUCHS-LOGIK: Vorab-Kybernetik! Reframing-Gap schließen.
+        // Bevor der Stage-Agent generiert, stellen wir sicher, dass alle Beliefs
+        // eine positive_reframe_logic haben. Falls nicht, generieren wir sie on-the-fly.
+        $this->enrichBeliefsWithReframeLogic($script, $provider, $model);
+
+        // Jetzt laden wir den Script-Kontext (der nun die Reframes enthält) neu in den Agenten
+        $script->load('beliefs');
+        $agent = $this->resolveAgent($script, $stageNumber, $exampleCount);
 
         $response = $agent->prompt(
             "Generiere die Bausteine fuer Stufe {$stageNumber} basierend auf dem Kontext im System-Prompt.",
@@ -45,6 +52,31 @@ class ScriptOrchestratorAgent
             'usage' => $response->usage,
             'meta' => $response->meta,
         ];
+    }
+
+    /**
+     * Prüft, ob Beliefs noch keine Reframe-Logik haben und generiert diese.
+     */
+    private function enrichBeliefsWithReframeLogic(Script $script, string $provider, string $model): void
+    {
+        $selectedBeliefs = $this->selectBeliefs($script);
+
+        foreach ($selectedBeliefs as $belief) {
+            if (empty($belief->positive_reframe_logic)) {
+                $reframeAgent = new ReframeLogicAgent($belief->text);
+
+                $response = $reframeAgent->prompt(
+                    'Generiere die positive Reframe-Logik fuer diesen Belief.',
+                    provider: $provider,
+                    model: $model,
+                );
+
+                // Direkt speichern! Spart künftig Tokens, Latenz und Geld.
+                $belief->update([
+                    'positive_reframe_logic' => $response['suggestion'],
+                ]);
+            }
+        }
     }
 
     /**

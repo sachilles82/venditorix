@@ -83,7 +83,8 @@ class EvaluateBenchmarkRun implements ShouldQueue
             $evaluations = collect($response['evaluations']);
 
             foreach ($completedResults->values() as $index => $result) {
-                $evaluation = $evaluations->firstWhere('text_id', $index + 1);
+                $evaluation = $evaluations->firstWhere('text_id', $result->id)
+                    ?? $evaluations->firstWhere('text_id', $index + 1);
 
                 if (! $evaluation) {
                     continue;

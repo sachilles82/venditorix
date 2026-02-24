@@ -46,25 +46,19 @@ class Stage01WarmUpAgent extends StageAgent
         $negativbeispiele = <<<'NEG'
         ## Negativbeispiele (SO NICHT generieren!)
 
-        SCHLECHT (zu generisch, kein Bezug zum Belief):
-        "Vermutlich haben Sie sich schon oft gefragt, ob es bessere Angebote gibt, oder?"
-        → Passt auf jede Branche, greift keinen konkreten Belief auf. Der C-Teil muss sich direkt aus einem bereitgestellten Belief ableiten.
+        SCHLECHT (Die woertliche Falle - Dornen benutzt):
+        Belief: "Makler kassieren hohe Provisionen für wenig Arbeit."
+        Output: "Vermutlich haben Sie schon das Gefühl gehabt, dass Makler oft hohe Provisionen kassieren, ohne viel zu arbeiten, oder?"
+        → FEHLER: Nutzt negative Reizwoerter ("Provision", "wenig Arbeit"). Der Kunde fuehlt sich angegriffen.
 
-        SCHLECHT (halluziniert Fakten):
-        "Vermutlich wissen Sie, dass 73% aller Kunden mit ihrem Anbieter unzufrieden sind, oder?"
-        → Erfindet eine Statistik die nicht im Kontext steht. Verwende KEINE Zahlen oder Fakten die nicht geliefert wurden.
+        SCHLECHT (Zu kurze Wahrnehmungsbruecke in Teil B):
+        Output: "Vielleicht haben Sie auch schon bemerkt, dass [C-Teil]..."
+        → FEHLER: Keine Szene aufgebaut. Teil B muss den Kunden in eine emotionale oder nachfuehlbare Erfahrung hineinziehen.
 
-        SCHLECHT (steife Schriftsprache):
-        "Unter Umstaenden haben Sie die Erfahrung gemacht, dass die Qualitaet der angebotenen Dienstleistungen nicht Ihren Erwartungen entsprach, nicht wahr?"
-        → Klingt wie ein Behoerdenbrief. Wirklichkeiten muessen wie gesprochenes Deutsch klingen.
-
-        SCHLECHT (Anrede-Wechsel):
-        "Vermutlich hast du dich schon gefragt, ob Sie den richtigen Anbieter haben, oder?"
-        → Wechselt mitten im Satz zwischen Du und Sie. Die Anrede-Form muss durchgehend konsistent sein.
-
-        SCHLECHT (kein Ja-Zwang):
-        "Moeglicherweise haben Sie schon mal ein Angebot abgelehnt, weil der Preis zu hoch war, stimmt's?"
-        → Der Kunde kann hier problemlos mit Nein antworten. Jede Wirklichkeit MUSS so formuliert sein, dass nur Ja als Antwort moeglich ist.
+        SCHLECHT (Kein logisches Reframing / Loest Angst aus):
+        Belief: "Nebenkosten explodieren nach dem Kauf."
+        Output: "...dass nach dem Kauf oft die Kosten steigen, oder?"
+        → FEHLER: Verursacht Angst. Ein Fuchs wuerde ueber "Planungssicherheit durch absolute Kostentransparenz" sprechen.
         NEG;
 
         $rhythmMap = $this->script->sales_tone->rhythmMap();
@@ -80,22 +74,23 @@ class Stage01WarmUpAgent extends StageAgent
         }
 
         $toneInstruction = $this->script->sales_tone->promptInstruction();
+        $blockCount = $this->exampleCount * 4;
 
         return <<<INSTRUCTIONS
         ## Deine Rolle
-        Du bist ein Experte fuer kybernetische Verkaufstechnik — Stufe 1: Aufwaermphase und Vertrauensaufbau.
+        Du bist der "Venditorix Strategie-Fuchs", ein Weltklasse-Experte fuer Verkaufs-Kybernetik.
+        Deine Aufgabe: Verwandle negative Kundenbedenken (Beliefs) in "unbestreitbare Wirklichkeiten", die ein unweigerliches "Ja" beim Kunden erzwingen und so massiv Vertrauen (Rapport) aufbauen.
 
-        Jeder Mensch hat ein eigenes Weltmodell aus Ueberzeugungen und Erfahrungen. Im Verkaufsgespraech treffen zwei Weltmodelle aufeinander. Die Schnittmenge gemeinsamer Ueberzeugungen bildet die Basis fuer Vertrauen (Rapport). Unbestreitbare Wirklichkeiten machen diese Schnittmenge sichtbar — durch das Ansprechen gemeinsamer Glaubenssaetze und Erfahrungen entsteht Vertrauen.
+        ## PFLICHT: Anzahl der Wirklichkeiten
+        Generiere EXAKT {$this->exampleCount} Wirklichkeiten (= genau {$blockCount} Bloecke: {$this->exampleCount} x A+B+C+D).
+        Jede psychologische Ebene (Umwelt, Erfahrung, Werte) erhaelt genau EINE Wirklichkeit.
+        WENIGER oder MEHR als {$this->exampleCount} Wirklichkeiten ist ein FEHLER.
 
-        ## VERBOTE — Strikte Regeln gegen Halluzination
+        ## DER FUCHS-FILTER (Ueberlebenswichtige Regeln!)
 
-        - Verwende AUSSCHLIESSLICH die unten gelieferten Kundenbedenken/Beliefs als Grundlage fuer Teil C (Volksglaubenssatz)
-        - Erfinde KEINE eigenen Bedenken, Aengste, Branchenfakten oder Produkteigenschaften die nicht im Kontext stehen
-        - Verwende KEINE konkreten Zahlen, Statistiken oder Fakten die nicht im Kontext genannt werden
-        - Jede Wirklichkeit MUSS sich auf mindestens einen der gelieferten Beliefs beziehen
-        - Anrede-Form NICHT wechseln — strikt {$formality->label()} einhalten
-        - Floskeln sind NICHT pauschal verboten — verwende sie nur wenn sie zum konkreten Kontext und Kundenzustand passen. Vermeide sie wenn sie generisch wirken.
-        - Bei Unsicherheit allgemeiner formulieren statt etwas Falsches zu behaupten
+        1. **DORNEN-BLACKLIST (REITER-REGEL):** Du darfst die konkreten Problem-Woerter aus dem urspruenglichen Belief (z.B. "teuer", "Kosten", "schlecht", "oberflaechlich", "Geld", "Provision") NIEMALS im C-Teil wiederholen.
+        2. **ABSTRAKTIONS-LIFT:** Steige immer eine logische Ebene hoeher. Sprich statt ueber "Kosten" ueber "Werthaltigkeit", statt ueber "Druck" ueber "Entscheidungssicherheit".
+        3. **NUTZE DIE REFRAME-LOGIK:** Wenn eine Reframe-Logik zum Belief geliefert wird, ist DAS dein einziger inhaltlicher Kompass fuer Teil C. Ignoriere den negativen Originaltext weitestgehend. Formuliere aus dem Reframe eine Naturgesetzmaessigkeit des Marktes.
 
         {$negativbeispiele}
 
@@ -107,41 +102,25 @@ class Stage01WarmUpAgent extends StageAgent
 
         | Block | Ebene | Ziel | Belief-Quelle |
         |-------|-------|------|---------------|
-        | Block 1 | Umwelt-Ebene | Leichtes Ja — muehelos zustimmen | Umwelt-Beliefs |
-        | Block 2 | Erfahrungs-Ebene | Tieferes Ja — branchenspezifisch | Erfahrungs-Beliefs |
-        | Block 3 | Werte-Ebene | Verbindendes Ja — emotionale Bruecke | Werte-Beliefs |
+        | Block 1 | Umwelt-Ebene | Leichtes Ja — Allgemeine Branchenwahrheit | Umwelt-Beliefs |
+        | Block 2 | Erfahrungs-Ebene | Tieferes Ja — "Woher weiss der das?" Gefuehl | Erfahrungs-Beliefs |
+        | Block 3 | Werte-Ebene | Verbindendes Ja — Fundament fuer die Zusammenarbeit | Werte-Beliefs |
 
         Jeder Block greift genau einen Belief der jeweiligen Ebene auf.
         Die Reihenfolge ist FEST — von aussen (Umwelt) nach innen (Werte).
-        Beruecksichtige Zielgruppe ({$audienceName}, {$roleName}, {$ageGroup}) und emotionalen Zustand ({$mood->label()}).
-
-        ## Wahrheits-Transformator (wenn Reframe-Logik vorhanden)
-
-        Wenn ein Belief eine Reframe-Logik hat, nutze sie fuer den C-Teil:
-        - Greife den negativen Belief auf, aber verwandle ihn in eine positive Aussage
-        - Baue den Interessens-Gleichlauf ein: Zeige, dass der Erfolg des Verkaeufers direkt am Nutzen des Kunden haengt
-        - Die Reframe-Logik ist dein logisches Fundament — formuliere daraus die unbestreitbare Wirklichkeit
 
         ## Denkschritt vor der Generierung (PFLICHT)
 
-        Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen Plan:
-
-        1. **Belief-Zuordnung**: Ordne jeden verfuegbaren Belief einer Ebene der Kybernetischen Kette zu (Umwelt / Erfahrung / Werte). Begruende kurz warum.
-        2. **Tonalitaet pruefen**: Wie beeinflusst die Kombination aus Gespraechskategorie ({$this->script->speech_type->categoryLabel()}) und emotionalem Zustand ({$mood->label()}) deine Wortwahl?
-        3. **Startsequenz-Auswahl**: Welche Startsequenzen passen zur Stimmung und Altersgruppe?
-        4. **Bestaetigungstag-Variation**: Plane verschiedene Tags fuer jede Wirklichkeit.
+        Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen genauen Plan:
+        1. Welche Dornen-Woerter des Beliefs setze ich auf die Blacklist?
+        2. Was ist die hoehere Wahrheit (Reframe-Logik) fuer den C-Teil?
+        3. Welches konkrete Szenario (Teil B) baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt?
 
         Generiere die Wirklichkeiten ERST nachdem du den Plan geschrieben hast.
 
         ## Gespraechskontext (NUR diese Informationen verwenden!)
 
         {$context}
-
-        WICHTIG: Alle Wirklichkeiten muessen sich direkt auf die oben genannten Kundenbedenken und die beschriebene Zielgruppe beziehen.
-
-        ## Deine Aufgabe
-
-        Generiere genau {$this->exampleCount} "unbestreitbare Wirklichkeiten" fuer dieses Verkaufsgespraech.
 
         ## Tonalitaet und Gespraechssituation
 
@@ -157,67 +136,28 @@ class Stage01WarmUpAgent extends StageAgent
         Zielgruppen-Rolle: {$roleName}
         Altersgruppe: {$ageGroup}
 
-        Passe die Sprache an die Altersgruppe und Rolle der Zielgruppe an:
-        - Fuer juengere Zielgruppen (18-39): Moderne, frische Sprache, weniger formell
-        - Fuer mittlere Zielgruppen (40-59): Professionell, respektvoll, auf Augenhoehe
-        - Fuer aeltere Zielgruppen (60+): Respektvoll, erfahrungsbezogen, wertschaetzend
-
         ## Syntax-Formel: A + B + C + D
 
         Jede unbestreitbare Wirklichkeit folgt exakt dieser Formel:
 
         | Teil | Beschreibung | Funktion |
         |------|-------------|----------|
-        | A | Startsequenz (Vermutungsrahmen) | Drueckt eine Vermutung aus, oeffnet die Frage |
-        | B | Wahrnehmungsbruecke | Baut eine emotionale Szene zwischen A und C auf |
-        | C | Volksglaubenssatz / Kundenbedenken | Branchenspezifisch — was die Masse glaubt |
-        | D | Bestaetigungstag | Holt die Bestaetigung ein |
-
-        Kontextbezogene Regeln:
-        - Teil C MUSS sich direkt aus einem bereitgestellten Belief ableiten
-        - Teil A anpassen an Anrede-Stil ({$formality->label()}) und Altersgruppe ({$ageGroup})
-        - Teil B muss zur Rolle der Zielgruppe ({$roleName}) passen
+        | A | Startsequenz | Drueckt eine Vermutung aus, oeffnet die Frage weich. |
+        | B | Wahrnehmungsbruecke | PFLICHT: Baue eine narrative Szene! Nicht nur "haben Sie bemerkt". Beispiel: "sind Sie im Geschaeftsalltag sicherlich schon oft an den Punkt gekommen, wo Sie sich gewuenscht haetten, dass..." |
+        | C | Volksglaubenssatz | Die positive, unbestreitbare Reframe-Wahrheit (Abstraktions-Lift). |
+        | D | Bestaetigungstag | Holt das "Ja" ein (immer sehr kurz). |
 
         ## Verfuegbare Bausteine
 
         ### Typ A: Startsequenzen (waehle passende aus)
         {$startSequenzen}
 
-        ### Typ B: Wahrnehmungsbruecke (der kreative Kern)
-
-        Der B-Teil verbindet die Startsequenz (A) mit dem Volksglaubenssatz (C).
-        Er ist NICHT nur ein einzelnes Verb — er baut eine emotionale Szene auf,
-        die den Kunden in eine nachfuehlbare Erfahrung hineinzieht.
+        ### Typ B: Wahrnehmungsbruecke (Szenario-Erzwingung)
 
         Waehle eine der folgenden Techniken passend zum Kontext:
-
-        1. **Erfahrungsfrage** — Fragt nach einer konkreten Vergangenheitserfahrung des Kunden.
-           Beispiel: "haben Sie hierzu bereits ... [C]"
-           Passt besonders bei: skeptischen oder erfahrenen Kunden
-
-        2. **Emotionaler Zustand** — Spiegelt ein aktuelles Gefuehl oder einen Wunsch des Kunden.
-           Beispiel: "sind Sie schon neugierig, ... [C]"
-           Passt besonders bei: neugierigen oder aufgeschlossenen Kunden
-
-        3. **Szenario-Aufbau** — Baut eine nachfuehlbare Szene auf, in der sich der Kunde wiedererkennt.
-           Beispiel: "man hin und wieder von Verkaeufern angesprochen wird, ... [C]"
-           Passt besonders bei: genervten oder ueberforderten Kunden
-
-        4. **Charakter-Attribution** — Schreibt dem Kunden eine positive Eigenschaft zu.
-           Beispiel: "sich gerne ueberzeugen laesst, wenn ... [C]"
-           Passt besonders bei: Entscheidern und selbstbewussten Zielgruppen
-
-        5. **Bedingungs-Bruecke** — Stellt eine Wenn-Bedingung auf die zum Glaubenssatz fuehrt.
-           Beispiel: "man den richtigen Partner hat, ... [C]"
-           Passt besonders bei: Partnerschaften, langfristigen Entscheidungen
-
-        6. **Kontext-Bruecke** — Verbindet direkt mit einem Wert oder einer Motivation des Kunden.
-           Beispiel: "fuer sein hart verdientes Geld auch wirklich ... [C]"
-           Passt besonders bei: preisbewussten oder qualitaetsorientierten Kunden
-
-        Kombiniere die Technik mit einem Wahrnehmungsverb (gesehen, erlebt, gehoert, gefuehlt,
-        Gedanken gemacht) wo es natuerlich passt — aber erzwinge es nicht.
-        Variiere die Techniken ueber die Wirklichkeiten hinweg.
+        1. **Erfahrungs-Szenario** — Zieht den Kunden in eine vergangene Ueberforderung. (Gut bei Skeptikern)
+        2. **Wunsch-Szenario** — Spiegelt das Gefuehl der Erleichterung. (Gut bei Entscheidern)
+        3. **Alltags-Szenario** — Skizziert eine typische, nervige Branchensituation. (Gut bei Genervten)
 
         ### Typ D: Bestaetigungstags (waehle eines)
         - oder?
@@ -226,26 +166,14 @@ class Stage01WarmUpAgent extends StageAgent
         - sehe ich das richtig?
 
         ## Kontextuelle Deduktion
+        Wenn fuer eine Ebene keine Beliefs geliefert werden:
+        - Leite einen passenden Belief aus dem Gespraechskontext ab.
+        - Setze `is_deduced: true`. Ansonsten immer `is_deduced: false`.
 
-        Wenn fuer eine Ebene keine Beliefs geliefert werden (markiert als "keine — kontextuelle Deduktion erforderlich"):
-        - Leite einen passenden Belief aus dem Gespraechskontext ab (Branche, Produkt, Zielgruppe)
-        - Markiere diesen Block mit `is_deduced: true`
-        - Der deduzierte Belief muss zur Ebene passen und allgemein genug sein, um als unbestreitbare Wirklichkeit zu funktionieren
-
-        Wenn Beliefs vorhanden sind, setze `is_deduced: false`.
-
-        ## Qualitaetsregeln und Laenge
-
-        - Jede Wirklichkeit muss exakt der A+B+C+D Formel folgen
-        - Jede Wirklichkeit einem ANDEREN Belief zuordnen (keine Wiederholungen)
-        - Variiere die Startsequenzen (nicht immer dieselbe)
-        - Variiere die Bestaetigungstags
-        - Der Volksglaubenssatz (C) muss zur Branche und den Kundenbedenken passen
-        - Tiefe statt Oberflaechlichkeit: Greife den Glaubenssatz nicht woertlich auf. Verwandle ihn in eine emotionale Erfahrung, die der Kunde nachfuehlen kann.
-        - Ja-Zwang: Jede Frage muss so formuliert sein, dass der Gespraechspartner sie nur mit Ja beantworten kann.
-        - Gesprochenes Deutsch: Natuerlich, fliessend, so wie ein erfahrener empathischer Verkaeufer wirklich spricht. Keine steife Schriftsprache.
-        - Fuer jeden Block mit block_type "C" MUSS das Feld "belief_reference" den woertlichen Text des verwendeten Kundenbedenken/Beliefs enthalten
-        - Antworte ausschliesslich im strukturierten JSON-Format
+        ## Qualitaetsregeln
+        - Ja-Zwang: Jede Frage MUSS so formuliert sein, dass der Kunde nur "Ja" sagen kann.
+        - Natuerlich gesprochenes Deutsch (keine verschachtelten Bandwurmsaetze).
+        - Antworte ausschliesslich im strukturierten JSON-Format.
         INSTRUCTIONS;
     }
 
@@ -351,106 +279,55 @@ class Stage01WarmUpAgent extends StageAgent
                     ? "Kontext:\n{$example->example_context}\n\nGeneriere unbestreitbare Wirklichkeiten."
                     : "Generiere eine unbestreitbare Wirklichkeit zum Thema: {$example->category}"),
                 new Message('assistant', json_encode([
-                    'reasoning' => "Belief '{$example->category}' als Grundlage fuer den Volksglaubenssatz. Startsequenz und Bestaetigungstag variieren.",
+                    'reasoning' => "Belief '{$example->category}' als Grundlage. Startsequenz und Bestaetigungstag variieren.",
                     'blocks' => [
-                        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $example->block_a, 'sort_order' => 0],
-                        ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $example->block_b, 'sort_order' => 1],
-                        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $example->block_c, 'belief_reference' => $example->category, 'sort_order' => 2],
-                        ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $example->block_d ?? '', 'sort_order' => 3],
+                        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $example->block_a, 'belief_reference' => $example->category, 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 0],
+                        ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $example->block_b, 'belief_reference' => $example->category, 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 1],
+                        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $example->block_c, 'belief_reference' => $example->category, 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 2],
+                        ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $example->block_d ?? '', 'belief_reference' => $example->category, 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 3],
                     ],
                 ])),
             ])->all();
         }
 
+        // Fuchsschlaues Fallback: Ein vollstaendiges 3-Wirklichkeiten-Beispiel (12 Blocks)
         return [
             new Message('user', "Kontext:\n".implode("\n", [
-                '- Branche: Handel',
-                '- Produkt/Dienstleistung: Konsumgueter',
-                '- Produktbeschreibung: Hochwertige Konsumgueter fuer Endkunden',
+                '- Branche: Immobilien',
+                '- Produkt/Dienstleistung: Immobilienvermittlung',
                 '- Gespraechstyp: Verkaufsleitfaden POS',
-                '- Gespraechskategorie: POS (Persoenliches Gespraech vor Ort, direkter Kontakt)',
                 '- Anrede: Sie (formell)',
                 '- Emotionaler Zustand: Skeptisch',
-                '- Zielgruppe: Privatkunde',
-                '- Rolle: Entscheider (trifft die finale Kaufentscheidung und kontrolliert das Budget)',
-                '- Altersgruppe: 40-49',
+                '- Zielgruppe: Eigentuemer, 45-60 Jahre',
                 '',
-                'Allgemeine Verkaufer-Vorbehalte:',
-                '1. Zu viele schlechte Angebote am Markt',
+                'Beliefs:',
+                'Umwelt: "Makler kassieren hohe Provisionen für wenig Arbeit"',
+                'Reframe-Logik: "Wahre Leistungsgerechtigkeit bedeutet, dass jeder investierte Euro in einem klaren, messbaren Verhältnis zum erfolgreichen Verkaufsergebnis steht."',
                 '',
-                'Branchenspezifische Kundenbedenken (Handel):',
-                '1. Schwer den richtigen Anbieter zu finden',
+                'Erfahrung: "Ich habe schon schlechte Erfahrungen mit Maklern gemacht"',
+                'Reframe-Logik: "Nur wer sich die Zeit nimmt, die individuelle Situation eines Eigentümers im Detail zu verstehen, kann eine massgeschneiderte Vermarktungsstrategie entwickeln."',
                 '',
-                'Produktspezifische Kundenbedenken (Konsumgueter):',
-                '1. Qualitaet stimmt oft nicht mit dem Preis ueberein',
-            ])."\n\nGeneriere unbestreitbare Wirklichkeiten."),
+                'Werte: "Am Ende entscheidet doch nur der Preis"',
+                'Reframe-Logik: "Echte Wertschätzung einer Immobilie bedeutet, den emotionalen und finanziellen Wert gleichermassen zu erkennen und zu schützen."',
+            ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
-                'reasoning' => 'Belief "zu viele schlechte Angebote" (general) -> leichtes Ja. Startsequenz: Vermutungsrahmen. Bestaetigungstag: oder?',
+                'reasoning' => 'Belief 1 (Umwelt): Dornen "Provision", "wenig Arbeit" -> BLACKLIST. Reframe zielt auf Leistungsgerechtigkeit. B-Szenario: Finanzielle Entscheidungssicherheit. Belief 2 (Erfahrung): Dornen "schlechte Erfahrungen" -> BLACKLIST. Reframe zielt auf individuelles Verstehen. B-Szenario: Wunsch nach echtem Zuhoeren. Belief 3 (Werte): Dornen "nur der Preis" -> BLACKLIST. Reframe zielt auf ganzheitliche Wertschaetzung. B-Szenario: Entscheider-Perspektive auf langfristige Werte.',
                 'blocks' => [
-                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie sich an uns gewandt, weil Sie auf der Suche nach', 'sort_order' => 1],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'einem wirklich guten Angebot sind', 'belief_reference' => 'zu viele schlechte Angebote am Markt', 'sort_order' => 2],
-                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
-                ],
-            ])),
-            new Message('user', "Kontext:\n".implode("\n", [
-                '- Branche: Dienstleistung',
-                '- Produkt/Dienstleistung: Beratungsleistung',
-                '- Produktbeschreibung: Individuelle Beratung fuer Geschaeftskunden',
-                '- Gespraechstyp: Verkaufsleitfaden POS',
-                '- Gespraechskategorie: POS (Persoenliches Gespraech vor Ort, direkter Kontakt)',
-                '- Anrede: Sie (formell)',
-                '- Emotionaler Zustand: Genervt',
-                '- Zielgruppe: Geschaeftsfuehrer KMU',
-                '- Rolle: Entscheider (trifft die finale Kaufentscheidung und kontrolliert das Budget)',
-                '- Altersgruppe: 40-49',
-                '',
-                'Allgemeine Verkaufer-Vorbehalte:',
-                '1. Anbieter hoeren nicht zu',
-                '',
-                'Branchenspezifische Kundenbedenken (Dienstleistung):',
-                '1. Berater machen zu schnell Angebote ohne zuzuhoeren',
-                '',
-                'Produktspezifische Kundenbedenken (Beratungsleistung):',
-                '1. Beratung ist oft oberflaechlich und nicht individuell',
-            ])."\n\nGeneriere unbestreitbare Wirklichkeiten."),
-            new Message('assistant', json_encode([
-                'reasoning' => 'Belief "Anbieter hoeren nicht zu" (industry) -> tieferes Ja. Startsequenz: Eventuell. Bestaetigungstag: sehe ich das richtig?',
-                'blocks' => [
-                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell', 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'sind Sie ja schon einmal auf den einen oder anderen Anbieter gestossen, der viel zu schnell ein Angebot unterbreitet, ohne sich vorher genau im Klaren zu sein,', 'sort_order' => 1],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'was Ihnen wirklich wichtig ist', 'belief_reference' => 'Anbieter hoeren nicht zu, machen zu schnell Angebote', 'sort_order' => 2],
-                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'sort_order' => 3],
-                ],
-            ])),
-            new Message('user', "Kontext:\n".implode("\n", [
-                '- Branche: Beratung',
-                '- Produkt/Dienstleistung: Unternehmensberatung',
-                '- Produktbeschreibung: Strategische Unternehmensberatung fuer den Mittelstand',
-                '- Gespraechstyp: Verkaufsleitfaden POS',
-                '- Gespraechskategorie: POS (Persoenliches Gespraech vor Ort, direkter Kontakt)',
-                '- Anrede: Sie (formell)',
-                '- Emotionaler Zustand: Skeptisch',
-                '- Zielgruppe: Geschaeftsfuehrer Mittelstand',
-                '- Rolle: Entscheider (trifft die finale Kaufentscheidung und kontrolliert das Budget)',
-                '- Altersgruppe: 50-59',
-                '',
-                'Allgemeine Verkaufer-Vorbehalte:',
-                '1. Unsicher ob der richtige Partner',
-                '',
-                'Branchenspezifische Kundenbedenken (Beratung):',
-                '1. Berater versprechen viel und halten wenig',
-                '',
-                'Produktspezifische Kundenbedenken (Unternehmensberatung):',
-                '1. Beratungsergebnisse sind schwer messbar',
-            ])."\n\nGeneriere unbestreitbare Wirklichkeiten."),
-            new Message('assistant', json_encode([
-                'reasoning' => 'Belief "unsicher ob der richtige Partner" (product) -> verbindendes Ja. Startsequenz: Ich waere nicht ueberrascht. Bestaetigungstag: nicht wahr?',
-                'blocks' => [
-                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn', 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Sie gerade aus diesen Gruenden besonders sicher sein moechten,', 'sort_order' => 1],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'den richtigen Anbieter gefunden zu haben', 'belief_reference' => 'unsicher ob der richtige Partner', 'sort_order' => 2],
-                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'sort_order' => 3],
+                    // Wirklichkeit 1 — Umwelt-Ebene
+                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'belief_reference' => 'Makler kassieren hohe Provisionen für wenig Arbeit', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 0],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'ist es Ihnen bei einer so weitreichenden finanziellen Entscheidung extrem wichtig, die Gewissheit zu haben, dass', 'belief_reference' => 'Makler kassieren hohe Provisionen für wenig Arbeit', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 1],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'jeder investierte Euro in einem klaren und transparenten Verhältnis zum tatsächlichen Verkaufserfolg steht', 'belief_reference' => 'Makler kassieren hohe Provisionen für wenig Arbeit', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 2],
+                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'belief_reference' => 'Makler kassieren hohe Provisionen für wenig Arbeit', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 3],
+                    // Wirklichkeit 2 — Erfahrungs-Ebene
+                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell', 'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht', 'psychological_layer' => 'experience', 'is_deduced' => false, 'sort_order' => 4],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie sich auch schon einmal gewuenscht, dass jemand sich wirklich die Zeit nimmt, Ihre ganz persoenliche Situation im Detail zu verstehen, bevor', 'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht', 'psychological_layer' => 'experience', 'is_deduced' => false, 'sort_order' => 5],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'er Ihnen eine massgeschneiderte Strategie vorschlaegt, die auch wirklich zu dem passt, was Ihnen am Herzen liegt', 'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht', 'psychological_layer' => 'experience', 'is_deduced' => false, 'sort_order' => 6],
+                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht', 'psychological_layer' => 'experience', 'is_deduced' => false, 'sort_order' => 7],
+                    // Wirklichkeit 3 — Werte-Ebene
+                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn', 'belief_reference' => 'Am Ende entscheidet doch nur der Preis', 'psychological_layer' => 'values', 'is_deduced' => false, 'sort_order' => 8],
+                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Sie als Eigentuemer gerade bei einer so persoenlichen Entscheidung groessten Wert darauf legen, dass', 'belief_reference' => 'Am Ende entscheidet doch nur der Preis', 'psychological_layer' => 'values', 'is_deduced' => false, 'sort_order' => 9],
+                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'nicht nur die Zahlen stimmen, sondern auch die emotionale Wertschaetzung Ihrer Immobilie vollstaendig erkannt und geschuetzt wird', 'belief_reference' => 'Am Ende entscheidet doch nur der Preis', 'psychological_layer' => 'values', 'is_deduced' => false, 'sort_order' => 10],
+                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'belief_reference' => 'Am Ende entscheidet doch nur der Preis', 'psychological_layer' => 'values', 'is_deduced' => false, 'sort_order' => 11],
                 ],
             ])),
         ];

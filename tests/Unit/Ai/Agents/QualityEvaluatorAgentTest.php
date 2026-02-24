@@ -74,7 +74,7 @@ it('includes reframe qualitaet criterion', function () {
 
     expect($instructions)
         ->toContain('Reframe-Qualitaet')
-        ->toContain('Interessens-Gleichlaufs');
+        ->toContain('Abstraktions-Lift');
 });
 
 it('has 8 criteria in schema', function () {
@@ -108,6 +108,7 @@ it('formats texts anonymously without model names', function () {
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('Text 1')
-        ->not->toContain('42');
+        ->toContain('Text 1 (ID: 42)')
+        ->not->toContain('deepseek')
+        ->not->toContain('claude');
 });

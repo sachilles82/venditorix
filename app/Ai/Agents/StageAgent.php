@@ -70,9 +70,10 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         }
 
         return $beliefs->values()->map(function ($belief, int $i) {
-            $line = ($i + 1).'. '.$belief->text;
+            $line = ($i + 1).'. Negatives Bedenken (DORNEN - NICHT WOERTLICH NUTZEN): "'.$belief->text.'"';
+
             if ($belief->positive_reframe_logic) {
-                $line .= "\n   Reframe-Logik: {$belief->positive_reframe_logic}";
+                $line .= "\n   -> ZWINGENDE REFRAME-LOGIK (Nur dies fuer Teil C nutzen): \"{$belief->positive_reframe_logic}\"";
             }
 
             return $line;

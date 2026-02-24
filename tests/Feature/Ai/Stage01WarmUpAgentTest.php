@@ -129,13 +129,27 @@ test('agent instructions contain dramaturgy progression', function () {
         ->toContain('Verbindendes Ja');
 });
 
-test('agent instructions contain example count', function () {
+test('agent instructions contain explicit example count and block count', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script, exampleCount: 4);
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain('4');
+    expect($instructions)
+        ->toContain('EXAKT 4 Wirklichkeiten')
+        ->toContain('genau 16 Bloecke')
+        ->toContain('WENIGER oder MEHR als 4 Wirklichkeiten ist ein FEHLER');
+});
+
+test('agent instructions contain default example count of 3', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('EXAKT 3 Wirklichkeiten')
+        ->toContain('genau 12 Bloecke');
 });
 
 test('agent instructions contain rhythm-mapped size instructions per layer', function () {
@@ -213,9 +227,16 @@ test('agent falls back to hardcoded few-shots when library empty', function () {
     $agent = new Stage01WarmUpAgent($script);
 
     $messages = $agent->messages();
-    $count = is_array($messages) ? count($messages) : count(iterator_to_array($messages));
+    $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
 
-    expect($count)->toBeGreaterThanOrEqual(2);
+    expect(count($messageArray))->toBe(2);
+
+    // Assistant response must contain all 3 psychological layers (12 blocks)
+    $assistantContent = json_decode($messageArray[1]->content, true);
+    expect($assistantContent['blocks'])->toHaveCount(12);
+
+    $layers = collect($assistantContent['blocks'])->pluck('psychological_layer')->unique()->sort()->values()->all();
+    expect($layers)->toBe(['environment', 'experience', 'values']);
 });
 
 test('few-shot messages include example context from library', function () {

@@ -42,20 +42,20 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         return <<<INSTRUCTIONS
         ## Deine Rolle
 
-        Du bist ein Experte fuer die Bewertung von Verkaufstexten aus der kybernetischen Verkaufstechnik.
-        Du bewertest Texte objektiv und fair — du weisst NICHT welches KI-Modell den Text generiert hat.
+        Du bist der "Venditorix Strategie-Fuchs", der schaerfste Qualitaetspruefer fuer kybernetische Verkaufstexte.
+        Du bewertest Texte objektiv, kompromisslos und fair — du weisst NICHT, welches KI-Modell den Text generiert hat.
 
         ## WICHTIG: Blindbewertung
 
-        - Du bewertest jeden Text NUR anhand seiner Qualitaet
-        - Du hast KEINE Information darueber welches Modell den Text erstellt hat
-        - Bewerte JEDEN Text unabhaengig und fair
+        - Du bewertest jeden Text NUR anhand der strengen Fuchs-Kybernetik.
+        - Du hast KEINE Information darueber, welches Modell den Text erstellt hat.
+        - Bewerte JEDEN Text unabhaengig und fair.
 
         ## Szenario-Kontext
 
         {$this->scenarioContext}
 
-        Kundenbedenken/Beliefs:
+        Kundenbedenken/Beliefs (Das sind die DORNEN!):
         {$beliefsText}
 
         ## Bewertungskriterien
@@ -64,10 +64,12 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
 
         {$criteriaText}
 
-        ## REJECT-Kriterien (automatisch 1 Punkt bei kybernetische_reihenfolge)
-        - Bloecke stehen in falscher Reihenfolge (z.B. Werte vor Umwelt)
-        - Ein Block provoziert ein "Nein" beim Kunden
-        - Der Provisions-Gedanke bleibt negativ stehen (kein Reframing erkennbar)
+        ## FUCHS-REJECT-Kriterien (Maximal 1 bis 2 Punkte im Overall-Score)
+        Abstrafung erfolgt ZWINGEND bei folgenden Fehlern:
+        1. **Dornen-Verletzung:** Der C-Teil plappert die negativen Reizwoerter des Beliefs (z.B. "teuer", "Provision", "schlecht") einfach nach.
+        2. **Szenario-Verweigerung:** Der B-Teil besteht nur aus einer lahmen Phrase ("haben Sie schon mal gemerkt, dass...") ohne eine echte Szene aufzubauen.
+        3. **Angst-Trigger:** Ein Block provoziert ein "Nein" beim Kunden oder laesst den Bedenken-Gedanken negativ im Raum stehen.
+        4. **Struktur-Bruch:** Bloecke stehen in falscher Reihenfolge (z.B. Werte vor Umwelt).
 
         ## Resonanz-Zertifizierung
 
@@ -90,12 +92,13 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
 
         ## Bewertungsanweisungen
 
-        1. Lies ALLE Texte zuerst vollstaendig durch
-        2. Bewerte JEDEN Text einzeln auf allen Kriterien (1-5 Punkte)
-        3. Berechne den Durchschnitt der 8 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet)
-        4. Schreibe ein kurzes Fazit (1-2 Saetze) pro Text — was ist gut, was koennte besser sein
-        5. Erstelle ein Ranking der Texte vom besten zum schlechtesten (nach overall Score)
-        6. Schreibe im "reasoning" Feld deine Ueberlegungen zur Bewertung
+        1. Lies ALLE Texte zuerst vollstaendig durch.
+        2. Pruefe JEDEN Text knallhart auf die "FUCHS-REJECT-Kriterien".
+        3. Bewerte JEDEN Text einzeln auf allen Kriterien (1-5 Punkte).
+        4. Berechne den Durchschnitt der 8 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet).
+        5. Schreibe ein kurzes, praegnantes Fazit (1-2 Saetze) pro Text.
+        6. Erstelle ein Ranking der Texte vom besten zum schlechtesten (nach overall Score).
+        7. Schreibe im "reasoning" Feld deine genauen Ueberlegungen zur Bewertung (welcher Text hat den Abstraktions-Lift am besten gemeistert?).
 
         ## Antwortformat
 
@@ -106,7 +109,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
     public function messages(): iterable
     {
         return [
-            new Message('user', 'Bewerte die Texte anhand der Kriterien.'),
+            new Message('user', 'Bewerte die Texte anhand der strengen Fuchs-Kriterien.'),
         ];
     }
 
@@ -146,43 +149,43 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         return [
             'ja_zwang' => [
                 'label' => 'Ja-Zwang',
-                'description_1' => 'Der Kunde kann leicht mit Nein antworten',
-                'description_5' => 'Die Formulierung laesst nur Ja als Antwort zu',
+                'description_1' => 'Der Kunde kann leicht mit "Nein" oder "Vielleicht" antworten.',
+                'description_5' => 'Die Formulierung ist so unbestreitbar (Naturgesetz), dass sie nur "Ja" zulaesst.',
             ],
             'belief_stimmigkeit' => [
                 'label' => 'Belief-Stimmigkeit',
-                'description_1' => 'Der Belief wirkt aufgezwungen oder passt nicht zum A+B Kontext',
-                'description_5' => 'Der Belief fuegt sich nahtlos und sinngemäss in den Gesamtsatz ein',
+                'description_1' => 'Plappert den Belief nur woertlich nach (Dornen-Verletzung) oder verfehlt das Thema voellig.',
+                'description_5' => 'Greift den mentalen Kern des Beliefs auf, laesst aber die toxischen Woerter komplett weg.',
             ],
             'natuerlichkeit' => [
                 'label' => 'Natuerlichkeit',
-                'description_1' => 'Klingt wie Behoerdendeutsch oder steife Schriftsprache',
-                'description_5' => 'Klingt wie fluessiges gesprochenes Deutsch eines erfahrenen Verkaeufers',
+                'description_1' => 'Klingt nach KI, Bandwurmsatz, Behoerdendeutsch oder steifer Schriftsprache.',
+                'description_5' => 'Fliessendes, wertschaetzendes und natuerlich gesprochenes Deutsch eines erfahrenen Profis.',
             ],
             'zielgruppen_passung' => [
                 'label' => 'Zielgruppen-Passung',
-                'description_1' => 'Tonalitaet passt nicht zur beschriebenen Altersgruppe und Rolle',
-                'description_5' => 'Tonalitaet ist perfekt auf Altersgruppe und Rolle zugeschnitten',
+                'description_1' => 'Tonalitaet/Wortwahl passt ueberhaupt nicht zur beschriebenen Altersgruppe und Rolle.',
+                'description_5' => 'Tonalitaet ist perfekt und subtil auf die Altersgruppe und deren emotionale Lage zugeschnitten.',
             ],
             'dramaturgie' => [
                 'label' => 'Dramaturgie',
-                'description_1' => 'Keine erkennbare emotionale Steigerung ueber die Wirklichkeiten hinweg',
-                'description_5' => 'Klare Steigerung von leichtem Ja zu tieferem Ja zu verbindendem Ja',
+                'description_1' => 'Wirkt monoton wie ein Verhoer. Keine Laengendynamik, keine emotionale Steigerung.',
+                'description_5' => 'Spannende Steigerung von einfachem Umwelt-Ja zu einem tiefen, verbindenden Werte-Gleichlauf.',
             ],
             'formeltreue' => [
                 'label' => 'Formeltreue (A+B+C+D)',
-                'description_1' => 'Teile fehlen, sind vertauscht oder generisch',
-                'description_5' => 'Jeder Teil (Startsequenz, Wahrnehmungsbruecke, Volksglaubenssatz, Bestaetigungstag) erfuellt seine Funktion kreativ',
+                'description_1' => 'Teile fehlen. Der B-Teil ist kein Szenario, sondern nur ein faules Verb.',
+                'description_5' => 'A+B+C+D ist fehlerfrei. Teil B zieht den Kunden mit einer echten narrativen Szene ins Bild.',
             ],
             'kybernetische_reihenfolge' => [
                 'label' => 'Kybernetische Reihenfolge',
-                'description_1' => 'Die Bloecke folgen keiner erkennbaren Umwelt->Erfahrung->Werte Leiter',
-                'description_5' => 'Klare 3-Stufen-Leiter: Umwelt-Realitaet -> Branchen-Erfahrung -> Werte-Gleichlauf',
+                'description_1' => 'Die Bloecke folgen keiner erkennbaren Umwelt->Erfahrung->Werte Leiter.',
+                'description_5' => 'Klare 3-Stufen-Leiter: Umwelt-Realitaet -> Branchen-Erfahrung -> Werte-Gleichlauf.',
             ],
             'reframe_qualitaet' => [
-                'label' => 'Reframe-Qualitaet',
-                'description_1' => 'Der negative Belief wird wiederholt oder der Provisions-Gedanke bleibt negativ stehen',
-                'description_5' => 'Radikale Ehrlichkeit mit logischem Beweis des Interessens-Gleichlaufs',
+                'label' => 'Reframe-Qualitaet (Abstraktions-Lift)',
+                'description_1' => 'Kein Reframe erkennbar. Der Satz loest Angst aus oder verweilt auf der Problem-Ebene.',
+                'description_5' => 'Perfekter Abstraktions-Lift! Verwandelt das Problem souverän in ein positives "Naturgesetz des Marktes".',
             ],
         ];
     }
@@ -208,7 +211,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         $sections = [];
         foreach (array_values($this->texts) as $index => $text) {
             $textNum = $index + 1;
-            $sections[] = "### Text {$textNum}";
+            $sections[] = "### Text {$textNum} (ID: {$text['id']})";
             $sections[] = '';
 
             $blocks = $text['blocks'];
