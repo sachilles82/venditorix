@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\Formality;
+use App\Support\FuchsVokabular;
 
 class BenchmarkQualityChecker
 {
@@ -12,28 +13,21 @@ class BenchmarkQualityChecker
     /**
      * @param  array<int, array{block_type: string, label: string, content: string, belief_reference?: string}>  $blocks
      * @param  array<string>  $beliefs
-     * @return array{has_valid_json: bool, has_abcd_structure: bool, formality_consistent: bool, belief_referenced: bool, block_count_correct: bool, has_causal_hinge: bool, score: int}
+     * @return array{has_valid_json: bool, has_abcd_structure: bool, formality_consistent: bool, belief_referenced: bool, block_count_correct: bool, has_causal_hinge: bool, has_no_berater_sprech: bool, score: int}
      */
     public function evaluate(array $blocks, Formality $formality, array $beliefs, int $expectedExamples): array
     {
-        $hasValidJson = $this->checkValidJson($blocks);
-        $hasAbcdStructure = $this->checkAbcdStructure($blocks);
-        $formalityConsistent = $this->checkFormality($blocks, $formality);
-        $beliefReferenced = $this->checkBeliefReference($blocks, $beliefs);
-        $blockCountCorrect = $this->checkBlockCount($blocks, $expectedExamples);
-        $hasCausalHinge = $this->checkCausalHinge($blocks);
-
-        $checks = [$hasValidJson, $hasAbcdStructure, $formalityConsistent, $beliefReferenced, $blockCountCorrect, $hasCausalHinge];
-
-        return [
-            'has_valid_json' => $hasValidJson,
-            'has_abcd_structure' => $hasAbcdStructure,
-            'formality_consistent' => $formalityConsistent,
-            'belief_referenced' => $beliefReferenced,
-            'block_count_correct' => $blockCountCorrect,
-            'has_causal_hinge' => $hasCausalHinge,
-            'score' => count(array_filter($checks)),
+        $results = [
+            'has_valid_json' => $this->checkValidJson($blocks),
+            'has_abcd_structure' => $this->checkAbcdStructure($blocks),
+            'formality_consistent' => $this->checkFormality($blocks, $formality),
+            'belief_referenced' => $this->checkBeliefReference($blocks, $beliefs),
+            'block_count_correct' => $this->checkBlockCount($blocks, $expectedExamples),
+            'has_causal_hinge' => $this->checkCausalHinge($blocks),
+            'has_no_berater_sprech' => $this->checkForbiddenTerms($blocks),
         ];
+
+        return [...$results, 'score' => count(array_filter($results))];
     }
 
     /** @param array<int, array{block_type: string, label: string, content: string, belief_reference?: string}> $blocks */
@@ -175,6 +169,19 @@ class BenchmarkQualityChecker
         $threshold = max(1, (int) ceil($totalWirklichkeiten * 2 / 3));
 
         return $hingeCount >= $threshold;
+    }
+
+    /**
+     * Check if blocks contain forbidden Berater-Sprech terms.
+     * Returns true if the text is CLEAN (no forbidden terms found).
+     *
+     * @param  array<int, array{block_type: string, label: string, content: string, belief_reference?: string}>  $blocks
+     */
+    private function checkForbiddenTerms(array $blocks): bool
+    {
+        $text = implode(' ', array_column($blocks, 'content'));
+
+        return ! preg_match(FuchsVokabular::forbiddenTermsPattern(), $text);
     }
 
     /** @return array<string> */

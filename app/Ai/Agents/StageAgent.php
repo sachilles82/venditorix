@@ -4,6 +4,7 @@ namespace App\Ai\Agents;
 
 use App\Enums\PsychologicalLayer;
 use App\Models\Script;
+use App\Support\FuchsVokabular;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
 use Laravel\Ai\Contracts\Agent;
@@ -221,6 +222,56 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         ### REASONING-PFLICHT:
         Im "reasoning"-Feld MUSS fuer jede Wirklichkeit die Bruecken-Logik dokumentiert werden:
         "MANGEL in B: [konkreter Mangel]. GESETZ in C: [Naturgesetz]. BRUECKE: [Mangel] beweist [Gesetz]."
+        RULE;
+    }
+
+    /**
+     * Anti-Akademik-Filter: Erzwingt "Fuchs-Sprache" (einfach, direkt, bodenstaendig)
+     * und verbietet akademisches Berater-Gequatsche.
+     */
+    protected function antiAkademikFilterInstruction(): string
+    {
+        $forbidden = implode(', ', FuchsVokabular::FORBIDDEN_TERMS);
+        $preferred = implode(', ', FuchsVokabular::PREFERRED_TERMS);
+
+        return <<<RULE
+        ## ANTI-AKADEMIK-FILTER (Fuchs-Sprache vs. Berater-Sprech) — PFLICHT
+
+        Du musst klingen wie ein erfahrener Praktiker, der sein Handwerk seit 20 Jahren beherrscht —
+        NICHT wie ein Theoretiker, der gerade seine PowerPoint-Praesentation vorliest.
+
+        ### K.O.-KRITERIUM: BERATER-SPRECH-BLACKLIST
+        Die folgenden Woerter sind VERBOTEN und fuehren zum sofortigen Qualitaets-Reject:
+        {$forbidden}
+
+        ### FUCHS-WOERTER (nutze stattdessen einfache, aktive Verben):
+        {$preferred}
+
+        ### DIE STAMMTISCH-FORMEL:
+        Lies jeden Satz und frage: "Wuerde man das so am Stammtisch oder in einer Werkstatt sagen?"
+        - JA → Der Satz ist fuchsig. BEHALTEN.
+        - NEIN → Der Satz klingt nach Unternehmensberatung. UMSCHREIBEN!
+
+        ### DER 12-JAEHRIGEN-TEST:
+        "Wuerde ein 12-Jaehriger diesen Satz verstehen?"
+        - JA → Einfach genug. RICHTIG.
+        - NEIN → Zu akademisch. VEREINFACHEN!
+
+        In der Fuchs-Welt ist Einfachheit die hoechste Form der Raffinesse.
+
+        ### BERATER-SPRECH vs. FUCHS-SPRACHE (Beispiele):
+
+        SCHLECHT: "Wir optimieren Ihre Prozesse."
+        GUT: "Wir schauen, dass es bei Ihnen runder laeuft."
+
+        SCHLECHT: "Die Implementierung erfolgt zeitnah."
+        GUT: "Wir machen das in den naechsten Tagen fertig."
+
+        SCHLECHT: "Das ist fuer Sie zielfuehrend."
+        GUT: "Das bringt Sie wirklich weiter."
+
+        SCHLECHT: "Innerhalb der Wertschoepfungskette..."
+        GUT: "Da, wo bei Ihnen das Geld verdient wird..."
         RULE;
     }
 

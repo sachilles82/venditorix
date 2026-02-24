@@ -894,3 +894,21 @@ test('agent instructions contain bruecken-logik in reasoning step', function () 
         ->toContain('MANGEL in B')
         ->toContain('GESETZ in C');
 });
+
+test('agent instructions contain anti-akademik-filter with forbidden and preferred terms', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('ANTI-AKADEMIK-FILTER')
+        ->toContain('BERATER-SPRECH-BLACKLIST')
+        ->toContain('FUCHS-WOERTER')
+        ->toContain('STAMMTISCH-FORMEL')
+        ->toContain('12-JAEHRIGEN-TEST')
+        ->toContain('optimieren')
+        ->toContain('implementieren')
+        ->toContain('machen')
+        ->toContain('erledigen');
+});

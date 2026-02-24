@@ -138,6 +138,26 @@ it('includes dritter-person-test reference in reframe qualitaet criterion', func
         ->toContain('Taxifahrer');
 });
 
+it('includes berater-sprech as sixth fuchs-reject criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Berater-Sprech')
+        ->toContain('optimieren')
+        ->toContain('implementieren')
+        ->toContain('Wertschoepfungskette')
+        ->toContain('Expertise')
+        ->toContain('Mehrwert')
+        ->toContain('BERATER-SPRECH-BLACKLIST');
+});
+
 it('formats texts anonymously without model names', function () {
     $agent = new QualityEvaluatorAgent(
         stageNumber: 1,

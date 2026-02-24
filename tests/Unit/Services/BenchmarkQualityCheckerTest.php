@@ -29,13 +29,14 @@ it('scores perfect output with 5 points', function () {
 
     $result = $checker->evaluate($blocks, Formality::Sie, $beliefs, 3);
 
-    expect($result['score'])->toBe(6)
+    expect($result['score'])->toBe(7)
         ->and($result['has_valid_json'])->toBeTrue()
         ->and($result['has_abcd_structure'])->toBeTrue()
         ->and($result['formality_consistent'])->toBeTrue()
         ->and($result['belief_referenced'])->toBeTrue()
         ->and($result['block_count_correct'])->toBeTrue()
-        ->and($result['has_causal_hinge'])->toBeTrue();
+        ->and($result['has_causal_hinge'])->toBeTrue()
+        ->and($result['has_no_berater_sprech'])->toBeTrue();
 });
 
 it('detects missing block types', function () {
@@ -185,6 +186,36 @@ it('passes causal hinge when 2 of 3 wirklichkeiten have hinges', function () {
     $result = $checker->evaluate($blocks, Formality::Sie, ['Belief'], 3);
 
     expect($result['has_causal_hinge'])->toBeTrue();
+});
+
+it('detects forbidden Berater-Sprech terms in blocks', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'wollen Sie Ihre Prozesse optimieren'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'weil Synergie der Schlüssel zum Erfolg ist'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'oder?'],
+    ];
+
+    $result = $checker->evaluate($blocks, Formality::Sie, ['Belief'], 1);
+
+    expect($result['has_no_berater_sprech'])->toBeFalse();
+});
+
+it('passes Berater-Sprech check when text uses Fuchs-Sprache', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'sitzen Sie im Buero und schauen auf die Zahlen'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'weil echte Klarheit dort entsteht, wo alle Fakten auf dem Tisch liegen'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'oder?'],
+    ];
+
+    $result = $checker->evaluate($blocks, Formality::Sie, ['Belief'], 1);
+
+    expect($result['has_no_berater_sprech'])->toBeTrue();
 });
 
 it('fails causal hinge when only 1 of 3 wirklichkeiten has hinge', function () {

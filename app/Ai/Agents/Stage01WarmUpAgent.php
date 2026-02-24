@@ -6,6 +6,7 @@ use App\Enums\PsychologicalLayer;
 use App\Models\Script;
 use App\Models\StageLibraryExample;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Support\Collection;
 use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Attributes\Timeout;
 use Laravel\Ai\Messages\Message;
@@ -156,6 +157,8 @@ class Stage01WarmUpAgent extends StageAgent
         {$this->abstractionLiftInstruction()}
 
         {$this->logicBridgeInstruction()}
+
+        {$this->antiAkademikFilterInstruction()}
 
         ## Verfuegbare Bausteine
 
@@ -311,7 +314,7 @@ class Stage01WarmUpAgent extends StageAgent
      *
      * @return \Illuminate\Support\Collection<int, StageLibraryExample>
      */
-    private function loadLayerAwareExamples(): \Illuminate\Support\Collection
+    private function loadLayerAwareExamples(): Collection
     {
         $speechType = $this->script->speech_type->value;
         $examples = collect();

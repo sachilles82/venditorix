@@ -71,6 +71,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         3. **Angst-Trigger:** Ein Block provoziert ein "Nein" beim Kunden oder laesst den Bedenken-Gedanken negativ im Raum stehen.
         4. **Struktur-Bruch:** Bloecke stehen in falscher Reihenfolge (z.B. Werte vor Umwelt).
         5. **Scharnier-Bruch:** Der Uebergang von B nach C enthaelt KEIN kausales Scharnier ("weil", "denn", "da"). Ohne diese Konjunktion ist die Wirklichkeit entkoppelt — B und C sind zwei lose Saetze statt einer kybernetischen Einheit. → Maximal 2 Punkte auf "formeltreue" UND "dramaturgie".
+        6. **Berater-Sprech:** Der Text enthaelt akademische Berater-Woerter wie "optimieren", "implementieren", "Wertschoepfungskette", "proaktiv", "zielfuehrend", "Synergie", "ganzheitlich", "loesungsorientiert", "Expertise", "Loesungsansatz", "Schnittstelle", "Fokus", "individuell", "innovativ", "Mehrwert" oder "residieren". Ein erfahrener Fuchs spricht NIEMALS so! → Maximal 2 Punkte auf "natuerlichkeit" UND "overall_score" darf 2.0 nicht ueberschreiten.
 
         ## Resonanz-Zertifizierung
 
@@ -96,6 +97,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         1. Lies ALLE Texte zuerst vollstaendig durch.
         2. Pruefe JEDEN Text knallhart auf die "FUCHS-REJECT-Kriterien".
         2b. Pruefe bei JEDER Wirklichkeit: Enthaelt der Uebergang B→C ein kausales Scharnier ("weil", "denn", "da")? Fehlt es → FUCHS-REJECT #5! Nutzt der B-Teil abstrakte Verben statt filmbare Szenen? → FUCHS-REJECT #2!
+        2c. Pruefe den gesamten Text auf BERATER-SPRECH: Enthaelt er Woerter wie "optimieren", "implementieren", "Wertschoepfungskette", "Synergie", "Expertise", "Mehrwert" oder andere Woerter aus der BERATER-SPRECH-BLACKLIST? → FUCHS-REJECT #6! Ein Fuchs spricht am Stammtisch, nicht in der Vorstandsetage.
         3. Bewerte JEDEN Text einzeln auf allen Kriterien (1-5 Punkte).
         4. Berechne den Durchschnitt der 8 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet).
         5. Schreibe ein kurzes, praegnantes Fazit (1-2 Saetze) pro Text.
@@ -161,7 +163,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
             ],
             'natuerlichkeit' => [
                 'label' => 'Natuerlichkeit',
-                'description_1' => 'Klingt nach KI, Bandwurmsatz, Behoerdendeutsch oder steifer Schriftsprache. B nutzt abstrakte Verben (bemerken, spueren, fuehlen) statt filmbare Szenen.',
+                'description_1' => 'Klingt nach KI, Bandwurmsatz, Behoerdendeutsch, steifer Schriftsprache oder akademischem Berater-Sprech (optimieren, implementieren, Wertschoepfungskette, Expertise, Mehrwert). B nutzt abstrakte Verben (bemerken, spueren, fuehlen) statt filmbare Szenen.',
                 'description_5' => 'Fliessendes, wertschaetzendes und natuerlich gesprochenes Deutsch eines erfahrenen Profis. B erzeugt ein konkretes Bild (Ort, Handlung, Gegenstand).',
             ],
             'zielgruppen_passung' => [
@@ -216,16 +218,10 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
             $sections[] = "### Text {$textNum} (ID: {$text['id']})";
             $sections[] = '';
 
-            $blocks = $text['blocks'];
-            $wirklichkeitCount = (int) ceil(count($blocks) / 4);
-
-            for ($w = 0; $w < $wirklichkeitCount; $w++) {
+            foreach (array_chunk($text['blocks'], 4) as $w => $chunk) {
                 $sections[] = 'Wirklichkeit '.($w + 1).':';
-                for ($b = 0; $b < 4; $b++) {
-                    $block = $blocks[$w * 4 + $b] ?? null;
-                    if ($block) {
-                        $sections[] = "  [{$block['block_type']}] {$block['content']}";
-                    }
+                foreach ($chunk as $block) {
+                    $sections[] = "  [{$block['block_type']}] {$block['content']}";
                 }
                 $sections[] = '';
             }
