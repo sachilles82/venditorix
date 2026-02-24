@@ -11,5 +11,8 @@ class CertificationResult
         public bool $isCertified,
         /** @var array<string> */
         public array $vagueTerms = [],
+        public bool $hardCapApplied = false,
+        public ?string $hardCapReason = null,
+        public ?string $reframeLevel = null,
     ) {}
 }
