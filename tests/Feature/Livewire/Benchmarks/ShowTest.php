@@ -614,3 +614,43 @@ it('copies result text for active evaluation tab to clipboard', function () {
             return true;
         });
 });
+
+it('copies result text with all evaluations when allEvaluations is true', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    $result = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'generated_blocks' => array_map(fn ($i) => [
+            'block_type' => ['A', 'B', 'C', 'D'][$i % 4],
+            'label' => 'Label '.$i,
+            'content' => 'Content '.$i,
+        ], range(0, 11)),
+    ]);
+
+    \App\Models\BenchmarkEvaluation::factory()->create([
+        'benchmark_result_id' => $result->id,
+        'provider' => 'anthropic',
+        'model' => 'claude-sonnet-4-6',
+        'overall' => 4.0,
+        'summary' => 'Anthropic evaluation summary.',
+    ]);
+    \App\Models\BenchmarkEvaluation::factory()->create([
+        'benchmark_result_id' => $result->id,
+        'provider' => 'google',
+        'model' => 'gemini-2.5-pro',
+        'overall' => 3.5,
+        'summary' => 'Google evaluation summary.',
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->set('activeEvaluationTab', 'anthropic|claude-sonnet-4-6')
+        ->call('copyResultText', $result->id, true)
+        ->assertDispatched('copy-to-clipboard', function ($event, $params) {
+            $text = $params['text'];
+
+            // Both evaluations present
+            expect($text)->toContain('Anthropic evaluation summary.')
+                ->toContain('Google evaluation summary.');
+
+            return true;
+        });
+});
