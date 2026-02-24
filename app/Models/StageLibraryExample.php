@@ -21,5 +21,6 @@ class StageLibraryExample extends Model
         'full_text',
         'category',
         'example_context',
+        'psychological_layer',
     ];
 }

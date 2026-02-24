@@ -267,11 +267,7 @@ class Stage01WarmUpAgent extends StageAgent
 
     public function messages(): iterable
     {
-        $libraryExamples = StageLibraryExample::where('stage_number', 1)
-            ->where('speech_type', $this->script->speech_type->value)
-            ->inRandomOrder()
-            ->limit(5)
-            ->get();
+        $libraryExamples = $this->loadLayerAwareExamples();
 
         if ($libraryExamples->isNotEmpty()) {
             return $libraryExamples->flatMap(fn (StageLibraryExample $example) => [
@@ -280,17 +276,65 @@ class Stage01WarmUpAgent extends StageAgent
                     : "Generiere eine unbestreitbare Wirklichkeit zum Thema: {$example->category}"),
                 new Message('assistant', json_encode([
                     'reasoning' => "Belief '{$example->category}' als Grundlage. Startsequenz und Bestaetigungstag variieren.",
-                    'blocks' => [
-                        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => $example->block_a, 'belief_reference' => $example->category, 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 0],
-                        ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => $example->block_b, 'belief_reference' => $example->category, 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 1],
-                        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => $example->block_c, 'belief_reference' => $example->category, 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 2],
-                        ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => $example->block_d ?? '', 'belief_reference' => $example->category, 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 3],
+                    'wirklichkeiten' => [
+                        [
+                            'a' => $example->block_a,
+                            'b' => $example->block_b,
+                            'c' => $example->block_c,
+                            'd' => $example->block_d ?? '',
+                            'belief_reference' => $example->category ?? '',
+                            'psychological_layer' => $example->psychological_layer ?? 'environment',
+                            'is_deduced' => false,
+                        ],
                     ],
                 ])),
             ])->all();
         }
 
-        // Fuchsschlaues Fallback: Ein vollstaendiges 3-Wirklichkeiten-Beispiel (12 Blocks)
+        return $this->fallbackFewShots();
+    }
+
+    /**
+     * Load examples prioritized by psychological_layer match, with fallback to untagged.
+     *
+     * @return \Illuminate\Support\Collection<int, StageLibraryExample>
+     */
+    private function loadLayerAwareExamples(): \Illuminate\Support\Collection
+    {
+        $speechType = $this->script->speech_type->value;
+        $examples = collect();
+
+        // Load 1-2 examples per psychological layer (prioritize tagged examples)
+        foreach (PsychologicalLayer::cases() as $layer) {
+            $layerExamples = StageLibraryExample::where('stage_number', 1)
+                ->where('speech_type', $speechType)
+                ->where('psychological_layer', $layer->value)
+                ->inRandomOrder()
+                ->limit(2)
+                ->get();
+
+            $examples = $examples->merge($layerExamples);
+        }
+
+        // If we have fewer than 3, fill up with untagged examples
+        if ($examples->count() < 3) {
+            $excludeIds = $examples->pluck('id')->all();
+
+            $fillers = StageLibraryExample::where('stage_number', 1)
+                ->where('speech_type', $speechType)
+                ->whereNotIn('id', $excludeIds)
+                ->inRandomOrder()
+                ->limit(max(0, 5 - $examples->count()))
+                ->get();
+
+            $examples = $examples->merge($fillers);
+        }
+
+        return $examples;
+    }
+
+    private function fallbackFewShots(): array
+    {
         return [
             new Message('user', "Kontext:\n".implode("\n", [
                 '- Branche: Immobilien',
@@ -301,33 +345,45 @@ class Stage01WarmUpAgent extends StageAgent
                 '- Zielgruppe: Eigentuemer, 45-60 Jahre',
                 '',
                 'Beliefs:',
-                'Umwelt: "Makler kassieren hohe Provisionen für wenig Arbeit"',
-                'Reframe-Logik: "Wahre Leistungsgerechtigkeit bedeutet, dass jeder investierte Euro in einem klaren, messbaren Verhältnis zum erfolgreichen Verkaufsergebnis steht."',
+                'Umwelt: "Makler kassieren hohe Provisionen fuer wenig Arbeit"',
+                'Reframe-Logik: "Wahre Leistungsgerechtigkeit bedeutet, dass jeder investierte Euro in einem klaren, messbaren Verhaeltnis zum erfolgreichen Verkaufsergebnis steht."',
                 '',
                 'Erfahrung: "Ich habe schon schlechte Erfahrungen mit Maklern gemacht"',
-                'Reframe-Logik: "Nur wer sich die Zeit nimmt, die individuelle Situation eines Eigentümers im Detail zu verstehen, kann eine massgeschneiderte Vermarktungsstrategie entwickeln."',
+                'Reframe-Logik: "Nur wer sich die Zeit nimmt, die individuelle Situation eines Eigentuemers im Detail zu verstehen, kann eine massgeschneiderte Vermarktungsstrategie entwickeln."',
                 '',
                 'Werte: "Am Ende entscheidet doch nur der Preis"',
-                'Reframe-Logik: "Echte Wertschätzung einer Immobilie bedeutet, den emotionalen und finanziellen Wert gleichermassen zu erkennen und zu schützen."',
+                'Reframe-Logik: "Echte Wertschaetzung einer Immobilie bedeutet, den emotionalen und finanziellen Wert gleichermassen zu erkennen und zu schuetzen."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
                 'reasoning' => 'Belief 1 (Umwelt): Dornen "Provision", "wenig Arbeit" -> BLACKLIST. Reframe zielt auf Leistungsgerechtigkeit. B-Szenario: Finanzielle Entscheidungssicherheit. Belief 2 (Erfahrung): Dornen "schlechte Erfahrungen" -> BLACKLIST. Reframe zielt auf individuelles Verstehen. B-Szenario: Wunsch nach echtem Zuhoeren. Belief 3 (Werte): Dornen "nur der Preis" -> BLACKLIST. Reframe zielt auf ganzheitliche Wertschaetzung. B-Szenario: Entscheider-Perspektive auf langfristige Werte.',
-                'blocks' => [
-                    // Wirklichkeit 1 — Umwelt-Ebene
-                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'belief_reference' => 'Makler kassieren hohe Provisionen für wenig Arbeit', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 0],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'ist es Ihnen bei einer so weitreichenden finanziellen Entscheidung extrem wichtig, die Gewissheit zu haben, dass', 'belief_reference' => 'Makler kassieren hohe Provisionen für wenig Arbeit', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 1],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'jeder investierte Euro in einem klaren und transparenten Verhältnis zum tatsächlichen Verkaufserfolg steht', 'belief_reference' => 'Makler kassieren hohe Provisionen für wenig Arbeit', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 2],
-                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'nicht wahr?', 'belief_reference' => 'Makler kassieren hohe Provisionen für wenig Arbeit', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 3],
-                    // Wirklichkeit 2 — Erfahrungs-Ebene
-                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell', 'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht', 'psychological_layer' => 'experience', 'is_deduced' => false, 'sort_order' => 4],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie sich auch schon einmal gewuenscht, dass jemand sich wirklich die Zeit nimmt, Ihre ganz persoenliche Situation im Detail zu verstehen, bevor', 'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht', 'psychological_layer' => 'experience', 'is_deduced' => false, 'sort_order' => 5],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'er Ihnen eine massgeschneiderte Strategie vorschlaegt, die auch wirklich zu dem passt, was Ihnen am Herzen liegt', 'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht', 'psychological_layer' => 'experience', 'is_deduced' => false, 'sort_order' => 6],
-                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'sehe ich das richtig?', 'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht', 'psychological_layer' => 'experience', 'is_deduced' => false, 'sort_order' => 7],
-                    // Wirklichkeit 3 — Werte-Ebene
-                    ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn', 'belief_reference' => 'Am Ende entscheidet doch nur der Preis', 'psychological_layer' => 'values', 'is_deduced' => false, 'sort_order' => 8],
-                    ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Sie als Eigentuemer gerade bei einer so persoenlichen Entscheidung groessten Wert darauf legen, dass', 'belief_reference' => 'Am Ende entscheidet doch nur der Preis', 'psychological_layer' => 'values', 'is_deduced' => false, 'sort_order' => 9],
-                    ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'nicht nur die Zahlen stimmen, sondern auch die emotionale Wertschaetzung Ihrer Immobilie vollstaendig erkannt und geschuetzt wird', 'belief_reference' => 'Am Ende entscheidet doch nur der Preis', 'psychological_layer' => 'values', 'is_deduced' => false, 'sort_order' => 10],
-                    ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'belief_reference' => 'Am Ende entscheidet doch nur der Preis', 'psychological_layer' => 'values', 'is_deduced' => false, 'sort_order' => 11],
+                'wirklichkeiten' => [
+                    [
+                        'a' => 'Vermutlich',
+                        'b' => 'ist es Ihnen bei einer so weitreichenden finanziellen Entscheidung extrem wichtig, die Gewissheit zu haben, dass',
+                        'c' => 'jeder investierte Euro in einem klaren und transparenten Verhaeltnis zum tatsaechlichen Verkaufserfolg steht',
+                        'd' => 'nicht wahr?',
+                        'belief_reference' => 'Makler kassieren hohe Provisionen fuer wenig Arbeit',
+                        'psychological_layer' => 'environment',
+                        'is_deduced' => false,
+                    ],
+                    [
+                        'a' => 'Eventuell',
+                        'b' => 'haben Sie sich auch schon einmal gewuenscht, dass jemand sich wirklich die Zeit nimmt, Ihre ganz persoenliche Situation im Detail zu verstehen, bevor',
+                        'c' => 'er Ihnen eine massgeschneiderte Strategie vorschlaegt, die auch wirklich zu dem passt, was Ihnen am Herzen liegt',
+                        'd' => 'sehe ich das richtig?',
+                        'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht',
+                        'psychological_layer' => 'experience',
+                        'is_deduced' => false,
+                    ],
+                    [
+                        'a' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn',
+                        'b' => 'Sie als Eigentuemer gerade bei einer so persoenlichen Entscheidung groessten Wert darauf legen, dass',
+                        'c' => 'nicht nur die Zahlen stimmen, sondern auch die emotionale Wertschaetzung Ihrer Immobilie vollstaendig erkannt und geschuetzt wird',
+                        'd' => 'oder?',
+                        'belief_reference' => 'Am Ende entscheidet doch nur der Preis',
+                        'psychological_layer' => 'values',
+                        'is_deduced' => false,
+                    ],
                 ],
             ])),
         ];
@@ -337,17 +393,63 @@ class Stage01WarmUpAgent extends StageAgent
     {
         return [
             'reasoning' => $schema->string()->required(),
-            'blocks' => $schema->array()->items(
+            'wirklichkeiten' => $schema->array()->items(
                 $schema->object([
-                    'block_type' => $schema->string()->enum(['A', 'B', 'C', 'D'])->required(),
-                    'label' => $schema->string()->required(),
-                    'content' => $schema->string()->required(),
-                    'belief_reference' => $schema->string()->required(),
+                    'a' => $schema->string()
+                        ->description('Startsequenz: Eine weiche Hypothese (z.B. "Sicherlich kennen Sie auch...").')
+                        ->required(),
+                    'b' => $schema->string()
+                        ->description('Wahrnehmungsbruecke: Greife den spezifischen Belief (Dorn) auf und spiegele ihn mit einer konkreten, nachfuehlbaren narrativen Szene. NICHT nur "haben Sie bemerkt" — baue ein Bild auf!')
+                        ->required(),
+                    'c' => $schema->string()
+                        ->description('Truism/Volksglaubenssatz: Eine unbestreitbare Wahrheit, der NIEMAND widersprechen kann. ABSOLUTES PITCH-VERBOT — keine Produktnamen, technische Details, Preise oder spezifische Vorteile. Nutze die Reframe-Logik als Kompass.')
+                        ->required(),
+                    'd' => $schema->string()
+                        ->description('Bestaetigungstag: Kurze Frage fuer das Yes-Set (z.B. "oder?", "nicht wahr?", "stimmt\'s?").')
+                        ->required(),
+                    'belief_reference' => $schema->string()->description('Der urspruengliche Belief-Text, auf den sich diese Wirklichkeit bezieht.')->required(),
                     'psychological_layer' => $schema->string()->enum(['environment', 'experience', 'values'])->required(),
                     'is_deduced' => $schema->boolean()->required(),
-                    'sort_order' => $schema->integer()->min(0)->required(),
                 ])->withoutAdditionalProperties()
-            )->required(),
+            )->min($this->exampleCount)->max($this->exampleCount)->required(),
+        ];
+    }
+
+    /**
+     * Convert structured wirklichkeiten response to flat blocks format for downstream compatibility.
+     *
+     * @param  array{reasoning: string, wirklichkeiten: array}  $response
+     * @return array{reasoning: string, blocks: array}
+     */
+    public function transformResponse(array $response): array
+    {
+        $labels = [
+            'a' => 'Startsequenz',
+            'b' => 'Wahrnehmung',
+            'c' => 'Volksglaubenssatz',
+            'd' => 'Bestaetigungstag',
+        ];
+
+        $blocks = [];
+        $sortOrder = 0;
+
+        foreach ($response['wirklichkeiten'] as $wirklichkeit) {
+            foreach ($labels as $key => $label) {
+                $blocks[] = [
+                    'block_type' => strtoupper($key),
+                    'label' => $label,
+                    'content' => $wirklichkeit[$key],
+                    'belief_reference' => $wirklichkeit['belief_reference'],
+                    'psychological_layer' => $wirklichkeit['psychological_layer'],
+                    'is_deduced' => $wirklichkeit['is_deduced'],
+                    'sort_order' => $sortOrder++,
+                ];
+            }
+        }
+
+        return [
+            'reasoning' => $response['reasoning'],
+            'blocks' => $blocks,
         ];
     }
 }

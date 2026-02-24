@@ -26,6 +26,17 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
 
     abstract public function schema(JsonSchema $schema): array;
 
+    /**
+     * Transform the raw AI response into the flat blocks format for downstream processing.
+     * Override in subclasses that use a different schema structure.
+     *
+     * @return array{reasoning: string, blocks: array}
+     */
+    public function transformResponse(array $response): array
+    {
+        return $response;
+    }
+
     public function scriptContext(): string
     {
         $beliefs = $this->script->beliefs->groupBy(fn ($b) => $b->psychological_layer->value);

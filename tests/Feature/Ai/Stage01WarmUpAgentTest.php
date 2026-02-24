@@ -231,11 +231,10 @@ test('agent falls back to hardcoded few-shots when library empty', function () {
 
     expect(count($messageArray))->toBe(2);
 
-    // Assistant response must contain all 3 psychological layers (12 blocks)
     $assistantContent = json_decode($messageArray[1]->content, true);
-    expect($assistantContent['blocks'])->toHaveCount(12);
+    expect($assistantContent['wirklichkeiten'])->toHaveCount(3);
 
-    $layers = collect($assistantContent['blocks'])->pluck('psychological_layer')->unique()->sort()->values()->all();
+    $layers = collect($assistantContent['wirklichkeiten'])->pluck('psychological_layer')->unique()->sort()->values()->all();
     expect($layers)->toBe(['environment', 'experience', 'values']);
 });
 
@@ -274,7 +273,7 @@ test('agent returns structured output with correct schema', function () {
         'Generiere unbestreitbare Wirklichkeiten.'
     );
 
-    expect($response['blocks'])->toBeArray();
+    expect($response['wirklichkeiten'])->toBeArray();
 
     Stage01WarmUpAgent::assertPrompted('Generiere unbestreitbare Wirklichkeiten.');
 });
@@ -419,7 +418,7 @@ test('agent schema includes reasoning field', function () {
     $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
 
     expect($schema)->toHaveKey('reasoning');
-    expect($schema)->toHaveKey('blocks');
+    expect($schema)->toHaveKey('wirklichkeiten');
 });
 
 test('agent messages filter library examples by speech type', function () {
@@ -468,17 +467,14 @@ test('agent fallback few-shot C-blocks contain belief_reference', function () {
     $messages = $agent->messages();
     $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
 
-    // Check assistant messages contain belief_reference in C-blocks
     $assistantMessages = collect($messageArray)->filter(fn ($m) => $m->role->value === 'assistant');
 
     $assistantMessages->each(function ($message) {
         $data = json_decode($message->content, true);
-        $cBlocks = collect($data['blocks'])->where('block_type', 'C');
-
-        $cBlocks->each(function ($block) {
-            expect($block)->toHaveKey('belief_reference');
-            expect($block['belief_reference'])->not->toBeEmpty();
-        });
+        foreach ($data['wirklichkeiten'] as $w) {
+            expect($w)->toHaveKey('belief_reference');
+            expect($w['belief_reference'])->not->toBeEmpty();
+        }
     });
 });
 
@@ -673,5 +669,76 @@ test('agent schema includes psychological_layer and is_deduced', function () {
     $agent = new Stage01WarmUpAgent(Script::factory()->create());
     $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
 
-    expect($schema)->toHaveKey('blocks');
+    expect($schema)->toHaveKey('wirklichkeiten');
+});
+
+test('agent schema uses wirklichkeiten with explicit a b c d keys', function () {
+    $agent = new Stage01WarmUpAgent(Script::factory()->create());
+    $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
+
+    expect($schema)
+        ->toHaveKey('reasoning')
+        ->toHaveKey('wirklichkeiten')
+        ->not->toHaveKey('blocks');
+});
+
+test('transformResponse converts wirklichkeiten to flat blocks', function () {
+    $agent = new Stage01WarmUpAgent(Script::factory()->create());
+
+    $response = [
+        'reasoning' => 'Test reasoning',
+        'wirklichkeiten' => [
+            [
+                'a' => 'Vermutlich',
+                'b' => 'haben Sie bei einer wichtigen Entscheidung erlebt, dass',
+                'c' => 'echte Transparenz der Schluessel zu jedem Vertrauen ist',
+                'd' => 'oder?',
+                'belief_reference' => 'Zu teuer',
+                'psychological_layer' => 'environment',
+                'is_deduced' => false,
+            ],
+        ],
+    ];
+
+    $result = $agent->transformResponse($response);
+
+    expect($result['reasoning'])->toBe('Test reasoning')
+        ->and($result['blocks'])->toHaveCount(4)
+        ->and($result['blocks'][0])->toMatchArray([
+            'block_type' => 'A',
+            'label' => 'Startsequenz',
+            'content' => 'Vermutlich',
+            'belief_reference' => 'Zu teuer',
+            'psychological_layer' => 'environment',
+            'is_deduced' => false,
+            'sort_order' => 0,
+        ])
+        ->and($result['blocks'][1]['block_type'])->toBe('B')
+        ->and($result['blocks'][1]['sort_order'])->toBe(1)
+        ->and($result['blocks'][2]['block_type'])->toBe('C')
+        ->and($result['blocks'][3]['block_type'])->toBe('D')
+        ->and($result['blocks'][3]['sort_order'])->toBe(3);
+});
+
+test('transformResponse handles multiple wirklichkeiten with correct sort order', function () {
+    $agent = new Stage01WarmUpAgent(Script::factory()->create());
+
+    $response = [
+        'reasoning' => 'Multi',
+        'wirklichkeiten' => [
+            ['a' => 'A1', 'b' => 'B1', 'c' => 'C1', 'd' => 'D1', 'belief_reference' => 'Belief 1', 'psychological_layer' => 'environment', 'is_deduced' => false],
+            ['a' => 'A2', 'b' => 'B2', 'c' => 'C2', 'd' => 'D2', 'belief_reference' => 'Belief 2', 'psychological_layer' => 'experience', 'is_deduced' => false],
+            ['a' => 'A3', 'b' => 'B3', 'c' => 'C3', 'd' => 'D3', 'belief_reference' => 'Belief 3', 'psychological_layer' => 'values', 'is_deduced' => true],
+        ],
+    ];
+
+    $result = $agent->transformResponse($response);
+
+    expect($result['blocks'])->toHaveCount(12)
+        ->and($result['blocks'][0]['sort_order'])->toBe(0)
+        ->and($result['blocks'][4]['sort_order'])->toBe(4)
+        ->and($result['blocks'][4]['content'])->toBe('A2')
+        ->and($result['blocks'][8]['sort_order'])->toBe(8)
+        ->and($result['blocks'][11]['sort_order'])->toBe(11)
+        ->and($result['blocks'][11]['content'])->toBe('D3');
 });
