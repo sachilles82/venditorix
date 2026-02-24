@@ -523,3 +523,94 @@ it('renders live counter for running results with started_at', function () {
         ->assertSeeHtml('x-data=')
         ->assertSee('Läuft');
 });
+
+it('copies result text for active evaluation tab to clipboard', function () {
+    $scenario = BenchmarkScenario::factory()->create([
+        'formality' => 'sie',
+        'customer_mood' => 'skeptisch',
+        'sales_tone' => 'balanced',
+        'speech_type' => 'verkaufsleitfaden-pos',
+    ]);
+    $run = BenchmarkRun::factory()->completed()->create([
+        'benchmark_scenario_id' => $scenario->id,
+    ]);
+    $result = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+        'ai_provider' => 'deepseek',
+        'ai_model' => 'deepseek-chat',
+        'prompt_tokens' => 1500,
+        'completion_tokens' => 800,
+        'total_cost' => 0.004200,
+        'duration_ms' => 3200,
+        'quality_score' => 4.2,
+        'quality_details' => [
+            'has_valid_json' => true,
+            'has_abcd_structure' => true,
+            'formality_consistent' => true,
+            'belief_referenced' => true,
+            'block_count_correct' => false,
+        ],
+        'generated_blocks' => [
+            ['block_type' => 'A', 'label' => 'Startsequenz Wirklichkeit 1', 'content' => 'W1A content'],
+            ['block_type' => 'B', 'label' => 'Wahrnehmungsbruecke Wirklichkeit 1', 'content' => 'W1B content'],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz Wirklichkeit 1', 'content' => 'W1C content'],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag Wirklichkeit 1', 'content' => 'W1D content'],
+            ['block_type' => 'A', 'label' => 'Startsequenz Wirklichkeit 2', 'content' => 'W2A content'],
+            ['block_type' => 'B', 'label' => 'Wahrnehmungsbruecke Wirklichkeit 2', 'content' => 'W2B content'],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz Wirklichkeit 2', 'content' => 'W2C content'],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag Wirklichkeit 2', 'content' => 'W2D content'],
+            ['block_type' => 'A', 'label' => 'Startsequenz Wirklichkeit 3', 'content' => 'W3A content'],
+            ['block_type' => 'B', 'label' => 'Wahrnehmungsbruecke Wirklichkeit 3', 'content' => 'W3B content'],
+            ['block_type' => 'C', 'label' => 'Volksglaubenssatz Wirklichkeit 3', 'content' => 'W3C content'],
+            ['block_type' => 'D', 'label' => 'Bestaetigungstag Wirklichkeit 3', 'content' => 'W3D content'],
+        ],
+    ]);
+
+    \App\Models\BenchmarkEvaluation::factory()->create([
+        'benchmark_result_id' => $result->id,
+        'provider' => 'anthropic',
+        'model' => 'claude-sonnet-4-6',
+        'overall' => 4.5,
+        'scores' => [
+            'ja_zwang' => 4,
+            'belief_stimmigkeit' => 5,
+            'natuerlichkeit' => 4,
+            'zielgruppen_passung' => 5,
+            'dramaturgie' => 4,
+            'formeltreue' => 5,
+        ],
+        'summary' => 'Starke Wirklichkeiten mit guter Struktur.',
+        'cost' => 0.003,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->set('activeEvaluationTab', 'anthropic|claude-sonnet-4-6')
+        ->call('copyResultText', $result->id, false)
+        ->assertDispatched('copy-to-clipboard', function ($event, $params) use ($scenario) {
+            $text = $params['text'];
+
+            // Scenario context
+            expect($text)->toContain($scenario->industry->name)
+                ->toContain('Sie')
+                ->toContain('Skeptisch');
+
+            // Generated blocks
+            expect($text)->toContain('W1A content')
+                ->toContain('W2A content')
+                ->toContain('W3A content')
+                ->toContain('Wirklichkeit 1')
+                ->toContain('Wirklichkeit 2')
+                ->toContain('Wirklichkeit 3');
+
+            // Metrics
+            expect($text)->toContain('1500')
+                ->toContain('800')
+                ->toContain('4.2');
+
+            // Evaluation
+            expect($text)->toContain('4.5')
+                ->toContain('Starke Wirklichkeiten mit guter Struktur.');
+
+            return true;
+        });
+});

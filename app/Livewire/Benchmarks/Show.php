@@ -196,6 +196,137 @@ class Show extends Component
         );
     }
 
+    public function copyResultText(int $resultId, bool $allEvaluations = false): void
+    {
+        $result = BenchmarkResult::with('evaluations')
+            ->where('benchmark_run_id', $this->benchmarkRun->id)
+            ->find($resultId);
+
+        if (! $result) {
+            return;
+        }
+
+        $scenario = BenchmarkScenario::with(['industry', 'product', 'targetAudience', 'beliefs'])
+            ->findOrFail($this->benchmarkRun->benchmark_scenario_id);
+
+        $evaluations = $allEvaluations
+            ? $result->evaluations
+            : $result->evaluations->filter(function ($e) {
+                if (! $this->activeEvaluationTab) {
+                    return false;
+                }
+                [$provider, $model] = explode('|', $this->activeEvaluationTab);
+
+                return $e->provider === $provider && $e->model === $model;
+            });
+
+        $text = $this->buildResultMarkdown($result, $scenario, $evaluations);
+
+        $this->dispatch('copy-to-clipboard', text: $text, resultId: $resultId);
+    }
+
+    private function buildResultMarkdown(BenchmarkResult $result, BenchmarkScenario $scenario, Collection $evaluations): string
+    {
+        $lines = [];
+        $lines[] = "# Benchmark-Ergebnis: {$result->modelLabel()}";
+        $lines[] = '';
+
+        // Scenario section
+        $lines[] = '## Szenario';
+        $lines[] = "- **Branche:** {$scenario->industry->name}";
+        if ($scenario->product) {
+            $lines[] = "- **Produkt:** {$scenario->product->name}";
+        }
+        if ($scenario->targetAudience) {
+            $lines[] = "- **Zielgruppe:** {$scenario->targetAudience->name}";
+        }
+        $lines[] = "- **Formalität:** {$scenario->formality->label()}";
+        $lines[] = "- **Kundenstimmung:** {$scenario->customer_mood->label()}";
+        $lines[] = "- **Verkaufston:** {$scenario->sales_tone->label()}";
+        $lines[] = "- **Sprechtyp:** {$scenario->speech_type->label()}";
+        $lines[] = "- **Beispielgröße:** {$result->example_size->label()}";
+        $lines[] = "- **Beispielanzahl:** {$scenario->example_count}";
+
+        // Beliefs
+        if ($scenario->beliefs->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '### Glaubenssätze';
+            foreach ($scenario->beliefs as $i => $belief) {
+                $layer = $belief->psychological_layer?->label() ?? 'Unbekannt';
+                $lines[] = ($i + 1).". [{$layer}] \"{$belief->text}\"";
+            }
+        }
+
+        // Generated Wirklichkeiten
+        $lines[] = '';
+        $lines[] = '## Generierte Wirklichkeiten';
+        $blockLabels = ['A' => 'Startsequenz', 'B' => 'Wahrnehmungsbrücke', 'C' => 'Volksglaubenssatz', 'D' => 'Bestätigungstag'];
+        $blocks = $result->generated_blocks ?? [];
+
+        for ($w = 0; $w < 3; $w++) {
+            $lines[] = '';
+            $lines[] = '### Wirklichkeit '.($w + 1);
+            foreach (['A', 'B', 'C', 'D'] as $blockIndex => $blockType) {
+                $block = $blocks[$w * 4 + $blockIndex] ?? null;
+                $content = $block['content'] ?? '—';
+                $lines[] = "- **{$blockType} ({$blockLabels[$blockType]}):** \"{$content}\"";
+            }
+        }
+
+        // Metrics
+        $lines[] = '';
+        $lines[] = '## Generierungsmetriken';
+        $lines[] = "- **Tokens:** {$result->prompt_tokens} (Prompt) + {$result->completion_tokens} (Completion)";
+        $lines[] = '- **Kosten:** $'.number_format((float) $result->total_cost, 4);
+        $lines[] = "- **Dauer:** {$result->duration_ms}ms";
+        $lines[] = "- **Qualitätsscore:** {$result->quality_score}/5";
+
+        if ($result->quality_details) {
+            $checkLabels = [
+                'has_valid_json' => 'JSON-valide',
+                'has_abcd_structure' => 'ABCD-Struktur',
+                'formality_consistent' => 'Anrede konsistent',
+                'belief_referenced' => 'Belief referenziert',
+                'block_count_correct' => 'Block-Anzahl korrekt',
+            ];
+            $checks = [];
+            foreach ($checkLabels as $key => $label) {
+                $passed = $result->quality_details[$key] ?? false;
+                $checks[] = $label.' '.($passed ? '✓' : '✗');
+            }
+            $lines[] = '- **Qualitätsdetails:** '.implode(', ', $checks);
+        }
+
+        // Evaluations
+        foreach ($evaluations as $eval) {
+            $lines[] = '';
+            $lines[] = "## KI-Bewertung (Evaluator: {$eval->modelLabel()})";
+            $lines[] = "- **Gesamtnote:** {$eval->overall}/5";
+
+            $criteriaLabels = [
+                'ja_zwang' => 'Ja-Zwang',
+                'belief_stimmigkeit' => 'Belief-Stimmigkeit',
+                'natuerlichkeit' => 'Natürlichkeit',
+                'zielgruppen_passung' => 'Zielgruppen-Passung',
+                'dramaturgie' => 'Dramaturgie',
+                'formeltreue' => 'Formeltreue',
+            ];
+
+            foreach ($criteriaLabels as $key => $label) {
+                $score = $eval->scores[$key] ?? '—';
+                $lines[] = "- **{$label}:** {$score}/5";
+            }
+
+            if ($eval->summary) {
+                $lines[] = '';
+                $lines[] = '### Fazit';
+                $lines[] = "\"{$eval->summary}\"";
+            }
+        }
+
+        return implode("\n", $lines);
+    }
+
     public function startRun(): void
     {
         $pendingResults = $this->benchmarkRun->results()
