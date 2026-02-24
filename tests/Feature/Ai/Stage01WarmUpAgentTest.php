@@ -912,3 +912,29 @@ test('agent instructions contain anti-akademik-filter with forbidden and preferr
         ->toContain('machen')
         ->toContain('erledigen');
 });
+
+test('agent instructions include ebenen-kalibrierung section', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('EBENEN-KALIBRIERUNG')
+        ->toContain('DISTANZ-MODUS')
+        ->toContain('AKTIV-MODUS')
+        ->toContain('RESONANZ-MODUS')
+        ->toContain('KONTRAST-PFLICHT')
+        ->toContain('Homogenisierung');
+});
+
+test('agent instructions include gefaelle-check in reasoning step', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('EBENEN-KALIBRIERUNG & GEFAELLE-CHECK')
+        ->toContain('Kontrast-Beweis');
+});

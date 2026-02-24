@@ -112,6 +112,8 @@ class Stage01WarmUpAgent extends StageAgent
         Jeder Block greift genau einen Belief der jeweiligen Ebene auf.
         Die Reihenfolge ist FEST — von aussen (Umwelt) nach innen (Werte).
 
+        {$this->psychologicalLayerInstruction()}
+
         ## Denkschritt vor der Generierung (PFLICHT)
 
         Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen genauen Plan:
@@ -120,6 +122,7 @@ class Stage01WarmUpAgent extends StageAgent
         3. Welches konkrete Szenario (Teil B) mit konkretem Ort, Handlung oder Gegenstand baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt? (Kamera-Regel: Nur filmbare Szenen!)
         4. JA-ZWANG-CHECK: Kann der Kunde auf meine fertige Formulierung mit "Nein" antworten? Wenn ja -> umformulieren! Vermeide Eroeffnungen wie "Haben Sie nicht manchmal das Gefuehl" (= erlaubt "Nein, eigentlich nicht").
         5. BRUECKEN-LOGIK pro Wirklichkeit: "MANGEL in B: [konkreter Mangel]. GESETZ in C: [Naturgesetz]. BRUECKE: [Mangel] beweist [Gesetz]."
+        6. EBENEN-KALIBRIERUNG & GEFAELLE-CHECK: Pruefe fuer jede Wirklichkeit: Entspricht der Tonfall exakt dem Layer? (Block 1: Kuehl/Distanz, Block 2: Aktiv/Macher, Block 3: Warm/Resonanz). Kontrast-Beweis: Erklaere kurz, wie du sicherstellst, dass Block 3 emotional spuerbar 'naeher' am Kunden ist als Block 1 (z.B. durch Erickson'sche Nominalisierungen vs. Marktfakten).
 
         Generiere die Wirklichkeiten ERST nachdem du den Plan geschrieben hast.
 
