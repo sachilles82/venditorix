@@ -10,25 +10,19 @@ use App\Models\BenchmarkScenario;
 use App\Models\Script;
 use App\Services\AiProviderService;
 use App\Services\BenchmarkQualityChecker;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 
-class RunBenchmarkModel implements ShouldQueue
+class RunBenchmarkModel
 {
-    use Queueable;
-
-    public int $tries = 2;
-
-    public int $timeout = 120;
-
     public function __construct(
         public BenchmarkResult $result,
         public BenchmarkScenario $scenario,
     ) {}
 
-    public function handle(ScriptOrchestratorAgent $orchestrator): void
+    public function handle(): void
     {
+        $orchestrator = app(ScriptOrchestratorAgent::class);
+
         $this->result->update(['status' => BenchmarkResultStatus::Running]);
         $this->result->run->update(['status' => BenchmarkRunStatus::Running]);
 
@@ -138,9 +132,9 @@ class RunBenchmarkModel implements ShouldQueue
             ->exists();
 
         if (! $pendingOrRunning) {
-            $allFailed = $run->results()
-                ->whereIn('status', [BenchmarkResultStatus::Error, BenchmarkResultStatus::Failed])
-                ->count() === $run->results()->count();
+            $allFailed = ! $run->results()
+                ->whereNotIn('status', [BenchmarkResultStatus::Error, BenchmarkResultStatus::Failed])
+                ->exists();
 
             $run->update([
                 'status' => $allFailed ? BenchmarkRunStatus::Failed : BenchmarkRunStatus::Completed,

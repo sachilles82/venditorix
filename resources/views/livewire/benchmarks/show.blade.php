@@ -21,7 +21,7 @@
 <div
     @if($isRunning || $isEvaluating) wire:poll.2s @endif
     @if($pendingResults->isNotEmpty())
-        x-init="@foreach($pendingResults as $result) $wire.processResult({{ $result->id }}); @endforeach"
+        x-init="$wire.startRun()"
     @endif
 >
     {{-- Breadcrumbs --}}

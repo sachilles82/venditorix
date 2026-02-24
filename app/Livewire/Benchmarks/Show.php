@@ -3,12 +3,15 @@
 namespace App\Livewire\Benchmarks;
 
 use App\Enums\BenchmarkResultStatus;
+use App\Enums\BenchmarkRunStatus;
 use App\Jobs\EvaluateBenchmarkRun;
 use App\Jobs\RunBenchmarkModel;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
+use App\Models\BenchmarkScenario;
 use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Concurrency;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -182,28 +185,49 @@ class Show extends Component
             return;
         }
 
-        EvaluateBenchmarkRun::dispatch(
-            $this->benchmarkRun,
-            $this->evaluatorProvider,
-            $this->evaluatorModel,
-        );
-
         $this->isEvaluating = true;
+
+        $runId = $this->benchmarkRun->id;
+        $provider = $this->evaluatorProvider;
+        $model = $this->evaluatorModel;
+
+        Concurrency::defer([
+            fn () => (new EvaluateBenchmarkRun(
+                BenchmarkRun::findOrFail($runId),
+                $provider,
+                $model,
+            ))->handle(),
+        ]);
     }
 
-    public function processResult(int $resultId): void
+    public function startRun(): void
     {
-        $result = $this->benchmarkRun->results()->find($resultId);
+        $pendingIds = $this->benchmarkRun->results()
+            ->where('status', BenchmarkResultStatus::Pending)
+            ->pluck('id')
+            ->all();
 
-        if (! $result || $result->status !== BenchmarkResultStatus::Pending) {
+        if (empty($pendingIds)) {
             return;
         }
 
-        $scenario = $this->benchmarkRun->scenario()
-            ->with(['beliefs', 'industry', 'product', 'targetAudience'])
-            ->first();
+        $this->benchmarkRun->update(['status' => BenchmarkRunStatus::Running]);
 
-        RunBenchmarkModel::dispatch($result, $scenario);
+        $scenarioId = $this->benchmarkRun->benchmark_scenario_id;
+
+        $tasks = [];
+
+        foreach ($pendingIds as $id) {
+            $tasks["result-{$id}"] = function () use ($id, $scenarioId) {
+                $result = BenchmarkResult::findOrFail($id);
+                $scenario = BenchmarkScenario::with(['beliefs', 'industry', 'product', 'targetAudience'])
+                    ->findOrFail($scenarioId);
+
+                (new RunBenchmarkModel($result, $scenario))->handle();
+            };
+        }
+
+        Concurrency::defer($tasks);
     }
 
     public function updatedEvaluatorProvider(): void

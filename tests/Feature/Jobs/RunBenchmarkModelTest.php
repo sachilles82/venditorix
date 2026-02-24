@@ -67,7 +67,7 @@ it('generates benchmark result and scores quality', function () {
     $orchestrator->shouldReceive('resolveAgent')->once()->andReturn($mockAgent);
     app()->instance(ScriptOrchestratorAgent::class, $orchestrator);
 
-    (new RunBenchmarkModel($this->result, $this->scenario))->handle($orchestrator);
+    (new RunBenchmarkModel($this->result, $this->scenario))->handle();
 
     $this->result->refresh();
     expect($this->result->status)->toBe(BenchmarkResultStatus::Completed)
@@ -116,8 +116,9 @@ it('calculates cost using config slug even when API returns versioned model name
 
     $orchestrator = Mockery::mock(ScriptOrchestratorAgent::class);
     $orchestrator->shouldReceive('resolveAgent')->once()->andReturn($mockAgent);
+    app()->instance(ScriptOrchestratorAgent::class, $orchestrator);
 
-    (new RunBenchmarkModel($result, $this->scenario))->handle($orchestrator);
+    (new RunBenchmarkModel($result, $this->scenario))->handle();
 
     $result->refresh();
     // Cost = (2000 / 1_000_000 * 1.25) + (1000 / 1_000_000 * 10.0) = 0.0025 + 0.01 = 0.0125
@@ -130,7 +131,7 @@ it('marks result as error on exception and completes run', function () {
     $orchestrator->shouldReceive('resolveAgent')->once()->andThrow(new RuntimeException('API error'));
     app()->instance(ScriptOrchestratorAgent::class, $orchestrator);
 
-    (new RunBenchmarkModel($this->result, $this->scenario))->handle($orchestrator);
+    (new RunBenchmarkModel($this->result, $this->scenario))->handle();
 
     $this->result->refresh();
     expect($this->result->status)->toBe(BenchmarkResultStatus::Error)
