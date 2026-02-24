@@ -67,9 +67,10 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         ## FUCHS-REJECT-Kriterien (Maximal 1 bis 2 Punkte im Overall-Score)
         Abstrafung erfolgt ZWINGEND bei folgenden Fehlern:
         1. **Dornen-Verletzung:** Der C-Teil plappert die negativen Reizwoerter des Beliefs (z.B. "teuer", "Provision", "schlecht") einfach nach.
-        2. **Szenario-Verweigerung:** Der B-Teil besteht nur aus einer lahmen Phrase ("haben Sie schon mal gemerkt, dass...") ohne eine echte Szene aufzubauen.
+        2. **Szenario-Verweigerung:** Der B-Teil besteht nur aus einer lahmen Phrase ("haben Sie schon mal gemerkt, dass...") ohne eine echte Szene aufzubauen. Pruefe mit der KAMERA-REGEL: Koennte ein Kameramann die Szene filmen? Nutzt B abstrakte Verben wie "bemerken", "spueren", "fuehlen" statt konkreter Handlungen? → REJECT!
         3. **Angst-Trigger:** Ein Block provoziert ein "Nein" beim Kunden oder laesst den Bedenken-Gedanken negativ im Raum stehen.
         4. **Struktur-Bruch:** Bloecke stehen in falscher Reihenfolge (z.B. Werte vor Umwelt).
+        5. **Scharnier-Bruch:** Der Uebergang von B nach C enthaelt KEIN kausales Scharnier ("weil", "denn", "da"). Ohne diese Konjunktion ist die Wirklichkeit entkoppelt — B und C sind zwei lose Saetze statt einer kybernetischen Einheit. → Maximal 2 Punkte auf "formeltreue" UND "dramaturgie".
 
         ## Resonanz-Zertifizierung
 
@@ -94,6 +95,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
 
         1. Lies ALLE Texte zuerst vollstaendig durch.
         2. Pruefe JEDEN Text knallhart auf die "FUCHS-REJECT-Kriterien".
+        2b. Pruefe bei JEDER Wirklichkeit: Enthaelt der Uebergang B→C ein kausales Scharnier ("weil", "denn", "da")? Fehlt es → FUCHS-REJECT #5! Nutzt der B-Teil abstrakte Verben statt filmbare Szenen? → FUCHS-REJECT #2!
         3. Bewerte JEDEN Text einzeln auf allen Kriterien (1-5 Punkte).
         4. Berechne den Durchschnitt der 8 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet).
         5. Schreibe ein kurzes, praegnantes Fazit (1-2 Saetze) pro Text.
@@ -159,8 +161,8 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
             ],
             'natuerlichkeit' => [
                 'label' => 'Natuerlichkeit',
-                'description_1' => 'Klingt nach KI, Bandwurmsatz, Behoerdendeutsch oder steifer Schriftsprache.',
-                'description_5' => 'Fliessendes, wertschaetzendes und natuerlich gesprochenes Deutsch eines erfahrenen Profis.',
+                'description_1' => 'Klingt nach KI, Bandwurmsatz, Behoerdendeutsch oder steifer Schriftsprache. B nutzt abstrakte Verben (bemerken, spueren, fuehlen) statt filmbare Szenen.',
+                'description_5' => 'Fliessendes, wertschaetzendes und natuerlich gesprochenes Deutsch eines erfahrenen Profis. B erzeugt ein konkretes Bild (Ort, Handlung, Gegenstand).',
             ],
             'zielgruppen_passung' => [
                 'label' => 'Zielgruppen-Passung',
@@ -174,8 +176,8 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
             ],
             'formeltreue' => [
                 'label' => 'Formeltreue (A+B+C+D)',
-                'description_1' => 'Teile fehlen. Der B-Teil ist kein Szenario, sondern nur ein faules Verb.',
-                'description_5' => 'A+B+C+D ist fehlerfrei. Teil B zieht den Kunden mit einer echten narrativen Szene ins Bild.',
+                'description_1' => 'Teile fehlen. Der B-Teil ist kein Szenario, sondern nur ein faules Verb. Oder der B→C-Uebergang hat kein kausales Scharnier (weil/denn/da).',
+                'description_5' => 'A+B+C+D ist fehlerfrei. Teil B zieht den Kunden mit einer echten narrativen Szene ins Bild. B fuehrt ueber ein kausales Scharnier nahtlos in C.',
             ],
             'kybernetische_reihenfolge' => [
                 'label' => 'Kybernetische Reihenfolge',
@@ -184,8 +186,8 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
             ],
             'reframe_qualitaet' => [
                 'label' => 'Reframe-Qualitaet (Abstraktions-Lift)',
-                'description_1' => 'Kein Reframe erkennbar. Der Satz loest Angst aus oder verweilt auf der Problem-Ebene.',
-                'description_5' => 'Perfekter Abstraktions-Lift! Verwandelt das Problem souverän in ein positives "Naturgesetz des Marktes".',
+                'description_1' => 'Kein Reframe erkennbar. Der Satz loest Angst aus oder verweilt auf der Problem-Ebene. Oder C klingt wie ein Verkaufs-Pitch statt wie ein Naturgesetz.',
+                'description_5' => 'Perfekter Abstraktions-Lift! Verwandelt das Problem souverän in ein positives "Naturgesetz des Marktes". C besteht den Dritter-Person-Test — ein Taxifahrer wuerde nicken.',
             ],
         ];
     }

@@ -808,16 +808,21 @@ test('agent instructions contain naturgesetz transformation rule', function () {
         ->toContain('Naturgesetz des Marktes');
 });
 
-test('agent instructions contain concrete B-Teil minimum standard', function () {
+test('agent instructions contain concrete B-Teil minimum standard via Kamera-Regel', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('mindestens EINEM konkreten Detail')
-        ->toContain('Ort, Handlung, Person oder Gegenstand')
-        ->toContain('BILD vor Augen');
+        ->toContain('KAMERA-REGEL')
+        ->toContain('Filmkamera')
+        ->toContain('VERBOTENE WOERTER im B-Teil')
+        ->toContain('ORT')
+        ->toContain('HANDLUNG')
+        ->toContain('GEGENSTAND')
+        ->toContain('SYMPTOM-PFLICHT')
+        ->toContain('Koennte ein Kameramann diese Szene filmen');
 });
 
 test('agent instructions contain target audience anchor requirement for B-Teil', function () {
@@ -844,4 +849,48 @@ test('agent schema includes dornen_vermieden field', function () {
     $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
 
     expect($schema)->toHaveKey('wirklichkeiten');
+});
+
+test('agent instructions contain abstraktions-lift with dritter-person-test', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('ABSTRAKTIONS-LIFT fuer Teil C')
+        ->toContain('DRITTER-PERSON-TEST')
+        ->toContain('Taxifahrer')
+        ->toContain('VERBOTENE MUSTER im C-Teil')
+        ->toContain('Pitch-Sprache')
+        ->toContain('Philosophie-Buch');
+});
+
+test('agent instructions contain logik-bruecke with kausale scharniere', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('LOGIK-BRUECKE')
+        ->toContain('MANGEL-GESETZ-FORMEL')
+        ->toContain('KAUSALE SCHARNIERE')
+        ->toContain('"weil"')
+        ->toContain('"denn"')
+        ->toContain('"da"')
+        ->toContain('BRUECKEN-TEST')
+        ->toContain('REASONING-PFLICHT');
+});
+
+test('agent instructions contain bruecken-logik in reasoning step', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('BRUECKEN-LOGIK pro Wirklichkeit')
+        ->toContain('MANGEL in B')
+        ->toContain('GESETZ in C');
 });

@@ -8,16 +8,16 @@ it('scores perfect output with 5 points', function () {
 
     $blocks = [
         ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Herr Müller, Sie kennen das sicher...'],
-        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Und wenn Sie dann merken...'],
-        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Viele Kunden sagen, Versicherungsvertreter wechseln ständig...'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Und wenn Sie dann im Büro sitzen und auf die Uhr schauen...'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'weil Viele Kunden sagen, Versicherungsvertreter wechseln ständig...'],
         ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'Kennen Sie das auch so?'],
         ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Und gerade Sie als Geschäftsführer...'],
-        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Wenn Sie sich dann überlegen...'],
-        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Oft hört man, im Schadensfall wird nicht gezahlt...'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Wenn Sie sich dann die Abrechnung anschauen...'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'denn im Schadensfall zählt nur Transparenz...'],
         ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'Stimmt das auch für Sie?'],
         ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Und wenn Sie ehrlich sind...'],
-        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Dann wissen Sie bestimmt...'],
-        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Das Kleingedruckte macht vielen Sorgen...'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Dann blättern Sie durch den Vertrag und suchen die Details...'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'weil Das Kleingedruckte macht vielen Sorgen...'],
         ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'Geht Ihnen das auch so?'],
     ];
 
@@ -29,12 +29,13 @@ it('scores perfect output with 5 points', function () {
 
     $result = $checker->evaluate($blocks, Formality::Sie, $beliefs, 3);
 
-    expect($result['score'])->toBe(5)
+    expect($result['score'])->toBe(6)
         ->and($result['has_valid_json'])->toBeTrue()
         ->and($result['has_abcd_structure'])->toBeTrue()
         ->and($result['formality_consistent'])->toBeTrue()
         ->and($result['belief_referenced'])->toBeTrue()
-        ->and($result['block_count_correct'])->toBeTrue();
+        ->and($result['block_count_correct'])->toBeTrue()
+        ->and($result['has_causal_hinge'])->toBeTrue();
 });
 
 it('detects missing block types', function () {
@@ -131,4 +132,80 @@ it('fails belief check when belief_reference does not match any belief', functio
     $result = $checker->evaluate($blocks, Formality::Sie, $beliefs, 1);
 
     expect($result['belief_referenced'])->toBeFalse();
+});
+
+it('detects causal hinge when B or C contains weil/denn/da', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'sitzen Sie im Büro und starren auf die Rechnung'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'weil echte Planungssicherheit nur dort entsteht, wo Transparenz herrscht'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'oder?'],
+    ];
+
+    $result = $checker->evaluate($blocks, Formality::Sie, ['Belief'], 1);
+
+    expect($result['has_causal_hinge'])->toBeTrue();
+});
+
+it('fails causal hinge check when no weil/denn/da present', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'haben Sie auch schon bemerkt'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Qualität sich langfristig auszahlt'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'oder?'],
+    ];
+
+    $result = $checker->evaluate($blocks, Formality::Sie, ['Belief'], 1);
+
+    expect($result['has_causal_hinge'])->toBeFalse();
+});
+
+it('passes causal hinge when 2 of 3 wirklichkeiten have hinges', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'sitzen Sie im Büro'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'weil Transparenz wichtig ist'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'oder?'],
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'stehen Sie beim Kunden'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'denn echte Partnerschaft braucht Vertrauen'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'nicht wahr?'],
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Wahrscheinlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'schauen Sie auf den Vertrag'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass man die besten Entscheidungen trifft'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'stimmt es?'],
+    ];
+
+    $result = $checker->evaluate($blocks, Formality::Sie, ['Belief'], 3);
+
+    expect($result['has_causal_hinge'])->toBeTrue();
+});
+
+it('fails causal hinge when only 1 of 3 wirklichkeiten has hinge', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'sitzen Sie im Büro'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'weil Transparenz wichtig ist'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'oder?'],
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Eventuell'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'stehen Sie beim Kunden'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Partnerschaft Vertrauen braucht'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'nicht wahr?'],
+        ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Wahrscheinlich'],
+        ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'schauen Sie auf den Vertrag'],
+        ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass man die besten Entscheidungen trifft'],
+        ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'stimmt es?'],
+    ];
+
+    $result = $checker->evaluate($blocks, Formality::Sie, ['Belief'], 3);
+
+    expect($result['has_causal_hinge'])->toBeFalse();
 });

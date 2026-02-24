@@ -90,6 +90,54 @@ it('has 8 criteria in schema', function () {
     expect($schema['evaluations'])->toBeTruthy();
 });
 
+it('includes scharnier-bruch as fifth fuchs-reject criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Scharnier-Bruch')
+        ->toContain('kausales Scharnier')
+        ->toContain('"weil"')
+        ->toContain('"denn"')
+        ->toContain('"da"');
+});
+
+it('includes kamera-regel reference in szenario-verweigerung criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('KAMERA-REGEL')
+        ->toContain('Kameramann');
+});
+
+it('includes dritter-person-test reference in reframe qualitaet criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Dritter-Person-Test')
+        ->toContain('Taxifahrer');
+});
+
 it('formats texts anonymously without model names', function () {
     $agent = new QualityEvaluatorAgent(
         stageNumber: 1,

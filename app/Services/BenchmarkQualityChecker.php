@@ -12,7 +12,7 @@ class BenchmarkQualityChecker
     /**
      * @param  array<int, array{block_type: string, label: string, content: string, belief_reference?: string}>  $blocks
      * @param  array<string>  $beliefs
-     * @return array{has_valid_json: bool, has_abcd_structure: bool, formality_consistent: bool, belief_referenced: bool, block_count_correct: bool, score: int}
+     * @return array{has_valid_json: bool, has_abcd_structure: bool, formality_consistent: bool, belief_referenced: bool, block_count_correct: bool, has_causal_hinge: bool, score: int}
      */
     public function evaluate(array $blocks, Formality $formality, array $beliefs, int $expectedExamples): array
     {
@@ -21,8 +21,9 @@ class BenchmarkQualityChecker
         $formalityConsistent = $this->checkFormality($blocks, $formality);
         $beliefReferenced = $this->checkBeliefReference($blocks, $beliefs);
         $blockCountCorrect = $this->checkBlockCount($blocks, $expectedExamples);
+        $hasCausalHinge = $this->checkCausalHinge($blocks);
 
-        $checks = [$hasValidJson, $hasAbcdStructure, $formalityConsistent, $beliefReferenced, $blockCountCorrect];
+        $checks = [$hasValidJson, $hasAbcdStructure, $formalityConsistent, $beliefReferenced, $blockCountCorrect, $hasCausalHinge];
 
         return [
             'has_valid_json' => $hasValidJson,
@@ -30,6 +31,7 @@ class BenchmarkQualityChecker
             'formality_consistent' => $formalityConsistent,
             'belief_referenced' => $beliefReferenced,
             'block_count_correct' => $blockCountCorrect,
+            'has_causal_hinge' => $hasCausalHinge,
             'score' => count(array_filter($checks)),
         ];
     }
@@ -131,6 +133,48 @@ class BenchmarkQualityChecker
     private function checkBlockCount(array $blocks, int $expectedExamples): bool
     {
         return count($blocks) === $expectedExamples * 4;
+    }
+
+    /**
+     * Check if B→C transitions contain causal hinges ("weil", "denn", "da").
+     * Returns true if at least 2/3 of the Wirklichkeiten have a causal hinge.
+     *
+     * @param  array<int, array{block_type: string, label: string, content: string, belief_reference?: string}>  $blocks
+     */
+    private function checkCausalHinge(array $blocks): bool
+    {
+        $chunks = array_chunk($blocks, 4);
+        $totalWirklichkeiten = count($chunks);
+
+        if ($totalWirklichkeiten === 0) {
+            return false;
+        }
+
+        $hingeCount = 0;
+
+        foreach ($chunks as $chunk) {
+            $bContent = '';
+            $cContent = '';
+
+            foreach ($chunk as $block) {
+                if (($block['block_type'] ?? '') === 'B') {
+                    $bContent = $block['content'] ?? '';
+                }
+                if (($block['block_type'] ?? '') === 'C') {
+                    $cContent = $block['content'] ?? '';
+                }
+            }
+
+            $combinedText = $bContent.' '.$cContent;
+
+            if (preg_match('/\b(weil|denn|da)\b/ui', $combinedText)) {
+                $hingeCount++;
+            }
+        }
+
+        $threshold = max(1, (int) ceil($totalWirklichkeiten * 2 / 3));
+
+        return $hingeCount >= $threshold;
     }
 
     /** @return array<string> */

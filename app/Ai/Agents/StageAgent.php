@@ -74,6 +74,156 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         ]));
     }
 
+    /**
+     * Kamera-Regel: Erzwingt sensorische, filmbare Szenen im B-Teil.
+     * Verbietet abstrakte Verben und fordert konkrete Ort/Handlung/Gegenstand-Anker.
+     */
+    protected function cameraRuleInstruction(): string
+    {
+        return <<<'RULE'
+        ## KAMERA-REGEL fuer Teil B (Wahrnehmungsbruecke) — PFLICHT
+
+        Stelle dir eine Filmkamera vor: Teil B darf NUR beschreiben, was die Kamera sehen, hoeren oder aufnehmen koennte.
+
+        ### VERBOTENE WOERTER im B-Teil (Abstraktions-Blacklist):
+        "Gefuehl", "bemerken", "spueren", "ahnen", "wissen", "denken", "erleben", "empfinden",
+        "Eindruck", "Stress", "Probleme", "Herausforderung", "Situation", "Umstaende"
+
+        ### PFLICHT-ELEMENTE im B-Teil (mindestens 2 von 3):
+        1. **ORT** — Wo steht/sitzt der Kunde? (Buero, Autohaus, Wohnzimmer, Konferenzraum...)
+        2. **HANDLUNG** — Was TUT er/sie konkret? (blickt auf, blaettert durch, greift zum Telefon, tippt...)
+        3. **GEGENSTAND** — Welches konkrete Objekt ist im Bild? (Rechnung, Bildschirm, Vertrag, Telefon...)
+
+        ### SYMPTOM-PFLICHT:
+        Die Szene in B MUSS das sichtbare Symptom des urspruenglichen Bedenkens (Beliefs) zeigen.
+        Benenne den Belief NICHT — zeige seine filmbare Auswirkung!
+        Beispiel: Belief = "Angst vor Kontrollverlust"
+        → FALSCH: "Sie fuehlen, dass Ihnen die Kontrolle entgleitet"
+        → RICHTIG: "Sie sitzen vor dem Bildschirm, eine Fehlermeldung blinkt rot, und niemand im Team kann Ihnen sagen, was genau passiert ist"
+
+        ### SELBST-CHECK fuer den B-Teil:
+        "Koennte ein Kameramann diese Szene filmen? Wenn nicht → umschreiben!"
+
+        SCHLECHT: "haben Sie auch schon bemerkt, dass der Zeitdruck zunimmt"
+        → Kamera sieht: NICHTS. "Zeitdruck" ist unsichtbar.
+
+        GUT: "sitzen Sie im Buero, der naechste Termin klopft schon an, und auf dem Bildschirm blinken noch drei offene Angebote"
+        → Kamera sieht: Buero, Tuer, Bildschirm, blinkende Angebote. BILD entsteht!
+
+        GUT: "stehen Sie beim Kunden im Wohnzimmer, der alte Vertrag liegt aufgeschlagen auf dem Tisch, und die Frage nach den Konditionen haengt im Raum"
+        → Kamera sieht: Wohnzimmer, Vertrag auf Tisch, Gespraechssituation. BILD entsteht!
+        RULE;
+    }
+
+    /**
+     * Abstraktions-Lift: Erzwingt den Dritter-Person-Test fuer den C-Teil.
+     * Stellt sicher, dass C wie ein Naturgesetz klingt, nicht wie ein Pitch.
+     */
+    protected function abstractionLiftInstruction(): string
+    {
+        return <<<'RULE'
+        ## ABSTRAKTIONS-LIFT fuer Teil C (Volksglaubenssatz) — PFLICHT
+
+        Teil C ist das "Naturgesetz des Marktes". Er darf NIEMALS wie ein Verkaufsargument klingen.
+
+        ### DER DRITTER-PERSON-TEST:
+        Lies deinen C-Teil und frage: "Wuerde ein voellig unbeteiligter Dritter — ein Taxifahrer,
+        eine Lehrerin, ein Rentner — diesem Satz sofort zustimmen, ohne den Kontext zu kennen?"
+        - JA → Der Satz ist ein Truism. RICHTIG.
+        - NEIN → Der Satz ist ein Pitch. FALSCH. Umformulieren!
+
+        ### VERBOTENE MUSTER im C-Teil:
+        1. **Pitch-Sprache:** "wir bieten", "unser Service", "unsere Loesung", Produktnamen, Firmennamen
+        2. **Dornen-Woerter:** Die negativen Reizwoerter des Original-Beliefs (siehe DORNEN-BLACKLIST)
+        3. **Vergleiche:** "besser als", "anders als andere", "im Gegensatz zu"
+        4. **Superlative ohne Beweis:** "das Beste", "die sicherste", "einzigartig"
+        5. **Bedingte Formulierungen:** "wenn Sie sich fuer X entscheiden", "mit dem richtigen Partner"
+
+        ### PFLICHT-QUALITAET des C-Teils:
+        Der Satz muss auf einer HOEHEREN logischen Ebene operieren als der Belief.
+        - Belief spricht ueber GELD → C spricht ueber WERTHALTIGKEIT oder FAIRNESS
+        - Belief spricht ueber ZEIT → C spricht ueber KLARHEIT oder PLANUNGSSICHERHEIT
+        - Belief spricht ueber VERTRAUEN → C spricht ueber TRANSPARENZ oder PARTNERSCHAFT
+        - Belief spricht ueber QUALITAET → C spricht ueber NACHHALTIGER NUTZEN oder MESSBARKEIT
+
+        ### SELBST-CHECK fuer den C-Teil:
+        "Klingt dieser Satz wie etwas, das in einem Philosophie-Buch stehen koennte — oder wie etwas
+        aus einer Werbebroschuere? Philosophie = RICHTIG. Werbebroschuere = FALSCH."
+
+        SCHLECHT: "dass ein guter Berater Ihnen dabei hilft, die richtige Entscheidung zu treffen"
+        → PITCH! Klingt nach Werbung fuer den Berater.
+
+        GUT: "dass klare Entscheidungen nur dort entstehen, wo alle Fakten offen auf dem Tisch liegen"
+        → NATURGESETZ! Ein Taxifahrer wuerde nicken.
+
+        SCHLECHT: "dass professionelle Begleitung den Unterschied macht"
+        → PITCH! "professionelle Begleitung" = verkleidetes Verkaufsargument.
+
+        GUT: "dass man die wirklich wichtigen Entscheidungen im Leben am liebsten trifft, wenn man sich rundum informiert fuehlt"
+        → NATURGESETZ! Gilt fuer jeden Menschen, in jeder Situation.
+        RULE;
+    }
+
+    /**
+     * Logik-Bruecke: Erzwingt die Mangel-Gesetz-Kette zwischen B und C.
+     * B zeigt den Mangel, C liefert das Gesetz. Kausale Scharniere sind Pflicht.
+     */
+    protected function logicBridgeInstruction(): string
+    {
+        return <<<'RULE'
+        ## LOGIK-BRUECKE: B fuehrt zu C wie Beweis zu Urteil — PFLICHT
+
+        Teil B und Teil C sind KEINE getrennten Saetze. Sie bilden eine logische Einheit:
+        B zeigt den MANGEL → C liefert das GESETZ, das den Mangel erklaert.
+
+        ### DIE MANGEL-GESETZ-FORMEL:
+        1. Identifiziere den KERN-MANGEL des Beliefs (Was fehlt dem Kunden in seiner Welt?)
+        2. Teil B: Zeige eine FILMBARE SZENE, in der dieser Mangel sichtbar wird (Kamera-Regel!)
+        3. Teil C: Formuliere das NATURGESETZ, das erklaert, WARUM dieser Mangel existiert
+           und wie die Welt OHNE diesen Mangel aussieht.
+
+        ### KAUSALE SCHARNIERE (B → C Uebergangswoerter) — PFLICHT:
+        Der Uebergang von B zu C MUSS ein kausales Scharnier enthalten:
+        - "...weil..." / "...denn..." / "...da..."
+        Diese Konjunktionen loesen im Gehirn des Kunden den "Beweis-Modus" aus:
+        Er hoert die Szene (B), dann das "weil", "denn" oder "da" — und sein Verstand ERWARTET eine logische Wahrheit.
+        Das Naturgesetz in C wird dadurch nicht als Meinung, sondern als Schlussfolgerung empfangen.
+
+        PFLICHT: Teil C beginnt IMMER mit oder enthaelt ein kausales Scharnier-Wort.
+        SCHLECHT: B endet. C beginnt neu als eigener Gedanke.
+        GUT: "...und dabei im Hinterkopf gerechnet haben, weil echte Planungssicherheit..."
+
+        ### DER BRUECKEN-TEST:
+        Lies B und C zusammen und pruefe: "Beweist die Szene in B, dass das Gesetz in C wahr sein MUSS?"
+        - JA → Die Bruecke steht. Der Kunde denkt: "Stimmt, genau SO ist es!"
+        - NEIN → B und C sind entkoppelt. Der Kunde denkt: "Was hat das eine mit dem anderen zu tun?"
+
+        ### MANGEL-GESETZ-PAARE (Beispiele):
+
+        Belief: "IT-Projekte werden immer teurer"
+        MANGEL: Fehlende Kostentransparenz
+        B: "...auf eine Schlussrechnung starren, auf der Positionen auftauchen, die im ersten Angebot nirgends standen..."
+        C: "...weil echte Planungssicherheit nur dort entsteht, wo von Anfang an jeder Euro seinen festen Platz hat"
+        BRUECKE: Die unerwarteten Positionen (B) beweisen das Fehlen der Planungssicherheit (C). ✓
+
+        Belief: "Berater erzaehlen nur, was man hoeren will"
+        MANGEL: Fehlende Ehrlichkeit
+        B: "...in einem Beratungsgespraech sitzen und merken, dass Ihnen zum dritten Mal dieselbe Folie mit denselben Zahlen gezeigt wird, ohne dass jemand die unbequeme Frage anspricht..."
+        C: "...denn nachhaltiges Vertrauen nur dort waechst, wo auch die unbequemen Fakten ihren Platz am Tisch haben"
+        BRUECKE: Die vermiedene unbequeme Frage (B) beweist die Notwendigkeit von Fakten-Transparenz (C). ✓
+
+        ### ANTI-PATTERN: Entkoppelte B-C-Paare
+        SCHLECHT:
+        B: "...im Buero sitzen und telefonieren..."
+        C: "...dass Qualitaet sich langfristig immer auszahlt"
+        → ENTKOPPELT! Telefonieren beweist NICHTS ueber Qualitaet. Kein logischer Zusammenhang.
+
+        ### REASONING-PFLICHT:
+        Im "reasoning"-Feld MUSS fuer jede Wirklichkeit die Bruecken-Logik dokumentiert werden:
+        "MANGEL in B: [konkreter Mangel]. GESETZ in C: [Naturgesetz]. BRUECKE: [Mangel] beweist [Gesetz]."
+        RULE;
+    }
+
     private function formatLayerBeliefs(Collection $beliefs): string
     {
         if ($beliefs->isEmpty()) {

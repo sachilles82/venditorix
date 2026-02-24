@@ -116,8 +116,9 @@ class Stage01WarmUpAgent extends StageAgent
         Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen genauen Plan:
         1. Welche Dornen-Woerter des Beliefs setze ich auf die Blacklist?
         2. Was ist die hoehere Wahrheit (Reframe-Logik) fuer den C-Teil? Wie formuliere ich sie als allgemeingueltiges Naturgesetz (NICHT woertlich kopieren)?
-        3. Welches konkrete Szenario (Teil B) mit konkretem Ort, Handlung oder Gegenstand baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt?
+        3. Welches konkrete Szenario (Teil B) mit konkretem Ort, Handlung oder Gegenstand baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt? (Kamera-Regel: Nur filmbare Szenen!)
         4. JA-ZWANG-CHECK: Kann der Kunde auf meine fertige Formulierung mit "Nein" antworten? Wenn ja -> umformulieren! Vermeide Eroeffnungen wie "Haben Sie nicht manchmal das Gefuehl" (= erlaubt "Nein, eigentlich nicht").
+        5. BRUECKEN-LOGIK pro Wirklichkeit: "MANGEL in B: [konkreter Mangel]. GESETZ in C: [Naturgesetz]. BRUECKE: [Mangel] beweist [Gesetz]."
 
         Generiere die Wirklichkeiten ERST nachdem du den Plan geschrieben hast.
 
@@ -146,16 +147,22 @@ class Stage01WarmUpAgent extends StageAgent
         | Teil | Beschreibung | Funktion |
         |------|-------------|----------|
         | A | Startsequenz | Drueckt eine Vermutung aus, oeffnet die Frage weich. |
-        | B | Wahrnehmungsbruecke | PFLICHT: Baue eine narrative Szene mit mindestens EINEM konkreten Detail (Ort, Handlung, Person oder Gegenstand). Der Kunde muss ein BILD vor Augen haben — kein abstraktes Gefuehl! FALSCH: "haben Sie auch schon bemerkt, dass man..." / "kennen Sie das ungute Gefuehl..." RICHTIG: "sind Sie im Autohaus gestanden, haben sich ein Modell erklaeren lassen und dabei im Hinterkopf gerechnet, wie..." |
-        | C | Volksglaubenssatz | Die positive, unbestreitbare Reframe-Wahrheit (Abstraktions-Lift). KEINE Dornen-Woerter! |
+        | B | Wahrnehmungsbruecke | Filmbare Szene mit sensorischen Ankern (→ siehe KAMERA-REGEL). |
+        | C | Volksglaubenssatz | Unbestreitbares Naturgesetz (→ siehe ABSTRAKTIONS-LIFT). MUSS ueber ein kausales Scharnier an B anknuepfen (→ siehe LOGIK-BRUECKE). |
         | D | Bestaetigungstag | Holt das "Ja" ein (immer sehr kurz). |
+
+        {$this->cameraRuleInstruction()}
+
+        {$this->abstractionLiftInstruction()}
+
+        {$this->logicBridgeInstruction()}
 
         ## Verfuegbare Bausteine
 
         ### Typ A: Startsequenzen (waehle passende aus)
         {$startSequenzen}
 
-        ### Typ B: Wahrnehmungsbruecke (Szenario-Erzwingung)
+        ### Typ B: Wahrnehmungsbruecke — Zielgruppen-Pflicht
 
         PFLICHT: Mindestens EINE Wirklichkeit muss im B-Teil einen konkreten Bezug zur Zielgruppe ({$audienceName}, {$roleName}, {$ageGroup}) herstellen — z.B. eine typische Entscheidungssituation, ein Alltagsmoment oder eine rollenspezifische Herausforderung.
 
