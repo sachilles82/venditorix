@@ -103,6 +103,24 @@ it('returns null when C-block is clean', function () {
     expect($violation)->toBeNull();
 });
 
+it('extracts core keywords excluding stopwords', function () {
+    $keywords = PsychologicalThornMap::extractCoreKeywords('Makler kassieren hohe Provisionen fuer wenig Arbeit');
+
+    expect($keywords)->toContain('makler')
+        ->and($keywords)->toContain('kassieren')
+        ->and($keywords)->toContain('provisionen')
+        ->and($keywords)->toContain('arbeit')
+        ->and($keywords)->not->toContain('fuer')
+        ->and($keywords)->not->toContain('für');
+});
+
+it('filters words shorter than 3 characters', function () {
+    $keywords = PsychologicalThornMap::extractCoreKeywords('Es ist zu viel');
+
+    expect($keywords)->not->toContain('es')
+        ->and($keywords)->not->toContain('zu');
+});
+
 it('finds cross-cluster violation for Provision belief with Gebuehr in C', function () {
     $violation = PsychologicalThornMap::findViolation(
         beliefText: 'Makler kassieren hohe Provisionen.',

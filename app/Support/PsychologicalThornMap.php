@@ -33,6 +33,17 @@ class PsychologicalThornMap
         ],
     ];
 
+    /** @var array<int, string> */
+    private const STOP_WORDS = [
+        'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einer', 'einem', 'einen', 'eines',
+        'und', 'oder', 'aber', 'auch', 'als', 'ist', 'sind', 'war', 'hat', 'haben', 'wird', 'werden',
+        'nur', 'noch', 'schon', 'doch', 'dann', 'wenn', 'weil', 'dass', 'nicht', 'sich', 'man',
+        'mit', 'von', 'fuer', 'für', 'auf', 'aus', 'bei', 'nach', 'ueber', 'über', 'vor', 'zum', 'zur',
+        'wie', 'was', 'wer', 'ich', 'mir', 'mein', 'meine', 'meinem', 'meinen', 'meiner', 'meines',
+        'sie', 'ihr', 'ihre', 'ihrem', 'ihren', 'ihrer', 'ihres', 'bis', 'immer', 'wollen', 'kann',
+        'alle', 'alles', 'jeder', 'jede', 'jedem', 'jeden', 'jedes',
+    ];
+
     /**
      * @return array<string, array<int, string>>
      */
@@ -117,5 +128,21 @@ class PsychologicalThornMap
         }
 
         return null;
+    }
+
+    /**
+     * Extract significant keywords from text, removing stopwords and short words.
+     *
+     * @return array<int, string>
+     */
+    public static function extractCoreKeywords(string $text): array
+    {
+        $cleaned = preg_replace('/[^\p{L}\s\-]/u', '', mb_strtolower($text));
+        $words = preg_split('/\s+/', $cleaned, -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_values(array_unique(array_filter(
+            $words,
+            fn (string $w) => mb_strlen($w) >= 3 && ! in_array($w, self::STOP_WORDS, true),
+        )));
     }
 }
