@@ -4,6 +4,7 @@ namespace App\Ai\Agents;
 
 use App\Enums\PsychologicalLayer;
 use App\Models\Script;
+use App\Support\EbenenResonanz;
 use App\Support\FuchsVokabular;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
@@ -273,6 +274,15 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         SCHLECHT: "Innerhalb der Wertschoepfungskette..."
         GUT: "Da, wo bei Ihnen das Geld verdient wird..."
         RULE;
+    }
+
+    /**
+     * Ebenen-Kalibrierung: Erzwingt unterschiedliche Tonfaelle pro psychologischer Ebene.
+     * Umwelt = kuehl/distanziert, Prozess = pragmatisch/aktiv, Werte = warm/verbindend.
+     */
+    protected function psychologicalLayerInstruction(): string
+    {
+        return EbenenResonanz::allLayersPrompt();
     }
 
     private function formatLayerBeliefs(Collection $beliefs): string
