@@ -1,5 +1,6 @@
 <?php
 
+use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\Stage01WarmUpAgent;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
@@ -8,15 +9,23 @@ use App\Models\Belief;
 use App\Models\Script;
 use App\Models\ScriptStage;
 
+function wirklichkeitenFake(string $reasoning = 'Test reasoning'): array
+{
+    return ['reasoning' => $reasoning, 'wirklichkeiten' => [
+        ['a' => 'Vermutlich', 'b' => 'haben Sie erlebt', 'c' => 'dass Anbieter nur an Provision denken', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
+        ['a' => 'Eventuell', 'b' => 'kennen Sie das Gefuehl', 'c' => 'dass echte Beratung zaehlt', 'd' => 'nicht wahr?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
+        ['a' => 'Vielleicht', 'b' => 'legen Sie Wert darauf', 'c' => 'dass Vertrauen entsteht', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'values', 'is_deduced' => true],
+    ]];
+}
+
+function passingCertificationFake(): array
+{
+    return ['reasoning' => 'Good quality', 'evaluations' => [['text_id' => 1, 'scores' => ['ja_zwang' => 5, 'belief_stimmigkeit' => 5, 'natuerlichkeit' => 4, 'zielgruppen_passung' => 4, 'dramaturgie' => 4, 'formeltreue' => 5, 'kybernetische_reihenfolge' => 5, 'reframe_qualitaet' => 5], 'overall' => 4.6, 'summary' => 'Exzellente Fuchs-Qualitaet.']], 'ranking' => [1], 'recommends_certification' => true, 'detected_vague_terms' => [], 'syntax_valid' => true];
+}
+
 test('job generates blocks for a script stage', function () {
-    Stage01WarmUpAgent::fake([
-        ['reasoning' => 'Test reasoning', 'blocks' => [
-            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
-            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Anbieter nur an Provision denken', 'sort_order' => 2],
-            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
-        ]],
-    ]);
+    Stage01WarmUpAgent::fake([wirklichkeitenFake()]);
+    QualityEvaluatorAgent::fake([passingCertificationFake()]);
 
     $script = Script::factory()->create();
     $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
@@ -31,7 +40,7 @@ test('job generates blocks for a script stage', function () {
     $stage->refresh();
     $script->refresh();
 
-    expect($stage->blocks)->toHaveCount(4)
+    expect($stage->blocks)->toHaveCount(12)
         ->and($stage->status)->toBe(StageStatus::Generated)
         ->and($stage->generated_text)->not->toBeNull()
         ->and($script->status)->toBe(ScriptStatus::Complete);
@@ -56,14 +65,8 @@ test('job sets error status on failure', function () {
 });
 
 test('job passes example count to orchestrator', function () {
-    Stage01WarmUpAgent::fake([
-        ['reasoning' => 'Test reasoning', 'blocks' => [
-            ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-            ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
-            ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Anbieter nur Provision wollen', 'sort_order' => 2],
-            ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
-        ]],
-    ]);
+    Stage01WarmUpAgent::fake([wirklichkeitenFake()]);
+    QualityEvaluatorAgent::fake([passingCertificationFake()]);
 
     $script = Script::factory()->create();
     $stage = ScriptStage::factory()->create([
@@ -80,16 +83,9 @@ test('job passes example count to orchestrator', function () {
 
 test('job stores reasoning from agent response', function () {
     Stage01WarmUpAgent::fake([
-        [
-            'reasoning' => 'Belief "Zu teuer" (general) -> leichtes Ja. Tonalitaet: POS + skeptisch.',
-            'blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'dass Anbieter nur an Provision denken', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
-            ],
-        ],
+        wirklichkeitenFake('Belief "Zu teuer" (general) -> leichtes Ja. Tonalitaet: POS + skeptisch.'),
     ]);
+    QualityEvaluatorAgent::fake([passingCertificationFake()]);
 
     $script = Script::factory()->create();
     $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
@@ -104,4 +100,37 @@ test('job stores reasoning from agent response', function () {
     $stage->refresh();
 
     expect($stage->reasoning)->toBe('Belief "Zu teuer" (general) -> leichtes Ja. Tonalitaet: POS + skeptisch.');
+});
+
+test('job retries generation when certification score is below threshold', function () {
+    // First call returns output (will fail certification), second call returns corrected output
+    Stage01WarmUpAgent::fake([
+        wirklichkeitenFake('Bad reasoning'),
+        wirklichkeitenFake('Corrected reasoning'),
+    ]);
+
+    // Mock QualityEvaluatorAgent: first call returns low score, second returns high score
+    QualityEvaluatorAgent::fake([
+        ['reasoning' => 'Pitch detected', 'evaluations' => [['text_id' => 1, 'scores' => ['ja_zwang' => 2, 'belief_stimmigkeit' => 2, 'natuerlichkeit' => 3, 'zielgruppen_passung' => 3, 'dramaturgie' => 2, 'formeltreue' => 3, 'kybernetische_reihenfolge' => 3, 'reframe_qualitaet' => 2], 'overall' => 2.5, 'summary' => 'Pitch-Verbot in C-Teil verletzt.']], 'ranking' => [1], 'recommends_certification' => false, 'detected_vague_terms' => [], 'syntax_valid' => true],
+        passingCertificationFake(),
+    ]);
+
+    $script = Script::factory()->create();
+    $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $script->beliefs()->attach($belief);
+    $stage = ScriptStage::factory()->create([
+        'script_id' => $script->id,
+        'stage_number' => 1,
+    ]);
+
+    GenerateScriptStage::dispatchSync($stage);
+
+    $stage->refresh();
+
+    // Second attempt's blocks should be saved (12 blocks from 3 wirklichkeiten)
+    expect($stage->blocks)->toHaveCount(12)
+        ->and($stage->status)->toBe(StageStatus::Generated);
+
+    // The Stage01WarmUpAgent should have been prompted twice (initial + correction)
+    Stage01WarmUpAgent::assertPrompted(fn ($prompt) => $prompt->contains('Korrektur-Anweisung'));
 });

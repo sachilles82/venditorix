@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Ai\Support;
+
+class CertificationResult
+{
+    public function __construct(
+        public bool $passed,
+        public float $score,
+        public string $critique,
+        public bool $isCertified,
+        /** @var array<string> */
+        public array $vagueTerms = [],
+    ) {}
+}

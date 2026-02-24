@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Ai\Support\CertificationResult;
 use App\Enums\GenerationType;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
@@ -54,25 +55,52 @@ class GenerateScriptStage implements ShouldQueue
                 $script->ai_model = $attempt['model'];
 
                 $start = microtime(true);
+                $maxCorrectionAttempts = 2;
+                $correctionFeedback = null;
+                $result = null;
 
-                $result = $orchestrator->generate(
-                    $script,
-                    $this->stage->stage_number,
-                    $this->stage->example_count ?? 3,
-                );
+                for ($correctionAttempt = 0; $correctionAttempt <= $maxCorrectionAttempts; $correctionAttempt++) {
+                    // Delete blocks from previous failed attempt
+                    if ($correctionAttempt > 0) {
+                        $this->stage->blocks()->delete();
+                    }
 
-                Log::info('Stage reasoning', [
-                    'stage_id' => $this->stage->id,
-                    'provider' => $attempt['provider'],
-                    'reasoning' => $result['reasoning'],
-                ]);
+                    $result = $orchestrator->generate(
+                        $script,
+                        $this->stage->stage_number,
+                        $this->stage->example_count ?? 3,
+                        $correctionFeedback,
+                    );
 
-                foreach ($result['blocks'] as $blockData) {
-                    $this->stage->blocks()->create($blockData);
+                    Log::info('Stage reasoning', [
+                        'stage_id' => $this->stage->id,
+                        'provider' => $attempt['provider'],
+                        'reasoning' => $result['reasoning'],
+                        'correction_attempt' => $correctionAttempt,
+                    ]);
+
+                    foreach ($result['blocks'] as $blockData) {
+                        $this->stage->blocks()->create($blockData);
+                    }
+
+                    $certification = $this->certifyBlocks($script, $this->stage);
+
+                    if ($certification->passed || $correctionAttempt >= $maxCorrectionAttempts) {
+                        break;
+                    }
+
+                    // Build correction feedback for next attempt
+                    $correctionFeedback = 'Korrektur-Anweisung: Dein letzter Entwurf wurde abgelehnt. '
+                        ."Grund: {$certification->critique} "
+                        .'Bitte halte dich strikt an das Pitch-Verbot in Stufe 1 und generiere Teil C neu als reinen Truism.';
+
+                    Log::info('Stage correction triggered', [
+                        'stage_id' => $this->stage->id,
+                        'score' => $certification->score,
+                        'critique' => $certification->critique,
+                        'attempt' => $correctionAttempt + 1,
+                    ]);
                 }
-
-                // Run quality evaluation for certification
-                $this->certifyBlocks($script, $this->stage);
 
                 $generatedText = $this->stage->blocks()
                     ->orderBy('sort_order')
@@ -148,11 +176,13 @@ class GenerateScriptStage implements ShouldQueue
         throw $lastException;
     }
 
-    private function certifyBlocks(Script $script, ScriptStage $stage): void
+    private function certifyBlocks(Script $script, ScriptStage $stage): CertificationResult
     {
         $blocks = $stage->blocks()->orderBy('sort_order')->get();
         if ($blocks->isEmpty()) {
-            return;
+            return new CertificationResult(
+                passed: false, score: 0, critique: 'No blocks generated.', isCertified: false,
+            );
         }
 
         try {
@@ -177,18 +207,32 @@ class GenerateScriptStage implements ShouldQueue
 
             $isCertified = $result['recommends_certification'] ?? false;
             $vagueTerms = $result['detected_vague_terms'] ?? [];
-            $summary = $result['evaluations'][0]['summary'] ?? null;
+            $summary = $result['evaluations'][0]['summary'] ?? '';
+            $overallScore = (float) ($result['evaluations'][0]['overall'] ?? 0);
 
             $stage->blocks()->update([
                 'is_resonance_certified' => $isCertified,
                 'detected_vague_terms' => json_encode($vagueTerms),
                 'fuchs_ritterschlag' => $isCertified ? $summary : null,
             ]);
+
+            return new CertificationResult(
+                passed: $overallScore >= 4.0,
+                score: $overallScore,
+                critique: $summary,
+                isCertified: $isCertified,
+                vagueTerms: $vagueTerms,
+            );
         } catch (\Throwable $e) {
             Log::warning('Certification evaluation failed', [
                 'stage_id' => $stage->id,
                 'error' => $e->getMessage(),
             ]);
+
+            // On evaluation failure, pass through — don't block generation
+            return new CertificationResult(
+                passed: true, score: 0, critique: '', isCertified: false,
+            );
         }
     }
 }
