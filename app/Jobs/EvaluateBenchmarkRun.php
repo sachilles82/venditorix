@@ -31,15 +31,15 @@ class EvaluateBenchmarkRun implements ShouldQueue
 
     public function handle(): void
     {
-        $scenario = $this->run->scenario()
-            ->with(['beliefs', 'industry', 'product', 'targetAudience'])
-            ->first();
-
         $completedResults = $this->completedResults();
 
         if ($completedResults->isEmpty()) {
             return;
         }
+
+        $scenario = $this->run->scenario()
+            ->with(['beliefs', 'industry', 'product', 'targetAudience'])
+            ->first();
 
         $agent = new QualityEvaluatorAgent(
             stageNumber: 1,
@@ -51,12 +51,12 @@ class EvaluateBenchmarkRun implements ShouldQueue
             ])->all(),
         );
 
-        $this->handleWithAgent($agent);
+        $this->handleWithAgent($agent, $completedResults);
     }
 
-    public function handleWithAgent(object $agent): void
+    public function handleWithAgent(object $agent, ?Collection $completedResults = null): void
     {
-        $completedResults = $this->completedResults();
+        $completedResults ??= $this->completedResults();
 
         if ($completedResults->isEmpty()) {
             return;
