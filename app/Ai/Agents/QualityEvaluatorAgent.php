@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Support\EbenenResonanz;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Attributes\Timeout;
@@ -72,6 +73,15 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         4. **Struktur-Bruch:** Bloecke stehen in falscher Reihenfolge (z.B. Werte vor Umwelt).
         5. **Scharnier-Bruch:** Der Uebergang von B nach C enthaelt KEIN kausales Scharnier ("weil", "denn", "da"). Ohne diese Konjunktion ist die Wirklichkeit entkoppelt — B und C sind zwei lose Saetze statt einer kybernetischen Einheit. → Maximal 2 Punkte auf "formeltreue" UND "dramaturgie".
         6. **Berater-Sprech:** Der Text enthaelt akademische Berater-Woerter wie "optimieren", "implementieren", "Wertschoepfungskette", "proaktiv", "zielfuehrend", "Synergie", "ganzheitlich", "loesungsorientiert", "Expertise", "Loesungsansatz", "Schnittstelle", "Fokus", "individuell", "innovativ", "Mehrwert" oder "residieren". Ein erfahrener Fuchs spricht NIEMALS so! → Maximal 2 Punkte auf "natuerlichkeit" UND "overall_score" darf 2.0 nicht ueberschreiten.
+        7. **Ebenen-Bruch:** Das Temperatur-Gefaelle ist gebrochen:
+        - Block 1 (Umwelt) enthaelt bereits Wir-Botschaften oder tiefe emotionale Anker ("Herzblut", "Verbundenheit") → Zu frueh zu nah. Der Kunde riecht den Verkaeufer.
+        - Block 3 (Werte) nutzt kuehle Marktsprache oder technische Fakten ("Der Markt zeigt", "Statistisch") → Zu sachlich am Herz. Keine Resonanz moeglich.
+        - Das Gefaelle kehrt sich um: Der Text wird zum Ende hin KAELTER statt waermer.
+        → overall_score GEDECKELT auf maximal 1.5. Wird gleichwertig zu einer Dornen-Verletzung (REJECT #1) behandelt.
+
+        ## Ebenen-Kalibrierung Referenz
+
+        {$this->ebenenKalibrierungContext()}
 
         ## Resonanz-Zertifizierung
 
@@ -98,8 +108,9 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         2. Pruefe JEDEN Text knallhart auf die "FUCHS-REJECT-Kriterien".
         2b. Pruefe bei JEDER Wirklichkeit: Enthaelt der Uebergang B→C ein kausales Scharnier ("weil", "denn", "da")? Fehlt es → FUCHS-REJECT #5! Nutzt der B-Teil abstrakte Verben statt filmbare Szenen? → FUCHS-REJECT #2!
         2c. Pruefe den gesamten Text auf BERATER-SPRECH: Enthaelt er Woerter wie "optimieren", "implementieren", "Wertschoepfungskette", "Synergie", "Expertise", "Mehrwert" oder andere Woerter aus der BERATER-SPRECH-BLACKLIST? → FUCHS-REJECT #6! Ein Fuchs spricht am Stammtisch, nicht in der Vorstandsetage.
+        2d. Pruefe die REASONING-GLAUBWUERDIGKEIT: Hat der Generator seinen eigenen Kontrast-Beweis aus dem Denkschritt im Text auch wirklich eingeloest? Wenn er im Reasoning schreibt, er nutzt Staccato-Saetze in Block 1, aber der Text besteht aus 30-Wort-Schachtelsaetzen, ist das ein Punktabzug bei "formeltreue". Der Kontrast-Beweis muss sich im Ergebnis widerspiegeln.
         3. Bewerte JEDEN Text einzeln auf allen Kriterien (1-5 Punkte).
-        4. Berechne den Durchschnitt der 8 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet).
+        4. Berechne den Durchschnitt der 9 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet).
         5. Schreibe ein kurzes, praegnantes Fazit (1-2 Saetze) pro Text.
         6. Erstelle ein Ranking der Texte vom besten zum schlechtesten (nach overall Score).
         7. Schreibe im "reasoning" Feld deine genauen Ueberlegungen zur Bewertung (welcher Text hat den Abstraktions-Lift am besten gemeistert?).
@@ -133,6 +144,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                         'formeltreue' => $schema->integer()->min(1)->max(5)->required(),
                         'kybernetische_reihenfolge' => $schema->integer()->min(1)->max(5)->required(),
                         'reframe_qualitaet' => $schema->integer()->min(1)->max(5)->required(),
+                        'ebenen_kalibrierung' => $schema->integer()->min(1)->max(5)->required(),
                     ])->withoutAdditionalProperties()->required(),
                     'overall' => $schema->number()->min(1)->max(5)->required(),
                     'summary' => $schema->string()->required(),
@@ -191,6 +203,11 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                 'description_1' => 'Kein Reframe erkennbar. Der Satz loest Angst aus oder verweilt auf der Problem-Ebene. Oder C klingt wie ein Verkaufs-Pitch statt wie ein Naturgesetz.',
                 'description_5' => 'Perfekter Abstraktions-Lift! Verwandelt das Problem souverän in ein positives "Naturgesetz des Marktes". C besteht den Dritter-Person-Test — ein Taxifahrer wuerde nicken.',
             ],
+            'ebenen_kalibrierung' => [
+                'label' => 'Ebenen-Kalibrierung',
+                'description_1' => 'Alle Bloecke klingen identisch. Kein hoerbares Gefaelle. Umwelt nutzt Werte-Sprache ("Herzblut", "Verbundenheit") oder Werte nutzt kuehle Marktsprache ("Der Markt zeigt", "Statistisch"). Monotoner Einheitsbrei.',
+                'description_5' => 'Klares 3-Stufen-Gefaelle: Umwelt = kuehler Beobachter (Staccato, Marktfakten). Prozess = pragmatischer Macher (Handlungsverben, Ablauf). Werte = weiser Verbuendeter (Nominalisierungen, Wir-Form). Das Temperatur-Gefaelle ist beim Lesen spuerbar.',
+            ],
         ];
     }
 
@@ -208,6 +225,11 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         }
 
         return implode("\n", $lines);
+    }
+
+    private function ebenenKalibrierungContext(): string
+    {
+        return EbenenResonanz::allLayersPrompt();
     }
 
     private function formatTexts(): string

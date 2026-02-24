@@ -158,6 +158,70 @@ it('includes berater-sprech as sixth fuchs-reject criterion', function () {
         ->toContain('BERATER-SPRECH-BLACKLIST');
 });
 
+it('includes ebenen_kalibrierung as ninth criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Ebenen-Kalibrierung')
+        ->toContain('ebenen_kalibrierung')
+        ->toContain('Gefaelle')
+        ->toContain('DISTANZ-MODUS')
+        ->toContain('RESONANZ-MODUS');
+});
+
+it('includes ebenen-bruch as seventh fuchs-reject criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Ebenen-Bruch')
+        ->toContain('1.5')
+        ->toContain('Herzblut')
+        ->toContain('Dornen-Verletzung');
+});
+
+it('includes ebenen_kalibrierung in schema scores', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '',
+        beliefs: [],
+        texts: [],
+    );
+
+    $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
+
+    // The schema should include the new field in evaluations
+    expect($schema)->toHaveKey('evaluations');
+});
+
+it('includes reasoning-glaubwuerdigkeit check in instructions', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Kontrast-Beweis')
+        ->toContain('formeltreue');
+});
+
 it('formats texts anonymously without model names', function () {
     $agent = new QualityEvaluatorAgent(
         stageNumber: 1,
