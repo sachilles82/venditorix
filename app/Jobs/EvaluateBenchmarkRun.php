@@ -16,6 +16,8 @@ class EvaluateBenchmarkRun implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 2;
+
     public int $timeout = 120;
 
     public function __construct(

@@ -19,7 +19,7 @@
 @endphp
 
 <div
-    @if($isRunning) wire:poll.2s @endif
+    @if($isRunning || $isEvaluating) wire:poll.2s @endif
     @if($pendingResults->isNotEmpty())
         x-init="@foreach($pendingResults as $result) $wire.processResult({{ $result->id }}); @endforeach"
     @endif
@@ -67,13 +67,13 @@
                 </flux:select>
                 <flux:button
                     wire:click="evaluateRun"
-                    wire:loading.attr="disabled"
+                    :disabled="$isEvaluating"
                     size="sm"
                     variant="primary"
-                    icon="sparkles"
+                    :icon="$isEvaluating ? 'arrow-path' : 'sparkles'"
+                    :class="$isEvaluating ? '[&_[data-flux-icon]]:animate-spin' : ''"
                 >
-                    <span wire:loading.remove wire:target="evaluateRun">{{ __('KI-Bewertung') }}</span>
-                    <span wire:loading wire:target="evaluateRun">{{ __('Bewerte...') }}</span>
+                    {{ $isEvaluating ? __('Bewerte...') : __('KI-Bewertung') }}
                 </flux:button>
             </div>
         @endif

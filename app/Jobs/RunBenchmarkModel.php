@@ -18,6 +18,8 @@ class RunBenchmarkModel implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 2;
+
     public int $timeout = 120;
 
     public function __construct(
@@ -113,6 +115,7 @@ class RunBenchmarkModel implements ShouldQueue
         $script->speech_type = $this->scenario->speech_type;
         $script->formality = $this->scenario->formality;
         $script->customer_mood = $this->scenario->customer_mood;
+        $script->sales_tone = $this->scenario->sales_tone;
         $script->industry_id = $this->scenario->industry_id;
         $script->product_id = $this->scenario->product_id;
         $script->target_audience_id = $this->scenario->target_audience_id;

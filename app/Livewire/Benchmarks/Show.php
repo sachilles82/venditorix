@@ -10,7 +10,6 @@ use App\Models\BenchmarkRun;
 use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
-use Livewire\Attributes\Async;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -30,6 +29,8 @@ class Show extends Component
     public string $evaluatorModel = 'claude-sonnet-4-6';
 
     public ?string $activeEvaluationTab = null;
+
+    public bool $isEvaluating = false;
 
     public function mount(BenchmarkRun $benchmarkRun): void
     {
@@ -175,31 +176,23 @@ class Show extends Component
             ->isNotEmpty();
     }
 
-    #[Async]
     public function evaluateRun(): void
     {
-        set_time_limit(120);
-
         if (! $this->benchmarkRun->isFinished()) {
             return;
         }
 
-        EvaluateBenchmarkRun::dispatchSync(
+        EvaluateBenchmarkRun::dispatch(
             $this->benchmarkRun,
             $this->evaluatorProvider,
             $this->evaluatorModel,
         );
 
-        $this->benchmarkRun->load('results.evaluations');
-        unset($this->results, $this->selectedResults, $this->bestValues, $this->hasEvaluation, $this->totalEvaluationCost, $this->evaluationTabs, $this->activeEvaluations);
-        $this->activeEvaluationTab = "{$this->evaluatorProvider}|{$this->evaluatorModel}";
+        $this->isEvaluating = true;
     }
 
-    #[Async]
     public function processResult(int $resultId): void
     {
-        set_time_limit(120);
-
         $result = $this->benchmarkRun->results()->find($resultId);
 
         if (! $result || $result->status !== BenchmarkResultStatus::Pending) {
@@ -210,7 +203,7 @@ class Show extends Component
             ->with(['beliefs', 'industry', 'product', 'targetAudience'])
             ->first();
 
-        RunBenchmarkModel::dispatchSync($result, $scenario);
+        RunBenchmarkModel::dispatch($result, $scenario);
     }
 
     public function updatedEvaluatorProvider(): void
@@ -254,6 +247,19 @@ class Show extends Component
 
     public function render(): View
     {
+        if ($this->isEvaluating) {
+            $hasExpectedEval = $this->benchmarkRun->results
+                ->contains(fn ($r) => $r->evaluations
+                    ->contains(fn ($e) => $e->provider === $this->evaluatorProvider && $e->model === $this->evaluatorModel)
+                );
+
+            if ($hasExpectedEval) {
+                $this->isEvaluating = false;
+                $this->activeEvaluationTab = "{$this->evaluatorProvider}|{$this->evaluatorModel}";
+                unset($this->results, $this->selectedResults, $this->bestValues, $this->hasEvaluation, $this->totalEvaluationCost, $this->evaluationTabs, $this->activeEvaluations);
+            }
+        }
+
         return view('livewire.benchmarks.show');
     }
 }
