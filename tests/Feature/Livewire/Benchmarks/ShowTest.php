@@ -654,3 +654,15 @@ it('copies result text with all evaluations when allEvaluations is true', functi
             return true;
         });
 });
+
+it('rejects copyResultText for results from other runs', function () {
+    $run = BenchmarkRun::factory()->completed()->create();
+    $otherRun = BenchmarkRun::factory()->completed()->create();
+    $otherResult = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $otherRun->id,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->call('copyResultText', $otherResult->id, false)
+        ->assertNotDispatched('copy-to-clipboard');
+});
