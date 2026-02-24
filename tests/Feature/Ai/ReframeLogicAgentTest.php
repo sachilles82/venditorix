@@ -23,29 +23,94 @@ it('includes prohibition rules', function () {
         ->toContain('Superlative ohne Beweis');
 });
 
+it('includes warum-kette instructions', function () {
+    $agent = new ReframeLogicAgent('Test belief');
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Warum-Kette')
+        ->toContain('BELIEF benennen')
+        ->toContain('GEGENTEIL definieren')
+        ->toContain('NATURGESETZ ableiten');
+});
+
+it('includes dreifach-zustimmungstest', function () {
+    $agent = new ReframeLogicAgent('Test belief');
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Dreifach-Zustimmungstest')
+        ->toContain('WETTBEWERBER')
+        ->toContain('KUNDE')
+        ->toContain('UNBETEILIGTER');
+});
+
+it('includes erickson nominalisierungen', function () {
+    $agent = new ReframeLogicAgent('Test belief');
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Erickson')
+        ->toContain('Nominalisierung')
+        ->toContain('Handlungsfaehigkeit')
+        ->toContain('Souveraenitaet')
+        ->toContain('Werthaltigkeit');
+});
+
 it('includes the belief text in messages', function () {
     $beliefText = 'Verkaeufer wollen nur mein Geld.';
     $agent = new ReframeLogicAgent($beliefText);
 
     $messages = iterator_to_array($agent->messages());
 
-    expect($messages)->toHaveCount(5)
-        ->and($messages[4]->content)->toContain($beliefText);
+    expect($messages)->toHaveCount(7)
+        ->and($messages[6]->content)->toContain($beliefText);
 });
 
-it('includes few-shot example in messages', function () {
+it('includes three few-shot examples with warum-kette', function () {
     $agent = new ReframeLogicAgent('Test belief');
 
     $messages = iterator_to_array($agent->messages());
 
-    expect($messages[0]->content)->toContain('Provision')
-        ->and($messages[1]->content)->toContain('weiterempfehlen');
+    // 3 user/assistant pairs + 1 final user message = 7
+    expect($messages)->toHaveCount(7);
+
+    // Example 1: Umwelt-Ebene
+    $example1 = json_decode($messages[1]->content, true);
+    expect($example1)
+        ->toHaveKey('belief_kern')
+        ->toHaveKey('gegenteil')
+        ->toHaveKey('naturgesetz_prinzip')
+        ->toHaveKey('suggestion');
+
+    // Example 2: Prozess-Ebene
+    $example2 = json_decode($messages[3]->content, true);
+    expect($example2)
+        ->toHaveKey('belief_kern')
+        ->toHaveKey('gegenteil')
+        ->toHaveKey('naturgesetz_prinzip')
+        ->toHaveKey('suggestion');
+
+    // Example 3: Identitaets-Ebene
+    $example3 = json_decode($messages[5]->content, true);
+    expect($example3)
+        ->toHaveKey('belief_kern')
+        ->toHaveKey('gegenteil')
+        ->toHaveKey('naturgesetz_prinzip')
+        ->toHaveKey('suggestion');
 });
 
-it('has structured output schema with suggestion field', function () {
+it('has structured output schema with all four fields', function () {
     $agent = new ReframeLogicAgent('Test belief');
 
     $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
 
-    expect($schema)->toHaveKey('suggestion');
+    expect($schema)
+        ->toHaveKey('belief_kern')
+        ->toHaveKey('gegenteil')
+        ->toHaveKey('naturgesetz_prinzip')
+        ->toHaveKey('suggestion');
 });
