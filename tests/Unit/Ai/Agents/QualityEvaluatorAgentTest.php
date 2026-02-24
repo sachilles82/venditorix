@@ -77,7 +77,7 @@ it('includes reframe qualitaet criterion', function () {
         ->toContain('Abstraktions-Lift');
 });
 
-it('has 8 criteria in schema', function () {
+it('has 9 criteria in schema', function () {
     $agent = new QualityEvaluatorAgent(
         stageNumber: 1,
         scenarioContext: '- Branche: Test',
