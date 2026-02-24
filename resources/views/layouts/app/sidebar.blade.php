@@ -23,6 +23,9 @@
                 <flux:sidebar.item icon="cpu-chip" :href="route('ai-providers.edit')" :current="request()->routeIs('ai-providers.*')" wire:navigate>
                     {{ __('AI Providers') }}
                 </flux:sidebar.item>
+                <flux:sidebar.item icon="map" :href="route('workflow')" :current="request()->routeIs('workflow')" wire:navigate>
+                    {{ __('Workflow') }}
+                </flux:sidebar.item>
             </flux:sidebar.nav>
 
             <flux:spacer />

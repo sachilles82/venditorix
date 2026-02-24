@@ -1,0 +1,1864 @@
+<x-layouts::app :title="__('Workflow-Analyse')">
+    <div x-data="{ tab: 'overview' }" class="space-y-6">
+
+        {{-- Header --}}
+        <div>
+            <flux:heading size="xl">Workflow-Analyse: Stage01WarmUpAgent</flux:heading>
+            <flux:text class="mt-1">Vollstaendige Ist-Analyse aller Prozesse, Agents, Models und Datenfluesse.</flux:text>
+        </div>
+
+        {{-- Tab Navigation --}}
+        <div class="sticky top-0 z-30 -mx-2 bg-white/80 px-2 py-2 backdrop-blur dark:bg-zinc-800/80">
+            <nav class="flex gap-1 overflow-x-auto rounded-lg border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-700 dark:bg-zinc-900">
+                <template x-for="t in [
+                    {id: 'overview', label: 'Uebersicht', icon: 'eye'},
+                    {id: 'script-flow', label: 'Script-Flow', icon: 'document-text'},
+                    {id: 'benchmark-flow', label: 'Benchmark-Flow', icon: 'beaker'},
+                    {id: 'agents', label: 'Agents', icon: 'cpu-chip'},
+                    {id: 'datamodel', label: 'Datenmodell', icon: 'circle-stack'},
+                    {id: 'enums', label: 'Enums', icon: 'tag'},
+                    {id: 'formula', label: 'A+B+C+D Formel', icon: 'puzzle-piece'},
+                    {id: 'quality', label: 'Qualitaetspipeline', icon: 'shield-check'},
+                    {id: 'trace', label: 'Code-Trace (12 Blocks)', icon: 'code-bracket'},
+                ]" :key="t.id">
+                    <button
+                        @click="tab = t.id"
+                        :class="tab === t.id
+                            ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white'
+                            : 'text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200'"
+                        class="flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition"
+                        x-text="t.label"
+                    ></button>
+                </template>
+            </nav>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 1: UEBERSICHT --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'overview'" x-cloak>
+            <div class="space-y-8">
+
+                {{-- Zwei Einstiegspunkte --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Zwei Einstiegspunkte - Ein Agent</flux:heading>
+                    <flux:text class="mb-6">
+                        Der <code class="rounded bg-purple-100 px-1.5 py-0.5 text-sm font-mono text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">Stage01WarmUpAgent</code>
+                        wird ueber zwei komplett unterschiedliche Pfade aufgerufen:
+                    </flux:text>
+
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        {{-- Pfad 1: Script --}}
+                        <div class="rounded-lg border-2 border-blue-200 bg-blue-50/50 p-5 dark:border-blue-800 dark:bg-blue-950/20">
+                            <div class="mb-3 flex items-center gap-2">
+                                <span class="flex size-8 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">1</span>
+                                <flux:heading size="base">Script-Erstellung (Produktiv)</flux:heading>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-sm">
+                                <flux:badge color="blue" size="sm">User</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="sky" size="sm">Scripts/Create</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="amber" size="sm">GenerateScriptStage</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="green" size="sm">ScriptOrchestrator</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="purple" size="sm">Stage01WarmUpAgent</flux:badge>
+                            </div>
+                            <flux:text size="sm" class="mt-3">Ausfuehrung via <strong>Queue Dispatch</strong> (asynchron). Erzeugt ScriptStage + StageBlock Records.</flux:text>
+                        </div>
+
+                        {{-- Pfad 2: Benchmark --}}
+                        <div class="rounded-lg border-2 border-emerald-200 bg-emerald-50/50 p-5 dark:border-emerald-800 dark:bg-emerald-950/20">
+                            <div class="mb-3 flex items-center gap-2">
+                                <span class="flex size-8 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">2</span>
+                                <flux:heading size="base">Benchmark (A/B-Testing)</flux:heading>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-sm">
+                                <flux:badge color="blue" size="sm">User</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="sky" size="sm">Benchmarks/Create</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="sky" size="sm">Benchmarks/Show</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="amber" size="sm">RunBenchmarkModel</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="green" size="sm">ScriptOrchestrator</flux:badge>
+                                <span class="text-zinc-400">&rarr;</span>
+                                <flux:badge color="purple" size="sm">Stage01WarmUpAgent</flux:badge>
+                            </div>
+                            <flux:text size="sm" class="mt-3">Ausfuehrung via <strong>Concurrency::defer()</strong> (inline, kein Queue). Erzeugt BenchmarkResult Records.</flux:text>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Beteiligte Komponenten --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Beteiligte Komponenten</flux:heading>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        @php
+                            $groups = [
+                                ['Agents (5)', 'purple', ['StageAgent (Abstract)', 'Stage01WarmUpAgent', 'QualityEvaluatorAgent', 'ReframeLogicAgent', 'ScriptOrchestratorAgent']],
+                                ['Jobs (3)', 'amber', ['GenerateScriptStage', 'RunBenchmarkModel', 'EvaluateBenchmarkRun']],
+                                ['Services (2)', 'green', ['AiProviderService', 'BenchmarkQualityChecker']],
+                                ['Models (9)', 'sky', ['Script', 'ScriptStage', 'StageBlock', 'Belief', 'TargetAudience', 'BenchmarkScenario', 'BenchmarkRun', 'BenchmarkResult', 'BenchmarkEvaluation']],
+                                ['Enums (12)', 'orange', ['PsychologicalLayer', 'SalesTone', 'Formality', 'CustomerMood', 'SpeechType', 'ExampleSize', 'AgeGroup', 'BeliefScope', 'TargetAudienceRole', 'ScriptStatus', 'StageStatus', 'BenchmarkRunStatus']],
+                                ['Livewire (5)', 'cyan', ['Scripts/Create', 'Scripts/Show', 'Benchmarks/Create', 'Benchmarks/Show', 'Benchmarks/Charts']],
+                            ];
+                        @endphp
+                        @foreach ($groups as [$title, $color, $items])
+                            <div class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+                                <flux:heading size="sm">
+                                    <flux:badge color="{{ $color }}" size="sm" class="mr-1">{{ count($items) }}</flux:badge>
+                                    {{ $title }}
+                                </flux:heading>
+                                <ul class="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+                                    @foreach ($items as $item)
+                                        <li class="flex items-center gap-1.5">
+                                            <span class="size-1 shrink-0 rounded-full bg-{{ $color }}-400"></span>
+                                            <code class="text-xs">{{ $item }}</code>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Architektur-Prinzipien --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Architektur-Prinzipien</flux:heading>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        @php
+                            $principles = [
+                                ['Stage Pattern', 'Abstrakte StageAgent-Basis + konkrete Implementierungen. Erweiterbar auf Stage 2, 3 usw.'],
+                                ['Factory Pattern', 'ScriptOrchestratorAgent::resolveAgent() routet nach Stage-Nummer zum richtigen Agent.'],
+                                ['Structured Output', 'Alle Agents nutzen JsonSchema fuer deterministische, parsbare JSON-Antworten.'],
+                                ['Temperature Tuning', 'Kreativ (0.55) fuer Generierung, Deterministisch (0.3) fuer Evaluation, Balanced (0.4) fuer Logik.'],
+                                ['Prompt Engineering', 'Umfangreiche Instruktionen + Few-Shot-Beispiele aus StageLibraryExample fuer Konsistenz.'],
+                                ['Vendor Override', 'GeminiSchemaMap Override behebt Prism-Bug fuer Gemini API transparent.'],
+                            ];
+                        @endphp
+                        @foreach ($principles as [$name, $desc])
+                            <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                                <flux:heading size="sm">{{ $name }}</flux:heading>
+                                <flux:text size="sm" class="mt-1">{{ $desc }}</flux:text>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 2: SCRIPT-FLOW --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'script-flow'" x-cloak>
+            <div class="space-y-6">
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Script-Erstellungs-Workflow</flux:heading>
+                    <flux:text class="mb-6">Vom Formular bis zum fertigen Verkaufsleitfaden - Schritt fuer Schritt.</flux:text>
+
+                    {{-- Swimlane Flow --}}
+                    <div class="space-y-0">
+                        @php
+                            $steps = [
+                                [
+                                    'nr' => 1,
+                                    'title' => 'User fuellt Formular aus',
+                                    'component' => 'Livewire\\Scripts\\Create',
+                                    'file' => 'app/Livewire/Scripts/Create.php',
+                                    'color' => 'blue',
+                                    'details' => [
+                                        'Felder: name, speechCategory, speechType, formality, customerMood, salesTone',
+                                        'Branche + Produkt auswaehlen oder inline erstellen',
+                                        'Zielgruppe mit Rolle und Altersgruppe',
+                                        'Glaubenssaetze auswaehlen (general / industry / product)',
+                                        'AI Provider + Model waehlen',
+                                        'Beispielanzahl (2-4) festlegen',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 2,
+                                    'title' => 'Script + Stage erstellen',
+                                    'component' => 'Create::generate()',
+                                    'file' => 'app/Livewire/Scripts/Create.php:364',
+                                    'color' => 'blue',
+                                    'details' => [
+                                        'Script Model erstellen mit allen Metadaten',
+                                        'Beliefs synchronisieren (Many-to-Many Pivot)',
+                                        'ScriptStage (Nr. 1) erstellen mit Status "Generating"',
+                                        'Status: Script = Generating',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 3,
+                                    'title' => 'Job dispatchen',
+                                    'component' => 'GenerateScriptStage::dispatch($stage)',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php',
+                                    'color' => 'amber',
+                                    'details' => [
+                                        'ShouldQueue Interface - asynchrone Queue-Verarbeitung',
+                                        'ScriptStage als Parameter',
+                                        'Laedt Script mit allen Relations (beliefs, industry, product, targetAudience)',
+                                        'Baut Failover-Chain fuer AI Provider',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 4,
+                                    'title' => 'Agent aufloesen & generieren',
+                                    'component' => 'ScriptOrchestratorAgent::generate()',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:29',
+                                    'color' => 'green',
+                                    'details' => [
+                                        'resolveAgent() routet nach stageNumber (1 = Stage01WarmUpAgent)',
+                                        'Provider/Model aus Script oder Config lesen',
+                                        'agent->prompt() mit System-Instruktionen + User-Message aufrufen',
+                                        'Rueckgabe: reasoning + blocks + usage + meta',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 5,
+                                    'title' => 'Stage01WarmUpAgent fuehrt aus',
+                                    'component' => 'Stage01WarmUpAgent::prompt()',
+                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php',
+                                    'color' => 'purple',
+                                    'details' => [
+                                        'Temperature: 0.55, Timeout: 120s',
+                                        'instructions(): ~250 Zeilen System-Prompt mit A+B+C+D Formel',
+                                        'scriptContext(): Beliefs nach PsychologicalLayer gruppiert',
+                                        'messages(): Few-Shot aus StageLibraryExample (max 5) oder Fallback-Beispiele',
+                                        'schema(): JSON-Schema mit reasoning + blocks[block_type, content, belief_reference, ...]',
+                                        'Generiert exampleCount "unbestreitbare Wirklichkeiten"',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 6,
+                                    'title' => 'Blocks speichern',
+                                    'component' => 'GenerateScriptStage (Fortsetzung)',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php',
+                                    'color' => 'amber',
+                                    'details' => [
+                                        'StageBlock Records erstellen (4 pro Wirklichkeit: A, B, C, D)',
+                                        'belief_reference, psychological_layer, is_deduced speichern',
+                                        'Token-Usage + Cost berechnen',
+                                        'GenerationLog erstellen',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 7,
+                                    'title' => 'Qualitaetsbewertung',
+                                    'component' => 'QualityEvaluatorAgent',
+                                    'file' => 'app/Ai/Agents/QualityEvaluatorAgent.php',
+                                    'color' => 'red',
+                                    'details' => [
+                                        'Temperature: 0.3 (deterministische Bewertung)',
+                                        '8 Kriterien: ja_zwang, belief_stimmigkeit, natuerlichkeit, ...',
+                                        'Vague Terms Radar: erkennt abstrakte Nominalisierungen',
+                                        'Resonanz-Zertifizierung wenn avg >= 4.5',
+                                        'detected_vague_terms + is_resonance_certified auf StageBlock speichern',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 8,
+                                    'title' => 'Status aktualisieren',
+                                    'component' => 'GenerateScriptStage (Abschluss)',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php',
+                                    'color' => 'amber',
+                                    'details' => [
+                                        'ScriptStage: status = Generated',
+                                        'generated_text, reasoning, ai_provider, ai_model speichern',
+                                        'prompt_tokens, completion_tokens, total_cost speichern',
+                                        'Script: status = Draft oder Complete',
+                                    ],
+                                ],
+                            ];
+                        @endphp
+
+                        @foreach ($steps as $step)
+                            <div class="relative flex gap-4">
+                                {{-- Vertikale Linie --}}
+                                <div class="flex flex-col items-center">
+                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-{{ $step['color'] }}-600 text-sm font-bold text-white">
+                                        {{ $step['nr'] }}
+                                    </div>
+                                    @if ($step['nr'] < count($steps))
+                                        <div class="my-1 w-0.5 grow bg-{{ $step['color'] }}-200 dark:bg-{{ $step['color'] }}-800"></div>
+                                    @endif
+                                </div>
+
+                                {{-- Content --}}
+                                <div class="mb-6 grow rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800" x-data="{ open: false }">
+                                    <div class="flex cursor-pointer items-start justify-between" @click="open = !open">
+                                        <div>
+                                            <flux:heading size="sm">{{ $step['title'] }}</flux:heading>
+                                            <div class="mt-1 flex flex-wrap items-center gap-2">
+                                                <code class="text-xs text-{{ $step['color'] }}-600 dark:text-{{ $step['color'] }}-400">{{ $step['component'] }}</code>
+                                                <span class="text-xs text-zinc-400">{{ $step['file'] }}</span>
+                                            </div>
+                                        </div>
+                                        <svg :class="open && 'rotate-180'" class="mt-1 size-4 shrink-0 text-zinc-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </div>
+                                    <ul x-show="open" x-collapse class="mt-3 space-y-1 border-t border-zinc-200 pt-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+                                        @foreach ($step['details'] as $detail)
+                                            <li class="flex items-start gap-2">
+                                                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-{{ $step['color'] }}-400"></span>
+                                                {{ $detail }}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 3: BENCHMARK-FLOW --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'benchmark-flow'" x-cloak>
+            <div class="space-y-6">
+
+                {{-- Benchmark Create Flow --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Phase 1: Benchmark erstellen</flux:heading>
+                    <flux:text class="mb-4">Konfiguration und Erstellung eines Benchmark-Runs.</flux:text>
+                    <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                        <code class="text-sm text-zinc-600 dark:text-zinc-400">app/Livewire/Benchmarks/Create.php</code>
+                        <div class="mt-3 space-y-3 text-sm">
+                            <div class="flex items-start gap-3">
+                                <flux:badge color="sky" size="sm" class="shrink-0">Input</flux:badge>
+                                <div>
+                                    <strong>scenarioId</strong> - Vordefiniertes BenchmarkScenario (Branche, Produkt, Beliefs, Formality, Mood, Tone)<br>
+                                    <strong>selectedModels[]</strong> - Array von "provider:model" Strings (z.B. "anthropic:claude-sonnet-4-6")<br>
+                                    <strong>selectedSizes[]</strong> - Array von ExampleSize ("kurz", "mittel", "lang")
+                                </div>
+                            </div>
+                            <flux:separator />
+                            <div class="flex items-start gap-3">
+                                <flux:badge color="amber" size="sm" class="shrink-0">Aktion</flux:badge>
+                                <div>
+                                    <strong>startBenchmark()</strong> erstellt:<br>
+                                    1x <code>BenchmarkRun</code> (status=Pending, selected_sizes)<br>
+                                    N&times;M <code>BenchmarkResult</code> Records (N=Models, M=Sizes, alle status=Pending)
+                                </div>
+                            </div>
+                            <flux:separator />
+                            <div class="flex items-start gap-3">
+                                <flux:badge color="green" size="sm" class="shrink-0">Output</flux:badge>
+                                <div>Redirect zu <code>benchmarks.show</code> Route</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Benchmark Show + Start Flow --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Phase 2: Benchmark ausfuehren</flux:heading>
+                    <flux:text class="mb-4">Parallele AI-Generierung ueber Concurrency::defer().</flux:text>
+
+                    <div class="space-y-0">
+                        @php
+                            $bSteps = [
+                                [
+                                    'nr' => 1,
+                                    'title' => 'startRun() triggern',
+                                    'component' => 'Benchmarks\\Show::startRun()',
+                                    'file' => 'app/Livewire/Benchmarks/Show.php:203',
+                                    'color' => 'sky',
+                                    'details' => [
+                                        'Alle pending BenchmarkResult IDs sammeln',
+                                        'BenchmarkRun status auf Running setzen',
+                                        'Concurrency::defer() mit Task-Array (NICHT Queue!)',
+                                        'Jeder Task ist eine Closure die RunBenchmarkModel::handle() aufruft',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 2,
+                                    'title' => 'Temp-Script aus Scenario bauen',
+                                    'component' => 'RunBenchmarkModel::handle()',
+                                    'file' => 'app/Jobs/RunBenchmarkModel.php',
+                                    'color' => 'amber',
+                                    'details' => [
+                                        'BenchmarkResult + BenchmarkRun status = Running',
+                                        'Temporaeres Script-Objekt aus BenchmarkScenario aufbauen',
+                                        'industry, product, targetAudience, formality, mood, speech_type, sales_tone uebernehmen',
+                                        'Beliefs aus Pivot-Tabelle belief_benchmark_scenario laden',
+                                        'example_size aus Result oder Scenario lesen',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 3,
+                                    'title' => 'Agent aufloesen & AI aufrufen',
+                                    'component' => 'ScriptOrchestratorAgent::resolveAgent()',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php',
+                                    'color' => 'green',
+                                    'details' => [
+                                        'Stage 1 = Stage01WarmUpAgent (identisch zum Script-Flow)',
+                                        'Provider/Model aus BenchmarkResult (NICHT aus Scenario!)',
+                                        'Ermoeglicht A/B-Test verschiedener Modelle mit gleichem Prompt',
+                                        'agent->prompt() mit System-Instruktionen + Kontext aufrufen',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 4,
+                                    'title' => 'Stage01WarmUpAgent generiert',
+                                    'component' => 'Stage01WarmUpAgent::prompt()',
+                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php',
+                                    'color' => 'purple',
+                                    'details' => [
+                                        'Identischer Agent wie im Script-Flow',
+                                        'Gleiche instructions(), messages(), schema()',
+                                        'Unterschied: Provider/Model variiert pro BenchmarkResult',
+                                        'Generiert exampleCount Wirklichkeiten als JSON',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 5,
+                                    'title' => 'Ergebnis verarbeiten & speichern',
+                                    'component' => 'RunBenchmarkModel (Fortsetzung)',
+                                    'file' => 'app/Jobs/RunBenchmarkModel.php',
+                                    'color' => 'amber',
+                                    'details' => [
+                                        'Blocks extrahieren (block_type, label, content, belief_reference)',
+                                        'Token-Usage: prompt_tokens + completion_tokens',
+                                        'Kosten berechnen via AiProviderService::calculateCost()',
+                                        'BenchmarkQualityChecker::evaluate() - 5 Strukturpruefungen',
+                                        'BenchmarkResult updaten: status=Completed, generated_blocks, quality_score, quality_details',
+                                        'duration_ms via microtime(true) Messung',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 6,
+                                    'title' => 'Run-Abschluss pruefen',
+                                    'component' => 'checkRunCompletion()',
+                                    'file' => 'app/Jobs/RunBenchmarkModel.php',
+                                    'color' => 'amber',
+                                    'details' => [
+                                        'Pruefen ob noch Results pending/running sind',
+                                        'Wenn alle fertig: Run status = Completed (oder Failed wenn alle Error)',
+                                        'Fehlerhafte Results: status = Error, error_message gespeichert',
+                                    ],
+                                ],
+                            ];
+                        @endphp
+
+                        @foreach ($bSteps as $step)
+                            <div class="relative flex gap-4">
+                                <div class="flex flex-col items-center">
+                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-{{ $step['color'] }}-600 text-sm font-bold text-white">
+                                        {{ $step['nr'] }}
+                                    </div>
+                                    @if ($step['nr'] < count($bSteps))
+                                        <div class="my-1 w-0.5 grow bg-{{ $step['color'] }}-200 dark:bg-{{ $step['color'] }}-800"></div>
+                                    @endif
+                                </div>
+                                <div class="mb-6 grow rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800" x-data="{ open: false }">
+                                    <div class="flex cursor-pointer items-start justify-between" @click="open = !open">
+                                        <div>
+                                            <flux:heading size="sm">{{ $step['title'] }}</flux:heading>
+                                            <div class="mt-1 flex flex-wrap items-center gap-2">
+                                                <code class="text-xs text-{{ $step['color'] }}-600 dark:text-{{ $step['color'] }}-400">{{ $step['component'] }}</code>
+                                                <span class="text-xs text-zinc-400">{{ $step['file'] }}</span>
+                                            </div>
+                                        </div>
+                                        <svg :class="open && 'rotate-180'" class="mt-1 size-4 shrink-0 text-zinc-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </div>
+                                    <ul x-show="open" x-collapse class="mt-3 space-y-1 border-t border-zinc-200 pt-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+                                        @foreach ($step['details'] as $detail)
+                                            <li class="flex items-start gap-2">
+                                                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-{{ $step['color'] }}-400"></span>
+                                                {!! $detail !!}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Phase 3: Evaluation --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Phase 3: KI-Bewertung (optional)</flux:heading>
+                    <flux:text class="mb-4">Blind-Evaluation aller generierten Texte durch einen separaten AI-Agent.</flux:text>
+
+                    <div class="space-y-0">
+                        @php
+                            $eSteps = [
+                                [
+                                    'nr' => 1,
+                                    'title' => 'Evaluator auswaehlen & starten',
+                                    'component' => 'Benchmarks\\Show::evaluateRun()',
+                                    'file' => 'app/Livewire/Benchmarks/Show.php:182',
+                                    'color' => 'sky',
+                                    'details' => [
+                                        'User waehlt Evaluator Provider + Model in der UI',
+                                        'Nur moeglich wenn Run finished (Completed/Failed)',
+                                        'Concurrency::defer() mit EvaluateBenchmarkRun',
+                                        'isEvaluating Flag fuer UI-Loading-State',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 2,
+                                    'title' => 'QualityEvaluatorAgent ausfuehren',
+                                    'component' => 'EvaluateBenchmarkRun::handle()',
+                                    'file' => 'app/Jobs/EvaluateBenchmarkRun.php',
+                                    'color' => 'red',
+                                    'details' => [
+                                        'Scenario-Kontext formatieren (Branche, Produkt, Zielgruppe, Beliefs)',
+                                        'Alle completed Results mit generated_blocks sammeln',
+                                        'QualityEvaluatorAgent instanziieren (Temperature 0.3)',
+                                        'Blind-Evaluation: Agent weiss nicht welches Model den Text generiert hat',
+                                        '8 Scoring-Dimensionen pro Text (je 1-5 Punkte)',
+                                    ],
+                                ],
+                                [
+                                    'nr' => 3,
+                                    'title' => 'Evaluations speichern',
+                                    'component' => 'BenchmarkEvaluation::updateOrCreate()',
+                                    'file' => 'app/Jobs/EvaluateBenchmarkRun.php',
+                                    'color' => 'amber',
+                                    'details' => [
+                                        'Pro Result: BenchmarkEvaluation mit scores, summary, overall',
+                                        'Kosten gleichmaessig verteilt (totalCost / resultCount)',
+                                        'Tokens gleichmaessig verteilt (ceil(totalTokens / resultCount))',
+                                        'updateOrCreate mit Unique-Key [result_id, provider, model]',
+                                        'Ermoeglicht mehrfache Evaluationen mit verschiedenen Models',
+                                    ],
+                                ],
+                            ];
+                        @endphp
+
+                        @foreach ($eSteps as $step)
+                            <div class="relative flex gap-4">
+                                <div class="flex flex-col items-center">
+                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-{{ $step['color'] }}-600 text-sm font-bold text-white">
+                                        {{ $step['nr'] }}
+                                    </div>
+                                    @if ($step['nr'] < count($eSteps))
+                                        <div class="my-1 w-0.5 grow bg-{{ $step['color'] }}-200 dark:bg-{{ $step['color'] }}-800"></div>
+                                    @endif
+                                </div>
+                                <div class="mb-6 grow rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800" x-data="{ open: false }">
+                                    <div class="flex cursor-pointer items-start justify-between" @click="open = !open">
+                                        <div>
+                                            <flux:heading size="sm">{{ $step['title'] }}</flux:heading>
+                                            <div class="mt-1 flex flex-wrap items-center gap-2">
+                                                <code class="text-xs text-{{ $step['color'] }}-600 dark:text-{{ $step['color'] }}-400">{{ $step['component'] }}</code>
+                                                <span class="text-xs text-zinc-400">{{ $step['file'] }}</span>
+                                            </div>
+                                        </div>
+                                        <svg :class="open && 'rotate-180'" class="mt-1 size-4 shrink-0 text-zinc-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </div>
+                                    <ul x-show="open" x-collapse class="mt-3 space-y-1 border-t border-zinc-200 pt-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+                                        @foreach ($step['details'] as $detail)
+                                            <li class="flex items-start gap-2">
+                                                <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-{{ $step['color'] }}-400"></span>
+                                                {!! $detail !!}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Unterschiede Script vs Benchmark --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Vergleich: Script-Flow vs. Benchmark-Flow</flux:heading>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-zinc-200 dark:border-zinc-700">
+                                    <th class="px-4 py-3 font-medium text-zinc-500 dark:text-zinc-400">Aspekt</th>
+                                    <th class="px-4 py-3 font-medium text-blue-600 dark:text-blue-400">Script-Erstellung</th>
+                                    <th class="px-4 py-3 font-medium text-emerald-600 dark:text-emerald-400">Benchmark</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
+                                @php
+                                    $comparison = [
+                                        ['Ausfuehrung', 'Queue Dispatch (async)', 'Concurrency::defer() (inline)'],
+                                        ['Provider/Model', 'Aus Script-Konfiguration', 'Aus BenchmarkResult (variiert pro Test)'],
+                                        ['Daten-Quelle', 'Script Model (User-Input)', 'BenchmarkScenario (vordefiniert)'],
+                                        ['Ergebnis', 'ScriptStage + StageBlock Records', 'BenchmarkResult.generated_blocks (JSON)'],
+                                        ['Qualitaetspruefung', 'QualityEvaluatorAgent (8 Kriterien)', 'BenchmarkQualityChecker (5 Checks) + optional QualityEvaluatorAgent'],
+                                        ['Mehrere Models', 'Nein - ein Model pro Script', 'Ja - N Models parallel A/B-getestet'],
+                                        ['Groessen-Variation', 'Nein - fixe Groesse', 'Ja - kurz/mittel/lang pro Result'],
+                                        ['User-Rating', 'Nein', 'Ja - 1-5 Sterne manuell'],
+                                        ['Kosten-Tracking', 'total_cost auf ScriptStage', 'total_cost auf BenchmarkResult + Evaluation-Kosten'],
+                                    ];
+                                @endphp
+                                @foreach ($comparison as [$aspect, $script, $benchmark])
+                                    <tr>
+                                        <td class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-300">{{ $aspect }}</td>
+                                        <td class="px-4 py-2 text-zinc-600 dark:text-zinc-400">{{ $script }}</td>
+                                        <td class="px-4 py-2 text-zinc-600 dark:text-zinc-400">{{ $benchmark }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 4: AGENTS --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'agents'" x-cloak>
+            <div class="space-y-6">
+                @php
+                    $agents = [
+                        [
+                            'name' => 'StageAgent',
+                            'file' => 'app/Ai/Agents/StageAgent.php',
+                            'type' => 'Abstract Base',
+                            'color' => 'zinc',
+                            'temp' => null,
+                            'timeout' => null,
+                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput'],
+                            'constructor' => 'Script $script',
+                            'purpose' => 'Abstrakte Basisklasse fuer alle Stage-Agents. Definiert das Interface und stellt scriptContext() bereit.',
+                            'methods' => [
+                                'stageNumber(): int' => 'Abstract - Gibt die Stage-Nummer zurueck',
+                                'instructions(): string' => 'Abstract - System-Prompt fuer den AI-Agent',
+                                'messages(): iterable' => 'Abstract - Few-Shot-Beispiele',
+                                'schema(): array' => 'Abstract - JSON-Schema fuer strukturierte Ausgabe',
+                                'scriptContext(): string' => 'Formatiert Script-Metadaten + Beliefs nach PsychologicalLayer gruppiert',
+                            ],
+                            'schema' => null,
+                        ],
+                        [
+                            'name' => 'Stage01WarmUpAgent',
+                            'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php',
+                            'type' => 'Stage Implementation',
+                            'color' => 'purple',
+                            'temp' => 0.55,
+                            'timeout' => 120,
+                            'implements' => ['extends StageAgent'],
+                            'constructor' => 'Script $script, int $exampleCount = 3',
+                            'purpose' => 'Generiert "unbestreitbare Wirklichkeiten" fuer Stufe 1: Aufwaermphase und Vertrauensaufbau. Kybernetische Verkaufstechnik.',
+                            'methods' => [
+                                'instructions(): string' => '~250 Zeilen: A+B+C+D Formel, Anti-Halluzinationsregeln, Negativbeispiele, Startsequenzen, Wahrnehmungsbruecken',
+                                'messages(): iterable' => 'StageLibraryExample (max 5) oder 3 Hardcoded-Beispiele als Fallback',
+                                'startSequencesForTone()' => 'Tone-spezifische Startsequenzen (analytical/direct/empathetic/balanced)',
+                                'allStartSequences()' => '41 universelle Startsequenzen',
+                            ],
+                            'schema' => '{ reasoning: string, blocks: [{ block_type: A|B|C|D, label, content, belief_reference, psychological_layer: environment|experience|values, is_deduced: bool, sort_order: int }] }',
+                        ],
+                        [
+                            'name' => 'QualityEvaluatorAgent',
+                            'file' => 'app/Ai/Agents/QualityEvaluatorAgent.php',
+                            'type' => 'Evaluator',
+                            'color' => 'red',
+                            'temp' => 0.3,
+                            'timeout' => 120,
+                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput'],
+                            'constructor' => 'int $stageNumber, string $scenarioContext, array $beliefs, array $texts',
+                            'purpose' => 'Blind-Bewertung generierter Verkaufstexte gegen 8 Qualitaetskriterien. Kennt nicht welches Model den Text generiert hat.',
+                            'methods' => [
+                                'instructions(): string' => '8 Bewertungskriterien, REJECT-Regeln, Resonanz-Zertifizierung, Vague Terms Radar',
+                                'messages(): iterable' => 'Minimale Instruction: "Bewerte die Texte anhand der Kriterien."',
+                            ],
+                            'schema' => '{ reasoning: string, evaluations: [{ text_id, scores: {8 dims}, overall: 1-5, summary }], ranking: [int], recommends_certification: bool, detected_vague_terms: [string], syntax_valid: bool }',
+                        ],
+                        [
+                            'name' => 'ReframeLogicAgent',
+                            'file' => 'app/Ai/Agents/ReframeLogicAgent.php',
+                            'type' => 'Utility',
+                            'color' => 'teal',
+                            'temp' => 0.4,
+                            'timeout' => 30,
+                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput'],
+                            'constructor' => 'string $beliefText',
+                            'purpose' => 'Transformiert negative Kundenbedenken in positive Reframe-Logik. "Venditorix Strategie-Fuchs". Goldene Regel: 1) Nie negieren, 2) Wirtschaftliche Realitaet bestaetigen, 3) Erfolg koppeln.',
+                            'methods' => [
+                                'instructions(): string' => 'Goldene Regel (3 Schritte), max 30 Worte Output',
+                                'messages(): iterable' => '1 Few-Shot-Beispiel (Provisions-Belief)',
+                            ],
+                            'schema' => '{ suggestion: string }',
+                        ],
+                        [
+                            'name' => 'ScriptOrchestratorAgent',
+                            'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php',
+                            'type' => 'Factory & Orchestrator',
+                            'color' => 'green',
+                            'temp' => null,
+                            'timeout' => null,
+                            'implements' => [],
+                            'constructor' => 'AiProviderService $providerService',
+                            'purpose' => 'Agent-Factory und Orchestrierung. Routet Scripts zum richtigen Stage-Agent, generiert Content, selektiert relevante Beliefs.',
+                            'methods' => [
+                                'resolveAgent(Script, int, int): StageAgent' => 'Factory: Stage 1 = Stage01WarmUpAgent (erweiterbar)',
+                                'generate(Script, int, int): array' => 'Orchestriert: Agent aufloesen, prompt() aufrufen, Response parsen',
+                                'selectBeliefs(Script): array' => 'Waehlt 1 Belief pro PsychologicalLayer. Prioritaet: product > industry > general',
+                            ],
+                            'schema' => null,
+                        ],
+                    ];
+                @endphp
+
+                @foreach ($agents as $agent)
+                    <div class="rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+                        {{-- Header --}}
+                        <div class="flex flex-wrap items-center gap-3 border-b border-zinc-200 p-5 dark:border-zinc-700">
+                            <flux:heading size="lg">{{ $agent['name'] }}</flux:heading>
+                            <flux:badge color="{{ $agent['color'] }}" size="sm">{{ $agent['type'] }}</flux:badge>
+                            @if ($agent['temp'] !== null)
+                                <flux:badge variant="outline" size="sm">Temp: {{ $agent['temp'] }}</flux:badge>
+                            @endif
+                            @if ($agent['timeout'] !== null)
+                                <flux:badge variant="outline" size="sm">Timeout: {{ $agent['timeout'] }}s</flux:badge>
+                            @endif
+                        </div>
+
+                        <div class="space-y-4 p-5">
+                            {{-- Purpose --}}
+                            <flux:text>{{ $agent['purpose'] }}</flux:text>
+
+                            {{-- Meta --}}
+                            <div class="grid gap-3 text-sm sm:grid-cols-2">
+                                <div>
+                                    <span class="font-medium text-zinc-500 dark:text-zinc-400">Datei:</span>
+                                    <code class="ml-1 text-xs">{{ $agent['file'] }}</code>
+                                </div>
+                                <div>
+                                    <span class="font-medium text-zinc-500 dark:text-zinc-400">Constructor:</span>
+                                    <code class="ml-1 text-xs">{{ $agent['constructor'] }}</code>
+                                </div>
+                                @if (!empty($agent['implements']))
+                                    <div class="sm:col-span-2">
+                                        <span class="font-medium text-zinc-500 dark:text-zinc-400">Implements:</span>
+                                        @foreach ($agent['implements'] as $impl)
+                                            <flux:badge variant="outline" size="sm" class="ml-1">{{ $impl }}</flux:badge>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+
+                            {{-- Methods --}}
+                            <div>
+                                <flux:heading size="sm" class="mb-2">Methoden</flux:heading>
+                                <div class="space-y-1">
+                                    @foreach ($agent['methods'] as $method => $desc)
+                                        <div class="flex items-start gap-2 rounded px-2 py-1 text-sm odd:bg-zinc-50 dark:odd:bg-zinc-800">
+                                            <code class="shrink-0 text-xs font-medium text-{{ $agent['color'] }}-600 dark:text-{{ $agent['color'] }}-400">{{ $method }}</code>
+                                            <span class="text-zinc-500 dark:text-zinc-400">{{ $desc }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            {{-- Schema --}}
+                            @if ($agent['schema'])
+                                <div>
+                                    <flux:heading size="sm" class="mb-2">Output-Schema</flux:heading>
+                                    <pre class="overflow-x-auto rounded-lg bg-zinc-950 p-4 text-xs text-green-400"><code>{{ $agent['schema'] }}</code></pre>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 5: DATENMODELL --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'datamodel'" x-cloak>
+            <div class="space-y-6">
+
+                {{-- ER Diagramm als Karten --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Entity-Relationship Uebersicht</flux:heading>
+                    <flux:text class="mb-6">Alle Models und ihre Beziehungen im Kontext des Stage01WarmUpAgent.</flux:text>
+
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        @php
+                            $models = [
+                                [
+                                    'name' => 'Script',
+                                    'file' => 'app/Models/Script.php',
+                                    'color' => 'blue',
+                                    'fields' => [
+                                        'user_id' => 'FK User',
+                                        'name' => 'string',
+                                        'speech_type' => 'SpeechType Enum',
+                                        'formality' => 'Formality Enum',
+                                        'customer_mood' => 'CustomerMood Enum',
+                                        'sales_tone' => 'SalesTone Enum',
+                                        'industry_id' => 'FK Industry',
+                                        'product_id' => 'FK Product',
+                                        'target_audience_id' => 'FK TargetAudience',
+                                        'status' => 'ScriptStatus Enum',
+                                        'ai_provider, ai_model' => 'string',
+                                    ],
+                                    'relations' => ['hasMany: stages()', 'belongsToMany: beliefs()', 'belongsTo: industry(), product(), targetAudience(), user()'],
+                                ],
+                                [
+                                    'name' => 'ScriptStage',
+                                    'file' => 'app/Models/ScriptStage.php',
+                                    'color' => 'blue',
+                                    'fields' => [
+                                        'script_id' => 'FK Script',
+                                        'stage_number' => 'int (1-12)',
+                                        'status' => 'StageStatus Enum',
+                                        'example_count' => 'int',
+                                        'generated_text, reasoning' => 'text',
+                                        'ai_provider, ai_model' => 'string',
+                                        'prompt_tokens, completion_tokens' => 'int',
+                                        'total_cost' => 'decimal',
+                                    ],
+                                    'relations' => ['belongsTo: script()', 'hasMany: blocks(), generationLogs()'],
+                                ],
+                                [
+                                    'name' => 'StageBlock',
+                                    'file' => 'app/Models/StageBlock.php',
+                                    'color' => 'blue',
+                                    'fields' => [
+                                        'script_stage_id' => 'FK ScriptStage',
+                                        'block_type' => 'A|B|C|D',
+                                        'label, content' => 'string',
+                                        'belief_reference' => 'string (Quell-Belief)',
+                                        'psychological_layer' => 'environment|experience|values',
+                                        'is_deduced, is_user_edited' => 'boolean',
+                                        'is_resonance_certified' => 'boolean',
+                                        'detected_vague_terms' => 'JSON array',
+                                        'sort_order' => 'int',
+                                    ],
+                                    'relations' => ['belongsTo: stage()'],
+                                ],
+                                [
+                                    'name' => 'Belief',
+                                    'file' => 'app/Models/Belief.php',
+                                    'color' => 'orange',
+                                    'fields' => [
+                                        'text' => 'string (der Glaubenssatz)',
+                                        'scope' => 'BeliefScope: general|industry|product',
+                                        'psychological_layer' => 'PsychologicalLayer Enum',
+                                        'positive_reframe_logic' => 'text (nullable)',
+                                        'industry_id' => 'FK Industry (nullable)',
+                                        'product_id' => 'FK Product (nullable)',
+                                    ],
+                                    'relations' => ['belongsToMany: scripts(), benchmarkScenarios()', 'belongsTo: industry(), product()'],
+                                ],
+                                [
+                                    'name' => 'BenchmarkScenario',
+                                    'file' => 'app/Models/BenchmarkScenario.php',
+                                    'color' => 'emerald',
+                                    'fields' => [
+                                        'name, description' => 'string',
+                                        'industry_id' => 'FK Industry',
+                                        'product_id' => 'FK Product (nullable)',
+                                        'target_audience_id' => 'FK TargetAudience (nullable)',
+                                        'formality' => 'Formality Enum',
+                                        'customer_mood' => 'CustomerMood Enum',
+                                        'sales_tone' => 'SalesTone Enum',
+                                        'speech_type' => 'SpeechType Enum',
+                                        'example_count' => 'int (default 3)',
+                                        'example_size' => 'ExampleSize Enum',
+                                        'is_seeded' => 'boolean',
+                                    ],
+                                    'relations' => ['belongsTo: industry(), product(), targetAudience()', 'belongsToMany: beliefs()', 'hasMany: runs()'],
+                                ],
+                                [
+                                    'name' => 'BenchmarkRun',
+                                    'file' => 'app/Models/BenchmarkRun.php',
+                                    'color' => 'emerald',
+                                    'fields' => [
+                                        'benchmark_scenario_id' => 'FK BenchmarkScenario',
+                                        'status' => 'BenchmarkRunStatus: Pending|Running|Completed|Failed',
+                                        'selected_sizes' => 'JSON array ["kurz","mittel","lang"]',
+                                    ],
+                                    'relations' => ['belongsTo: scenario()', 'hasMany: results()'],
+                                ],
+                                [
+                                    'name' => 'BenchmarkResult',
+                                    'file' => 'app/Models/BenchmarkResult.php',
+                                    'color' => 'emerald',
+                                    'fields' => [
+                                        'benchmark_run_id' => 'FK BenchmarkRun',
+                                        'ai_provider, ai_model' => 'string (getestetes Model)',
+                                        'example_size' => 'ExampleSize Enum',
+                                        'status' => 'BenchmarkResultStatus',
+                                        'prompt_tokens, completion_tokens' => 'int',
+                                        'total_cost' => 'decimal',
+                                        'duration_ms' => 'int',
+                                        'generated_blocks' => 'JSON (A/B/C/D Blocks)',
+                                        'quality_score' => 'decimal (0-5)',
+                                        'quality_details' => 'JSON (5 Checks)',
+                                        'user_rating' => 'decimal (1-5, nullable)',
+                                    ],
+                                    'relations' => ['belongsTo: run()', 'hasMany: evaluations()'],
+                                ],
+                                [
+                                    'name' => 'BenchmarkEvaluation',
+                                    'file' => 'app/Models/BenchmarkEvaluation.php',
+                                    'color' => 'emerald',
+                                    'fields' => [
+                                        'benchmark_result_id' => 'FK BenchmarkResult',
+                                        'scores' => 'JSON (8 Dimensionen)',
+                                        'summary' => 'text',
+                                        'overall' => 'decimal (1-5)',
+                                        'cost' => 'decimal',
+                                        'provider, model' => 'string (Evaluator)',
+                                        'tokens' => 'int',
+                                    ],
+                                    'relations' => ['belongsTo: result()', 'Unique: [result_id, provider, model]'],
+                                ],
+                            ];
+                        @endphp
+
+                        @foreach ($models as $model)
+                            <div class="rounded-lg border border-{{ $model['color'] }}-300 dark:border-{{ $model['color'] }}-600">
+                                <div class="flex items-center gap-2 border-b border-{{ $model['color'] }}-300 bg-{{ $model['color'] }}-50 px-4 py-2 dark:border-{{ $model['color'] }}-600 dark:bg-{{ $model['color'] }}-900/50">
+                                    <flux:heading size="sm">{{ $model['name'] }}</flux:heading>
+                                    <span class="text-xs text-zinc-400">{{ $model['file'] }}</span>
+                                </div>
+                                <div class="p-4">
+                                    <div class="mb-3 space-y-0.5">
+                                        @foreach ($model['fields'] as $field => $type)
+                                            <div class="flex items-start gap-2 text-xs">
+                                                <code class="shrink-0 font-medium text-zinc-700 dark:text-zinc-300">{{ $field }}</code>
+                                                <span class="text-zinc-400">{{ $type }}</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="border-t border-zinc-100 pt-2 dark:border-zinc-800">
+                                        @foreach ($model['relations'] as $rel)
+                                            <div class="text-xs text-{{ $model['color'] }}-600 dark:text-{{ $model['color'] }}-400">{{ $rel }}</div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Beziehungsdiagramm --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Beziehungsdiagramm (vereinfacht)</flux:heading>
+                    <pre class="overflow-x-auto rounded-lg bg-zinc-950 p-6 text-xs leading-relaxed text-green-400"><code>
+  Script-Erstellungs-Pfad                    Benchmark-Pfad
+  ========================                    =======================
+
+  User                                        User
+    |                                           |
+    v                                           v
+  Script ----< ScriptStage                    BenchmarkScenario >---- Belief (pivot)
+    |              |                               |
+    |              v                               v
+    |          StageBlock                      BenchmarkRun
+    |                                              |
+    |                                              v
+    +---< Belief (pivot)                      BenchmarkResult
+    |                                              |
+    v                                              v
+  Industry                                   BenchmarkEvaluation
+  Product
+  TargetAudience
+
+  Gemeinsame Entities:
+  ====================
+  Industry   <-- Script.industry_id  |  BenchmarkScenario.industry_id
+  Product    <-- Script.product_id   |  BenchmarkScenario.product_id
+  TargetAudience <-- Script.target_audience_id | BenchmarkScenario.target_audience_id
+  Belief     <-- script_belief (pivot) | belief_benchmark_scenario (pivot)
+
+  Legende:  ---< = hasMany   >---- = belongsToMany   <-- = belongsTo
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 6: ENUMS --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'enums'" x-cloak>
+            <div class="space-y-6">
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Enum-Referenz</flux:heading>
+                    <flux:text class="mb-6">Alle Enums die den Workflow des Stage01WarmUpAgent beeinflussen.</flux:text>
+
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        @php
+                            $enums = [
+                                [
+                                    'name' => 'PsychologicalLayer',
+                                    'file' => 'app/Enums/PsychologicalLayer.php',
+                                    'color' => 'purple',
+                                    'impact' => 'Kernkonzept: Bestimmt die Reihenfolge und Tiefe der Wirklichkeiten',
+                                    'cases' => [
+                                        'Environment ("environment")' => 'Umwelt-Ebene, Block 1: Leichtes Ja, mueheloses Zustimmen',
+                                        'Experience ("experience")' => 'Erfahrungs-Ebene, Block 2: Tieferes Ja, branchenspezifisch',
+                                        'Values ("values")' => 'Werte-Ebene, Block 3: Verbindendes Ja, emotionale Bruecke',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'SalesTone',
+                                    'file' => 'app/Enums/SalesTone.php',
+                                    'color' => 'amber',
+                                    'impact' => 'Steuert Startsequenzen-Auswahl und Laengen-Vorgabe (rhythmMap) pro Layer',
+                                    'cases' => [
+                                        'Balanced' => 'Alle 41 Startsequenzen, ausgewogener Rhythmus',
+                                        'Analytical ("Eulen-Fuchs")' => '7 faktenbasierte Startsequenzen, logisch',
+                                        'Direct ("Jagd-Fuchs")' => '7 zielorientierte Startsequenzen, klar',
+                                        'Empathetic ("Schmuser-Fuchs")' => '7 empathische Startsequenzen, beziehungsorientiert',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'ExampleSize',
+                                    'file' => 'app/Enums/ExampleSize.php',
+                                    'color' => 'sky',
+                                    'impact' => 'Laengen-Vorgabe fuer A+B+C+D Teile, gesteuert durch SalesTone::rhythmMap()',
+                                    'cases' => [
+                                        'Kurz ("kurz")' => 'Einzeiler: A 2-3 Worte, B 1 kurz, C ~10 Worte, D kurz',
+                                        'Mittel ("mittel")' => 'Standard: A 2-4 Worte, B 1-2 Saetze, C 15-25 Worte, D 4 Worte',
+                                        'Lang ("lang")' => 'Ausfuehrlich: A 3-6 Worte, B mehrteilig, C 30+ Worte, D 4 Worte',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'Formality',
+                                    'file' => 'app/Enums/Formality.php',
+                                    'color' => 'teal',
+                                    'impact' => 'Bestimmt Anrede-Form (Sie/Du) im gesamten generierten Text',
+                                    'cases' => [
+                                        'Sie' => 'Formelle Anrede. BenchmarkQualityChecker prueft auf Du-Woerter.',
+                                        'Du' => 'Informelle Anrede. BenchmarkQualityChecker prueft auf Sie-Woerter.',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'CustomerMood',
+                                    'file' => 'app/Enums/CustomerMood.php',
+                                    'color' => 'orange',
+                                    'impact' => 'Beeinflusst Wortwahl, Wahrnehmungsbruecken-Technik und Tonalitaet',
+                                    'cases' => [
+                                        'Skeptisch' => 'Zweifelt, braucht Beweise. Passt zu: Charakter-Attribution',
+                                        'Genervt' => 'Von Verkaufsversuchen genervt. Passt zu: Szenario-Aufbau',
+                                        'Neugierig' => 'Offen, interessiert. Passt zu: Emotionaler Zustand',
+                                        'Gleichgueltig' => 'Sieht keinen Bedarf',
+                                        'Ueberfordert' => 'Von Optionen ueberwaeltigt',
+                                        'UnterZeitdruck' => 'Wenig Zeit, will schnelle Antworten',
+                                        'Aufgeschlossen' => 'Offen und positiv',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'SpeechType',
+                                    'file' => 'app/Enums/SpeechType.php',
+                                    'color' => 'cyan',
+                                    'impact' => 'Bestimmt Gespraechskategorie (Telefon/POS) und Tonalitaets-Regeln',
+                                    'cases' => [
+                                        'Telefon-Kategorie' => 'TermineNeukunden, WeiterempfehlungenHolen, WeiterempfehlungenTerminieren, ...',
+                                        'POS-Kategorie' => 'VerkaufsleitfadenPos, VerkaufsleitfadenKundenbesuch, VerkaufsleitfadenMesse',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'BeliefScope',
+                                    'file' => 'app/Enums/BeliefScope.php',
+                                    'color' => 'violet',
+                                    'impact' => 'Ordnet Beliefs den PsychologicalLayers zu + bestimmt Selektions-Prioritaet',
+                                    'cases' => [
+                                        'General (Prioritaet 2)' => 'Allgemeine Vorbehalte → Environment Layer',
+                                        'Industry (Prioritaet 1)' => 'Branchenspezifische Bedenken → Experience Layer',
+                                        'Product (Prioritaet 0, hoechste)' => 'Produktspezifische Bedenken → Values Layer',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'AgeGroup',
+                                    'file' => 'app/Enums/AgeGroup.php',
+                                    'color' => 'lime',
+                                    'impact' => 'Beeinflusst Sprachstil-Anpassung im Agent-Prompt',
+                                    'cases' => [
+                                        '18-29' => 'Moderne, frische Sprache, weniger formell',
+                                        '30-39' => 'Professionell, zeitgemaess',
+                                        '40-49' => 'Professionell, respektvoll, auf Augenhoehe',
+                                        '50-59' => 'Respektvoll, erfahrungsbezogen',
+                                        '60+' => 'Respektvoll, erfahrungsbezogen, wertschaetzend',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'TargetAudienceRole',
+                                    'file' => 'app/Enums/TargetAudienceRole.php',
+                                    'color' => 'rose',
+                                    'impact' => 'Beeinflusst Wahrnehmungsbruecken-Auswahl und Ansprache-Stil',
+                                    'cases' => [
+                                        'Entscheider' => 'Trifft finale Kaufentscheidung, kontrolliert Budget',
+                                        'Beeinflusser' => 'Beeinflusst die Entscheidung',
+                                        'Nutzer' => 'Nutzt das Produkt/die Dienstleistung',
+                                    ],
+                                ],
+                            ];
+                        @endphp
+
+                        @foreach ($enums as $enum)
+                            <div class="rounded-lg border border-zinc-200 dark:border-zinc-700" x-data="{ open: true }">
+                                <div class="flex cursor-pointer items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-700" @click="open = !open">
+                                    <div class="flex items-center gap-2">
+                                        <flux:badge color="{{ $enum['color'] }}" size="sm">Enum</flux:badge>
+                                        <flux:heading size="sm">{{ $enum['name'] }}</flux:heading>
+                                    </div>
+                                    <svg :class="open && 'rotate-180'" class="size-4 text-zinc-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </div>
+                                <div x-show="open" x-collapse class="p-4">
+                                    <flux:text size="sm" class="mb-3 rounded bg-{{ $enum['color'] }}-50 p-2 dark:bg-{{ $enum['color'] }}-950/20">
+                                        <strong>Einfluss:</strong> {{ $enum['impact'] }}
+                                    </flux:text>
+                                    <div class="space-y-1">
+                                        @foreach ($enum['cases'] as $case => $desc)
+                                            <div class="flex items-start gap-2 text-sm">
+                                                <code class="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-medium dark:bg-zinc-800">{{ $case }}</code>
+                                                <span class="text-zinc-500 dark:text-zinc-400">{{ $desc }}</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="mt-2 text-xs text-zinc-400">{{ $enum['file'] }}</div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 7: A+B+C+D FORMEL --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'formula'" x-cloak>
+            <div class="space-y-6">
+
+                {{-- Formel-Uebersicht --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">A+B+C+D Syntax-Formel</flux:heading>
+                    <flux:text class="mb-6">Jede "unbestreitbare Wirklichkeit" folgt exakt dieser Formel. Die Formel ist das Herzstuck der kybernetischen Verkaufstechnik.</flux:text>
+
+                    {{-- Visual Formula --}}
+                    <div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        @php
+                            $parts = [
+                                ['A', 'Startsequenz', 'sky', 'Vermutungsrahmen - Oeffnet die Frage sanft', '41 vordefinierte Sequenzen, tone-abhaengig. z.B. "Vermutlich", "Eventuell", "Kommt es Ihnen nicht manchmal auch so vor, dass..."'],
+                                ['B', 'Wahrnehmungsbruecke', 'teal', 'Emotionale Szene zwischen A und C', '6 Techniken: Erfahrungsfrage, Emotionaler Zustand, Szenario-Aufbau, Charakter-Attribution, Bedingungs-Bruecke, Kontext-Bruecke'],
+                                ['C', 'Volksglaubenssatz', 'orange', 'Branchenspezifisch - was die Masse glaubt', 'MUSS sich aus einem Belief ableiten. belief_reference Pflichtfeld. Keine Halluzination erlaubt.'],
+                                ['D', 'Bestaetigungstag', 'violet', 'Holt die Bestaetigung ein', '4 Optionen: "oder?", "nicht wahr?", "stimmts?", "sehe ich das richtig?"'],
+                            ];
+                        @endphp
+
+                        @foreach ($parts as [$letter, $label, $color, $desc, $detail])
+                            <div class="rounded-lg border-2 border-{{ $color }}-300 bg-{{ $color }}-50/50 p-4 dark:border-{{ $color }}-500/60 dark:bg-{{ $color }}-950/30">
+                                <div class="mb-2 flex items-center gap-2">
+                                    <span class="flex size-10 items-center justify-center rounded-lg bg-{{ $color }}-600 text-lg font-bold text-white">{{ $letter }}</span>
+                                    <flux:heading size="sm">{{ $label }}</flux:heading>
+                                </div>
+                                <flux:text size="sm" class="mb-2">{{ $desc }}</flux:text>
+                                <flux:text size="sm" class="text-zinc-500">{{ $detail }}</flux:text>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    {{-- Zusammengesetztes Beispiel --}}
+                    <flux:heading size="base" class="mb-3">Beispiel einer vollstaendigen Wirklichkeit</flux:heading>
+                    <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-700 dark:bg-zinc-800">
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <flux:badge color="sky" class="mt-0.5 shrink-0">A</flux:badge>
+                                <span class="italic text-zinc-700 dark:text-zinc-300">"Vermutlich"</span>
+                            </div>
+                            <div class="ml-6 border-l-2 border-zinc-300 pl-4 dark:border-zinc-600">
+                                <div class="flex items-start gap-3">
+                                    <flux:badge color="teal" class="mt-0.5 shrink-0">B</flux:badge>
+                                    <span class="italic text-zinc-700 dark:text-zinc-300">"haben Sie sich an uns gewandt, weil Sie auf der Suche nach"</span>
+                                </div>
+                            </div>
+                            <div class="ml-12 border-l-2 border-zinc-300 pl-4 dark:border-zinc-600">
+                                <div class="flex items-start gap-3">
+                                    <flux:badge color="orange" class="mt-0.5 shrink-0">C</flux:badge>
+                                    <span class="italic text-zinc-700 dark:text-zinc-300">"einem wirklich guten Angebot sind"</span>
+                                </div>
+                                <div class="mt-1 ml-8 text-xs text-zinc-400">
+                                    belief_reference: "zu viele schlechte Angebote am Markt"
+                                </div>
+                            </div>
+                            <div class="ml-16 border-l-2 border-zinc-300 pl-4 dark:border-zinc-600">
+                                <div class="flex items-start gap-3">
+                                    <flux:badge color="violet" class="mt-0.5 shrink-0">D</flux:badge>
+                                    <span class="italic text-zinc-700 dark:text-zinc-300">"oder?"</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <flux:separator class="my-4" />
+
+                        <div class="rounded bg-zinc-100 p-3 dark:bg-zinc-900">
+                            <flux:text size="sm" class="italic">
+                                "Vermutlich haben Sie sich an uns gewandt, weil Sie auf der Suche nach einem wirklich guten Angebot sind, oder?"
+                            </flux:text>
+                            <flux:text size="sm" class="mt-2 text-zinc-400">
+                                Layer: Environment | Belief-Scope: General | Ja-Zwang: Kunde MUSS mit Ja antworten
+                            </flux:text>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Kybernetische Kette --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Kybernetische Kette - Dramaturgie</flux:heading>
+                    <flux:text class="mb-6">Die Wirklichkeiten folgen einer psychologischen Steigerungslogik von aussen nach innen.</flux:text>
+
+                    <div class="flex flex-col gap-4 lg:flex-row">
+                        @php
+                            $chain = [
+                                ['Block 1', 'Umwelt-Ebene', 'sky', 'Leichtes Ja - muehelos zustimmen', 'General Beliefs (allgemeine Vorbehalte)', 'Aeussere Umstaende die jeder kennt'],
+                                ['Block 2', 'Erfahrungs-Ebene', 'amber', 'Tieferes Ja - branchenspezifisch', 'Industry Beliefs (branchenspezifische Bedenken)', 'Persoenliche Erfahrungen des Kunden'],
+                                ['Block 3', 'Werte-Ebene', 'rose', 'Verbindendes Ja - emotionale Bruecke', 'Product Beliefs (produktspezifische Bedenken)', 'Tiefe Ueberzeugungen und Werte'],
+                            ];
+                        @endphp
+
+                        @foreach ($chain as $i => [$block, $layer, $color, $goal, $source, $depth])
+                            <div class="flex grow items-start gap-3 lg:flex-col">
+                                <div class="grow rounded-lg border-2 border-{{ $color }}-300 bg-{{ $color }}-50/50 p-4 dark:border-{{ $color }}-500/60 dark:bg-{{ $color }}-950/30">
+                                    <flux:badge color="{{ $color }}" size="sm">{{ $block }}</flux:badge>
+                                    <flux:heading size="sm" class="mt-2">{{ $layer }}</flux:heading>
+                                    <div class="mt-2 space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+                                        <div><strong>Ziel:</strong> {{ $goal }}</div>
+                                        <div><strong>Quelle:</strong> {{ $source }}</div>
+                                        <div><strong>Tiefe:</strong> {{ $depth }}</div>
+                                    </div>
+                                </div>
+                                @if ($i < 2)
+                                    <div class="hidden text-3xl text-zinc-300 dark:text-zinc-600 lg:block">&rarr;</div>
+                                    <div class="text-xl text-zinc-300 dark:text-zinc-600 lg:hidden">&darr;</div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Wahrnehmungsbruecken --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">6 Wahrnehmungsbruecken-Techniken (Teil B)</flux:heading>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        @php
+                            $bridges = [
+                                ['Erfahrungsfrage', 'Fragt nach konkreter Vergangenheitserfahrung', '"haben Sie hierzu bereits..."', 'Skeptische oder erfahrene Kunden'],
+                                ['Emotionaler Zustand', 'Spiegelt aktuelles Gefuehl oder Wunsch', '"sind Sie schon neugierig,..."', 'Neugierige oder aufgeschlossene Kunden'],
+                                ['Szenario-Aufbau', 'Baut nachfuehlbare Szene auf', '"man hin und wieder von Verkaeufern angesprochen wird,..."', 'Genervte oder ueberforderte Kunden'],
+                                ['Charakter-Attribution', 'Schreibt positive Eigenschaft zu', '"sich gerne ueberzeugen laesst, wenn..."', 'Entscheider und selbstbewusste Zielgruppen'],
+                                ['Bedingungs-Bruecke', 'Wenn-Bedingung zum Glaubenssatz', '"man den richtigen Partner hat,..."', 'Partnerschaften, langfristige Entscheidungen'],
+                                ['Kontext-Bruecke', 'Verbindet mit Wert oder Motivation', '"fuer sein hart verdientes Geld auch wirklich..."', 'Preisbewusste oder qualitaetsorientierte Kunden'],
+                            ];
+                        @endphp
+
+                        @foreach ($bridges as [$name, $desc, $example, $fitFor])
+                            <div class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+                                <flux:heading size="sm">{{ $name }}</flux:heading>
+                                <flux:text size="sm" class="mt-1">{{ $desc }}</flux:text>
+                                <div class="mt-2 rounded bg-zinc-100 p-2 text-xs italic text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">{{ $example }}</div>
+                                <flux:text size="sm" class="mt-2 text-zinc-400">Passt bei: {{ $fitFor }}</flux:text>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 8: QUALITAETSPIPELINE --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'quality'" x-cloak>
+            <div class="space-y-6">
+
+                {{-- Uebersicht --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Qualitaetspipeline</flux:heading>
+                    <flux:text class="mb-6">Zwei Qualitaetssicherungs-Stufen: Automatischer Strukturcheck + KI-basierte Blind-Evaluation.</flux:text>
+
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        {{-- Stufe 1: BenchmarkQualityChecker --}}
+                        <div class="rounded-lg border-2 border-green-200 p-5 dark:border-green-800">
+                            <div class="mb-4 flex items-center gap-2">
+                                <span class="flex size-8 items-center justify-center rounded-full bg-green-600 text-sm font-bold text-white">1</span>
+                                <flux:heading size="base">BenchmarkQualityChecker</flux:heading>
+                            </div>
+                            <flux:text size="sm" class="mb-3">Automatischer Strukturcheck - 5 binaere Pruefungen (bestanden/nicht bestanden). Score = Anzahl bestandener Checks (0-5).</flux:text>
+                            <div class="space-y-2">
+                                @php
+                                    $checks = [
+                                        ['checkValidJson()', 'Alle Blocks haben block_type und content'],
+                                        ['checkAbcdStructure()', 'Blocks kommen in 4er-Gruppen [A, B, C, D]'],
+                                        ['checkFormality()', 'Konsistente Sie/Du Anrede (keine Mischung)'],
+                                        ['checkBeliefReference()', 'C-Blocks referenzieren Beliefs (3+ Wort-Overlap)'],
+                                        ['checkBlockCount()', 'Total Blocks = exampleCount x 4'],
+                                    ];
+                                @endphp
+                                @foreach ($checks as [$method, $desc])
+                                    <div class="flex items-start gap-2 rounded bg-green-50 p-2 text-sm dark:bg-green-950/20">
+                                        <span class="mt-0.5 text-green-500">&#10003;</span>
+                                        <div>
+                                            <code class="text-xs font-medium text-green-700 dark:text-green-400">{{ $method }}</code>
+                                            <div class="text-zinc-500 dark:text-zinc-400">{{ $desc }}</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <div class="mt-3 text-xs text-zinc-400">Datei: app/Services/BenchmarkQualityChecker.php</div>
+                        </div>
+
+                        {{-- Stufe 2: QualityEvaluatorAgent --}}
+                        <div class="rounded-lg border-2 border-red-200 p-5 dark:border-red-800">
+                            <div class="mb-4 flex items-center gap-2">
+                                <span class="flex size-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">2</span>
+                                <flux:heading size="base">QualityEvaluatorAgent (KI)</flux:heading>
+                            </div>
+                            <flux:text size="sm" class="mb-3">KI-basierte Blind-Evaluation. 8 Dimensionen auf 1-5 Skala. Temperature: 0.3 (deterministisch).</flux:text>
+                            <div class="space-y-2">
+                                @php
+                                    $criteria = [
+                                        ['ja_zwang', 'Ja-Zwang', 'Erzwingt die Aussage ein Ja?'],
+                                        ['belief_stimmigkeit', 'Belief-Stimmigkeit', 'Passt der Belief natuerlich?'],
+                                        ['natuerlichkeit', 'Natuerlichkeit', 'Gesprochenes Deutsch vs. Behoerdenbrief?'],
+                                        ['zielgruppen_passung', 'Zielgruppen-Passung', 'Ton passend fuer Alter/Rolle?'],
+                                        ['dramaturgie', 'Dramaturgie', 'Emotionale Eskalation ueber 3 Wirklichkeiten?'],
+                                        ['formeltreue', 'Formeltreue', 'Perfekte A+B+C+D Struktur?'],
+                                        ['kybernetische_reihenfolge', 'Kybernetische Reihenfolge', 'Environment → Experience → Values?'],
+                                        ['reframe_qualitaet', 'Reframe-Qualitaet', 'Negativen Belief positiv transformiert?'],
+                                    ];
+                                @endphp
+                                @foreach ($criteria as [$key, $label, $desc])
+                                    <div class="flex items-start gap-2 rounded bg-red-50 p-2 text-sm dark:bg-red-950/20">
+                                        <span class="mt-0.5 text-xs font-mono text-red-400">{{ $key }}</span>
+                                        <div>
+                                            <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ $label }}</span>
+                                            <span class="ml-1 text-zinc-500 dark:text-zinc-400">- {{ $desc }}</span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <div class="mt-3 text-xs text-zinc-400">Datei: app/Ai/Agents/QualityEvaluatorAgent.php</div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Zertifizierung --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Resonanz-Zertifizierung</flux:heading>
+                    <flux:text class="mb-4">Die hoechste Qualitaetsstufe - wird nur vergeben wenn alle Bedingungen gleichzeitig erfuellt sind.</flux:text>
+
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-4 text-center dark:border-amber-800 dark:bg-amber-950/20">
+                            <div class="text-3xl font-bold text-amber-600">&ge; 4.5</div>
+                            <flux:text size="sm" class="mt-1">Durchschnittlicher Overall-Score</flux:text>
+                        </div>
+                        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-4 text-center dark:border-amber-800 dark:bg-amber-950/20">
+                            <div class="text-3xl font-bold text-amber-600">&#10003;</div>
+                            <flux:text size="sm" class="mt-1">syntax_valid = true</flux:text>
+                        </div>
+                        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-4 text-center dark:border-amber-800 dark:bg-amber-950/20">
+                            <div class="text-3xl font-bold text-amber-600">&ge; 4.0</div>
+                            <flux:text size="sm" class="mt-1">Kein einzelner Score unter 4.0</flux:text>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- REJECT-Kriterien --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">REJECT-Kriterien (automatisch 1 Punkt)</flux:heading>
+                    <flux:text class="mb-4">Bei Auftreten einer dieser Bedingungen wird die kybernetische_reihenfolge automatisch auf 1 Punkt gesetzt.</flux:text>
+
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        @php
+                            $rejects = [
+                                ['Falsche Reihenfolge', 'Blocks in falscher Reihenfolge (z.B. Values vor Environment)'],
+                                ['Nein-Provokation', 'Block provoziert eine "Nein"-Antwort vom Kunden'],
+                                ['Negativer Reframe', 'Provisionsgedanke bleibt negativ statt positiv transformiert zu werden'],
+                            ];
+                        @endphp
+                        @foreach ($rejects as [$title, $desc])
+                            <div class="rounded-lg border border-red-200 bg-red-50/50 p-4 dark:border-red-800 dark:bg-red-950/20">
+                                <flux:heading size="sm" class="text-red-700 dark:text-red-400">{{ $title }}</flux:heading>
+                                <flux:text size="sm" class="mt-1">{{ $desc }}</flux:text>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Vague Terms Radar --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Vague Terms Radar</flux:heading>
+                    <flux:text class="mb-4">Erkennt abstrakte Nominalisierungen die in Verkaufstexten zu unspezifisch sind. Erkannte Terme werden auf StageBlock.detected_vague_terms gespeichert.</flux:text>
+
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (['Qualitaet', 'Service', 'Innovation', 'Loesung', 'Mehrwert', 'Kompetenz', 'Nachhaltigkeit', 'Effizienz', 'Optimierung', 'Exzellenz'] as $term)
+                            <flux:badge variant="outline" color="amber" size="sm">{{ $term }}</flux:badge>
+                        @endforeach
+                        <flux:badge variant="outline" color="zinc" size="sm">... und weitere</flux:badge>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 9: CODE-TRACE (12 BLOCKS) --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'trace'" x-cloak>
+            <div class="space-y-6">
+
+                {{-- Intro --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Code-Trace: Wie 3 Wirklichkeiten (12 Blocks) entstehen</flux:heading>
+                    <flux:text>
+                        Exakter Execution-Pfad Zeile fuer Zeile - von der User-Aktion bis zu den 12 gespeicherten Blocks.
+                        Jeder Schritt zeigt die ausfuehrende Methode, den Code-Auszug und das Ergebnis.
+                    </flux:text>
+                </div>
+
+                {{-- ================================================================ --}}
+                {{-- VISUAL: 12-Block-Diagramm --}}
+                {{-- ================================================================ --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Block-Diagramm: Was die AI zurueckgibt</flux:heading>
+                    <flux:text class="mb-6">Bei <code>exampleCount = 3</code> generiert die AI genau 12 Blocks - 4 pro Wirklichkeit, organisiert nach psychologischer Ebene.</flux:text>
+
+                    <div class="space-y-4">
+                        @php
+                            $wirklichkeiten = [
+                                [
+                                    'nr' => 1,
+                                    'layer' => 'Environment',
+                                    'layerLabel' => 'Umwelt-Ebene',
+                                    'color' => 'sky',
+                                    'belief' => 'Zu viele schlechte Angebote am Markt',
+                                    'scope' => 'General',
+                                    'blocks' => [
+                                        ['A', 'Startsequenz', '"Vermutlich"', 0],
+                                        ['B', 'Wahrnehmung', '"haben Sie sich an uns gewandt, weil Sie auf der Suche nach"', 1],
+                                        ['C', 'Volksglaubenssatz', '"einem wirklich guten Angebot sind"', 2],
+                                        ['D', 'Bestaetigungstag', '"oder?"', 3],
+                                    ],
+                                ],
+                                [
+                                    'nr' => 2,
+                                    'layer' => 'Experience',
+                                    'layerLabel' => 'Erfahrungs-Ebene',
+                                    'color' => 'amber',
+                                    'belief' => 'Schwer den richtigen Anbieter zu finden',
+                                    'scope' => 'Industry',
+                                    'blocks' => [
+                                        ['A', 'Startsequenz', '"Eventuell"', 0],
+                                        ['B', 'Wahrnehmung', '"sind Sie ja schon einmal auf Anbieter gestossen, die viel zu schnell ein Angebot unterbreiten, ohne sich im Klaren zu sein,"', 1],
+                                        ['C', 'Volksglaubenssatz', '"was Ihnen wirklich wichtig ist"', 2],
+                                        ['D', 'Bestaetigungstag', '"sehe ich das richtig?"', 3],
+                                    ],
+                                ],
+                                [
+                                    'nr' => 3,
+                                    'layer' => 'Values',
+                                    'layerLabel' => 'Werte-Ebene',
+                                    'color' => 'rose',
+                                    'belief' => 'Qualitaet stimmt oft nicht mit dem Preis ueberein',
+                                    'scope' => 'Product',
+                                    'blocks' => [
+                                        ['A', 'Startsequenz', '"Ich waere jetzt ueberhaupt nicht ueberrascht, wenn"', 0],
+                                        ['B', 'Wahrnehmung', '"Sie gerade aus diesen Gruenden besonders sicher sein moechten,"', 1],
+                                        ['C', 'Volksglaubenssatz', '"den richtigen Anbieter gefunden zu haben"', 2],
+                                        ['D', 'Bestaetigungstag', '"nicht wahr?"', 3],
+                                    ],
+                                ],
+                            ];
+                            $blockColors = ['A' => 'sky', 'B' => 'teal', 'C' => 'orange', 'D' => 'violet'];
+                        @endphp
+
+                        @foreach ($wirklichkeiten as $w)
+                            <div class="rounded-lg border-2 border-{{ $w['color'] }}-300 dark:border-{{ $w['color'] }}-500/60">
+                                {{-- Header --}}
+                                <div class="flex flex-wrap items-center gap-2 border-b border-{{ $w['color'] }}-300 bg-{{ $w['color'] }}-50 px-4 py-2.5 dark:border-{{ $w['color'] }}-500/60 dark:bg-{{ $w['color'] }}-900/50">
+                                    <span class="flex size-7 items-center justify-center rounded-full bg-{{ $w['color'] }}-600 text-xs font-bold text-white">{{ $w['nr'] }}</span>
+                                    <flux:heading size="sm">Wirklichkeit {{ $w['nr'] }}: {{ $w['layerLabel'] }}</flux:heading>
+                                    <flux:badge color="{{ $w['color'] }}" size="sm" variant="outline">{{ $w['layer'] }}</flux:badge>
+                                    <flux:badge color="zinc" size="sm" variant="outline">Scope: {{ $w['scope'] }}</flux:badge>
+                                </div>
+
+                                {{-- Belief-Referenz --}}
+                                <div class="border-b border-{{ $w['color'] }}-200 bg-{{ $w['color'] }}-50/30 px-4 py-2 text-sm dark:border-{{ $w['color'] }}-700/40 dark:bg-{{ $w['color'] }}-950/20">
+                                    <span class="font-medium text-zinc-500 dark:text-zinc-400">Quell-Belief:</span>
+                                    <span class="ml-1 italic text-zinc-700 dark:text-zinc-300">"{{ $w['belief'] }}"</span>
+                                </div>
+
+                                {{-- 4 Blocks --}}
+                                <div class="grid gap-px bg-zinc-200 sm:grid-cols-4 dark:bg-zinc-700">
+                                    @foreach ($w['blocks'] as [$type, $label, $content, $sort])
+                                        <div class="flex flex-col bg-white p-3 dark:bg-zinc-900">
+                                            <div class="mb-1.5 flex items-center gap-1.5">
+                                                <span class="flex size-6 items-center justify-center rounded bg-{{ $blockColors[$type] }}-600 text-xs font-bold text-white">{{ $type }}</span>
+                                                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ $label }}</span>
+                                                <span class="ml-auto rounded bg-zinc-100 px-1 py-0.5 font-mono text-[10px] text-zinc-400 dark:bg-zinc-800">sort:{{ $sort }}</span>
+                                            </div>
+                                            <span class="text-sm italic leading-snug text-zinc-700 dark:text-zinc-300">{{ $content }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+
+                        {{-- Zusammenfassung --}}
+                        <div class="flex items-center gap-4 rounded-lg bg-zinc-100 p-4 dark:bg-zinc-800">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-zinc-700 dark:text-zinc-200">12</div>
+                                <div class="text-xs text-zinc-500">Blocks total</div>
+                            </div>
+                            <div class="text-sm text-zinc-600 dark:text-zinc-400">
+                                = 3 Wirklichkeiten &times; 4 Blocks (A+B+C+D)
+                                &nbsp;&bull;&nbsp; sort_order wiederholt sich: <code class="text-xs">0,1,2,3 | 0,1,2,3 | 0,1,2,3</code>
+                                &nbsp;&bull;&nbsp; psychological_layer steigert sich: <code class="text-xs">environment &rarr; experience &rarr; values</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- ================================================================ --}}
+                {{-- EXECUTION TRACE: Schritt fuer Schritt --}}
+                {{-- ================================================================ --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Execution-Trace: Zeile fuer Zeile</flux:heading>
+                    <flux:text class="mb-6">Exakte Reihenfolge aller Methodenaufrufe mit Code-Auszuegen und Datenfluss.</flux:text>
+
+                    <div class="space-y-0">
+                        @php
+                            $trace = [
+                                [
+                                    'nr' => 1,
+                                    'title' => 'Job wird getriggert',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:29-30',
+                                    'color' => 'amber',
+                                    'code' => '$script = $this->stage->script;' . "\n" . '$providerService = app(AiProviderService::class);',
+                                    'explain' => 'Das Script-Model wird aus der ScriptStage-Beziehung geladen. Die Stage hat example_count (z.B. 3) und stage_number (1).',
+                                    'data_in' => 'ScriptStage (stage_number=1, example_count=3, status=Generating)',
+                                    'data_out' => 'Script Model mit allen Relations (beliefs, industry, product, targetAudience)',
+                                ],
+                                [
+                                    'nr' => 2,
+                                    'title' => 'Failover-Chain aufbauen',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:34-46',
+                                    'color' => 'amber',
+                                    'code' => '$primaryProvider = $script->ai_provider ?: config(\'ai.default\');' . "\n" . '$attempts = collect([[\'provider\' => $primaryProvider, \'model\' => $primaryModel]]);' . "\n" . '// + Failover-Provider anhaengen',
+                                    'explain' => 'Der primaere Provider kommt aus dem Script. Falls dieser fehlschlaegt, werden alternative Provider als Fallback verwendet.',
+                                    'data_in' => 'Script.ai_provider (z.B. "anthropic"), Script.ai_model (z.B. "claude-sonnet-4-6")',
+                                    'data_out' => 'Attempts Collection: [{provider: "anthropic", model: "claude-sonnet-4-6"}, ...]',
+                                ],
+                                [
+                                    'nr' => 3,
+                                    'title' => 'Orchestrator aufrufen',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:58-62',
+                                    'color' => 'amber',
+                                    'code' => '$result = $orchestrator->generate(' . "\n" . '    $script,' . "\n" . '    $this->stage->stage_number,  // 1' . "\n" . '    $this->stage->example_count ?? 3,' . "\n" . ');',
+                                    'explain' => 'Der ScriptOrchestratorAgent wird mit Script, Stage-Nummer und Beispielanzahl aufgerufen. Ab hier uebernimmt der Orchestrator.',
+                                    'data_in' => 'Script, stageNumber=1, exampleCount=3',
+                                    'data_out' => 'Weiter zu ScriptOrchestratorAgent::generate()',
+                                ],
+                                [
+                                    'nr' => 4,
+                                    'title' => 'Agent aufloesen (Factory)',
+                                    'actor' => 'ScriptOrchestratorAgent',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:16-24',
+                                    'color' => 'green',
+                                    'code' => '$agent = $this->resolveAgent($script, $stageNumber, $exampleCount);' . "\n\n" . '// resolveAgent() intern:' . "\n" . 'return match ($stageNumber) {' . "\n" . '    1 => new Stage01WarmUpAgent($script, $exampleCount),' . "\n" . '    default => throw new InvalidArgumentException(...),' . "\n" . '};',
+                                    'explain' => 'Factory Pattern: stageNumber=1 wird zu Stage01WarmUpAgent gemappt. Der Agent erhaelt das Script und exampleCount=3 im Constructor.',
+                                    'data_in' => 'Script, stageNumber=1, exampleCount=3',
+                                    'data_out' => 'new Stage01WarmUpAgent($script, 3)',
+                                ],
+                                [
+                                    'nr' => 5,
+                                    'title' => 'Provider + Model aufloesen',
+                                    'actor' => 'ScriptOrchestratorAgent',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:33-34',
+                                    'color' => 'green',
+                                    'code' => '$provider = $script->ai_provider ?: config(\'ai.default\');' . "\n" . '$model = $this->providerService->resolveModel($provider, $script->ai_model);',
+                                    'explain' => 'Provider aus Script oder Fallback aus Config. Model-Slug wird gegen DB-Override oder Config-Default aufgeloest.',
+                                    'data_in' => 'Script.ai_provider, Script.ai_model',
+                                    'data_out' => 'provider="anthropic", model="claude-sonnet-4-6"',
+                                ],
+                                [
+                                    'nr' => 6,
+                                    'title' => 'Agent Prompt-Aufbau: instructions()',
+                                    'actor' => 'Stage01WarmUpAgent',
+                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php:27-249',
+                                    'color' => 'purple',
+                                    'code' => '// ~250 Zeilen System-Prompt wird gebaut:' . "\n" . '$context = $this->scriptContext();           // Beliefs nach Layer' . "\n" . '$startSequenzen = $this->startSequencesForTone(); // 7-41 Sequenzen' . "\n" . '$sizeInstructions = ...;                    // Laenge pro Layer' . "\n" . '$toneInstruction = $this->script->sales_tone->promptInstruction();',
+                                    'explain' => 'Der System-Prompt wird dynamisch zusammengebaut aus: Script-Kontext (Beliefs, Branche, Zielgruppe), tone-spezifischen Startsequenzen, Laengen-Vorgaben pro Layer, und der vollstaendigen A+B+C+D Formel-Beschreibung.',
+                                    'data_in' => 'Script.beliefs (nach Layer), Script.sales_tone, Script.formality, Script.customer_mood, Script.speech_type',
+                                    'data_out' => '~250 Zeilen System-Prompt als String',
+                                ],
+                                [
+                                    'nr' => 7,
+                                    'title' => 'Agent Prompt-Aufbau: scriptContext()',
+                                    'actor' => 'StageAgent (Basisklasse)',
+                                    'file' => 'app/Ai/Agents/StageAgent.php:29-64',
+                                    'color' => 'purple',
+                                    'code' => '$beliefs = $this->script->beliefs' . "\n" . '    ->groupBy(fn ($b) => $b->psychological_layer->value);' . "\n\n" . '// Ergebnis:' . "\n" . '// "environment" => [Belief1, Belief2]' . "\n" . '// "experience" => [Belief3]' . "\n" . '// "values"     => [Belief4]',
+                                    'explain' => 'Beliefs werden nach PsychologicalLayer gruppiert. Pro Layer wird formatiert: Belief-Text + optional Reframe-Logik. Wenn ein Layer keine Beliefs hat: "keine — kontextuelle Deduktion erforderlich".',
+                                    'data_in' => 'Script.beliefs Collection, Script.targetAudience, Script.industry, Script.product',
+                                    'data_out' => 'Formatierter Kontext-String mit Branche, Produkt, Beliefs nach Layer, Zielgruppen-Details',
+                                ],
+                                [
+                                    'nr' => 8,
+                                    'title' => 'Agent Prompt-Aufbau: messages() Few-Shot',
+                                    'actor' => 'Stage01WarmUpAgent',
+                                    'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php:340-456',
+                                    'color' => 'purple',
+                                    'code' => '$libraryExamples = StageLibraryExample' . "\n" . '    ::where(\'stage_number\', 1)' . "\n" . '    ->where(\'speech_type\', $this->script->speech_type->value)' . "\n" . '    ->inRandomOrder()->limit(5)->get();' . "\n\n" . '// Pro Beispiel: User-Message + Assistant-Message' . "\n" . '// mit exaktem JSON-Format als Vorlage',
+                                    'explain' => 'Bis zu 5 zufaellige Beispiele aus der StageLibraryExample-Tabelle. Jedes Beispiel zeigt dem AI exakt das gewuenschte Output-Format: {reasoning, blocks: [{A}, {B}, {C}, {D}]}. Falls keine DB-Beispiele vorhanden: 3 hardcoded Fallback-Beispiele.',
+                                    'data_in' => 'StageLibraryExample Records (stage_number=1, passender speech_type)',
+                                    'data_out' => 'Array von Message-Paaren (User-Context + Assistant-JSON)',
+                                ],
+                                [
+                                    'nr' => 9,
+                                    'title' => 'AI-Provider-Aufruf',
+                                    'actor' => 'ScriptOrchestratorAgent',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:36-40',
+                                    'color' => 'green',
+                                    'code' => '$response = $agent->prompt(' . "\n" . '    "Generiere die Bausteine fuer Stufe 1' . "\n" . '     basierend auf dem Kontext im System-Prompt.",' . "\n" . '    provider: $provider,  // "anthropic"' . "\n" . '    model: $model,        // "claude-sonnet-4-6"' . "\n" . ');',
+                                    'explain' => 'Laravel AI ruft den externen AI-Provider auf mit: System-Prompt (instructions), Few-Shot-Messages, User-Message, und JSON-Schema. Die AI antwortet mit strukturiertem JSON das gegen das Schema validiert wird.',
+                                    'data_in' => 'System-Prompt (~250 Zeilen), Few-Shot-Messages (5-10 Paare), User-Message, JSON-Schema',
+                                    'data_out' => 'Strukturierte AI-Response: { reasoning: "...", blocks: [{...}, ...12 Stueck] }',
+                                ],
+                                [
+                                    'nr' => 10,
+                                    'title' => 'AI generiert 12 Blocks',
+                                    'actor' => 'AI Provider (extern)',
+                                    'file' => '(externer API-Call)',
+                                    'color' => 'indigo',
+                                    'code' => '// AI-Response (JSON, schema-validiert):' . "\n" . '{' . "\n" . '  "reasoning": "Belief-Zuordnung: .....",' . "\n" . '  "blocks": [' . "\n" . '    // Wirklichkeit 1 (environment):' . "\n" . '    {block_type:"A", sort_order:0, psychological_layer:"environment", ...},' . "\n" . '    {block_type:"B", sort_order:1, ...},' . "\n" . '    {block_type:"C", sort_order:2, belief_reference:"...", ...},' . "\n" . '    {block_type:"D", sort_order:3, ...},' . "\n" . '    // Wirklichkeit 2 (experience): sort 0,1,2,3' . "\n" . '    // Wirklichkeit 3 (values): sort 0,1,2,3' . "\n" . '  ]  // = 12 Blocks total' . "\n" . '}',
+                                    'explain' => 'Die AI denkt zuerst (reasoning), ordnet Beliefs den Layern zu, waehlt Startsequenzen und Bestaetigungstags. Dann generiert sie 3 Wirklichkeiten mit je 4 Blocks. sort_order ist 0-3 pro Wirklichkeit (wiederholt sich). psychological_layer steigert sich: environment → experience → values.',
+                                    'data_in' => 'Vollstaendiger Prompt mit Kontext, Regeln, Beispielen',
+                                    'data_out' => 'JSON mit reasoning + 12 Blocks (3 x A+B+C+D)',
+                                ],
+                                [
+                                    'nr' => 11,
+                                    'title' => 'Response parsen & Blocks extrahieren',
+                                    'actor' => 'ScriptOrchestratorAgent',
+                                    'file' => 'app/Ai/Agents/ScriptOrchestratorAgent.php:42-46',
+                                    'color' => 'green',
+                                    'code' => 'return [' . "\n" . '    \'reasoning\' => $response[\'reasoning\'],' . "\n" . '    \'blocks\'    => $response[\'blocks\'],    // Array mit 12 Elementen' . "\n" . '    \'usage\'     => $response->usage,        // promptTokens, completionTokens' . "\n" . '    \'meta\'      => $response->meta,         // provider, model' . "\n" . '];',
+                                    'explain' => 'Der Orchestrator extrahiert die strukturierten Daten aus der AI-Response. Die blocks werden 1:1 weitergegeben - jeder Block hat: block_type, label, content, belief_reference, psychological_layer, is_deduced, sort_order.',
+                                    'data_in' => 'AI-Response Object (schema-validiert)',
+                                    'data_out' => 'Array mit reasoning (string), blocks (12 Elemente), usage (Token-Zaehler), meta (Provider-Info)',
+                                ],
+                                [
+                                    'nr' => 12,
+                                    'title' => '12x StageBlock::create() in Schleife',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:70-72',
+                                    'color' => 'amber',
+                                    'code' => 'foreach ($result[\'blocks\'] as $blockData) {' . "\n" . '    $this->stage->blocks()->create($blockData);' . "\n" . '}' . "\n\n" . '// Laeuft 12x - jedes $blockData wird zum StageBlock Record:' . "\n" . '// Iteration  1: {block_type:"A", sort:0, layer:"environment"}' . "\n" . '// Iteration  2: {block_type:"B", sort:1, layer:"environment"}' . "\n" . '// ...' . "\n" . '// Iteration 12: {block_type:"D", sort:3, layer:"values"}',
+                                    'explain' => 'KRITISCHER SCHRITT: Die Schleife laeuft genau 12x (3 Wirklichkeiten x 4 Blocks). Jede Iteration erstellt einen eigenen StageBlock-Datenbankrecord ueber die HasMany-Beziehung. Mass Assignment fuellt: block_type, label, content, belief_reference, psychological_layer, is_deduced, sort_order.',
+                                    'data_in' => '$result[\'blocks\'] Array (12 Elemente)',
+                                    'data_out' => '12 neue Zeilen in stage_blocks Tabelle (script_stage_id = aktuelle Stage)',
+                                ],
+                                [
+                                    'nr' => 13,
+                                    'title' => 'generated_text zusammenbauen',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:77-80',
+                                    'color' => 'amber',
+                                    'code' => '$generatedText = $this->stage->blocks()' . "\n" . '    ->orderBy(\'sort_order\')' . "\n" . '    ->pluck(\'content\')' . "\n" . '    ->implode(\' \');',
+                                    'explain' => 'Alle 12 Blocks werden nach sort_order sortiert geladen, nur die content-Spalte extrahiert und mit Leerzeichen verbunden. Ergebnis: Ein zusammenhaengender Text aller 3 Wirklichkeiten.',
+                                    'data_in' => '12 StageBlock Records aus DB',
+                                    'data_out' => 'Langer String: "Vermutlich haben Sie sich... oder? Eventuell sind Sie... richtig? Ich waere..."',
+                                ],
+                                [
+                                    'nr' => 14,
+                                    'title' => 'Kosten berechnen',
+                                    'actor' => 'AiProviderService',
+                                    'file' => 'app/Services/AiProviderService.php',
+                                    'color' => 'green',
+                                    'code' => '$cost = $providerService->calculateCost(' . "\n" . '    $provider,          // "anthropic"' . "\n" . '    $model,             // "claude-sonnet-4-6"' . "\n" . '    $usage->promptTokens,     // z.B. 3200' . "\n" . '    $usage->completionTokens, // z.B. 850' . "\n" . ');' . "\n\n" . '// Formel: (promptTokens/1M * inputPrice)' . "\n" . '//       + (completionTokens/1M * outputPrice)',
+                                    'explain' => 'Kosten werden anhand der AiModelPrice-Tabelle berechnet. Formel: (Prompt-Tokens / 1.000.000 * Input-Preis) + (Completion-Tokens / 1.000.000 * Output-Preis).',
+                                    'data_in' => 'provider, model, promptTokens, completionTokens',
+                                    'data_out' => 'total_cost als Dezimalzahl (z.B. 0.004850)',
+                                ],
+                                [
+                                    'nr' => 15,
+                                    'title' => 'ScriptStage aktualisieren',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:94-103',
+                                    'color' => 'amber',
+                                    'code' => '$this->stage->update([' . "\n" . '    \'status\'            => StageStatus::Generated,' . "\n" . '    \'generated_text\'    => $generatedText,' . "\n" . '    \'reasoning\'         => $result[\'reasoning\'],' . "\n" . '    \'ai_provider\'       => $actualProvider,' . "\n" . '    \'ai_model\'          => $actualModel,' . "\n" . '    \'prompt_tokens\'     => $usage->promptTokens,' . "\n" . '    \'completion_tokens\' => $usage->completionTokens,' . "\n" . '    \'total_cost\'        => $cost,' . "\n" . ']);',
+                                    'explain' => 'Die ScriptStage wird mit allen Ergebnissen aktualisiert: Status wechselt zu "Generated", der zusammengebaute Text, das AI-Reasoning, Provider/Model-Info, Token-Verbrauch und Kosten werden gespeichert.',
+                                    'data_in' => 'generatedText, reasoning, provider, model, tokens, cost',
+                                    'data_out' => 'ScriptStage Record (status=Generated, alle Felder gefuellt)',
+                                ],
+                                [
+                                    'nr' => 16,
+                                    'title' => 'Qualitaetsbewertung (certifyBlocks)',
+                                    'actor' => 'GenerateScriptStage + QualityEvaluatorAgent',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:75',
+                                    'color' => 'red',
+                                    'code' => '$this->certifyBlocks($script, $this->stage);' . "\n\n" . '// Intern: QualityEvaluatorAgent wird aufgerufen' . "\n" . '// 8 Bewertungskriterien, Vague Terms Radar' . "\n" . '// Updates auf allen 12 StageBlocks:' . "\n" . '//   is_resonance_certified, detected_vague_terms',
+                                    'explain' => 'Die 12 Blocks werden dem QualityEvaluatorAgent (Temperature 0.3) zur Blind-Bewertung uebergeben. Der Agent bewertet 8 Dimensionen, erkennt vage Begriffe und entscheidet ueber Resonanz-Zertifizierung. Die Ergebnisse werden direkt auf den StageBlock-Records gespeichert.',
+                                    'data_in' => '12 StageBlock Records, Script-Kontext, Beliefs',
+                                    'data_out' => 'StageBlocks aktualisiert: is_resonance_certified, detected_vague_terms, fuchs_ritterschlag',
+                                ],
+                                [
+                                    'nr' => 17,
+                                    'title' => 'Script-Status finalisieren',
+                                    'actor' => 'GenerateScriptStage',
+                                    'file' => 'app/Jobs/GenerateScriptStage.php:116-122',
+                                    'color' => 'amber',
+                                    'code' => '// Pruefen ob alle Stages fertig:' . "\n" . '// Script.status = Draft (wenn noch Stages ausstehen)' . "\n" . '// Script.status = Complete (wenn alle Stages generiert)',
+                                    'explain' => 'Zum Schluss wird geprueft ob alle Stages des Scripts fertig generiert sind. Da aktuell nur Stage 1 implementiert ist, wird der Script-Status typischerweise auf Draft oder Complete gesetzt.',
+                                    'data_in' => 'Script mit allen Stages',
+                                    'data_out' => 'Script.status = Draft oder Complete',
+                                ],
+                            ];
+                        @endphp
+
+                        @foreach ($trace as $step)
+                            <div class="relative flex gap-4">
+                                {{-- Vertikale Linie + Nummer --}}
+                                <div class="flex flex-col items-center">
+                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-{{ $step['color'] }}-600 text-sm font-bold text-white">
+                                        {{ $step['nr'] }}
+                                    </div>
+                                    @if ($step['nr'] < count($trace))
+                                        <div class="my-1 w-0.5 grow bg-{{ $step['color'] }}-200 dark:bg-{{ $step['color'] }}-800"></div>
+                                    @endif
+                                </div>
+
+                                {{-- Content Card --}}
+                                <div class="mb-4 grow rounded-lg border border-zinc-200 dark:border-zinc-700" x-data="{ open: false }">
+                                    {{-- Clickable Header --}}
+                                    <div class="flex cursor-pointer items-start justify-between bg-zinc-50 px-4 py-3 dark:bg-zinc-800" @click="open = !open">
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <flux:heading size="sm">{{ $step['title'] }}</flux:heading>
+                                                <flux:badge color="{{ $step['color'] }}" size="sm" variant="outline">{{ $step['actor'] }}</flux:badge>
+                                            </div>
+                                            <code class="mt-0.5 block truncate text-xs text-zinc-400">{{ $step['file'] }}</code>
+                                        </div>
+                                        <svg :class="open && 'rotate-180'" class="mt-1 size-4 shrink-0 text-zinc-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </div>
+
+                                    {{-- Collapsed Details --}}
+                                    <div x-show="open" x-collapse>
+                                        {{-- Erklaerung --}}
+                                        <div class="border-t border-zinc-200 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+                                            {{ $step['explain'] }}
+                                        </div>
+
+                                        {{-- Code --}}
+                                        <div class="border-t border-zinc-200 dark:border-zinc-700">
+                                            <pre class="overflow-x-auto bg-zinc-950 px-4 py-3 text-xs leading-relaxed text-green-400"><code>{{ $step['code'] }}</code></pre>
+                                        </div>
+
+                                        {{-- Data In/Out --}}
+                                        <div class="grid gap-px border-t border-zinc-200 bg-zinc-200 sm:grid-cols-2 dark:border-zinc-700 dark:bg-zinc-700">
+                                            <div class="bg-white p-3 dark:bg-zinc-900">
+                                                <div class="mb-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">INPUT</div>
+                                                <div class="text-xs text-zinc-600 dark:text-zinc-400">{{ $step['data_in'] }}</div>
+                                            </div>
+                                            <div class="bg-white p-3 dark:bg-zinc-900">
+                                                <div class="mb-1 text-xs font-medium text-blue-600 dark:text-blue-400">OUTPUT</div>
+                                                <div class="text-xs text-zinc-600 dark:text-zinc-400">{{ $step['data_out'] }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- ================================================================ --}}
+                {{-- KURZERKLAERUNG --}}
+                {{-- ================================================================ --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Kurzerklaerung: Was passiert in 30 Sekunden</flux:heading>
+
+                    <div class="space-y-4">
+                        @php
+                            $summary = [
+                                ['1. Job startet', 'amber', 'GenerateScriptStage erhaelt eine ScriptStage mit example_count=3 und laedt das zugehoerige Script mit allen Relationen (Beliefs, Branche, Produkt, Zielgruppe).'],
+                                ['2. Agent wird erstellt', 'green', 'ScriptOrchestratorAgent erkennt stageNumber=1 und erstellt einen neuen Stage01WarmUpAgent. Der Agent bekommt das Script und weiss dass er 3 Wirklichkeiten generieren soll.'],
+                                ['3. Prompt wird gebaut', 'purple', 'Der Agent baut einen ~250-Zeilen System-Prompt: Beliefs nach Layer sortiert, A+B+C+D Formel, Negativbeispiele, Startsequenzen. Dazu 5 Few-Shot-Beispiele aus der DB die das exakte JSON-Format zeigen.'],
+                                ['4. AI wird aufgerufen', 'indigo', 'Der komplette Prompt geht an den AI-Provider (z.B. Claude Sonnet). Die AI denkt zuerst (reasoning), ordnet Beliefs zu, und generiert dann 12 Blocks als JSON - validiert gegen das definierte Schema.'],
+                                ['5. 12 Blocks gespeichert', 'amber', 'Die 12 Blocks werden in einer Schleife einzeln als StageBlock-Records in die Datenbank geschrieben. Jeder Block hat: Typ (A/B/C/D), Content, Belief-Referenz, psychologische Ebene, sort_order.'],
+                                ['6. Qualitaet geprueft', 'red', 'Der QualityEvaluatorAgent bewertet alle 12 Blocks blind gegen 8 Kriterien. Ergebnis: Resonanz-Zertifizierung, erkannte vage Begriffe, Scores pro Dimension.'],
+                                ['7. Fertig', 'green', 'ScriptStage-Status wird auf "Generated" gesetzt mit allen Metriken (Tokens, Kosten, Duration). Der User sieht 3 ausformulierte Wirklichkeiten in der UI.'],
+                            ];
+                        @endphp
+
+                        @foreach ($summary as [$title, $color, $text])
+                            <div class="flex items-start gap-3">
+                                <div class="mt-0.5 size-2 shrink-0 rounded-full bg-{{ $color }}-500"></div>
+                                <div class="text-sm">
+                                    <span class="font-medium text-zinc-800 dark:text-zinc-200">{{ $title }}:</span>
+                                    <span class="text-zinc-600 dark:text-zinc-400">{{ $text }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- ================================================================ --}}
+                {{-- BENCHMARK-PFAD UNTERSCHIED --}}
+                {{-- ================================================================ --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-4">Abweichung im Benchmark-Pfad</flux:heading>
+                    <flux:text class="mb-4">Beim Benchmark werden die gleichen Schritte 1-10 ausgefuehrt, aber ab Schritt 11 aendert sich die Verarbeitung:</flux:text>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="rounded-lg border border-blue-200 p-4 dark:border-blue-800">
+                            <flux:heading size="sm" class="mb-2 text-blue-600 dark:text-blue-400">Script-Pfad (12x DB-Insert)</flux:heading>
+                            <pre class="overflow-x-auto rounded bg-zinc-950 p-3 text-xs text-green-400"><code>foreach ($result['blocks'] as $blockData) {
+    $this->stage->blocks()->create($blockData);
+}
+// → 12 StageBlock Records in DB
+// → Alle Felder: block_type, label, content,
+//   belief_reference, psychological_layer,
+//   is_deduced, sort_order</code></pre>
+                        </div>
+
+                        <div class="rounded-lg border border-emerald-200 p-4 dark:border-emerald-800">
+                            <flux:heading size="sm" class="mb-2 text-emerald-600 dark:text-emerald-400">Benchmark-Pfad (1x JSON-Spalte)</flux:heading>
+                            <pre class="overflow-x-auto rounded bg-zinc-950 p-3 text-xs text-green-400"><code>$blocks = collect($response['blocks'])
+    ->map(fn ($b) => [
+        'block_type'       => $b['block_type'],
+        'label'            => $b['label'],
+        'content'          => $b['content'],
+        'belief_reference' => $b['belief_reference'],
+    ])->all();
+
+$this->result->update([
+    'generated_blocks' => $blocks, // JSON
+]);
+// → 1 JSON-Spalte auf BenchmarkResult
+// → Vereinfacht: KEIN layer, sort, is_deduced</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 rounded-lg bg-zinc-100 p-4 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                        <strong>Zusaetzlich im Benchmark:</strong> Nach dem Speichern laeuft <code>BenchmarkQualityChecker::evaluate()</code> mit 5 Struktur-Checks.
+                        Die 12 Blocks werden in 4er-Chunks geprueft (<code>array_chunk($types, 4)</code>), ob jeder Chunk exakt <code>['A','B','C','D']</code> ist.
+                        C-Blocks werden gegen die Scenario-Beliefs auf 3+ Wort-Overlap geprueft (Stoppwoerter werden entfernt).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-layouts::app>
