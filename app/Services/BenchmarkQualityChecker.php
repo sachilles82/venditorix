@@ -3,7 +3,11 @@
 namespace App\Services;
 
 use App\Enums\Formality;
+use App\Enums\PsychologicalLayer;
+use App\Support\EbenenResonanz;
 use App\Support\FuchsVokabular;
+use App\Support\PsychologicalThornMap;
+use App\Support\ThornViolation;
 
 class BenchmarkQualityChecker
 {
@@ -190,5 +194,81 @@ class BenchmarkQualityChecker
         $words = preg_split('/[\s,.\-;:!?()]+/', $text, -1, PREG_SPLIT_NO_EMPTY);
 
         return array_values(array_diff($words ?: [], $this->stopWords));
+    }
+
+    /**
+     * Phase 2: Deterministic post-AI sanitizer.
+     * Checks for K.O. violations and overrides scores when the AI missed them.
+     *
+     * @param  array<int, array{block_type: string, content: string, psychological_layer?: string}>  $blocks
+     * @param  array<string>  $beliefs
+     * @return array{hard_cap_applied: bool, hard_cap_reason: ?string, hard_cap_max_score: ?float, thorn_violations: array<ThornViolation>, evaluation: array}
+     */
+    public function enforceHardCaps(array $blocks, array $beliefs, array $aiEvaluation): array
+    {
+        $violations = [];
+        $capScore = null;
+        $reasons = [];
+
+        // Check 1: Dornen-Cross-Match (only C-blocks)
+        $cBlocks = array_filter($blocks, fn (array $b) => ($b['block_type'] ?? '') === 'C');
+
+        foreach ($beliefs as $belief) {
+            foreach ($cBlocks as $block) {
+                $violation = PsychologicalThornMap::findViolation($belief, $block['content']);
+                if ($violation) {
+                    $violations[] = $violation;
+                    $capScore = min($capScore ?? 1.5, 1.5);
+                    $reasons[] = "Dornen-Verletzung: \"{$violation->violatingWord}\" (Cluster {$violation->clusterName}) in C-Teil";
+                }
+            }
+        }
+
+        // Check 2: Berater-Sprech (all blocks)
+        $allText = implode(' ', array_column($blocks, 'content'));
+        if (preg_match(FuchsVokabular::forbiddenTermsPattern(), $allText, $matches)) {
+            $capScore = min($capScore ?? 2.0, 2.0);
+            $reasons[] = "Berater-Sprech: \"{$matches[1]}\" gefunden";
+        }
+
+        // Check 3: Ebenen-Bruch (per layer)
+        foreach ($blocks as $block) {
+            $layerValue = $block['psychological_layer'] ?? null;
+            if (! $layerValue) {
+                continue;
+            }
+
+            $layer = PsychologicalLayer::tryFrom($layerValue);
+            if (! $layer) {
+                continue;
+            }
+
+            $pattern = EbenenResonanz::forbiddenWordsPattern($layer);
+            if (preg_match($pattern, $block['content'], $matches)) {
+                $capScore = min($capScore ?? 1.5, 1.5);
+                $reasons[] = "Ebenen-Bruch: \"{$matches[0]}\" auf {$layer->label()}-Ebene verboten";
+            }
+        }
+
+        // Apply caps
+        $evaluation = $aiEvaluation;
+        $hardCapApplied = $capScore !== null;
+
+        if ($hardCapApplied) {
+            foreach ($evaluation['evaluations'] as &$eval) {
+                $eval['overall'] = min($eval['overall'], $capScore);
+            }
+            unset($eval);
+
+            $evaluation['recommends_certification'] = false;
+        }
+
+        return [
+            'hard_cap_applied' => $hardCapApplied,
+            'hard_cap_reason' => $hardCapApplied ? implode('; ', $reasons) : null,
+            'hard_cap_max_score' => $capScore,
+            'thorn_violations' => $violations,
+            'evaluation' => $evaluation,
+        ];
     }
 }
