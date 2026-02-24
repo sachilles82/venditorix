@@ -8,6 +8,7 @@ use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use App\Services\AiProviderService;
+use App\Services\BenchmarkQualityChecker;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Queue\Queueable;
@@ -51,10 +52,10 @@ class EvaluateBenchmarkRun implements ShouldQueue
             ])->all(),
         );
 
-        $this->handleWithAgent($agent, $completedResults);
+        $this->handleWithAgent($agent, $completedResults, $scenario->beliefs->pluck('text')->all());
     }
 
-    public function handleWithAgent(object $agent, ?Collection $completedResults = null): void
+    public function handleWithAgent(object $agent, ?Collection $completedResults = null, array $beliefs = []): void
     {
         $completedResults ??= $this->completedResults();
 
@@ -103,6 +104,24 @@ class EvaluateBenchmarkRun implements ShouldQueue
                         'tokens' => (int) ceil($totalTokens / $resultCount),
                     ],
                 );
+
+                if (! empty($beliefs)) {
+                    $checker = app(BenchmarkQualityChecker::class);
+                    $capResult = $checker->enforceHardCaps(
+                        $result->generated_blocks,
+                        $beliefs,
+                        ['evaluations' => [$evaluation], 'recommends_certification' => false],
+                    );
+
+                    if ($capResult['hard_cap_applied']) {
+                        $result->evaluations()
+                            ->where('provider', $this->provider)
+                            ->where('model', $this->model)
+                            ->update([
+                                'overall' => $capResult['evaluation']['evaluations'][0]['overall'],
+                            ]);
+                    }
+                }
             }
         } catch (\Throwable $e) {
             Log::warning('Benchmark evaluation failed', [

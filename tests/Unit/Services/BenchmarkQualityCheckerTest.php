@@ -2,6 +2,7 @@
 
 use App\Enums\Formality;
 use App\Services\BenchmarkQualityChecker;
+use App\Support\ThornViolation;
 
 it('scores perfect output with 5 points', function () {
     $checker = new BenchmarkQualityChecker;
@@ -239,4 +240,151 @@ it('fails causal hinge when only 1 of 3 wirklichkeiten has hinge', function () {
     $result = $checker->evaluate($blocks, Formality::Sie, ['Belief'], 3);
 
     expect($result['has_causal_hinge'])->toBeFalse();
+});
+
+it('enforces hard cap when C-block contains thorn from belief cluster', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero und starren auf die Rechnung'],
+        ['block_type' => 'C', 'content' => 'dass der Preis eines Produktes seine Qualitaet widerspiegelt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $beliefs = ['Das ist mir viel zu teuer.'];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, $beliefs, $aiEvaluation);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_max_score'])->toBe(1.5)
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBe(1.5)
+        ->and($result['evaluation']['recommends_certification'])->toBeFalse()
+        ->and($result['thorn_violations'])->toHaveCount(1)
+        ->and($result['thorn_violations'][0])->toBeInstanceOf(ThornViolation::class)
+        ->and($result['thorn_violations'][0]->clusterName)->toBe('GELD');
+});
+
+it('enforces hard cap for Berater-Sprech at 2.0', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'wollen Sie Ihre Prozesse optimieren'],
+        ['block_type' => 'C', 'content' => 'weil Synergie der Schluessel ist'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $beliefs = ['Ich bin zufrieden.'];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.0, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, $beliefs, $aiEvaluation);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_max_score'])->toBe(2.0)
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBe(2.0)
+        ->and($result['evaluation']['recommends_certification'])->toBeFalse();
+});
+
+it('enforces hard cap for Ebenen-Bruch at 1.5', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'sehen Sie mit Herzblut auf Ihr Geschaeft', 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil echte Verbundenheit zaehlt', 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'psychological_layer' => 'environment'],
+    ];
+
+    $beliefs = ['Ich bin zufrieden.'];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.2, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, $beliefs, $aiEvaluation);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_max_score'])->toBe(1.5);
+});
+
+it('returns unchanged evaluation when no violations found', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero und schauen auf die Zahlen'],
+        ['block_type' => 'C', 'content' => 'weil Substanz langfristige Ruhe schenkt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $beliefs = ['Das ist mir viel zu teuer.'];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, $beliefs, $aiEvaluation);
+
+    expect($result['hard_cap_applied'])->toBeFalse()
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBe(4.5)
+        ->and($result['evaluation']['recommends_certification'])->toBeTrue()
+        ->and($result['thorn_violations'])->toBeEmpty();
+});
+
+it('applies lowest cap when multiple violations exist', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'wollen Sie Ihre Prozesse optimieren'],
+        ['block_type' => 'C', 'content' => 'weil der Preis die Qualitaet bestimmt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $beliefs = ['Das ist mir viel zu teuer.'];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.8, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, $beliefs, $aiEvaluation);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_max_score'])->toBe(1.5);
+});
+
+it('does not raise score when AI already scored below cap', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'dass der Preis fair sein muss'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $beliefs = ['Das ist mir viel zu teuer.'];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 1.2, 'scores' => []]],
+        'recommends_certification' => false,
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, $beliefs, $aiEvaluation);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBe(1.2);
 });

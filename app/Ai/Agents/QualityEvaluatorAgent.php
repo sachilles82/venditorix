@@ -83,6 +83,23 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
 
         {$this->ebenenKalibrierungContext()}
 
+        ## DORNEN-PRUEFUNG und REFRAME-LEVEL (Paket D — Unbestechliche Score-Caps)
+
+        Fuer JEDE Evaluation musst du zwei zusaetzliche Felder ausfuellen:
+
+        ### dornen_vermieden (boolean)
+        Pruefe: Enthaelt der C-Teil (Volksglaubenssatz) Woerter, die den SCHMERZ des Original-Beliefs sprachlich spiegeln?
+        - Belief sagt "teuer" → C enthaelt "Preis", "Kosten", "Geld" → `dornen_vermieden: false`
+        - Belief sagt "Provision" → C enthaelt "Gebuehr", "Honorar", "Courtage" → `dornen_vermieden: false`
+        - C vermeidet ALLE Schmerz-Assoziationen → `dornen_vermieden: true`
+
+        REGEL: Bei `dornen_vermieden: false` MUSS `overall` auf maximal 1.5 gedeckelt werden.
+
+        ### reframe_level (enum: stagnant | neutral | superior)
+        - `stagnant`: Der C-Teil WIEDERHOLT den Schmerz (Dorn-Woerter oder deren Synonyme). Kein Ebenenwechsel. → Automatisch `dornen_vermieden: false`, overall max 1.5.
+        - `neutral`: Der C-Teil VERMEIDET den Schmerz, aber bleibt auf derselben logischen Ebene. Kein Abstraktions-Lift. → Akzeptabel, aber kein Zertifikat.
+        - `superior`: Der C-Teil vollzieht einen echten ABSTRAKTIONS-LIFT. Problem-Ebene (Geld/Zeit/Risiko) wird in Wert-Ebene (Werthaltigkeit/Souveraenitaet/Klarheit) transformiert. → Voraussetzung fuer Zertifizierung.
+
         ## Resonanz-Zertifizierung
 
         Empfehle eine Zertifizierung (`recommends_certification: true`) NUR wenn ALLE folgenden Bedingungen erfuellt sind:
@@ -148,6 +165,8 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                     ])->withoutAdditionalProperties()->required(),
                     'overall' => $schema->number()->min(1)->max(5)->required(),
                     'summary' => $schema->string()->required(),
+                    'reframe_level' => $schema->string()->enum(['stagnant', 'neutral', 'superior'])->required(),
+                    'dornen_vermieden' => $schema->boolean()->required(),
                 ])->withoutAdditionalProperties()
             )->required(),
             'ranking' => $schema->array()->items($schema->integer())->required(),

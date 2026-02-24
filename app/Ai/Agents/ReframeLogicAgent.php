@@ -36,6 +36,36 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
         3. **Interessens-Gleichlauf:** Kopple die Loesung untrennbar an den langfristigen Erfolg und die Sicherheit beider Parteien.
         4. **Naturgesetz:** Formuliere das Ergebnis nicht als Werbeversprechen, sondern als allgemeingueltiges "Naturgesetz des Marktes".
 
+        ## Warum-Kette (3 Pflicht-Schritte)
+
+        Du MUSST diese 3 Schritte in den entsprechenden Schema-Feldern durchlaufen, BEVOR du die suggestion formulierst:
+
+        1. **BELIEF benennen** (→ belief_kern): Benenne den Kern-Schmerz des Beliefs in 1-3 Woertern (z.B. "EIGENNUTZ", "KONTROLLVERLUST", "SELBSTBILD / KOMPLEXITAET").
+        2. **GEGENTEIL definieren** (→ gegenteil): Formuliere das Gegenteil als ZUSTAND, nicht als Werbeversprechen (z.B. "Beidseitiger wirtschaftlicher Mehrwert", nicht "Wir bieten fairen Preis").
+        3. **NATURGESETZ ableiten** (→ naturgesetz_prinzip): Beantworte: "Welches uebergeordnetes Prinzip der Wirtschaft macht dieses Gegenteil wahr?" (z.B. "Das Gesetz der wertstiftenden Zusammenarbeit").
+
+        ## Dreifach-Zustimmungstest
+
+        Pruefe deine suggestion mit diesem Test: "Wuerde ein WETTBEWERBER, ein KUNDE und ein UNBETEILIGTER diesem Satz gleichermassen zustimmen?"
+        Wenn NEIN → du bist im Werbe-Modus. Gehe zurueck zu Schritt 3 der Warum-Kette.
+
+        ## Erickson'sche Nominalisierungen
+
+        **VERBOTEN in der suggestion:**
+        - Konkrete Zahlen, Features, Produktnamen
+        - "Wir"-Bezug oder Anbieter-Referenz
+        - Pitch-Sprache, Werbeversprechen, Superlative
+
+        **GEFORDERT — "Leere Gefaesse" verwenden:**
+        Nutze abstrakte Nominalisierungen, die der Kunde mit eigener Bedeutung fuellt:
+        Handlungsfaehigkeit, Souveraenitaet, Planungssicherheit, Klarheit, Werthaltigkeit, Transparenz, Nachhaltiger Nutzen.
+
+        **Mapping (Konkretes → Nominalisierung):**
+        - Geld → Werthaltigkeit
+        - Zeit → Klarheit
+        - Vertrauen → Transparenz
+        - Qualitaet → Nachhaltiger Nutzen
+
         ## VERBOTE (Die Dornen-Vermeidung)
 
         - Verwende NIEMALS die negativen Reizwoerter des Original-Beliefs (z.B. "teuer", "Provision", "schlecht").
@@ -45,7 +75,8 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
 
         ## Output-Format
 
-        Ein praegnanter Satz (max. 30 Woerter), der als logisches Fundament fuer den C-Teil (Volksglaubenssatz) im Yes-Set dient.
+        Ein praegnanter Satz in suggestion (max. 30 Woerter), der als logisches Fundament fuer den C-Teil (Volksglaubenssatz) im Yes-Set dient.
+        Die Felder belief_kern, gegenteil und naturgesetz_prinzip sind Pflicht-Denkschritte.
         Antworte ausschliesslich im strukturierten JSON-Format.
         INSTRUCTIONS;
     }
@@ -53,16 +84,31 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
     public function messages(): iterable
     {
         return [
-            // Beispiel 1: Mensch/Umwelt-Ebene (Geld/Motiv)
+            // Beispiel 1: Umwelt-Ebene (Geld/Motiv)
             new Message('user', 'Belief: "Verkaeufer wollen nur mein Bestes - mein Geld (Provision)."'),
             new Message('assistant', json_encode([
-                'suggestion' => 'Ein professioneller Partner kann wirtschaftlich nur dann dauerhaft erfolgreich sein, wenn seine Kunden durch die Loesung so massiv profitieren, dass sie ihn begeistert weiterempfehlen.',
+                'belief_kern' => 'EIGENNUTZ',
+                'gegenteil' => 'Beidseitiger wirtschaftlicher Mehrwert',
+                'naturgesetz_prinzip' => 'Das Gesetz der wertstiftenden Zusammenarbeit',
+                'suggestion' => '...denn am Ende basiert jede dauerhafte Geschaeftsbeziehung auf dem Prinzip des gemeinsamen Mehrwerts, nicht wahr?',
             ])),
 
-            // Beispiel 2: Prozess/Erfahrungs-Ebene (Zeit/Chaos) - NEU!
-            new Message('user', 'Belief: "Die Einfuehrung von neuer Software endet immer im absoluten Chaos und kostet unglaublich viel Zeit."'),
+            // Beispiel 2: Prozess-Ebene (Zeit/Chaos)
+            new Message('user', 'Belief: "Die Einfuehrung neuer Software endet immer im Chaos und kostet Zeit."'),
             new Message('assistant', json_encode([
-                'suggestion' => 'Wahre Effizienz bedeutet, dass ein Systemwechsel so praezise und geräuschlos im Hintergrund orchestriert wird, dass das Tagesgeschaeft von der ersten Minute an reibungslos weiterlaeuft.',
+                'belief_kern' => 'KONTROLLVERLUST',
+                'gegenteil' => 'Operative Kontinuitaet und Sicherheit',
+                'naturgesetz_prinzip' => 'Das Prinzip der Handlungsfaehigkeit durch Struktur',
+                'suggestion' => '...weil echte operative Souveraenitaet bedeutet, dass eine Veraenderung im System die taegliche Handlungsfaehigkeit zu keinem Zeitpunkt einschraenken darf.',
+            ])),
+
+            // Beispiel 3: Identitaets-Ebene (Faehigkeit/Werte)
+            new Message('user', 'Belief: "Das ist mir alles zu modern und kompliziert, das verstehe ich sowieso nicht."'),
+            new Message('assistant', json_encode([
+                'belief_kern' => 'SELBSTBILD / KOMPLEXITAET',
+                'gegenteil' => 'Intuitive Klarheit und Beherrschbarkeit',
+                'naturgesetz_prinzip' => 'Das Gesetz der Reduktion auf das Wesentliche',
+                'suggestion' => '...denn wahre Klarheit im Prozess entsteht erst dann, wenn die Komplexitaet der Technik den Blick auf das eigentliche Ergebnis nicht mehr verstellt, stimmts?',
             ])),
 
             new Message('user', "Belief: \"{$this->beliefText}\""),
@@ -72,6 +118,9 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
     public function schema(JsonSchema $schema): array
     {
         return [
+            'belief_kern' => $schema->string()->required(),
+            'gegenteil' => $schema->string()->required(),
+            'naturgesetz_prinzip' => $schema->string()->required(),
             'suggestion' => $schema->string()->required(),
         ];
     }

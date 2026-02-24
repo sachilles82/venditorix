@@ -6,6 +6,7 @@ use App\Enums\PsychologicalLayer;
 use App\Models\Script;
 use App\Support\EbenenResonanz;
 use App\Support\FuchsVokabular;
+use App\Support\PsychologicalThornMap;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
 use Laravel\Ai\Contracts\Agent;
@@ -313,22 +314,6 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
      */
     private function extractDornen(string $beliefText): array
     {
-        $stopWords = [
-            'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einer', 'einem', 'einen', 'eines',
-            'und', 'oder', 'aber', 'auch', 'als', 'ist', 'sind', 'war', 'hat', 'haben', 'wird', 'werden',
-            'nur', 'noch', 'schon', 'doch', 'dann', 'wenn', 'weil', 'dass', 'nicht', 'sich', 'man',
-            'mit', 'von', 'fuer', 'für', 'auf', 'aus', 'bei', 'nach', 'ueber', 'über', 'vor', 'zum', 'zur',
-            'wie', 'was', 'wer', 'ich', 'mir', 'mein', 'meine', 'meinem', 'meinen', 'meiner', 'meines',
-            'sie', 'ihr', 'ihre', 'ihrem', 'ihren', 'ihrer', 'ihres', 'bis', 'immer', 'wollen', 'kann',
-            'alle', 'alles', 'jeder', 'jede', 'jedem', 'jeden', 'jedes', 'einem', 'eines',
-        ];
-
-        $cleaned = preg_replace('/[^\p{L}\s\-]/u', '', mb_strtolower($beliefText));
-        $words = preg_split('/\s+/', $cleaned, -1, PREG_SPLIT_NO_EMPTY);
-
-        return array_values(array_unique(array_filter(
-            $words,
-            fn (string $w) => mb_strlen($w) >= 3 && ! in_array($w, $stopWords, true),
-        )));
+        return PsychologicalThornMap::extractCoreKeywords($beliefText);
     }
 }
