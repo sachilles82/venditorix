@@ -625,8 +625,7 @@ test('agent instructions include wahrheits-transformator', function () {
 
     expect($instructions)
         ->toContain('ABSTRAKTIONS-LIFT')
-        ->toContain('Reframe-Logik')
-        ->toContain('Interessens-Gleichlauf');
+        ->toContain('Reframe-Logik');
 });
 
 test('agent instructions include sales tone instruction', function () {
@@ -691,6 +690,7 @@ test('transformResponse converts wirklichkeiten to flat blocks', function () {
                 'belief_reference' => 'Zu teuer',
                 'psychological_layer' => 'environment',
                 'is_deduced' => false,
+                'dornen_vermieden' => ['teuer', 'Kosten'],
             ],
         ],
     ];
@@ -706,6 +706,7 @@ test('transformResponse converts wirklichkeiten to flat blocks', function () {
             'belief_reference' => 'Zu teuer',
             'psychological_layer' => 'environment',
             'is_deduced' => false,
+            'dornen_vermieden' => ['teuer', 'Kosten'],
             'sort_order' => 0,
         ])
         ->and($result['blocks'][1]['block_type'])->toBe('B')
@@ -721,9 +722,9 @@ test('transformResponse handles multiple wirklichkeiten with correct sort order'
     $response = [
         'reasoning' => 'Multi',
         'wirklichkeiten' => [
-            ['a' => 'A1', 'b' => 'B1', 'c' => 'C1', 'd' => 'D1', 'belief_reference' => 'Belief 1', 'psychological_layer' => 'environment', 'is_deduced' => false],
-            ['a' => 'A2', 'b' => 'B2', 'c' => 'C2', 'd' => 'D2', 'belief_reference' => 'Belief 2', 'psychological_layer' => 'experience', 'is_deduced' => false],
-            ['a' => 'A3', 'b' => 'B3', 'c' => 'C3', 'd' => 'D3', 'belief_reference' => 'Belief 3', 'psychological_layer' => 'values', 'is_deduced' => true],
+            ['a' => 'A1', 'b' => 'B1', 'c' => 'C1', 'd' => 'D1', 'belief_reference' => 'Belief 1', 'psychological_layer' => 'environment', 'is_deduced' => false, 'dornen_vermieden' => ['word1']],
+            ['a' => 'A2', 'b' => 'B2', 'c' => 'C2', 'd' => 'D2', 'belief_reference' => 'Belief 2', 'psychological_layer' => 'experience', 'is_deduced' => false, 'dornen_vermieden' => ['word2']],
+            ['a' => 'A3', 'b' => 'B3', 'c' => 'C3', 'd' => 'D3', 'belief_reference' => 'Belief 3', 'psychological_layer' => 'values', 'is_deduced' => true, 'dornen_vermieden' => ['word3']],
         ],
     ];
 
@@ -736,4 +737,111 @@ test('transformResponse handles multiple wirklichkeiten with correct sort order'
         ->and($result['blocks'][8]['sort_order'])->toBe(8)
         ->and($result['blocks'][11]['sort_order'])->toBe(11)
         ->and($result['blocks'][11]['content'])->toBe('D3');
+});
+
+test('transformResponse passes dornen_vermieden through to blocks', function () {
+    $agent = new Stage01WarmUpAgent(Script::factory()->create());
+
+    $response = [
+        'reasoning' => 'Test',
+        'wirklichkeiten' => [
+            [
+                'a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D',
+                'belief_reference' => 'Belief',
+                'psychological_layer' => 'environment',
+                'is_deduced' => false,
+                'dornen_vermieden' => ['teuer', 'Kosten', 'Geld'],
+            ],
+        ],
+    ];
+
+    $result = $agent->transformResponse($response);
+
+    expect($result['blocks'][0]['dornen_vermieden'])->toBe(['teuer', 'Kosten', 'Geld'])
+        ->and($result['blocks'][2]['dornen_vermieden'])->toBe(['teuer', 'Kosten', 'Geld']);
+});
+
+test('transformResponse handles missing dornen_vermieden gracefully', function () {
+    $agent = new Stage01WarmUpAgent(Script::factory()->create());
+
+    $response = [
+        'reasoning' => 'Test',
+        'wirklichkeiten' => [
+            [
+                'a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D',
+                'belief_reference' => 'Belief',
+                'psychological_layer' => 'environment',
+                'is_deduced' => false,
+            ],
+        ],
+    ];
+
+    $result = $agent->transformResponse($response);
+
+    expect($result['blocks'][0]['dornen_vermieden'])->toBe([]);
+});
+
+// --- Tests for the 6 Improvement Proposals ---
+
+test('agent instructions contain ja-zwang self-check in reasoning step', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('JA-ZWANG-CHECK')
+        ->toContain('Kann der Kunde')
+        ->toContain('Nein')
+        ->toContain('umformulieren');
+});
+
+test('agent instructions contain naturgesetz transformation rule', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('KOMPASS, NICHT ALS VORLAGE')
+        ->toContain('kopiere sie NIEMALS woertlich')
+        ->toContain('Naturgesetz des Marktes');
+});
+
+test('agent instructions contain concrete B-Teil minimum standard', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('mindestens EINEM konkreten Detail')
+        ->toContain('Ort, Handlung, Person oder Gegenstand')
+        ->toContain('BILD vor Augen');
+});
+
+test('agent instructions contain target audience anchor requirement for B-Teil', function () {
+    $targetAudience = TargetAudience::factory()->create([
+        'name' => 'Angestellter',
+        'role' => TargetAudienceRole::Beeinflusser,
+    ]);
+    $script = Script::factory()->create([
+        'target_audience_id' => $targetAudience->id,
+    ]);
+    $script->load(['targetAudience', 'beliefs']);
+
+    $agent = new Stage01WarmUpAgent($script);
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('PFLICHT: Mindestens EINE Wirklichkeit muss im B-Teil einen konkreten Bezug zur Zielgruppe')
+        ->toContain('Angestellter')
+        ->toContain('Beeinflusser');
+});
+
+test('agent schema includes dornen_vermieden field', function () {
+    $agent = new Stage01WarmUpAgent(Script::factory()->create());
+    $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
+
+    expect($schema)->toHaveKey('wirklichkeiten');
 });

@@ -81,7 +81,11 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         }
 
         return $beliefs->values()->map(function ($belief, int $i) {
-            $line = ($i + 1).'. Negatives Bedenken (DORNEN - NICHT WOERTLICH NUTZEN): "'.$belief->text.'"';
+            $dornen = $this->extractDornen($belief->text);
+            $dornenList = implode(', ', array_map(fn (string $w) => '"'.$w.'"', $dornen));
+
+            $line = ($i + 1).'. Negatives Bedenken: "'.$belief->text.'"';
+            $line .= "\n   DORNEN-BLACKLIST (diese Woerter NIEMALS im B- oder C-Teil verwenden!): [{$dornenList}]";
 
             if ($belief->positive_reframe_logic) {
                 $line .= "\n   -> ZWINGENDE REFRAME-LOGIK (Nur dies fuer Teil C nutzen): \"{$belief->positive_reframe_logic}\"";
@@ -89,5 +93,31 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
 
             return $line;
         })->implode("\n");
+    }
+
+    /**
+     * Extract significant negative trigger words (Dornen) from a belief text.
+     *
+     * @return array<int, string>
+     */
+    private function extractDornen(string $beliefText): array
+    {
+        $stopWords = [
+            'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einer', 'einem', 'einen', 'eines',
+            'und', 'oder', 'aber', 'auch', 'als', 'ist', 'sind', 'war', 'hat', 'haben', 'wird', 'werden',
+            'nur', 'noch', 'schon', 'doch', 'dann', 'wenn', 'weil', 'dass', 'nicht', 'sich', 'man',
+            'mit', 'von', 'fuer', 'für', 'auf', 'aus', 'bei', 'nach', 'ueber', 'über', 'vor', 'zum', 'zur',
+            'wie', 'was', 'wer', 'ich', 'mir', 'mein', 'meine', 'meinem', 'meinen', 'meiner', 'meines',
+            'sie', 'ihr', 'ihre', 'ihrem', 'ihren', 'ihrer', 'ihres', 'bis', 'immer', 'wollen', 'kann',
+            'alle', 'alles', 'jeder', 'jede', 'jedem', 'jeden', 'jedes', 'einem', 'eines',
+        ];
+
+        $cleaned = preg_replace('/[^\p{L}\s\-]/u', '', mb_strtolower($beliefText));
+        $words = preg_split('/\s+/', $cleaned, -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_values(array_unique(array_filter(
+            $words,
+            fn (string $w) => mb_strlen($w) >= 3 && ! in_array($w, $stopWords, true),
+        )));
     }
 }

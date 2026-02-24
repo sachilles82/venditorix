@@ -90,7 +90,9 @@ class Stage01WarmUpAgent extends StageAgent
 
         1. **DORNEN-BLACKLIST (REITER-REGEL):** Du darfst die konkreten Problem-Woerter aus dem urspruenglichen Belief (z.B. "teuer", "Kosten", "schlecht", "oberflaechlich", "Geld", "Provision") NIEMALS im C-Teil wiederholen.
         2. **ABSTRAKTIONS-LIFT:** Steige immer eine logische Ebene hoeher. Sprich statt ueber "Kosten" ueber "Werthaltigkeit", statt ueber "Druck" ueber "Entscheidungssicherheit".
-        3. **NUTZE DIE REFRAME-LOGIK:** Wenn eine Reframe-Logik zum Belief geliefert wird, ist DAS dein einziger inhaltlicher Kompass fuer Teil C. Ignoriere den negativen Originaltext weitestgehend. Formuliere aus dem Reframe eine Naturgesetzmaessigkeit des Marktes.
+        3. **NUTZE DIE REFRAME-LOGIK ALS KOMPASS, NICHT ALS VORLAGE:** Wenn eine Reframe-Logik zum Belief geliefert wird, gibt sie die RICHTUNG vor — kopiere sie NIEMALS woertlich! Verwandle sie in ein allgemeingueltiges "Naturgesetz des Marktes", das jeder Mensch sofort unterschreiben wuerde. Ignoriere den negativen Originaltext weitestgehend.
+        SCHLECHT (1:1 Kopie): "eine nachhaltige Beratungspartnerschaft darauf basiert, dass der langfristige Erfolg..."
+        GUT (Naturgesetz): "echte Partnerschaften nur dann entstehen, wenn beide Seiten gewinnen"
 
         {$negativbeispiele}
 
@@ -113,8 +115,9 @@ class Stage01WarmUpAgent extends StageAgent
 
         Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen genauen Plan:
         1. Welche Dornen-Woerter des Beliefs setze ich auf die Blacklist?
-        2. Was ist die hoehere Wahrheit (Reframe-Logik) fuer den C-Teil?
-        3. Welches konkrete Szenario (Teil B) baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt?
+        2. Was ist die hoehere Wahrheit (Reframe-Logik) fuer den C-Teil? Wie formuliere ich sie als allgemeingueltiges Naturgesetz (NICHT woertlich kopieren)?
+        3. Welches konkrete Szenario (Teil B) mit konkretem Ort, Handlung oder Gegenstand baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt?
+        4. JA-ZWANG-CHECK: Kann der Kunde auf meine fertige Formulierung mit "Nein" antworten? Wenn ja -> umformulieren! Vermeide Eroeffnungen wie "Haben Sie nicht manchmal das Gefuehl" (= erlaubt "Nein, eigentlich nicht").
 
         Generiere die Wirklichkeiten ERST nachdem du den Plan geschrieben hast.
 
@@ -143,8 +146,8 @@ class Stage01WarmUpAgent extends StageAgent
         | Teil | Beschreibung | Funktion |
         |------|-------------|----------|
         | A | Startsequenz | Drueckt eine Vermutung aus, oeffnet die Frage weich. |
-        | B | Wahrnehmungsbruecke | PFLICHT: Baue eine narrative Szene! Nicht nur "haben Sie bemerkt". Beispiel: "sind Sie im Geschaeftsalltag sicherlich schon oft an den Punkt gekommen, wo Sie sich gewuenscht haetten, dass..." |
-        | C | Volksglaubenssatz | Die positive, unbestreitbare Reframe-Wahrheit (Abstraktions-Lift). |
+        | B | Wahrnehmungsbruecke | PFLICHT: Baue eine narrative Szene mit mindestens EINEM konkreten Detail (Ort, Handlung, Person oder Gegenstand). Der Kunde muss ein BILD vor Augen haben — kein abstraktes Gefuehl! FALSCH: "haben Sie auch schon bemerkt, dass man..." / "kennen Sie das ungute Gefuehl..." RICHTIG: "sind Sie im Autohaus gestanden, haben sich ein Modell erklaeren lassen und dabei im Hinterkopf gerechnet, wie..." |
+        | C | Volksglaubenssatz | Die positive, unbestreitbare Reframe-Wahrheit (Abstraktions-Lift). KEINE Dornen-Woerter! |
         | D | Bestaetigungstag | Holt das "Ja" ein (immer sehr kurz). |
 
         ## Verfuegbare Bausteine
@@ -153,6 +156,8 @@ class Stage01WarmUpAgent extends StageAgent
         {$startSequenzen}
 
         ### Typ B: Wahrnehmungsbruecke (Szenario-Erzwingung)
+
+        PFLICHT: Mindestens EINE Wirklichkeit muss im B-Teil einen konkreten Bezug zur Zielgruppe ({$audienceName}, {$roleName}, {$ageGroup}) herstellen — z.B. eine typische Entscheidungssituation, ein Alltagsmoment oder eine rollenspezifische Herausforderung.
 
         Waehle eine der folgenden Techniken passend zum Kontext:
         1. **Erfahrungs-Szenario** — Zieht den Kunden in eine vergangene Ueberforderung. (Gut bei Skeptikern)
@@ -410,6 +415,9 @@ class Stage01WarmUpAgent extends StageAgent
                     'belief_reference' => $schema->string()->description('Der urspruengliche Belief-Text, auf den sich diese Wirklichkeit bezieht.')->required(),
                     'psychological_layer' => $schema->string()->enum(['environment', 'experience', 'values'])->required(),
                     'is_deduced' => $schema->boolean()->required(),
+                    'dornen_vermieden' => $schema->array()->items($schema->string())
+                        ->description('Liste der Dornen-Woerter aus dem Belief, die du bewusst NICHT im B- und C-Teil verwendet hast. Dient als Selbstkontrolle.')
+                        ->required(),
                 ])->withoutAdditionalProperties()
             )->min($this->exampleCount)->max($this->exampleCount)->required(),
         ];
@@ -442,6 +450,7 @@ class Stage01WarmUpAgent extends StageAgent
                     'belief_reference' => $wirklichkeit['belief_reference'],
                     'psychological_layer' => $wirklichkeit['psychological_layer'],
                     'is_deduced' => $wirklichkeit['is_deduced'],
+                    'dornen_vermieden' => $wirklichkeit['dornen_vermieden'] ?? [],
                     'sort_order' => $sortOrder++,
                 ];
             }

@@ -194,3 +194,66 @@ test('stage agent transformResponse returns input unchanged by default', functio
 
     expect($agent->transformResponse($input))->toBe($input);
 });
+
+test('stage agent context contains explicit dornen blacklist per belief', function () {
+    $industry = Industry::factory()->create();
+    $script = Script::factory()->create([
+        'industry_id' => $industry->id,
+    ]);
+
+    $belief = Belief::factory()->general()->create([
+        'text' => 'Verkäufer wollen nur mein Bestes — mein Geld',
+    ]);
+    $script->beliefs()->attach([$belief->id]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
+    $context = $agent->getScriptContext();
+
+    expect($context)
+        ->toContain('DORNEN-BLACKLIST')
+        ->toContain('NIEMALS im B- oder C-Teil verwenden');
+});
+
+test('stage agent extracts significant words as dornen from belief text', function () {
+    $industry = Industry::factory()->create();
+    $script = Script::factory()->create([
+        'industry_id' => $industry->id,
+    ]);
+
+    $belief = Belief::factory()->general()->create([
+        'text' => 'Gebrauchtwagen haben immer versteckte Mängel',
+    ]);
+    $script->beliefs()->attach([$belief->id]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
+    $context = $agent->getScriptContext();
+
+    expect($context)
+        ->toContain('"gebrauchtwagen"')
+        ->toContain('"versteckte"')
+        ->toContain('"mängel"');
+});
+
+test('stage agent filters stop words from dornen extraction', function () {
+    $industry = Industry::factory()->create();
+    $script = Script::factory()->create([
+        'industry_id' => $industry->id,
+    ]);
+
+    $belief = Belief::factory()->general()->create([
+        'text' => 'Die sind alle nur auf Geld aus',
+    ]);
+    $script->beliefs()->attach([$belief->id]);
+    $script->load('beliefs');
+
+    $agent = createTestableStageAgent($script);
+    $context = $agent->getScriptContext();
+
+    // "die", "sind", "alle", "nur", "auf", "aus" are stop words
+    expect($context)
+        ->toContain('"geld"')
+        ->not->toContain('"die"')
+        ->not->toContain('"nur"');
+});
