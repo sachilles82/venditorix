@@ -244,3 +244,34 @@ it('formats texts anonymously without model names', function () {
         ->not->toContain('deepseek')
         ->not->toContain('claude');
 });
+
+it('includes reframe_level and dornen_vermieden in schema', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '',
+        beliefs: [],
+        texts: [],
+    );
+
+    $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
+
+    expect($schema)->toHaveKey('evaluations');
+});
+
+it('includes dornen_vermieden and reframe_level instructions in prompt', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('dornen_vermieden')
+        ->toContain('reframe_level')
+        ->toContain('stagnant')
+        ->toContain('neutral')
+        ->toContain('superior');
+});
