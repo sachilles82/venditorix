@@ -55,17 +55,24 @@ it('can be serialized and unserialized for queue transport', function () {
 });
 
 it('generates benchmark result and scores quality', function () {
-    $mockResponse = new StructuredAgentResponse(
-        invocationId: 'test-invocation',
-        structured: [
-            'reasoning' => 'Test reasoning',
-            'blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Sie kennen das...', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Wenn Sie dann...', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test C text', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'Kennen Sie das?', 'sort_order' => 3],
+    $wirklichkeitenResponse = [
+        'reasoning' => 'Test reasoning',
+        'wirklichkeiten' => [
+            [
+                'a' => 'Sie kennen das...',
+                'b' => 'Wenn Sie dann...',
+                'c' => 'Test C text',
+                'd' => 'Kennen Sie das?',
+                'belief_reference' => 'Test belief',
+                'psychological_layer' => 'environment',
+                'is_deduced' => false,
             ],
         ],
+    ];
+
+    $mockResponse = new StructuredAgentResponse(
+        invocationId: 'test-invocation',
+        structured: $wirklichkeitenResponse,
         text: '',
         usage: new Usage(promptTokens: 1500, completionTokens: 800),
         meta: new Meta(provider: 'deepseek', model: 'deepseek-chat'),
@@ -73,6 +80,18 @@ it('generates benchmark result and scores quality', function () {
 
     $mockAgent = Mockery::mock(StageAgent::class);
     $mockAgent->shouldReceive('prompt')->once()->andReturn($mockResponse);
+    $mockAgent->shouldReceive('transformResponse')
+        ->once()
+        ->with($wirklichkeitenResponse)
+        ->andReturn([
+            'reasoning' => 'Test reasoning',
+            'blocks' => [
+                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Sie kennen das...', 'belief_reference' => 'Test belief', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 0],
+                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Wenn Sie dann...', 'belief_reference' => 'Test belief', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 1],
+                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test C text', 'belief_reference' => 'Test belief', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 2],
+                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'Kennen Sie das?', 'belief_reference' => 'Test belief', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 3],
+            ],
+        ]);
 
     $orchestrator = Mockery::mock(ScriptOrchestratorAgent::class);
     $orchestrator->shouldReceive('resolveAgent')->once()->andReturn($mockAgent);
@@ -86,6 +105,7 @@ it('generates benchmark result and scores quality', function () {
         ->and($this->result->completion_tokens)->toBe(800)
         ->and($this->result->duration_ms)->toBeGreaterThan(0)
         ->and($this->result->generated_blocks)->toBeArray()
+        ->and($this->result->generated_blocks)->toHaveCount(4)
         ->and($this->result->quality_score)->not->toBeNull()
         ->and($this->result->quality_details)->toBeArray()
         ->and($this->result->started_at)->not->toBeNull();
@@ -106,17 +126,24 @@ it('calculates cost using config slug even when API returns versioned model name
         'status' => BenchmarkResultStatus::Pending,
     ]);
 
-    $mockResponse = new StructuredAgentResponse(
-        invocationId: 'test-invocation',
-        structured: [
-            'reasoning' => 'Test reasoning',
-            'blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Test A', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmungsbrücke', 'content' => 'Test B', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test C', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestätigungstag', 'content' => 'Test D', 'sort_order' => 3],
+    $wirklichkeitenResponse = [
+        'reasoning' => 'Test reasoning',
+        'wirklichkeiten' => [
+            [
+                'a' => 'Test A',
+                'b' => 'Test B',
+                'c' => 'Test C',
+                'd' => 'Test D',
+                'belief_reference' => 'Test belief',
+                'psychological_layer' => 'environment',
+                'is_deduced' => false,
             ],
         ],
+    ];
+
+    $mockResponse = new StructuredAgentResponse(
+        invocationId: 'test-invocation',
+        structured: $wirklichkeitenResponse,
         text: '',
         usage: new Usage(promptTokens: 2000, completionTokens: 1000),
         meta: new Meta(provider: 'openai', model: 'gpt-5.1-2025-04-14'),
@@ -124,6 +151,18 @@ it('calculates cost using config slug even when API returns versioned model name
 
     $mockAgent = Mockery::mock(StageAgent::class);
     $mockAgent->shouldReceive('prompt')->once()->andReturn($mockResponse);
+    $mockAgent->shouldReceive('transformResponse')
+        ->once()
+        ->with($wirklichkeitenResponse)
+        ->andReturn([
+            'reasoning' => 'Test reasoning',
+            'blocks' => [
+                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Test A', 'belief_reference' => 'Test belief', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 0],
+                ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Test B', 'belief_reference' => 'Test belief', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 1],
+                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test C', 'belief_reference' => 'Test belief', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 2],
+                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'Test D', 'belief_reference' => 'Test belief', 'psychological_layer' => 'environment', 'is_deduced' => false, 'sort_order' => 3],
+            ],
+        ]);
 
     $orchestrator = Mockery::mock(ScriptOrchestratorAgent::class);
     $orchestrator->shouldReceive('resolveAgent')->once()->andReturn($mockAgent);

@@ -1324,7 +1324,7 @@
                                 ['A', 'Startsequenz', 'sky', 'Vermutungsrahmen - Oeffnet die Frage sanft', '41 vordefinierte Sequenzen, tone-abhaengig. z.B. "Vermutlich", "Eventuell", "Kommt es Ihnen nicht manchmal auch so vor, dass..."'],
                                 ['B', 'Wahrnehmungsbruecke', 'teal', 'Emotionale Szene zwischen A und C', '3 Techniken: Erfahrungs-Szenario, Wunsch-Szenario, Alltags-Szenario'],
                                 ['C', 'Volksglaubenssatz', 'orange', 'Branchenspezifisch - was die Masse glaubt', 'MUSS sich aus einem Belief ableiten. belief_reference Pflichtfeld. Keine Halluzination erlaubt.'],
-                                ['D', 'Bestaetigungstag', 'violet', 'Holt die Bestaetigung ein', '4 Optionen: "oder?", "nicht wahr?", "stimmt's?", "sehe ich das richtig?"'],
+                                ['D', 'Bestaetigungstag', 'violet', 'Holt die Bestaetigung ein', '4 Optionen: "oder?", "nicht wahr?", "stimmt\'s?", "sehe ich das richtig?"'],
                             ];
                         @endphp
 

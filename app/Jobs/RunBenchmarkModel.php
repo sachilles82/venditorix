@@ -67,7 +67,9 @@ class RunBenchmarkModel implements ShouldQueue
                 $usage->completionTokens,
             );
 
-            $blocks = collect($response['blocks'])->map(fn (array $b) => [
+            $transformed = $agent->transformResponse($response->toArray());
+
+            $blocks = collect($transformed['blocks'])->map(fn (array $b) => [
                 'block_type' => $b['block_type'],
                 'label' => $b['label'],
                 'content' => $b['content'],
