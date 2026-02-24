@@ -20,6 +20,7 @@
                     {id: 'formula', label: 'A+B+C+D Formel', icon: 'puzzle-piece'},
                     {id: 'quality', label: 'Qualitaetspipeline', icon: 'shield-check'},
                     {id: 'trace', label: 'Code-Trace (12 Blocks)', icon: 'code-bracket'},
+                    {id: 'prompt', label: 'Update-Prompt', icon: 'clipboard-document'},
                 ]" :key="t.id">
                     <button
                         @click="tab = t.id"
@@ -1858,6 +1859,148 @@ $this->result->update([
                         C-Blocks werden gegen die Scenario-Beliefs auf 3+ Wort-Overlap geprueft (Stoppwoerter werden entfernt).
                     </div>
                 </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB 10: UPDATE-PROMPT --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'prompt'" x-cloak>
+            <div class="space-y-6">
+
+                {{-- Intro --}}
+                <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
+                    <flux:heading size="lg" class="mb-2">Workflow aktuell halten</flux:heading>
+                    <flux:text>
+                        Kopiere den Prompt unten und fuege ihn in eine neue Claude Code Session ein.
+                        Claude erstellt ein Experten-Team, das die gesamte Codebase tiefgehend analysiert und
+                        <code class="rounded bg-purple-100 px-1.5 py-0.5 text-sm font-mono text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">workflow.blade.php</code>
+                        automatisch aktualisiert, damit diese Visualisierung immer dem aktuellen Code-Stand entspricht.
+                    </flux:text>
+                </div>
+
+                {{-- Prompt --}}
+                <div x-data="{ copied: false }" class="relative rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+                    <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-3 dark:border-zinc-700">
+                        <div class="flex items-center gap-2">
+                            <div class="flex h-7 w-7 items-center justify-center rounded-md bg-purple-100 text-sm font-bold text-purple-700 dark:bg-purple-900/50 dark:text-purple-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
+                            </div>
+                            <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Prompt zum Kopieren</span>
+                        </div>
+                        <button
+                            @click="navigator.clipboard.writeText($refs.promptText.innerText); copied = true; setTimeout(() => copied = false, 2000)"
+                            class="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                        >
+                            <template x-if="!copied">
+                                <span class="flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                                    Kopieren
+                                </span>
+                            </template>
+                            <template x-if="copied">
+                                <span class="flex items-center gap-1.5 text-green-600 dark:text-green-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                                    Kopiert!
+                                </span>
+                            </template>
+                        </button>
+                    </div>
+
+                    <div x-ref="promptText" class="max-h-[70vh] overflow-y-auto p-6 font-mono text-sm leading-relaxed text-zinc-700 whitespace-pre-wrap dark:text-zinc-300">Erstelle ein Team aus 4 Experten-Agenten, die parallel die gesamte Codebase analysieren und die Workflow-Visualisierung in `resources/views/workflow.blade.php` aktualisieren.
+
+## Kontext
+
+Die Datei `resources/views/workflow.blade.php` ist eine vollstaendige Ist-Analyse des Stage01WarmUpAgent-Workflows mit 10 Tabs:
+1. Uebersicht (zwei Einstiegspunkte, Hauptkomponenten, Schnellreferenz)
+2. Script-Flow (Job-Chain von User-Aktion bis DB)
+3. Benchmark-Flow (parallele Ausfuehrung, Qualitaetspruefung)
+4. Agents (Stage01WarmUpAgent, ScriptOrchestratorAgent, QualityEvaluatorAgent, ReframeLogicAgent)
+5. Datenmodell (Entity-Relationship aller Models mit Feldern und Beziehungen)
+6. Enums (alle Enums mit Werten und Verwendung)
+7. A+B+C+D Formel (Syntax-Formel, Beispiel, Kybernetische Kette, 6 Wahrnehmungsbruecken-Techniken)
+8. Qualitaetspipeline (BenchmarkQualityChecker 5 Checks, QualityEvaluatorAgent 8 Dimensionen)
+9. Code-Trace 12 Blocks (Block-Diagramm 3 Wirklichkeiten, 17-Step Execution-Trace, Benchmark-Abweichung)
+10. Update-Prompt (dieser Prompt)
+
+## Aufgabe
+
+Analysiere die aktuelle Codebase und vergleiche sie mit dem Inhalt von `resources/views/workflow.blade.php`. Aktualisiere NUR die Teile, die nicht mehr dem aktuellen Code entsprechen. Aendere NICHTS, was noch korrekt ist.
+
+## Team-Aufteilung
+
+### Agent 1: AI-Agents & Prompt-Analyse
+Analysiere TIEF:
+- `app/Ai/Agents/Stage01WarmUpAgent.php` - instructions(), messages(), Schema, Startsequenzen, Negativbeispiele
+- `app/Ai/Agents/StageAgent.php` - scriptContext(), Basisklasse
+- `app/Ai/Agents/ScriptOrchestratorAgent.php` - Factory-Methode, Provider-Aufloesung, Failover
+- `app/Ai/Agents/QualityEvaluatorAgent.php` - 8 Scoring-Dimensionen, Resonanz-Zertifizierung
+- `app/Ai/Agents/ReframeLogicAgent.php` - Belief-Reframing
+- Alle weiteren Dateien in `app/Ai/`
+Vergleiche mit: Tab 4 (Agents), Tab 7 (A+B+C+D Formel), Tab 8 (Qualitaetspipeline)
+
+### Agent 2: Jobs, Services & Execution-Flow
+Analysiere TIEF:
+- `app/Jobs/GenerateScriptStage.php` - kompletter Job-Ablauf, Failover-Chain, Block-Speicherung
+- `app/Jobs/RunBenchmarkModel.php` - Benchmark-Ausfuehrung, Qualitaetspruefung
+- `app/Jobs/EvaluateBenchmarkRun.php` - Evaluierungs-Job
+- `app/Services/BenchmarkQualityChecker.php` - 5 Struktur-Checks im Detail
+- `app/Services/AiProviderService.php` - Provider-Management, Kostenberechnung
+Vergleiche mit: Tab 2 (Script-Flow), Tab 3 (Benchmark-Flow), Tab 8 (Qualitaetspipeline), Tab 9 (Code-Trace)
+
+### Agent 3: Models, Migrations & Enums
+Analysiere TIEF:
+- Alle Models in `app/Models/` - Felder, Casts, Beziehungen, Scopes
+- Alle Migrations in `database/migrations/` - Tabellenstruktur, Spaltentypen
+- Alle Enums in `app/Enums/` - Werte, Labels, Methoden
+- Factories in `database/factories/` - States, Definitionen
+Vergleiche mit: Tab 5 (Datenmodell), Tab 6 (Enums)
+
+### Agent 4: Livewire, Routes & Frontend
+Analysiere TIEF:
+- `app/Livewire/Benchmarks/Create.php` - Benchmark-Erstellung, Model-Auswahl
+- `app/Livewire/Benchmarks/Show.php` - Ergebnisanzeige, Evaluierung, startRun()
+- `app/Livewire/Scripts/` - Script-Erstellung und -Bearbeitung
+- `routes/web.php`, `routes/scripts.php`, `routes/benchmarks.php`
+Vergleiche mit: Tab 1 (Uebersicht), Tab 2 (Script-Flow), Tab 3 (Benchmark-Flow)
+
+## Regeln
+
+1. Lies ZUERST `resources/views/workflow.blade.php` komplett durch
+2. Analysiere dann die Codebase mit den zugewiesenen Dateien
+3. Erstelle eine DIFF-Liste: Was hat sich geaendert? Was ist neu? Was wurde entfernt?
+4. Aktualisiere NUR veraltete Abschnitte in workflow.blade.php
+5. Behalte das bestehende Design, Styling und die Tab-Struktur bei
+6. Behalte Dark-Mode-Klassen bei (die wurden manuell angepasst und verifiziert)
+7. Fuege neue Funktionalitaet hinzu, wenn sie in der Codebase existiert aber im Workflow fehlt
+8. Entferne Abschnitte, die Code beschreiben der nicht mehr existiert
+9. Der Update-Prompt Tab (Tab 10) darf NICHT veraendert werden
+10. Wenn nichts veraltet ist, aendere nichts - melde nur "Workflow ist aktuell"
+
+## Output
+
+Nach der Analyse: Zeige mir ZUERST eine Zusammenfassung aller gefundenen Aenderungen, bevor du die Datei editierst. Warte auf meine Bestaetigung.</div>
+                </div>
+
+                {{-- Hinweise --}}
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-700/50 dark:bg-amber-950/20">
+                    <div class="flex gap-3">
+                        <div class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200 text-amber-700 dark:bg-amber-800 dark:text-amber-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <div class="space-y-2 text-sm text-amber-800 dark:text-amber-300">
+                            <p class="font-semibold">Hinweise zur Verwendung:</p>
+                            <ul class="list-inside list-disc space-y-1 text-amber-700 dark:text-amber-400">
+                                <li>Kopiere den Prompt und fuege ihn in eine <strong>neue Claude Code Session</strong> ein</li>
+                                <li>Claude erstellt 4 parallele Agenten die die Codebase tief analysieren</li>
+                                <li>Du bekommst zuerst eine Zusammenfassung aller Aenderungen zur Bestaetigung</li>
+                                <li>Erst nach deiner Bestaetigung wird <code class="rounded bg-amber-200/50 px-1 py-0.5 dark:bg-amber-800/50">workflow.blade.php</code> aktualisiert</li>
+                                <li>Empfehlung: Nach groesseren Code-Aenderungen oder neuen Features ausfuehren</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
