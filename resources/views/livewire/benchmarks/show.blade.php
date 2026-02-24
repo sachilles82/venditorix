@@ -448,7 +448,23 @@
                                     @if($eval)
                                         <div
                                             x-data="{ copied: false }"
-                                            x-on:copy-to-clipboard.window="if ($event.detail.resultId === {{ $result->id }}) { navigator.clipboard.writeText($event.detail.text).then(() => { copied = true; setTimeout(() => copied = false, 2000) }) }"
+                                            x-on:copy-to-clipboard.window="
+                                                if ($event.detail.resultId === {{ $result->id }}) {
+                                                    const text = $event.detail.text;
+                                                    const done = () => { copied = true; setTimeout(() => copied = false, 2000) };
+                                                    if (navigator.clipboard && window.isSecureContext) {
+                                                        navigator.clipboard.writeText(text).then(done);
+                                                    } else {
+                                                        const ta = Object.assign(document.createElement('textarea'), { value: text });
+                                                        ta.style.cssText = 'position:fixed;opacity:0';
+                                                        document.body.appendChild(ta);
+                                                        ta.select();
+                                                        document.execCommand('copy');
+                                                        ta.remove();
+                                                        done();
+                                                    }
+                                                }
+                                            "
                                             class="flex items-center justify-center gap-1"
                                         >
                                             <flux:button
