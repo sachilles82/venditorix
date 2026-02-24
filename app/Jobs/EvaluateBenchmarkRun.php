@@ -8,16 +8,26 @@ use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use App\Services\AiProviderService;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 
-class EvaluateBenchmarkRun
+class EvaluateBenchmarkRun implements ShouldQueue
 {
+    use Queueable;
+
+    public int $timeout = 180;
+
+    public int $tries = 1;
+
     public function __construct(
         public BenchmarkRun $run,
         public string $provider,
         public string $model,
-    ) {}
+    ) {
+        $this->onQueue('benchmark');
+    }
 
     public function handle(): void
     {

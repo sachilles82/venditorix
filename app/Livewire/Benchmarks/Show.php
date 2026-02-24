@@ -11,7 +11,6 @@ use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Concurrency;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -34,6 +33,8 @@ class Show extends Component
     public ?string $activeEvaluationTab = null;
 
     public bool $isEvaluating = false;
+
+    public ?string $evaluationStartedAt = null;
 
     public function mount(BenchmarkRun $benchmarkRun): void
     {
@@ -186,48 +187,33 @@ class Show extends Component
         }
 
         $this->isEvaluating = true;
+        $this->evaluationStartedAt = now()->toIso8601String();
 
-        $runId = $this->benchmarkRun->id;
-        $provider = $this->evaluatorProvider;
-        $model = $this->evaluatorModel;
-
-        Concurrency::defer([
-            fn () => (new EvaluateBenchmarkRun(
-                BenchmarkRun::findOrFail($runId),
-                $provider,
-                $model,
-            ))->handle(),
-        ]);
+        EvaluateBenchmarkRun::dispatch(
+            $this->benchmarkRun,
+            $this->evaluatorProvider,
+            $this->evaluatorModel,
+        );
     }
 
     public function startRun(): void
     {
-        $pendingIds = $this->benchmarkRun->results()
+        $pendingResults = $this->benchmarkRun->results()
             ->where('status', BenchmarkResultStatus::Pending)
-            ->pluck('id')
-            ->all();
+            ->get();
 
-        if (empty($pendingIds)) {
+        if ($pendingResults->isEmpty()) {
             return;
         }
 
         $this->benchmarkRun->update(['status' => BenchmarkRunStatus::Running]);
 
-        $scenarioId = $this->benchmarkRun->benchmark_scenario_id;
+        $scenario = BenchmarkScenario::with(['beliefs', 'industry', 'product', 'targetAudience'])
+            ->findOrFail($this->benchmarkRun->benchmark_scenario_id);
 
-        $tasks = [];
-
-        foreach ($pendingIds as $id) {
-            $tasks["result-{$id}"] = function () use ($id, $scenarioId) {
-                $result = BenchmarkResult::findOrFail($id);
-                $scenario = BenchmarkScenario::with(['beliefs', 'industry', 'product', 'targetAudience'])
-                    ->findOrFail($scenarioId);
-
-                (new RunBenchmarkModel($result, $scenario))->handle();
-            };
+        foreach ($pendingResults as $result) {
+            RunBenchmarkModel::dispatch($result, $scenario);
         }
-
-        Concurrency::defer($tasks);
     }
 
     public function updatedEvaluatorProvider(): void
@@ -279,8 +265,12 @@ class Show extends Component
 
             if ($hasExpectedEval) {
                 $this->isEvaluating = false;
+                $this->evaluationStartedAt = null;
                 $this->activeEvaluationTab = "{$this->evaluatorProvider}|{$this->evaluatorModel}";
                 unset($this->results, $this->selectedResults, $this->bestValues, $this->hasEvaluation, $this->totalEvaluationCost, $this->evaluationTabs, $this->activeEvaluations);
+            } elseif ($this->evaluationStartedAt && now()->diffInSeconds($this->evaluationStartedAt) > 120) {
+                $this->isEvaluating = false;
+                $this->evaluationStartedAt = null;
             }
         }
 

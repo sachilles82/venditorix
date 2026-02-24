@@ -10,14 +10,24 @@ use App\Models\BenchmarkScenario;
 use App\Models\Script;
 use App\Services\AiProviderService;
 use App\Services\BenchmarkQualityChecker;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 
-class RunBenchmarkModel
+class RunBenchmarkModel implements ShouldQueue
 {
+    use Queueable;
+
+    public int $timeout = 180;
+
+    public int $tries = 1;
+
     public function __construct(
         public BenchmarkResult $result,
         public BenchmarkScenario $scenario,
-    ) {}
+    ) {
+        $this->onQueue('benchmark');
+    }
 
     public function handle(): void
     {
@@ -33,7 +43,6 @@ class RunBenchmarkModel
                 $script,
                 1,
                 $this->scenario->example_count,
-                $this->result->example_size ?? $this->scenario->example_size,
             );
 
             $this->result->update(['started_at' => now()]);

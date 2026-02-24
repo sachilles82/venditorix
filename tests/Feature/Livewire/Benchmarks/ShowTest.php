@@ -3,11 +3,13 @@
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
 use App\Enums\ExampleSize;
+use App\Jobs\RunBenchmarkModel;
 use App\Livewire\Benchmarks\Show;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use App\Models\User;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -468,6 +470,43 @@ it('shows 0,0s for pending results instead of skeleton', function () {
 
     Livewire::test(Show::class, ['benchmarkRun' => $run])
         ->assertSee('0,0s');
+});
+
+it('dispatches RunBenchmarkModel jobs for each pending result on startRun', function () {
+    Queue::fake();
+
+    $scenario = BenchmarkScenario::factory()->create();
+    $run = BenchmarkRun::factory()->create([
+        'benchmark_scenario_id' => $scenario->id,
+        'status' => BenchmarkRunStatus::Pending,
+    ]);
+    BenchmarkResult::factory()->count(3)->create([
+        'benchmark_run_id' => $run->id,
+        'status' => BenchmarkResultStatus::Pending,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->call('startRun');
+
+    Queue::assertCount(3);
+    Queue::assertPushed(RunBenchmarkModel::class, 3);
+    Queue::assertPushedOn('benchmark', RunBenchmarkModel::class);
+
+    expect($run->fresh()->status)->toBe(BenchmarkRunStatus::Running);
+});
+
+it('does not dispatch jobs when no pending results exist', function () {
+    Queue::fake();
+
+    $run = BenchmarkRun::factory()->completed()->create();
+    BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->call('startRun');
+
+    Queue::assertNothingPushed();
 });
 
 it('renders live counter for running results with started_at', function () {

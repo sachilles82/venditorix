@@ -43,6 +43,17 @@ beforeEach(function () {
     ]);
 });
 
+it('can be serialized and unserialized for queue transport', function () {
+    $job = new RunBenchmarkModel($this->result, $this->scenario);
+
+    $serialized = serialize($job);
+    $restored = unserialize($serialized);
+
+    expect($restored)->toBeInstanceOf(RunBenchmarkModel::class)
+        ->and($restored->result->id)->toBe($this->result->id)
+        ->and($restored->scenario->id)->toBe($this->scenario->id);
+});
+
 it('generates benchmark result and scores quality', function () {
     $mockResponse = new StructuredAgentResponse(
         invocationId: 'test-invocation',
