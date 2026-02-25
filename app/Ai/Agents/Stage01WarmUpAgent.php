@@ -97,6 +97,8 @@ class Stage01WarmUpAgent extends StageAgent
 
         {$negativbeispiele}
 
+        {$this->intensityInstruction()}
+
         {$this->moodAmplificationInstruction()}
 
         {$sizeInstructions}
@@ -163,7 +165,7 @@ class Stage01WarmUpAgent extends StageAgent
 
         {$this->logicBridgeInstruction()}
 
-        {$this->antiAkademikFilterInstruction()}
+        {$this->antiAkademikFilterInstruction($this->script->fuchs_intensity)}
 
         ## Verfuegbare Bausteine
 

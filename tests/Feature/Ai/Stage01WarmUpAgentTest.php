@@ -964,3 +964,41 @@ it('includes different mood constraints for aufgeschlossen', function () {
         ->toContain('BEZIEHUNGSBAUER')
         ->toContain('Maximale Satzlaenge: 20 Woerter');
 });
+
+it('includes intensity instruction in prompt', function () {
+    $script = Script::factory()->create(['fuchs_intensity' => 5]);
+    $script->load(['industry', 'product', 'targetAudience', 'beliefs']);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)
+        ->toContain('FUCHS-INTENSITAET')
+        ->toContain('Radikaler Fuchs')
+        ->toContain('Level 5/5');
+});
+
+it('extends anti-akademik filter at intensity 4', function () {
+    $script = Script::factory()->create(['fuchs_intensity' => 4]);
+    $script->load(['industry', 'product', 'targetAudience', 'beliefs']);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Loesung')
+        ->toContain('Zusammenarbeit');
+});
+
+it('does not extend anti-akademik filter at intensity 3', function () {
+    $script = Script::factory()->create(['fuchs_intensity' => 3]);
+    $script->load(['industry', 'product', 'targetAudience', 'beliefs']);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = $agent->instructions();
+
+    // The base forbidden terms should be there
+    expect($instructions)->toContain('optimieren');
+    // But the Level 4+ terms should NOT appear in the ERWEITERTE section
+    expect($instructions)->not->toContain('ERWEITERTE BLACKLIST');
+});

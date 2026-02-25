@@ -5,6 +5,7 @@ namespace App\Ai\Agents;
 use App\Enums\PsychologicalLayer;
 use App\Models\Script;
 use App\Support\EbenenResonanz;
+use App\Support\FuchsIntensitaet;
 use App\Support\FuchsVokabular;
 use App\Support\PsychologicalThornMap;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -231,12 +232,12 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
      * Anti-Akademik-Filter: Erzwingt "Fuchs-Sprache" (einfach, direkt, bodenstaendig)
      * und verbietet akademisches Berater-Gequatsche.
      */
-    protected function antiAkademikFilterInstruction(): string
+    protected function antiAkademikFilterInstruction(?int $intensityLevel = null): string
     {
         $forbidden = implode(', ', FuchsVokabular::FORBIDDEN_TERMS);
         $preferred = implode(', ', FuchsVokabular::PREFERRED_TERMS);
 
-        return <<<RULE
+        $rule = <<<RULE
         ## ANTI-AKADEMIK-FILTER (Fuchs-Sprache vs. Berater-Sprech) — PFLICHT
 
         Du musst klingen wie ein erfahrener Praktiker, der sein Handwerk seit 20 Jahren beherrscht —
@@ -275,6 +276,25 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         SCHLECHT: "Innerhalb der Wertschoepfungskette..."
         GUT: "Da, wo bei Ihnen das Geld verdient wird..."
         RULE;
+
+        $intensityLevel ??= $this->script->fuchs_intensity ?? 3;
+
+        if ($intensityLevel >= 4) {
+            $profile = FuchsIntensitaet::forLevel($intensityLevel);
+            if ($profile->additionalForbidden !== []) {
+                $extraForbidden = implode(', ', $profile->additionalForbidden);
+                $rule .= <<<EXTRA
+
+        ### ERWEITERTE BLACKLIST (Fuchs-Intensitaet Level {$intensityLevel})
+        Auf diesem Intensitaets-Level sind zusaetzlich VERBOTEN:
+        {$extraForbidden}
+
+        Ersetze diese Woerter durch Erickson'sche Nominalisierungen oder konkrete Fuchs-Sprache.
+        EXTRA;
+            }
+        }
+
+        return $rule;
     }
 
     /**
@@ -300,6 +320,39 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         ### TONALITAET:
         {$constraints->tonalityDirective}
         RULE;
+    }
+
+    /**
+     * Fuchs-Intensitaet: Steuert die psychologische Verdichtung (Nominalisierungs-Dichte,
+     * Wortwahl-Verschaerfung, Kamera-Regel-Schaerfe) basierend auf dem Level 1-5.
+     */
+    protected function intensityInstruction(): string
+    {
+        $level = $this->script->fuchs_intensity ?? 3;
+        $profile = FuchsIntensitaet::forLevel($level);
+        $nominalisierungen = implode(', ', $profile->forcedNominalisierungen);
+        $kameraPercent = (int) ($profile->kameraRegelSchaerfe * 100);
+
+        $instruction = <<<RULE
+        ## FUCHS-INTENSITAET — Psychologische Verdichtung (Level {$level}/5: {$profile->label})
+
+        ### VERDICHTUNGS-STUFE:
+        {$profile->promptDirective}
+
+        ### NOMINALISIERUNGS-PFLICHT:
+        RULE;
+
+        if ($profile->forcedNominalisierungen !== []) {
+            $instruction .= "\n    Verwende BEVORZUGT diese Erickson'schen Nominalisierungen: {$nominalisierungen}.";
+            $instruction .= "\n    Nominalisierungs-Dichte: Mindestens ".(int) ($profile->nominalisierungsDichte * 100).'% der Substantive im C-Teil sollen abstrakte Werte-Begriffe sein.';
+        }
+
+        $instruction .= "\n\n    ### KAMERA-REGEL-SCHAERFE: {$kameraPercent}%";
+        if ($profile->kameraRegelSchaerfe >= 0.8) {
+            $instruction .= "\n    Teil B: NUR physisch greifbare, filmbare Bilder. Abstrakte Begriffe in Teil B sind VERBOTEN.";
+        }
+
+        return $instruction;
     }
 
     /**
