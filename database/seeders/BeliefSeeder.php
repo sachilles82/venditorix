@@ -62,9 +62,9 @@ class BeliefSeeder extends Seeder
                 'Gebühren fressen die Gewinne auf',
             ],
             'Automobil' => [
-                'Gebrauchtwagen haben immer versteckte Mängel',
                 'Der Listenpreis ist nie der echte Preis — man muss immer verhandeln',
-                'Werkstätten finden immer etwas, das repariert werden muss',
+                'Autohändler empfehlen immer das Modell, das ihnen die meiste Marge bringt',
+                'Nach dem Kauf ist der Service plötzlich nicht mehr so freundlich',
             ],
             'IT' => [
                 'IT-Projekte werden immer teurer als geplant',
@@ -153,6 +153,8 @@ class BeliefSeeder extends Seeder
             'Automobil' => [
                 'Neuwagen' => [
                     'Der Wertverlust im ersten Jahr ist enorm — bis zu 30%',
+                    'Die Sonderausstattung zahlt man teuer, aber beim Wiederverkauf ist sie fast nichts wert',
+                    'Lieferzeiten werden optimistisch versprochen und dann mehrfach verschoben',
                 ],
                 'Gebrauchtwagen' => [
                     'Der Tacho wurde gedreht, das merkt man erst später',
