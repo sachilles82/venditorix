@@ -233,4 +233,4 @@ Nutze die A+B+C+D Syntax. Die Bedenken der Kunden sind:
 {user_input}
 ```
 
-**Output:** 2-4 unbestreitbare Wirklichkeiten in A+B+C+D Syntax.
+**Output:** 2-3 unbestreitbare Wirklichkeiten in A+B+C+D Syntax.
