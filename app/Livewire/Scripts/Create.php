@@ -50,6 +50,8 @@ class Create extends Component
 
     public string $salesTone = 'balanced';
 
+    public int $fuchsIntensity = 3;
+
     public string $newTargetAudienceName = '';
 
     public string $newTargetAudienceRole = 'entscheider';
@@ -369,6 +371,7 @@ class Create extends Component
             'formality' => ['required', 'string', Rule::enum(Formality::class)],
             'customerMood' => ['required', 'string', Rule::enum(CustomerMood::class)],
             'salesTone' => ['required', 'string', Rule::enum(SalesTone::class)],
+            'fuchsIntensity' => ['required', 'integer', 'min:1', 'max:5'],
             'industryId' => ['required', 'integer', 'exists:industries,id'],
             'productId' => ['required', 'integer', 'exists:products,id'],
             'targetAudienceId' => ['required', 'integer', 'exists:target_audiences,id'],
@@ -385,6 +388,7 @@ class Create extends Component
             'formality' => $validated['formality'],
             'customer_mood' => $validated['customerMood'],
             'sales_tone' => $validated['salesTone'],
+            'fuchs_intensity' => $validated['fuchsIntensity'],
             'industry_id' => $validated['industryId'],
             'product_id' => $validated['productId'],
             'target_audience_id' => $validated['targetAudienceId'],

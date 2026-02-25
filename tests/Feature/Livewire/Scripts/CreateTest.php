@@ -90,3 +90,70 @@ test('create page renders formality and customer mood fields', function () {
         ->assertSee('Anrede')
         ->assertSee('Emotionaler Zustand');
 });
+
+test('generate stores fuchs_intensity on script', function () {
+    Livewire::test(Create::class)
+        ->set('name', 'Test Script')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'balanced')
+        ->set('fuchsIntensity', 4)
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('selectedBeliefIds', [$this->belief->id])
+        ->call('generate')
+        ->assertRedirect();
+
+    $script = Script::first();
+    expect($script->fuchs_intensity)->toBe(4);
+});
+
+test('generate defaults fuchs_intensity to 3', function () {
+    Livewire::test(Create::class)
+        ->set('name', 'Test Script')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'balanced')
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('selectedBeliefIds', [$this->belief->id])
+        ->call('generate')
+        ->assertRedirect();
+
+    $script = Script::first();
+    expect($script->fuchs_intensity)->toBe(3);
+});
+
+test('generate validates fuchs_intensity is between 1 and 5', function () {
+    Livewire::test(Create::class)
+        ->set('name', 'Test Script')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'balanced')
+        ->set('fuchsIntensity', 0)
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('selectedBeliefIds', [$this->belief->id])
+        ->call('generate')
+        ->assertHasErrors(['fuchsIntensity']);
+
+    Livewire::test(Create::class)
+        ->set('name', 'Test Script')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'balanced')
+        ->set('fuchsIntensity', 6)
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('selectedBeliefIds', [$this->belief->id])
+        ->call('generate')
+        ->assertHasErrors(['fuchsIntensity']);
+});

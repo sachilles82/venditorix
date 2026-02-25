@@ -159,10 +159,27 @@
             </div>
         </flux:card>
 
-        {{-- Section 6: Glaubenssaetze / Beliefs --}}
+        {{-- Section 6: Fuchs-Intensitaet --}}
         <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">6</span>
+                <flux:heading size="lg">{{ __('Fuchs-Intensitaet') }}</flux:heading>
+            </div>
+            <flux:text class="mt-1 pl-10">{{ __('Psychologische Verdichtung der generierten Texte.') }}</flux:text>
+
+            <div class="mt-4 pl-10">
+                <flux:select wire:model="fuchsIntensity" :label="__('Intensitaetsstufe')">
+                    @foreach(\App\Support\FuchsIntensitaet::labels() as $level => $label)
+                        <flux:select.option :value="$level">Level {{ $level }}: {{ $label }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            </div>
+        </flux:card>
+
+        {{-- Section 7: Glaubenssaetze / Beliefs --}}
+        <flux:card>
+            <div class="flex items-center gap-3">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">7</span>
                 <flux:heading size="lg">{{ __('Glaubenssaetze') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie typische Bedenken und Vorurteile aus, die Ihre Kunden haben.') }}</flux:text>
@@ -197,10 +214,10 @@
             </div>
         </flux:card>
 
-        {{-- Section 7: Generation Settings --}}
+        {{-- Section 8: Generation Settings --}}
         <flux:card>
             <div class="flex items-center gap-3">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">7</span>
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">8</span>
                 <flux:heading size="lg">{{ __('Generierungseinstellungen') }}</flux:heading>
             </div>
             <flux:text class="mt-1 pl-10">{{ __('Legen Sie Anzahl und Ausfuehrlichkeit der Wirklichkeiten fest.') }}</flux:text>
