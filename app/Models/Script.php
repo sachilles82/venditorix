@@ -25,6 +25,7 @@ class Script extends Model
         'formality',
         'customer_mood',
         'sales_tone',
+        'fuchs_intensity',
         'industry_id',
         'product_id',
         'target_audience_id',
