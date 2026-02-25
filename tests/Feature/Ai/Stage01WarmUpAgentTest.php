@@ -990,6 +990,20 @@ it('extends anti-akademik filter at intensity 4', function () {
         ->toContain('Zusammenarbeit');
 });
 
+it('includes warum-kette in reasoning instructions', function () {
+    $script = Script::factory()->create();
+    $script->load(['industry', 'product', 'targetAudience', 'beliefs']);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)
+        ->toContain('WARUM-KETTE')
+        ->toContain('belief_kern')
+        ->toContain('gegenteil')
+        ->toContain('naturgesetz_prinzip');
+});
+
 it('does not extend anti-akademik filter at intensity 3', function () {
     $script = Script::factory()->create(['fuchs_intensity' => 3]);
     $script->load(['industry', 'product', 'targetAudience', 'beliefs']);

@@ -127,6 +127,11 @@ class Stage01WarmUpAgent extends StageAgent
         4. JA-ZWANG-CHECK: Kann der Kunde auf meine fertige Formulierung mit "Nein" antworten? Wenn ja -> umformulieren! Vermeide Eroeffnungen wie "Haben Sie nicht manchmal das Gefuehl" (= erlaubt "Nein, eigentlich nicht").
         5. BRUECKEN-LOGIK pro Wirklichkeit: "MANGEL in B: [konkreter Mangel]. GESETZ in C: [Naturgesetz]. BRUECKE: [Mangel] beweist [Gesetz]."
         6. EBENEN-KALIBRIERUNG & GEFAELLE-CHECK: Pruefe fuer jede Wirklichkeit: Entspricht der Tonfall exakt dem Layer? (Block 1: Kuehl/Distanz, Block 2: Aktiv/Macher, Block 3: Warm/Resonanz). Kontrast-Beweis: Erklaere kurz, wie du sicherstellst, dass Block 3 emotional spuerbar 'naeher' am Kunden ist als Block 1 (z.B. durch Erickson'sche Nominalisierungen vs. Marktfakten).
+        7. WARUM-KETTE pro Wirklichkeit:
+           belief_kern: [Kern-Schmerz des Beliefs in 1-3 Woertern]
+           gegenteil: [Das Gegenteil als Zustand, NICHT als Werbeversprechen]
+           naturgesetz_prinzip: [Welches uebergeordnete Wirtschaftsprinzip macht das Gegenteil wahr?]
+           → Die Kette ist dein psychologischer Kompass: Erst DENKEN (Kette), dann SCHREIBEN (A+B+C+D).
 
         Generiere die Wirklichkeiten ERST nachdem du den Plan geschrieben hast.
 
