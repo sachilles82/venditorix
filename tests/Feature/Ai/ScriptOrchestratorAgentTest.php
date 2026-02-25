@@ -1,7 +1,9 @@
 <?php
 
+use App\Ai\Agents\ReframeLogicAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Enums\CustomerNeed;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
@@ -103,4 +105,41 @@ test('orchestrator generate accepts correction feedback and includes it in promp
     expect($result['blocks'])->toBeArray()->toHaveCount(12);
 
     Stage01WarmUpAgent::assertPrompted(fn ($prompt) => $prompt->contains('Korrektur: Pitch-Verbot verletzt.'));
+});
+
+test('orchestrator passes customer need to reframe logic agent', function () {
+    $industry = Industry::factory()->create(['name' => 'Versicherung']);
+    $product = Product::factory()->forIndustry($industry)->create(['name' => 'Lebensversicherung']);
+    $script = Script::factory()->create([
+        'industry_id' => $industry->id,
+        'product_id' => $product->id,
+        'customer_need' => CustomerNeed::Sicherheit,
+    ]);
+    $belief = Belief::factory()->general()->create([
+        'text' => 'Zu teuer',
+        'positive_reframe_logic' => null,
+    ]);
+    $script->beliefs()->attach($belief);
+
+    ReframeLogicAgent::fake([
+        [
+            'belief_kern' => 'KOSTEN',
+            'gegenteil' => 'Werthaltigkeit',
+            'naturgesetz_prinzip' => 'Sicherheitsprinzip',
+            'suggestion' => 'Echte Sicherheit entsteht durch Werthaltigkeit.',
+        ],
+    ]);
+
+    Stage01WarmUpAgent::fake([
+        ['reasoning' => 'Test', 'wirklichkeiten' => [
+            ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
+            ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
+            ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'values', 'is_deduced' => true],
+        ]],
+    ]);
+
+    $orchestrator = app(ScriptOrchestratorAgent::class);
+    $orchestrator->generate($script, 1);
+
+    ReframeLogicAgent::assertPrompted(fn ($prompt) => $prompt->contains('Reframe-Logik'));
 });
