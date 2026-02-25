@@ -360,58 +360,156 @@ class Stage01WarmUpAgent extends StageAgent
         return $examples;
     }
 
+    /**
+     * Provide 3 branchenuebergreifende Hochkontrast-Szenarien as fallback few-shot examples.
+     *
+     * Each scenario demonstrates the full Warum-Kette reasoning chain, filmbare Kamera-Regel
+     * in B-Teil, and Abstraktions-Lift with kausale Scharniere in C-Teil.
+     *
+     * @return array<int, Message>
+     */
     private function fallbackFewShots(): array
     {
         return [
+            // --- Scenario 1: IT / Cloud ---
             new Message('user', "Kontext:\n".implode("\n", [
-                '- Branche: Immobilien',
-                '- Produkt/Dienstleistung: Immobilienvermittlung',
+                '- Branche: IT / Cloud-Infrastruktur',
+                '- Produkt/Dienstleistung: Managed-Cloud-Migration',
                 '- Gespraechstyp: Verkaufsleitfaden POS',
                 '- Anrede: Sie (formell)',
                 '- Emotionaler Zustand: Skeptisch',
-                '- Zielgruppe: Eigentuemer, 45-60 Jahre',
+                '- Zielgruppe: IT-Leiter, 35-50 Jahre',
                 '',
                 'Beliefs:',
-                'Umwelt: "Makler kassieren hohe Provisionen fuer wenig Arbeit"',
-                'Reframe-Logik: "Wahre Leistungsgerechtigkeit bedeutet, dass jeder investierte Euro in einem klaren, messbaren Verhaeltnis zum erfolgreichen Verkaufsergebnis steht."',
+                'Umwelt: "Cloud-Migrationen enden im Chaos"',
+                'Reframe-Logik: "Strukturierte Uebergaenge schaffen operative Souveraenitaet statt Abhaengigkeit."',
                 '',
-                'Erfahrung: "Ich habe schon schlechte Erfahrungen mit Maklern gemacht"',
-                'Reframe-Logik: "Nur wer sich die Zeit nimmt, die individuelle Situation eines Eigentuemers im Detail zu verstehen, kann eine massgeschneiderte Vermarktungsstrategie entwickeln."',
+                'Erfahrung: "Beim letzten Wechsel stand alles zwei Tage still"',
+                'Reframe-Logik: "Wer den Uebergang plant, gewinnt Handlungsfaehigkeit statt Stillstand."',
                 '',
-                'Werte: "Am Ende entscheidet doch nur der Preis"',
-                'Reframe-Logik: "Echte Wertschaetzung einer Immobilie bedeutet, den emotionalen und finanziellen Wert gleichermassen zu erkennen und zu schuetzen."',
+                'Werte: "Technologie soll dem Menschen dienen, nicht umgekehrt"',
+                'Reframe-Logik: "Echte digitale Reife zeigt sich daran, dass Technik Menschen entlastet."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
-                'reasoning' => 'Belief 1 (Umwelt): Dornen "Provision", "wenig Arbeit" -> BLACKLIST. Reframe zielt auf Leistungsgerechtigkeit. B-Szenario: Finanzielle Entscheidungssicherheit. Belief 2 (Erfahrung): Dornen "schlechte Erfahrungen" -> BLACKLIST. Reframe zielt auf individuelles Verstehen. B-Szenario: Wunsch nach echtem Zuhoeren. Belief 3 (Werte): Dornen "nur der Preis" -> BLACKLIST. Reframe zielt auf ganzheitliche Wertschaetzung. B-Szenario: Entscheider-Perspektive auf langfristige Werte.',
+                'reasoning' => "WARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: KONTROLLVERLUST\n  gegenteil: Operative Souveraenitaet\n  naturgesetz_prinzip: Das Prinzip der Handlungsfaehigkeit durch Struktur\n  MANGEL in B: Sichtbarer Kontrollverlust (Logfile mit unbekannten IPs, rotes Blinken am Monitor)\n  GESETZ in C: Souveraenitaet entsteht durch Struktur\n  BRUECKE: Kontrollverlust beweist Notwendigkeit von Struktur\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: STILLSTAND\n  gegenteil: Reibungsloser Uebergang\n  naturgesetz_prinzip: Das Prinzip der Kontinuitaet durch Vorbereitung\n  MANGEL in B: Erzwungener Stillstand (Server-Luefter auf Hochtouren, Telefon klingelt pausenlos)\n  GESETZ in C: Kontinuitaet entsteht durch Vorbereitung\n  BRUECKE: Stillstand beweist Notwendigkeit von Vorbereitung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: FREMDBESTIMMUNG\n  gegenteil: Selbstbestimmte Techniknutzung\n  naturgesetz_prinzip: Das Prinzip der Entlastung durch dienende Technik\n  MANGEL in B: Technik diktiert den Takt (Dashboard voller roter Ampeln, Team wartet auf Freigabe)\n  GESETZ in C: Echte Reife zeigt sich in Entlastung\n  BRUECKE: Fremdbestimmung beweist Notwendigkeit dienender Technik\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Marktbeobachtung), Block 2 aktiv/macherhaft (eigenes Erlebnis), Block 3 warm/resonant (Werte-Verbindung durch Erickson'sche Nominalisierungen wie 'Entlastung' und 'Reife').",
                 'wirklichkeiten' => [
                     [
-                        'a' => 'Vermutlich',
-                        'b' => 'ist es Ihnen bei einer so weitreichenden finanziellen Entscheidung extrem wichtig, die Gewissheit zu haben, dass',
-                        'c' => 'jeder investierte Euro in einem klaren und transparenten Verhaeltnis zum tatsaechlichen Verkaufserfolg steht',
-                        'd' => 'nicht wahr?',
-                        'belief_reference' => 'Makler kassieren hohe Provisionen fuer wenig Arbeit',
+                        'a_teil' => 'Wahrscheinlich',
+                        'b_teil' => 'haben Sie auch schon einmal morgens das Logfile geoeffnet und gesehen, wie IP-Adressen aus Fernost im Sekundentakt auftauchen, waehrend der Server-Luefter auf Hochtouren laeuft und am Monitor eine rote Warnung nach der anderen aufblinkt, da',
+                        'c_teil' => 'echte Handlungsfaehigkeit erst dann entsteht, wenn klare Strukturen dafuer sorgen, dass man nicht mehr reagieren muss, sondern steuern kann',
+                        'd_teil' => 'oder?',
                         'psychological_layer' => 'environment',
-                        'is_deduced' => false,
                     ],
                     [
-                        'a' => 'Eventuell',
-                        'b' => 'haben Sie sich auch schon einmal gewuenscht, dass jemand sich wirklich die Zeit nimmt, Ihre ganz persoenliche Situation im Detail zu verstehen, bevor',
-                        'c' => 'er Ihnen eine massgeschneiderte Strategie vorschlaegt, die auch wirklich zu dem passt, was Ihnen am Herzen liegt',
-                        'd' => 'sehe ich das richtig?',
-                        'belief_reference' => 'Ich habe schon schlechte Erfahrungen mit Maklern gemacht',
+                        'a_teil' => 'Vermutlich',
+                        'b_teil' => 'erinnern Sie sich noch gut an diesen Moment, als der Bildschirm schwarz wurde, die Luefter pfiffen und das Telefon pausenlos klingelte, weil nichts mehr ging, denn',
+                        'c_teil' => 'wirkliche Kontinuitaet entsteht nur dort, wo jeder einzelne Schritt vorher durchdacht wurde, damit der Betrieb weiterlaeuft',
+                        'd_teil' => 'nicht wahr?',
                         'psychological_layer' => 'experience',
-                        'is_deduced' => false,
                     ],
                     [
-                        'a' => 'Ich waere jetzt ueberhaupt nicht ueberrascht, wenn',
-                        'b' => 'Sie als Eigentuemer gerade bei einer so persoenlichen Entscheidung groessten Wert darauf legen, dass',
-                        'c' => 'nicht nur die Zahlen stimmen, sondern auch die emotionale Wertschaetzung Ihrer Immobilie vollstaendig erkannt und geschuetzt wird',
-                        'd' => 'oder?',
-                        'belief_reference' => 'Am Ende entscheidet doch nur der Preis',
+                        'a_teil' => 'Ich waere ueberhaupt nicht ueberrascht, wenn',
+                        'b_teil' => 'Sie als IT-Leiter abends manchmal vor dem Dashboard sitzen, die roten Ampeln zaehlen und sich fragen, ob die Technik gerade Ihnen dient oder ob Sie laengst der Technik dienen, weil',
+                        'c_teil' => 'echte Reife und Entlastung sich darin zeigen, dass Systeme fuer Menschen arbeiten und nicht Menschen fuer Systeme',
+                        'd_teil' => 'sehe ich das richtig?',
                         'psychological_layer' => 'values',
-                        'is_deduced' => false,
                     ],
                 ],
+                'dornen_vermieden' => ['Chaos', 'Stillstand', 'Migration', 'Cloud'],
+            ])),
+
+            // --- Scenario 2: Handwerk ---
+            new Message('user', "Kontext:\n".implode("\n", [
+                '- Branche: Handwerk / Sanierung',
+                '- Produkt/Dienstleistung: Komplettsanierung Badezimmer',
+                '- Gespraechstyp: Verkaufsleitfaden Telefon',
+                '- Anrede: Sie (formell)',
+                '- Emotionaler Zustand: Genervt',
+                '- Zielgruppe: Eigenheimbesitzer, 40-60 Jahre',
+                '',
+                'Beliefs:',
+                'Umwelt: "Handwerker kommen nie puenktlich und der Preis explodiert"',
+                'Reframe-Logik: "Planungssicherheit entsteht durch verbindliche Zusagen mit messbaren Meilensteinen."',
+                '',
+                'Erfahrung: "Letztes Mal war drei Wochen laenger Baustelle als geplant"',
+                'Reframe-Logik: "Verbindlichkeit zeigt sich darin, dass Absprachen eingehalten werden."',
+                '',
+                'Werte: "Mein Zuhause ist mein Rueckzugsort — ich will keinen Stress"',
+                'Reframe-Logik: "Echte Wertschaetzung des Zuhauses zeigt sich im Respekt vor dem Lebensraum des Kunden."',
+            ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
+            new Message('assistant', json_encode([
+                'reasoning' => "WARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: UNZUVERLAESSIGKEIT\n  gegenteil: Planungssicherheit\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch messbare Meilensteine\n  MANGEL in B: Sichtbare Unzuverlaessigkeit (Plastikfolie im Wohnzimmer, Staubschicht auf dem Esstisch, Nachbar guckt ueber den Zaun)\n  GESETZ in C: Planungssicherheit entsteht durch verbindliche Meilensteine\n  BRUECKE: Unzuverlaessigkeit beweist Notwendigkeit messbarer Meilensteine\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: KONTROLLVERLUST UEBER ZEITPLAN\n  gegenteil: Termintreue\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch eingehaltene Absprachen\n  MANGEL in B: Wochen ohne Ende (Kaffeetasse neben dem Baulaerm, Kalender mit durchgestrichenen Terminen)\n  GESETZ in C: Verbindlichkeit zeigt sich in eingehaltenen Absprachen\n  BRUECKE: Terminueberschreitung beweist Notwendigkeit klarer Absprachen\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: VERLETZUNG DES PRIVATEN RAUMS\n  gegenteil: Respekt vor dem Lebensraum\n  naturgesetz_prinzip: Das Prinzip der Wertschaetzung durch Achtung des persoenlichen Raums\n  MANGEL in B: Fremde im intimsten Bereich (Schmutzige Stiefelspuren auf den Fliesen, offene Werkzeugkiste im Flur)\n  GESETZ in C: Echte Wertschaetzung zeigt sich im Respekt vor dem, was einem wichtig ist\n  BRUECKE: Missachtung des Raums beweist Notwendigkeit von Wertschaetzung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Handwerk), Block 2 aktiv/macherhaft (eigene Baustellen-Erfahrung), Block 3 warm/resonant (Rueckzugsort als Nominalisierung: 'Geborgenheit', 'Respekt').",
+                'wirklichkeiten' => [
+                    [
+                        'a_teil' => 'Wahrscheinlich',
+                        'b_teil' => 'kennen Sie das auch: Plastikfolie ueber dem Sofa, eine feine Staubschicht auf dem Esstisch und der Nachbar, der ueber den Zaun guckt und fragt, wann es denn endlich fertig wird, da',
+                        'c_teil' => 'echte Planungssicherheit nur dort entsteht, wo jeder Schritt vorher feststeht und man sich auf das verlassen kann, was vereinbart wurde',
+                        'd_teil' => 'oder?',
+                        'psychological_layer' => 'environment',
+                    ],
+                    [
+                        'a_teil' => 'Vermutlich',
+                        'b_teil' => 'haben Sie selbst schon erlebt, wie Sie morgens den Kalender aufschlagen, den dritten durchgestrichenen Fertigstellungstermin sehen und sich fragen, ob das jemals ein Ende nimmt, denn',
+                        'c_teil' => 'Verbindlichkeit zeigt sich am Ende immer daran, dass Absprachen nicht nur auf dem Papier stehen, sondern tatsaechlich eingehalten werden',
+                        'd_teil' => 'nicht wahr?',
+                        'psychological_layer' => 'experience',
+                    ],
+                    [
+                        'a_teil' => 'Ich waere ueberhaupt nicht ueberrascht, wenn',
+                        'b_teil' => 'Sie abends nach einem langen Tag einfach nur die Tuer hinter sich schliessen und durchatmen wollen — ohne schmutzige Stiefelspuren auf den Fliesen und ohne offene Werkzeugkiste im Flur, weil',
+                        'c_teil' => 'echte Wertschaetzung und Geborgenheit sich darin zeigen, dass der Ort, an dem man sich erholt, mit Respekt behandelt wird',
+                        'd_teil' => 'sehe ich das richtig?',
+                        'psychological_layer' => 'values',
+                    ],
+                ],
+                'dornen_vermieden' => ['puenktlich', 'Preis', 'explodiert', 'Stress', 'Baustelle'],
+            ])),
+
+            // --- Scenario 3: Dienstleistung / Beratung ---
+            new Message('user', "Kontext:\n".implode("\n", [
+                '- Branche: Unternehmensberatung',
+                '- Produkt/Dienstleistung: Strategieberatung fuer Mittelstand',
+                '- Gespraechstyp: Verkaufsleitfaden POS',
+                '- Anrede: Sie (formell)',
+                '- Emotionaler Zustand: Skeptisch',
+                '- Zielgruppe: Geschaeftsfuehrer, 40-55 Jahre',
+                '',
+                'Beliefs:',
+                'Umwelt: "Berater erzaehlen nur, was man hoeren will"',
+                'Reframe-Logik: "Transparenz bedeutet, auch unangenehme Wahrheiten auszusprechen."',
+                '',
+                'Erfahrung: "Der letzte Berater hat schoene Folien gemacht, aber nichts veraendert"',
+                'Reframe-Logik: "Nachhaltige Veraenderung entsteht durch konsequente Umsetzungsbegleitung."',
+                '',
+                'Werte: "Ich will einen Partner auf Augenhoehe, keinen Besserwisser"',
+                'Reframe-Logik: "Echte Partnerschaft entsteht, wenn beide Seiten ehrlich sind und Verantwortung teilen."',
+            ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
+            new Message('assistant', json_encode([
+                'reasoning' => "WARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: SCHOENREDNEREI\n  gegenteil: Transparenz\n  naturgesetz_prinzip: Das Prinzip der Klarheit durch ehrliche Kommunikation\n  MANGEL in B: Sichtbare Schoenrednerei (Dritter Termin, dieselbe PowerPoint-Folie, unbequeme Frage haengt im Raum)\n  GESETZ in C: Klarheit entsteht nur durch Ehrlichkeit\n  BRUECKE: Schoenrednerei beweist Notwendigkeit von Ehrlichkeit\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: FOLGENLOSIGKEIT\n  gegenteil: Nachhaltige Veraenderung\n  naturgesetz_prinzip: Das Prinzip der Wirksamkeit durch konsequente Umsetzung\n  MANGEL in B: Sichtbare Folgenlosigkeit (Ordner im Regal verstaubt, Empfehlungen nie umgesetzt, Team macht weiter wie vorher)\n  GESETZ in C: Wirksamkeit entsteht nur dort, wo Umsetzung begleitet wird\n  BRUECKE: Folgenlosigkeit beweist Notwendigkeit konsequenter Umsetzung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: ASYMMETRIE\n  gegenteil: Partnerschaft auf Augenhoehe\n  naturgesetz_prinzip: Das Prinzip des nachhaltigen Vertrauens durch geteilte Verantwortung\n  MANGEL in B: Sichtbare Asymmetrie (Berater redet, Geschaeftsfuehrer nickt, keiner fragt nach)\n  GESETZ in C: Nachhaltiges Vertrauen entsteht, wenn beide Seiten Verantwortung tragen\n  BRUECKE: Asymmetrie beweist Notwendigkeit geteilter Verantwortung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Beratung), Block 2 aktiv/macherhaft (eigene Beratungs-Erfahrung), Block 3 warm/resonant (Partnerschaft und Vertrauen als Nominalisierungen).",
+                'wirklichkeiten' => [
+                    [
+                        'a_teil' => 'Wahrscheinlich',
+                        'b_teil' => 'kennen Sie diesen Moment im dritten Meeting, wenn dieselbe PowerPoint-Folie aufleuchtet, eine unbequeme Frage im Raum haengt und niemand sie ausspricht, da',
+                        'c_teil' => 'echte Klarheit immer nur dort entsteht, wo auch die Dinge auf den Tisch kommen, die man nicht so gerne hoert',
+                        'd_teil' => 'oder?',
+                        'psychological_layer' => 'environment',
+                    ],
+                    [
+                        'a_teil' => 'Vermutlich',
+                        'b_teil' => 'haben Sie auch schon erlebt, wie der Beratungsordner im Regal verstaubt, die Empfehlungen nie umgesetzt wurden und Ihr Team am naechsten Montag einfach weitermacht wie vorher, denn',
+                        'c_teil' => 'nachhaltige Veraenderung entsteht nur dort, wo jemand auch nach dem Termin dranbleibt und gemeinsam Schritt fuer Schritt umsetzt',
+                        'd_teil' => 'nicht wahr?',
+                        'psychological_layer' => 'experience',
+                    ],
+                    [
+                        'a_teil' => 'Ich waere ueberhaupt nicht ueberrascht, wenn',
+                        'b_teil' => 'Sie als Geschaeftsfuehrer den Moment kennen, in dem der Berater redet, Sie hoeflich nicken und innerlich denken: Der versteht gar nicht, wie es hier wirklich laeuft, weil',
+                        'c_teil' => 'nachhaltiges Vertrauen und echte Partnerschaft erst dann entstehen, wenn beide Seiten ehrlich sind und Verantwortung fuereinander uebernehmen',
+                        'd_teil' => 'sehe ich das richtig?',
+                        'psychological_layer' => 'values',
+                    ],
+                ],
+                'dornen_vermieden' => ['Berater', 'hoeren will', 'Folien', 'Besserwisser'],
             ])),
         ];
     }

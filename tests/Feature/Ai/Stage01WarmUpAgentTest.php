@@ -225,13 +225,18 @@ test('agent falls back to hardcoded few-shots when library empty', function () {
     $messages = $agent->messages();
     $messageArray = is_array($messages) ? $messages : iterator_to_array($messages);
 
-    expect(count($messageArray))->toBe(2);
+    expect(count($messageArray))->toBe(6);
 
-    $assistantContent = json_decode($messageArray[1]->content, true);
-    expect($assistantContent['wirklichkeiten'])->toHaveCount(3);
+    $assistantMessages = collect($messageArray)->filter(fn ($m) => $m->role->value === 'assistant');
+    expect($assistantMessages)->toHaveCount(3);
 
-    $layers = collect($assistantContent['wirklichkeiten'])->pluck('psychological_layer')->unique()->sort()->values()->all();
-    expect($layers)->toBe(['environment', 'experience', 'values']);
+    $allLayers = $assistantMessages->flatMap(function ($m) {
+        $data = json_decode($m->content, true);
+
+        return collect($data['wirklichkeiten'])->pluck('psychological_layer');
+    })->unique()->sort()->values()->all();
+
+    expect($allLayers)->toBe(['environment', 'experience', 'values']);
 });
 
 test('few-shot messages include example context from library', function () {
@@ -456,7 +461,7 @@ test('agent instructions contain reasoning step section', function () {
         ->toContain('reasoning');
 });
 
-test('agent fallback few-shot C-blocks contain belief_reference', function () {
+test('agent fallback few-shot wirklichkeiten contain psychological_layer', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
@@ -468,8 +473,8 @@ test('agent fallback few-shot C-blocks contain belief_reference', function () {
     $assistantMessages->each(function ($message) {
         $data = json_decode($message->content, true);
         foreach ($data['wirklichkeiten'] as $w) {
-            expect($w)->toHaveKey('belief_reference');
-            expect($w['belief_reference'])->not->toBeEmpty();
+            expect($w)->toHaveKey('psychological_layer');
+            expect($w['psychological_layer'])->not->toBeEmpty();
         }
     });
 });
@@ -511,8 +516,8 @@ test('fallback few-shot examples keep Sie-Form when formality is Sie', function 
         ->implode(' ');
 
     expect($assistantContent)
-        ->toContain('haben Sie sich')
-        ->toContain('was Ihnen');
+        ->toContain('haben Sie auch schon')
+        ->toContain('Sie als');
 });
 
 test('fallback few-shot examples use canonical Sie-Form regardless of formality', function () {
@@ -528,7 +533,7 @@ test('fallback few-shot examples use canonical Sie-Form regardless of formality'
         ->implode(' ');
 
     expect($assistantContent)
-        ->toContain('haben Sie sich');
+        ->toContain('haben Sie auch schon');
 });
 
 test('agent instructions contain negative examples section', function () {
@@ -1015,4 +1020,26 @@ it('does not extend anti-akademik filter at intensity 3', function () {
     expect($instructions)->toContain('optimieren');
     // But the Level 4+ terms should NOT appear in the ERWEITERTE section
     expect($instructions)->not->toContain('ERWEITERTE BLACKLIST');
+});
+
+it('has hochkontrast fallback few-shots with warum-kette reasoning', function () {
+    $script = Script::factory()->create();
+    $script->load(['industry', 'product', 'targetAudience', 'beliefs']);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $ref = new ReflectionMethod($agent, 'fallbackFewShots');
+    $messages = $ref->invoke($agent);
+
+    expect($messages)->toHaveCount(6);
+
+    $assistantMessages = array_filter($messages, fn ($m) => $m->role->value === 'assistant');
+    foreach ($assistantMessages as $msg) {
+        $decoded = json_decode($msg->content, true);
+        expect($decoded['reasoning'])
+            ->toContain('belief_kern')
+            ->toContain('gegenteil')
+            ->toContain('naturgesetz_prinzip')
+            ->toContain('MANGEL')
+            ->toContain('BRUECKE');
+    }
 });
