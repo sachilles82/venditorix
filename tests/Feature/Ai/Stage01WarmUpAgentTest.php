@@ -187,13 +187,13 @@ test('agent instructions contain quality rule about emotional depth', function (
     expect($instructions)->toContain('nachfuehlbare Erfahrung');
 });
 
-test('agent instructions contain ja-zwang rule', function () {
+test('agent instructions contain gedankenlesen rule', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
-    expect($instructions)->toContain('Ja-Zwang');
+    expect($instructions)->toContain('Gedankenlesen');
 });
 
 test('agent instructions contain spoken German rule', function () {
@@ -788,16 +788,16 @@ test('transformResponse handles missing dornen_vermieden gracefully', function (
 
 // --- Tests for the 6 Improvement Proposals ---
 
-test('agent instructions contain ja-zwang self-check in reasoning step', function () {
+test('agent instructions contain gedankenlesen check in reasoning step', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('JA-ZWANG-CHECK')
-        ->toContain('Kann der Kunde')
-        ->toContain('Nein')
+        ->toContain('GEDANKENLESEN-CHECK')
+        ->toContain('innerlich nicken')
+        ->toContain('Woher weiss der das')
         ->toContain('umformulieren');
 });
 
@@ -1042,4 +1042,56 @@ it('has hochkontrast fallback few-shots with warum-kette reasoning', function ()
             ->toContain('MANGEL')
             ->toContain('BRUECKE');
     }
+});
+
+// --- Tests for Kap. 14 Gedankenlesen Integration ---
+
+test('agent instructions contain psychologisches fundament with weltmodell and realitaets-synchronisation', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+    $instructions = (string) $agent->instructions();
+    expect($instructions)
+        ->toContain('Psychologisches Fundament')
+        ->toContain('VERTRAUEN')
+        ->toContain('Weltmodell')
+        ->toContain('Realitaets-Synchronisation')
+        ->toContain('Aufwaermphase');
+});
+
+test('agent instructions contain entscheidungshelfer role instead of ja-erzwinger', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+    $instructions = (string) $agent->instructions();
+    expect($instructions)
+        ->toContain('Entscheidungshelfer')
+        ->toContain('Woher weiss der das')
+        ->not->toContain('Ja" beim Kunden erzwingen');
+});
+
+test('agent instructions annotate b-teil as gedankenlesen-zone and c-teil as pacing-zone', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+    $instructions = (string) $agent->instructions();
+    expect($instructions)
+        ->toContain('GEDANKENLESEN-ZONE')
+        ->toContain('PACING-ZONE');
+});
+
+test('agent instructions contain sicherheits-gradient in kybernetische kette', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+    $instructions = (string) $agent->instructions();
+    expect($instructions)
+        ->toContain('KEINE direkte')
+        ->toContain('Sie kennen das vielleicht');
+});
+
+test('agent instructions contain beduerfnis-kompass and sicherheits-gradient-check in reasoning', function () {
+    $script = Script::factory()->create();
+    $agent = new Stage01WarmUpAgent($script);
+    $instructions = (string) $agent->instructions();
+    expect($instructions)
+        ->toContain('BEDUERFNIS-KOMPASS')
+        ->toContain('Grundbeduerfnisse')
+        ->toContain('SICHERHEITS-GRADIENT-CHECK');
 });

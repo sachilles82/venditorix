@@ -100,3 +100,11 @@ it('allLayersPrompt contains contrast instruction', function () {
         ->toContain('KONTRAST-PFLICHT')
         ->toContain('Homogenisierung');
 });
+
+it('includes sicherheits-pacing instruction per layer in allLayersPrompt', function () {
+    $prompt = EbenenResonanz::allLayersPrompt();
+    expect($prompt)
+        ->toContain('SICHERHEITS-PACING')
+        ->toContain('NUR mit "man"')
+        ->toContain('Direkte, warme');
+});

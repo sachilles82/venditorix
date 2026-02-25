@@ -20,7 +20,7 @@ it('provides instructions containing evaluation criteria for stage 1', function 
     $instructions = (string) $agent->instructions();
 
     expect($instructions)
-        ->toContain('Ja-Zwang')
+        ->toContain('Gedankenlesen')
         ->toContain('Belief-Stimmigkeit')
         ->toContain('Natuerlichkeit')
         ->toContain('Zielgruppen-Passung')
