@@ -78,6 +78,8 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         - Block 3 (Werte) nutzt kuehle Marktsprache oder technische Fakten ("Der Markt zeigt", "Statistisch") → Zu sachlich am Herz. Keine Resonanz moeglich.
         - Das Gefaelle kehrt sich um: Der Text wird zum Ende hin KAELTER statt waermer.
         → overall_score GEDECKELT auf maximal 1.5. Wird gleichwertig zu einer Dornen-Verletzung (REJECT #1) behandelt.
+        8. **Sicherheits-Gradient-Bruch:** Block 1 (Umwelt-Ebene) verwendet im B-Teil direkte "Sie"-Ansprache ODER Block 3 (Werte-Ebene) verwendet nur unpersoenliches "man" statt warmer "Sie"-Ansprache. Der Sicherheits-Gradient (Block 1: "man"/Branche → Block 2: Uebergang → Block 3: persoenliche "Sie") muss eingehalten werden.
+        → Punktabzug auf "ebenen_kalibrierung" UND "dramaturgie".
 
         ## Ebenen-Kalibrierung Referenz
 
@@ -100,12 +102,20 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         - `neutral`: Der C-Teil VERMEIDET den Schmerz, aber bleibt auf derselben logischen Ebene. Kein Abstraktions-Lift. → Akzeptabel, aber kein Zertifikat.
         - `superior`: Der C-Teil vollzieht einen echten ABSTRAKTIONS-LIFT. Problem-Ebene (Geld/Zeit/Risiko) wird in Wert-Ebene (Werthaltigkeit/Souveraenitaet/Klarheit) transformiert. → Voraussetzung fuer Zertifizierung.
 
+        ### triggered_need (enum: profit|sicherheit|komfort|ansehen|freude)
+        Welches der 5 Grundbeduerfnisse wird durch diese Wirklichkeiten primaer angesprochen?
+        - profit: Finanzieller Vorteil, ROI, Ersparnis
+        - sicherheit: Absicherung, Vertrauen, Kontrolle
+        - komfort: Einfachheit, Entlastung, Bequemlichkeit
+        - ansehen: Status, Reputation, Anerkennung
+        - freude: Gutes Gefuehl, Begeisterung, Erfuellung
+
         ## Resonanz-Zertifizierung
 
         Empfehle eine Zertifizierung (`recommends_certification: true`) NUR wenn ALLE folgenden Bedingungen erfuellt sind:
         - Durchschnittlicher overall_score >= 4.5
         - syntax_valid ist true (jeder Block folgt exakt der A+B+C+D Formel)
-        - Kein Einzelscore (ja_zwang, belief_stimmigkeit, etc.) liegt unter 4.0
+        - Kein Einzelscore (gedankenlesen_effekt, belief_stimmigkeit, etc.) liegt unter 4.0
 
         Setze `syntax_valid` auf true, wenn JEDE Wirklichkeit korrekt der A+B+C+D Formel folgt.
 
@@ -153,7 +163,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                 $schema->object([
                     'text_id' => $schema->integer()->required(),
                     'scores' => $schema->object([
-                        'ja_zwang' => $schema->integer()->min(1)->max(5)->required(),
+                        'gedankenlesen_effekt' => $schema->integer()->min(1)->max(5)->required(),
                         'belief_stimmigkeit' => $schema->integer()->min(1)->max(5)->required(),
                         'natuerlichkeit' => $schema->integer()->min(1)->max(5)->required(),
                         'zielgruppen_passung' => $schema->integer()->min(1)->max(5)->required(),
@@ -167,6 +177,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                     'summary' => $schema->string()->required(),
                     'reframe_level' => $schema->string()->enum(['stagnant', 'neutral', 'superior'])->required(),
                     'dornen_vermieden' => $schema->boolean()->required(),
+                    'triggered_need' => $schema->string()->enum(['profit', 'sicherheit', 'komfort', 'ansehen', 'freude'])->required(),
                 ])->withoutAdditionalProperties()
             )->required(),
             'ranking' => $schema->array()->items($schema->integer())->required(),
@@ -182,7 +193,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
     private function criteriaForStage(int $stageNumber): array
     {
         return [
-            'ja_zwang' => [
+            'gedankenlesen_effekt' => [
                 'label' => 'Gedankenlesen-Effekt',
                 'description_1' => 'Der Kunde fuehlt sich nicht angesprochen — die Formulierung ist zu allgemein oder zu offensichtlich.',
                 'description_5' => 'Der Kunde denkt sofort "Woher weiss der das?" — er fuehlt sich ERKANNT, nicht nur hoeflich abgeholt.',

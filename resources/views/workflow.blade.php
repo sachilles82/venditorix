@@ -272,7 +272,7 @@
                                     'color' => 'red',
                                     'details' => [
                                         'Temperature: 0.3 (deterministische Bewertung)',
-                                        '8 Kriterien: ja_zwang, belief_stimmigkeit, natuerlichkeit, ...',
+                                        '9 Kriterien: gedankenlesen_effekt, belief_stimmigkeit, natuerlichkeit, ...',
                                         'Vague Terms Radar: erkennt abstrakte Nominalisierungen',
                                         'Resonanz-Zertifizierung wenn avg >= 4.5 (CertificationResult)',
                                         'detected_vague_terms, is_resonance_certified, fuchs_ritterschlag auf StageBlock speichern',
@@ -1495,7 +1495,7 @@
                             <div class="space-y-2">
                                 @php
                                     $criteria = [
-                                        ['ja_zwang', 'Ja-Zwang', 'Erzwingt die Aussage ein Ja?'],
+                                        ['gedankenlesen_effekt', 'Gedankenlesen-Effekt', 'Woher weiss der das ueber mich?'],
                                         ['belief_stimmigkeit', 'Belief-Stimmigkeit', 'Passt der Belief natuerlich?'],
                                         ['natuerlichkeit', 'Natuerlichkeit', 'Gesprochenes Deutsch vs. Behoerdenbrief?'],
                                         ['zielgruppen_passung', 'Zielgruppen-Passung', 'Ton passend fuer Alter/Rolle?'],

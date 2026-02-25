@@ -275,3 +275,53 @@ it('includes dornen_vermieden and reframe_level instructions in prompt', functio
         ->toContain('neutral')
         ->toContain('superior');
 });
+
+it('uses gedankenlesen_effekt schema key instead of ja_zwang', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('gedankenlesen_effekt')
+        ->not->toContain("'ja_zwang'");
+});
+
+it('includes triggered_need instruction in prompt', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('triggered_need')
+        ->toContain('profit')
+        ->toContain('sicherheit')
+        ->toContain('komfort')
+        ->toContain('ansehen')
+        ->toContain('freude');
+});
+
+it('includes sicherheits-gradient-bruch as eighth fuchs-reject criterion', function () {
+    $agent = new QualityEvaluatorAgent(
+        stageNumber: 1,
+        scenarioContext: '- Branche: Test',
+        beliefs: ['Test belief'],
+        texts: [['id' => 1, 'blocks' => [['block_type' => 'A', 'content' => 'Test']]]],
+    );
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)
+        ->toContain('Sicherheits-Gradient-Bruch')
+        ->toContain('Block 1')
+        ->toContain('"Sie"');
+});

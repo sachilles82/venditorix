@@ -54,7 +54,7 @@ it('evaluates all completed results of a run and stores scores', function () {
                 [
                     'text_id' => 1,
                     'scores' => [
-                        'ja_zwang' => 4,
+                        'gedankenlesen_effekt' => 4,
                         'belief_stimmigkeit' => 5,
                         'natuerlichkeit' => 4,
                         'zielgruppen_passung' => 3,
@@ -67,7 +67,7 @@ it('evaluates all completed results of a run and stores scores', function () {
                 [
                     'text_id' => 2,
                     'scores' => [
-                        'ja_zwang' => 3,
+                        'gedankenlesen_effekt' => 3,
                         'belief_stimmigkeit' => 4,
                         'natuerlichkeit' => 3,
                         'zielgruppen_passung' => 4,
@@ -100,7 +100,7 @@ it('evaluates all completed results of a run and stores scores', function () {
     $eval1 = $this->results[1]->evaluations()->where('provider', 'anthropic')->where('model', 'claude-sonnet-4-6')->first();
 
     expect($eval0->overall)->toBe('4.2')
-        ->and($eval0->scores)->toHaveKeys(['ja_zwang', 'belief_stimmigkeit'])
+        ->and($eval0->scores)->toHaveKeys(['gedankenlesen_effekt', 'belief_stimmigkeit'])
         ->and($eval0->summary)->toBe('Starker Text mit gutem Ja-Zwang.')
         ->and($eval0->provider)->toBe('anthropic')
         ->and($eval0->model)->toBe('claude-sonnet-4-6')
@@ -123,8 +123,8 @@ it('skips non-completed results', function () {
         structured: [
             'reasoning' => 'Evaluation',
             'evaluations' => [
-                ['text_id' => 1, 'scores' => ['ja_zwang' => 4, 'belief_stimmigkeit' => 4, 'natuerlichkeit' => 4, 'zielgruppen_passung' => 4, 'dramaturgie' => 4, 'formeltreue' => 4], 'overall' => 4.0, 'summary' => 'Good'],
-                ['text_id' => 2, 'scores' => ['ja_zwang' => 3, 'belief_stimmigkeit' => 3, 'natuerlichkeit' => 3, 'zielgruppen_passung' => 3, 'dramaturgie' => 3, 'formeltreue' => 3], 'overall' => 3.0, 'summary' => 'OK'],
+                ['text_id' => 1, 'scores' => ['gedankenlesen_effekt' => 4, 'belief_stimmigkeit' => 4, 'natuerlichkeit' => 4, 'zielgruppen_passung' => 4, 'dramaturgie' => 4, 'formeltreue' => 4], 'overall' => 4.0, 'summary' => 'Good'],
+                ['text_id' => 2, 'scores' => ['gedankenlesen_effekt' => 3, 'belief_stimmigkeit' => 3, 'natuerlichkeit' => 3, 'zielgruppen_passung' => 3, 'dramaturgie' => 3, 'formeltreue' => 3], 'overall' => 3.0, 'summary' => 'OK'],
             ],
             'ranking' => [1, 2],
         ],
@@ -159,8 +159,8 @@ it('allows multiple evaluators to coexist for the same results', function () {
         structured: [
             'reasoning' => 'Evaluation',
             'evaluations' => [
-                ['text_id' => 1, 'scores' => ['ja_zwang' => 4, 'belief_stimmigkeit' => 4, 'natuerlichkeit' => 4, 'zielgruppen_passung' => 4, 'dramaturgie' => 4, 'formeltreue' => 4], 'overall' => 4.0, 'summary' => 'Good from evaluator 1'],
-                ['text_id' => 2, 'scores' => ['ja_zwang' => 3, 'belief_stimmigkeit' => 3, 'natuerlichkeit' => 3, 'zielgruppen_passung' => 3, 'dramaturgie' => 3, 'formeltreue' => 3], 'overall' => 3.0, 'summary' => 'OK from evaluator 1'],
+                ['text_id' => 1, 'scores' => ['gedankenlesen_effekt' => 4, 'belief_stimmigkeit' => 4, 'natuerlichkeit' => 4, 'zielgruppen_passung' => 4, 'dramaturgie' => 4, 'formeltreue' => 4], 'overall' => 4.0, 'summary' => 'Good from evaluator 1'],
+                ['text_id' => 2, 'scores' => ['gedankenlesen_effekt' => 3, 'belief_stimmigkeit' => 3, 'natuerlichkeit' => 3, 'zielgruppen_passung' => 3, 'dramaturgie' => 3, 'formeltreue' => 3], 'overall' => 3.0, 'summary' => 'OK from evaluator 1'],
             ],
             'ranking' => [1, 2],
         ],

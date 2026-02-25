@@ -304,7 +304,7 @@ class Show extends Component
             $lines[] = "- **Gesamtnote:** {$eval->overall}/5";
 
             $criteriaLabels = [
-                'ja_zwang' => 'Ja-Zwang',
+                'gedankenlesen_effekt' => 'Gedankenlesen-Effekt',
                 'belief_stimmigkeit' => 'Belief-Stimmigkeit',
                 'natuerlichkeit' => 'Natürlichkeit',
                 'zielgruppen_passung' => 'Zielgruppen-Passung',

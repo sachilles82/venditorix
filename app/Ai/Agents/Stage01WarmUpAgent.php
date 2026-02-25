@@ -231,7 +231,7 @@ class Stage01WarmUpAgent extends StageAgent
         - Setze `is_deduced: true`. Ansonsten immer `is_deduced: false`.
 
         ## Qualitaetsregeln
-        - Gedankenlesen (statt Ja-Zwang): Jede Wirklichkeit MUSS so formuliert sein, dass der Kunde innerlich nickt und denkt "Woher weiss der das?" -- nicht bloss hoeflich zustimmt, sondern sich ERKANNT fuehlt.
+        - Gedankenlesen: Jede Wirklichkeit MUSS so formuliert sein, dass der Kunde innerlich nickt und denkt "Woher weiss der das?" -- nicht bloss hoeflich zustimmt, sondern sich ERKANNT fuehlt.
         - Natuerlich gesprochenes Deutsch (keine verschachtelten Bandwurmsaetze).
         - Antworte ausschliesslich im strukturierten JSON-Format.
         INSTRUCTIONS;

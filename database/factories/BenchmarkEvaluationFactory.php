@@ -13,7 +13,7 @@ class BenchmarkEvaluationFactory extends Factory
         return [
             'benchmark_result_id' => BenchmarkResult::factory()->completed(),
             'scores' => [
-                'ja_zwang' => fake()->numberBetween(1, 5),
+                'gedankenlesen_effekt' => fake()->numberBetween(1, 5),
                 'belief_stimmigkeit' => fake()->numberBetween(1, 5),
                 'natuerlichkeit' => fake()->numberBetween(1, 5),
                 'zielgruppen_passung' => fake()->numberBetween(1, 5),

@@ -572,7 +572,7 @@ it('copies result text for active evaluation tab to clipboard', function () {
         'model' => 'claude-sonnet-4-6',
         'overall' => 4.5,
         'scores' => [
-            'ja_zwang' => 4,
+            'gedankenlesen_effekt' => 4,
             'belief_stimmigkeit' => 5,
             'natuerlichkeit' => 4,
             'zielgruppen_passung' => 5,

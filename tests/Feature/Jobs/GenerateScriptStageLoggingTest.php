@@ -18,7 +18,7 @@ beforeEach(function () {
 
 it('creates a generation log entry on successful generation', function () {
     QualityEvaluatorAgent::fake([
-        ['reasoning' => 'Good', 'evaluations' => [['text_id' => 1, 'scores' => ['ja_zwang' => 5, 'belief_stimmigkeit' => 5, 'natuerlichkeit' => 5, 'zielgruppen_passung' => 5, 'dramaturgie' => 5, 'formeltreue' => 5, 'kybernetische_reihenfolge' => 5, 'reframe_qualitaet' => 5], 'overall' => 5.0, 'summary' => 'Excellent.']], 'ranking' => [1], 'recommends_certification' => true, 'detected_vague_terms' => [], 'syntax_valid' => true],
+        ['reasoning' => 'Good', 'evaluations' => [['text_id' => 1, 'scores' => ['gedankenlesen_effekt' => 5, 'belief_stimmigkeit' => 5, 'natuerlichkeit' => 5, 'zielgruppen_passung' => 5, 'dramaturgie' => 5, 'formeltreue' => 5, 'kybernetische_reihenfolge' => 5, 'reframe_qualitaet' => 5], 'overall' => 5.0, 'summary' => 'Excellent.']], 'ranking' => [1], 'recommends_certification' => true, 'detected_vague_terms' => [], 'syntax_valid' => true],
     ]);
 
     $mockUsage = new \stdClass;

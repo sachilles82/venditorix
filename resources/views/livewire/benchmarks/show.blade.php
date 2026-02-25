@@ -9,7 +9,7 @@
         'block_count_correct' => 'Block-Anzahl korrekt',
     ];
     $evaluationCriteria = [
-        'ja_zwang' => 'Ja-Zwang',
+        'gedankenlesen_effekt' => 'Gedankenlesen-Effekt',
         'belief_stimmigkeit' => 'Belief-Stimmigkeit',
         'natuerlichkeit' => 'Natürlichkeit',
         'zielgruppen_passung' => 'Zielgruppen-Passung',

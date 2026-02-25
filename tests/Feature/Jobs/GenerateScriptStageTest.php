@@ -20,7 +20,7 @@ function wirklichkeitenFake(string $reasoning = 'Test reasoning'): array
 
 function passingCertificationFake(): array
 {
-    return ['reasoning' => 'Good quality', 'evaluations' => [['text_id' => 1, 'scores' => ['ja_zwang' => 5, 'belief_stimmigkeit' => 5, 'natuerlichkeit' => 4, 'zielgruppen_passung' => 4, 'dramaturgie' => 4, 'formeltreue' => 5, 'kybernetische_reihenfolge' => 5, 'reframe_qualitaet' => 5], 'overall' => 4.6, 'summary' => 'Exzellente Fuchs-Qualitaet.']], 'ranking' => [1], 'recommends_certification' => true, 'detected_vague_terms' => [], 'syntax_valid' => true];
+    return ['reasoning' => 'Good quality', 'evaluations' => [['text_id' => 1, 'scores' => ['gedankenlesen_effekt' => 5, 'belief_stimmigkeit' => 5, 'natuerlichkeit' => 4, 'zielgruppen_passung' => 4, 'dramaturgie' => 4, 'formeltreue' => 5, 'kybernetische_reihenfolge' => 5, 'reframe_qualitaet' => 5], 'overall' => 4.6, 'summary' => 'Exzellente Fuchs-Qualitaet.']], 'ranking' => [1], 'recommends_certification' => true, 'detected_vague_terms' => [], 'syntax_valid' => true];
 }
 
 test('job generates blocks for a script stage', function () {
@@ -111,7 +111,7 @@ test('job retries generation when certification score is below threshold', funct
 
     // Mock QualityEvaluatorAgent: first call returns low score, second returns high score
     QualityEvaluatorAgent::fake([
-        ['reasoning' => 'Pitch detected', 'evaluations' => [['text_id' => 1, 'scores' => ['ja_zwang' => 2, 'belief_stimmigkeit' => 2, 'natuerlichkeit' => 3, 'zielgruppen_passung' => 3, 'dramaturgie' => 2, 'formeltreue' => 3, 'kybernetische_reihenfolge' => 3, 'reframe_qualitaet' => 2], 'overall' => 2.5, 'summary' => 'Pitch-Verbot in C-Teil verletzt.']], 'ranking' => [1], 'recommends_certification' => false, 'detected_vague_terms' => [], 'syntax_valid' => true],
+        ['reasoning' => 'Pitch detected', 'evaluations' => [['text_id' => 1, 'scores' => ['gedankenlesen_effekt' => 2, 'belief_stimmigkeit' => 2, 'natuerlichkeit' => 3, 'zielgruppen_passung' => 3, 'dramaturgie' => 2, 'formeltreue' => 3, 'kybernetische_reihenfolge' => 3, 'reframe_qualitaet' => 2], 'overall' => 2.5, 'summary' => 'Pitch-Verbot in C-Teil verletzt.']], 'ranking' => [1], 'recommends_certification' => false, 'detected_vague_terms' => [], 'syntax_valid' => true],
         passingCertificationFake(),
     ]);
 

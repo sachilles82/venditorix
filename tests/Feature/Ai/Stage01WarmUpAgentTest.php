@@ -546,8 +546,7 @@ test('agent instructions contain negative examples section', function () {
         ->toContain('SO NICHT')
         ->toContain('woertliche Falle')
         ->toContain('Wahrnehmungsbruecke')
-        ->toContain('Reframing')
-        ->toContain('Ja-Zwang');
+        ->toContain('Reframing');
 });
 
 test('belief_reference is silently discarded when saving blocks', function () {
