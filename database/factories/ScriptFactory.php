@@ -27,6 +27,7 @@ class ScriptFactory extends Factory
             'formality' => Formality::Sie,
             'customer_mood' => CustomerMood::Skeptisch,
             'sales_tone' => SalesTone::Balanced,
+            'customer_need' => null,
             'fuchs_intensity' => 3,
             'industry_id' => Industry::factory(),
             'product_id' => Product::factory(),

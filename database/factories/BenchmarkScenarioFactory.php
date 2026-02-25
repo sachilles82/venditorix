@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\CustomerMood;
+use App\Enums\CustomerNeed;
 use App\Enums\ExampleSize;
 use App\Enums\Formality;
 use App\Enums\SalesTone;
@@ -26,11 +27,17 @@ class BenchmarkScenarioFactory extends Factory
             'formality' => Formality::Sie,
             'customer_mood' => CustomerMood::Skeptisch,
             'sales_tone' => SalesTone::Balanced,
+            'customer_need' => null,
             'speech_type' => SpeechType::VerkaufsleitfadenPos,
             'example_count' => 3,
             'example_size' => ExampleSize::Mittel,
             'is_seeded' => false,
         ];
+    }
+
+    public function withNeed(CustomerNeed $need): static
+    {
+        return $this->state(fn () => ['customer_need' => $need]);
     }
 
     public function seeded(): static

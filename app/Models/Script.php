@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CustomerMood;
+use App\Enums\CustomerNeed;
 use App\Enums\Formality;
 use App\Enums\SalesTone;
 use App\Enums\ScriptStatus;
@@ -25,6 +26,7 @@ class Script extends Model
         'formality',
         'customer_mood',
         'sales_tone',
+        'customer_need',
         'fuchs_intensity',
         'industry_id',
         'product_id',
@@ -42,6 +44,7 @@ class Script extends Model
             'formality' => Formality::class,
             'customer_mood' => CustomerMood::class,
             'sales_tone' => SalesTone::class,
+            'customer_need' => CustomerNeed::class,
         ];
     }
 

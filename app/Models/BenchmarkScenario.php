@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CustomerMood;
+use App\Enums\CustomerNeed;
 use App\Enums\ExampleSize;
 use App\Enums\Formality;
 use App\Enums\SalesTone;
@@ -27,6 +28,7 @@ class BenchmarkScenario extends Model
         'formality',
         'customer_mood',
         'sales_tone',
+        'customer_need',
         'speech_type',
         'example_count',
         'example_size',
@@ -39,6 +41,7 @@ class BenchmarkScenario extends Model
             'formality' => Formality::class,
             'customer_mood' => CustomerMood::class,
             'sales_tone' => SalesTone::class,
+            'customer_need' => CustomerNeed::class,
             'speech_type' => SpeechType::class,
             'example_size' => ExampleSize::class,
             'example_count' => 'integer',
