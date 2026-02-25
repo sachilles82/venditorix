@@ -1378,7 +1378,7 @@
                                 "Vermutlich haben Sie sich an uns gewandt, weil Sie auf der Suche nach einem wirklich guten Angebot sind, oder?"
                             </flux:text>
                             <flux:text size="sm" class="mt-2 text-zinc-400">
-                                Layer: Environment | Belief-Scope: General | Ja-Zwang: Kunde MUSS mit Ja antworten
+                                Layer: Environment | Belief-Scope: General | Gedankenlesen-Effekt: Woher weiss der das ueber mich?
                             </flux:text>
                         </div>
                     </div>

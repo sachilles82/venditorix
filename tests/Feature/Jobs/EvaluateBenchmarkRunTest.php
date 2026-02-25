@@ -62,7 +62,7 @@ it('evaluates all completed results of a run and stores scores', function () {
                         'formeltreue' => 5,
                     ],
                     'overall' => 4.2,
-                    'summary' => 'Starker Text mit gutem Ja-Zwang.',
+                    'summary' => 'Starker Text mit gutem Gedankenlesen-Effekt.',
                 ],
                 [
                     'text_id' => 2,
@@ -101,7 +101,7 @@ it('evaluates all completed results of a run and stores scores', function () {
 
     expect($eval0->overall)->toBe('4.2')
         ->and($eval0->scores)->toHaveKeys(['gedankenlesen_effekt', 'belief_stimmigkeit'])
-        ->and($eval0->summary)->toBe('Starker Text mit gutem Ja-Zwang.')
+        ->and($eval0->summary)->toBe('Starker Text mit gutem Gedankenlesen-Effekt.')
         ->and($eval0->provider)->toBe('anthropic')
         ->and($eval0->model)->toBe('claude-sonnet-4-6')
         ->and($eval0->tokens)->toBeGreaterThan(0);

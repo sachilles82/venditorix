@@ -105,7 +105,7 @@ Der User kann zwischen drei Groessen waehlen. Wenn er nichts angibt, frage nach.
 
 7. **Gesprochenes Deutsch**: Natuerlich, fliessend, so wie ein erfahrener empathischer Verkaeufer wirklich spricht. Keine steife Schriftsprache.
 
-8. **Ja-Zwang pruefen**: Jede Frage muss so formuliert sein, dass der Gespraechspartner sie nur mit Ja beantworten kann. Wenn auch nur die geringste Moeglichkeit besteht, dass jemand "Nein" sagen koennte, formuliere um.
+8. **Gedankenlesen-Effekt pruefen**: Jede Wirklichkeit muss so formuliert sein, dass der Gespraechspartner denkt "Woher weiss der das ueber mich?". Nicht erzwungenes Ja, sondern echtes Erkennen der eigenen Situation.
 
 ## Few-Shot-Beispiele
 

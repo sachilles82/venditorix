@@ -323,5 +323,6 @@ it('includes sicherheits-gradient-bruch as eighth fuchs-reject criterion', funct
     expect($instructions)
         ->toContain('Sicherheits-Gradient-Bruch')
         ->toContain('Block 1')
-        ->toContain('"Sie"');
+        ->toContain('"Sie"')
+        ->toContain('"man"');
 });
