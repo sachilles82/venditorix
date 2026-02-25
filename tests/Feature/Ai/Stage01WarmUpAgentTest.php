@@ -1095,3 +1095,27 @@ test('agent instructions contain beduerfnis-kompass and sicherheits-gradient-che
         ->toContain('Grundbeduerfnisse')
         ->toContain('SICHERHEITS-GRADIENT-CHECK');
 });
+
+test('agent instructions contain customer need context when need is set on script', function () {
+    $script = Script::factory()->create([
+        'customer_need' => \App\Enums\CustomerNeed::Komfort,
+    ]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('Grundbeduerfnis: Komfort')
+        ->toContain('Komfort');
+});
+
+test('agent instructions do not contain grundbeduerfnis label when need is null', function () {
+    $script = Script::factory()->create([
+        'customer_need' => null,
+    ]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = (string) $agent->instructions();
+
+    expect($instructions)->toContain('BEDUERFNIS-KOMPASS')
+        ->not->toContain('Grundbeduerfnis:');
+});

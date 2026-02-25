@@ -66,10 +66,11 @@ class ScriptOrchestratorAgent
     private function enrichBeliefsWithReframeLogic(Script $script, string $provider, string $model): void
     {
         $selectedBeliefs = $this->selectBeliefs($script);
+        $need = $script->customer_need;
 
         foreach ($selectedBeliefs as $belief) {
             if (empty($belief->positive_reframe_logic)) {
-                $reframeAgent = new ReframeLogicAgent($belief->text);
+                $reframeAgent = new ReframeLogicAgent($belief->text, $need);
 
                 $response = $reframeAgent->prompt(
                     'Generiere die positive Reframe-Logik fuer diesen Belief.',

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\BeliefScope;
 use App\Enums\CustomerMood;
+use App\Enums\CustomerNeed;
 use App\Enums\ExampleSize;
 use App\Enums\Formality;
 use App\Enums\SpeechType;
@@ -27,6 +28,7 @@ class BenchmarkScenarioSeeder extends Seeder
                 'audience' => 'Geschaeftsfuehrer',
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Skeptisch,
+                'customer_need' => CustomerNeed::Sicherheit,
             ],
             [
                 'name' => 'Immobilien — Gleichgueltiger Privatperson',
@@ -36,6 +38,7 @@ class BenchmarkScenarioSeeder extends Seeder
                 'audience' => 'Privatperson',
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Gleichgueltig,
+                'customer_need' => CustomerNeed::Profit,
             ],
             [
                 'name' => 'Automobil — Skeptischer Privatkunde',
@@ -45,6 +48,7 @@ class BenchmarkScenarioSeeder extends Seeder
                 'audience' => 'Privatperson',
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Skeptisch,
+                'customer_need' => CustomerNeed::Komfort,
             ],
             [
                 'name' => 'Energie — Neugieriger Freiberufler',
@@ -54,6 +58,7 @@ class BenchmarkScenarioSeeder extends Seeder
                 'audience' => 'Freiberufler',
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Neugierig,
+                'customer_need' => CustomerNeed::Profit,
             ],
             [
                 'name' => 'IT — Genervte Führungskraft',
@@ -63,6 +68,7 @@ class BenchmarkScenarioSeeder extends Seeder
                 'audience' => 'Fuehrungskraft',
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Genervt,
+                'customer_need' => CustomerNeed::Komfort,
             ],
         ];
 
@@ -84,6 +90,7 @@ class BenchmarkScenarioSeeder extends Seeder
                     'target_audience_id' => $audience?->id,
                     'formality' => $data['formality'],
                     'customer_mood' => $data['customer_mood'],
+                    'customer_need' => $data['customer_need'],
                     'speech_type' => SpeechType::VerkaufsleitfadenPos,
                     'example_count' => 3,
                     'example_size' => ExampleSize::Mittel,

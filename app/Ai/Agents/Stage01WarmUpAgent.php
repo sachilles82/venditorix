@@ -32,6 +32,7 @@ class Stage01WarmUpAgent extends StageAgent
         $speechType = $this->script->speech_type;
         $formality = $this->script->formality;
         $mood = $this->script->customer_mood;
+        $need = $this->script->customer_need;
 
         $audienceName = $audience?->name ?? 'unbekannt';
         $roleName = $audience?->role?->label() ?? 'unbekannt';
@@ -72,6 +73,19 @@ class Stage01WarmUpAgent extends StageAgent
         foreach ($layers as [$layer, $label]) {
             $size = $rhythmMap[$layer->value];
             $sizeInstructions .= "\n### Laengen-Vorgabe {$label}: {$size->label()}\n{$size->promptInstruction()}\n";
+        }
+
+        $needContext = '';
+        if ($need) {
+            $needContext = <<<NEED
+            ## Grundbeduerfnis: {$need->label()}
+
+            {$need->promptHint()}
+
+            WICHTIG: Dieses Beduerfnis wurde vom Benutzer vorgegeben. Nutze es als Kompass
+            fuer den C-Teil jeder Wirklichkeit. Der BEDUERFNIS-KOMPASS im Reasoning-Schritt 1
+            ist damit bereits beantwortet — trage "{$need->label()}" ein.
+            NEED;
         }
 
         $toneInstruction = $this->script->sales_tone->promptInstruction();
@@ -151,6 +165,8 @@ class Stage01WarmUpAgent extends StageAgent
           C-Teil: "...weil echte Leichtigkeit erst dort beginnt, wo man sich um Vertrauen keine Gedanken mehr machen muss"
 
         Gleicher Belief, andere Richtung. Der Beduerfnis-Kompass bestimmt, welche Facette der C-Teil beleuchtet.
+
+        {$needContext}
 
         ## Gespraechskontext (NUR diese Informationen verwenden!)
 

@@ -176,3 +176,52 @@ it('toggles belief selection', function () {
         ->call('toggleBelief', $belief->id)
         ->assertSet('selectedBeliefIds', []);
 });
+
+it('saves customer need to scenario', function () {
+    $industry = Industry::factory()->create();
+    $belief = Belief::factory()->general()->create();
+
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioName', 'Need Test')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('industryId', $industry->id)
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'balanced')
+        ->set('customerNeed', 'sicherheit')
+        ->set('selectedBeliefIds', [$belief->id])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->call('saveScenario')
+        ->assertRedirect();
+
+    expect(BenchmarkScenario::first()->customer_need)->toBe(\App\Enums\CustomerNeed::Sicherheit);
+});
+
+it('allows null customer need', function () {
+    $industry = Industry::factory()->create();
+    $belief = Belief::factory()->general()->create();
+
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioName', 'No Need Test')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('industryId', $industry->id)
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'balanced')
+        ->set('customerNeed', null)
+        ->set('selectedBeliefIds', [$belief->id])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->call('saveScenario')
+        ->assertRedirect();
+
+    expect(BenchmarkScenario::first()->customer_need)->toBeNull();
+});
+
+it('loads customer need from existing scenario', function () {
+    $scenario = BenchmarkScenario::factory()->withNeed(\App\Enums\CustomerNeed::Profit)->create();
+
+    $this->get(route('benchmarks.scenarios.edit', $scenario))
+        ->assertOk();
+});

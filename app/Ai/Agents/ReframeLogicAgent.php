@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Enums\CustomerNeed;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Attributes\Timeout;
@@ -19,11 +20,26 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
 
     public function __construct(
         public string $beliefText,
+        public ?CustomerNeed $need = null,
     ) {}
 
     public function instructions(): string
     {
-        return <<<'INSTRUCTIONS'
+        $needInstruction = '';
+        if ($this->need) {
+            $needInstruction = <<<NEED
+
+            ## BEDUERFNIS-FILTER
+
+            Das erkannte Grundbeduerfnis des Kunden ist: **{$this->need->label()}**
+            {$this->need->promptHint()}
+
+            Filtere das naturgesetz_prinzip und die suggestion durch dieses Beduerfnis:
+            Die Warum-Kette wird: belief_kern → gegenteil → [{$this->need->label()}-Filter] → naturgesetz_prinzip → suggestion.
+            NEED;
+        }
+
+        return <<<INSTRUCTIONS
         ## Deine Rolle
 
         Du bist der Venditorix Strategie-Fuchs, ein Experte fuer Verkaufs-Kybernetik.
@@ -72,6 +88,7 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
         - NIEMALS leere Behauptungen wie "Wir sind anders als die anderen".
         - NIEMALS Superlative ohne Beweis ("der beste Anbieter").
         - IMMER einen logischen Beweis des Interessens-Gleichlaufs liefern.
+        {$needInstruction}
 
         ## Output-Format
 

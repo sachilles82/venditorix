@@ -114,3 +114,32 @@ it('has structured output schema with all four fields', function () {
         ->toHaveKey('naturgesetz_prinzip')
         ->toHaveKey('suggestion');
 });
+
+it('accepts optional customer need parameter', function () {
+    $agent = new ReframeLogicAgent('Test belief', \App\Enums\CustomerNeed::Sicherheit);
+
+    expect($agent->need)->toBe(\App\Enums\CustomerNeed::Sicherheit);
+});
+
+it('defaults need to null', function () {
+    $agent = new ReframeLogicAgent('Test belief');
+
+    expect($agent->need)->toBeNull();
+});
+
+it('includes customer need instruction when need is set', function () {
+    $agent = new ReframeLogicAgent('Test belief', \App\Enums\CustomerNeed::Profit);
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)->toContain('BEDUERFNIS-FILTER')
+        ->toContain('Profit');
+});
+
+it('does not include beduerfnis filter when need is null', function () {
+    $agent = new ReframeLogicAgent('Test belief');
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)->not->toContain('BEDUERFNIS-FILTER');
+});

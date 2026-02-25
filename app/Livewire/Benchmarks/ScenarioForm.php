@@ -5,6 +5,7 @@ namespace App\Livewire\Benchmarks;
 use App\Ai\Agents\ReframeLogicAgent;
 use App\Enums\BeliefScope;
 use App\Enums\CustomerMood;
+use App\Enums\CustomerNeed;
 use App\Enums\Formality;
 use App\Enums\PsychologicalLayer;
 use App\Enums\SalesTone;
@@ -44,6 +45,8 @@ class ScenarioForm extends Component
     public string $customerMood = 'skeptisch';
 
     public string $salesTone = 'balanced';
+
+    public ?string $customerNeed = null;
 
     /** @var array<int, int> */
     public array $selectedBeliefIds = [];
@@ -172,6 +175,7 @@ class ScenarioForm extends Component
             'formality' => ['required', 'string', Rule::enum(Formality::class)],
             'customerMood' => ['required', 'string', Rule::enum(CustomerMood::class)],
             'salesTone' => ['required', 'string', Rule::enum(SalesTone::class)],
+            'customerNeed' => ['nullable', 'string', Rule::enum(CustomerNeed::class)],
             'selectedBeliefIds' => ['required', 'array', 'min:1'],
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
@@ -187,6 +191,7 @@ class ScenarioForm extends Component
             'formality' => $validated['formality'],
             'customer_mood' => $validated['customerMood'],
             'sales_tone' => $validated['salesTone'],
+            'customer_need' => $validated['customerNeed'],
             'example_count' => $validated['exampleCount'],
             'example_size' => $validated['exampleSize'],
             'is_seeded' => false,
@@ -414,6 +419,7 @@ class ScenarioForm extends Component
         $this->selectedBeliefIds = $scenario->beliefs->pluck('id')->all();
         $this->exampleCount = $scenario->example_count;
         $this->exampleSize = $scenario->example_size->value;
+        $this->customerNeed = $scenario->customer_need?->value;
     }
 
     public function render(): View

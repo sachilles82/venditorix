@@ -143,6 +143,22 @@
             </flux:radio.group>
         </flux:fieldset>
 
+        {{-- Grundbeduerfnis --}}
+        <flux:fieldset>
+            <flux:legend>{{ __('Grundbeduerfnis') }}</flux:legend>
+            <flux:text class="mb-3">{{ __('Optional: Welches Grundbeduerfnis soll der Agent ansprechen? Wenn leer, leitet der Agent es automatisch ab.') }}</flux:text>
+
+            <flux:select
+                wire:model="customerNeed"
+                :label="__('Grundbeduerfnis')"
+                :placeholder="__('Agent entscheidet automatisch')"
+            >
+                @foreach(\App\Enums\CustomerNeed::cases() as $need)
+                    <flux:select.option :value="$need->value">{{ $need->label() }} — {{ $need->description() }}</flux:select.option>
+                @endforeach
+            </flux:select>
+        </flux:fieldset>
+
         {{-- Glaubenssaetze --}}
         <flux:fieldset>
             <flux:legend>{{ __('Glaubenssaetze') }}</flux:legend>
