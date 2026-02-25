@@ -938,3 +938,29 @@ test('agent instructions include gefaelle-check in reasoning step', function () 
         ->toContain('EBENEN-KALIBRIERUNG & GEFAELLE-CHECK')
         ->toContain('Kontrast-Beweis');
 });
+
+it('includes mood amplification instruction in prompt', function () {
+    $script = Script::factory()->create(['customer_mood' => CustomerMood::Genervt]);
+    $script->load(['industry', 'product', 'targetAudience', 'beliefs']);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)
+        ->toContain('MOOD-AMPLIFICATION')
+        ->toContain('FEUERLOESCHER')
+        ->toContain('Maximale Satzlaenge: 8 Woerter');
+});
+
+it('includes different mood constraints for aufgeschlossen', function () {
+    $script = Script::factory()->create(['customer_mood' => CustomerMood::Aufgeschlossen]);
+    $script->load(['industry', 'product', 'targetAudience', 'beliefs']);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)
+        ->toContain('MOOD-AMPLIFICATION')
+        ->toContain('BEZIEHUNGSBAUER')
+        ->toContain('Maximale Satzlaenge: 20 Woerter');
+});

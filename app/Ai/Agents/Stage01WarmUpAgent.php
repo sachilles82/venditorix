@@ -97,6 +97,8 @@ class Stage01WarmUpAgent extends StageAgent
 
         {$negativbeispiele}
 
+        {$this->moodAmplificationInstruction()}
+
         {$sizeInstructions}
 
         ## Kybernetische Kette — Dramaturgie der Wirklichkeiten

@@ -278,6 +278,31 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
     }
 
     /**
+     * Mood-Amplification: Uebersetzt den CustomerMood in harte, unverhandelbare
+     * Formatierungs-Befehle (Satzlaenge, Fuellwort-Toleranz, Fokus-Teil).
+     */
+    protected function moodAmplificationInstruction(): string
+    {
+        $constraints = $this->script->customer_mood->hardConstraints();
+        $fillerPercent = (int) ($constraints->fillerWordAllowance * 100);
+
+        return <<<RULE
+        ## MOOD-AMPLIFICATION — Unverhandelbare Formatierungs-Befehle (PFLICHT)
+
+        Der Kunde ist: {$this->script->customer_mood->label()}.
+        Diese Befehle sind NICHT verhandelbar. Sie ueberschreiben alle anderen Laengen-Empfehlungen.
+
+        ### HARTE REGELN:
+        - **Maximale Satzlaenge: {$constraints->maxWordsPerSentence} Woerter.** Jeder Satz mit mehr Woertern ist ein FEHLER. Zaehle nach!
+        - **Fuellwort-Toleranz: {$fillerPercent}%.** Reduziere Fuellwoerter (also, auch, eigentlich, halt, schon, ja, doch) auf dieses Maximum.
+        - **Fokus-Teil: {$constraints->focusPart}.** Investiere die meiste sprachliche Energie in Teil {$constraints->focusPart}. Die anderen Teile duerfen kuerzer ausfallen.
+
+        ### TONALITAET:
+        {$constraints->tonalityDirective}
+        RULE;
+    }
+
+    /**
      * Ebenen-Kalibrierung: Erzwingt unterschiedliche Tonfaelle pro psychologischer Ebene.
      * Umwelt = kuehl/distanziert, Prozess = pragmatisch/aktiv, Werte = warm/verbindend.
      */
