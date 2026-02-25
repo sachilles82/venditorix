@@ -11,7 +11,7 @@ use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Messages\Message;
 use Laravel\Ai\Promptable;
 
-#[Temperature(0.4)]
+#[Temperature(0.65)]
 #[Timeout(30)]
 class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
 {

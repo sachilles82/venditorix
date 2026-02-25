@@ -11,7 +11,7 @@ use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Attributes\Timeout;
 use Laravel\Ai\Messages\Message;
 
-#[Temperature(0.55)]
+#[Temperature(0.65)]
 #[Timeout(120)]
 class Stage01WarmUpAgent extends StageAgent
 {

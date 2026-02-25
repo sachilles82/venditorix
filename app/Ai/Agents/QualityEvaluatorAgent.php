@@ -12,7 +12,7 @@ use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Messages\Message;
 use Laravel\Ai\Promptable;
 
-#[Temperature(0.3)]
+#[Temperature(0.2)]
 #[Timeout(120)]
 class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutput
 {
