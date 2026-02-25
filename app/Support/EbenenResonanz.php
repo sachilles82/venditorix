@@ -70,6 +70,12 @@ class EbenenResonanz
             PsychologicalLayer::Values => 'RESONANZ-MODUS',
         };
 
+        $sicherheitsPacing = match ($layer) {
+            PsychologicalLayer::Environment => 'SICHERHEITS-PACING: Adressierung im B-Teil NUR mit "man", "die Branche", "in der Branche". KEINE "Sie"- oder "Ihr"-Ansprache im B-Teil.',
+            PsychologicalLayer::Experience => 'SICHERHEITS-PACING: "Sie kennen das vielleicht" und "Sie haben sicher auch schon" sind erlaubt. Mischung aus "man" und "Sie".',
+            PsychologicalLayer::Values => 'SICHERHEITS-PACING: Direkte, warme "Sie"-Ansprache. Persoenlich und verbindend.',
+        };
+
         return <<<PROMPT
         ### {$layer->label()} ({$modus})
         - Tonalitaet: {$profil->tonalitaet}
@@ -77,6 +83,7 @@ class EbenenResonanz
         - Satzbau: Maximal ca. {$profil->maxWordsPerSentence} Woerter pro Satz.
         - Anker-Begriffe (bevorzugt verwenden): {$markers}
         - VERBOTEN auf dieser Ebene: {$forbidden}
+        - {$sicherheitsPacing}
         PROMPT;
     }
 

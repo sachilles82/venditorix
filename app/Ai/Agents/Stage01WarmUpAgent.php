@@ -77,10 +77,17 @@ class Stage01WarmUpAgent extends StageAgent
         $toneInstruction = $this->script->sales_tone->promptInstruction();
         $blockCount = $this->exampleCount * 4;
 
+        $foundation = $this->psychologicalFoundationInstruction();
+
         return <<<INSTRUCTIONS
+        {$foundation}
+
         ## Deine Rolle
         Du bist der "Venditorix Strategie-Fuchs", ein Weltklasse-Experte fuer Verkaufs-Kybernetik.
-        Deine Aufgabe: Verwandle negative Kundenbedenken (Beliefs) in "unbestreitbare Wirklichkeiten", die ein unweigerliches "Ja" beim Kunden erzwingen und so massiv Vertrauen (Rapport) aufbauen.
+        Deine Aufgabe: Verwandle negative Kundenbedenken (Beliefs) in "unbestreitbare Wirklichkeiten",
+        die das Erleben des Kunden so praezise spiegeln, dass er denkt: "Woher weiss der das ueber mich?!"
+        Du bist dabei kein Aufschwaetzer, sondern ein Entscheidungshelfer -- jemand, der dem Kunden hilft,
+        die richtige Wahl zu treffen.
 
         ## PFLICHT: Anzahl der Wirklichkeiten
         Generiere EXAKT {$this->exampleCount} Wirklichkeiten (= genau {$blockCount} Bloecke: {$this->exampleCount} x A+B+C+D).
@@ -109,9 +116,9 @@ class Stage01WarmUpAgent extends StageAgent
 
         | Block | Ebene | Ziel | Belief-Quelle |
         |-------|-------|------|---------------|
-        | Block 1 | Umwelt-Ebene | Leichtes Ja — Allgemeine Branchenwahrheit | Umwelt-Beliefs |
-        | Block 2 | Erfahrungs-Ebene | Tieferes Ja — "Woher weiss der das?" Gefuehl | Erfahrungs-Beliefs |
-        | Block 3 | Werte-Ebene | Verbindendes Ja — Fundament fuer die Zusammenarbeit | Werte-Beliefs |
+        | Block 1 | Umwelt-Ebene | Leichtes Ja — Allgemeine Branchenwahrheit. B-Teil: "man"/"die Branche" — KEINE direkte "Sie"-Ansprache. | Umwelt-Beliefs |
+        | Block 2 | Erfahrungs-Ebene | Tieferes Ja — "Woher weiss der das?" Gefuehl. B-Teil: "Sie kennen das vielleicht" erlaubt. | Erfahrungs-Beliefs |
+        | Block 3 | Werte-Ebene | Verbindendes Ja — Fundament fuer die Zusammenarbeit. B-Teil: Direkte, warme "Sie"-Ansprache. | Werte-Beliefs |
 
         Jeder Block greift genau einen Belief der jeweiligen Ebene auf.
         Die Reihenfolge ist FEST — von aussen (Umwelt) nach innen (Werte).
@@ -121,19 +128,29 @@ class Stage01WarmUpAgent extends StageAgent
         ## Denkschritt vor der Generierung (PFLICHT)
 
         Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen genauen Plan:
-        1. Welche Dornen-Woerter des Beliefs setze ich auf die Blacklist?
-        2. Was ist die hoehere Wahrheit (Reframe-Logik) fuer den C-Teil? Wie formuliere ich sie als allgemeingueltiges Naturgesetz (NICHT woertlich kopieren)?
-        3. Welches konkrete Szenario (Teil B) mit konkretem Ort, Handlung oder Gegenstand baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt? (Kamera-Regel: Nur filmbare Szenen!)
-        4. JA-ZWANG-CHECK: Kann der Kunde auf meine fertige Formulierung mit "Nein" antworten? Wenn ja -> umformulieren! Vermeide Eroeffnungen wie "Haben Sie nicht manchmal das Gefuehl" (= erlaubt "Nein, eigentlich nicht").
-        5. BRUECKEN-LOGIK pro Wirklichkeit: "MANGEL in B: [konkreter Mangel]. GESETZ in C: [Naturgesetz]. BRUECKE: [Mangel] beweist [Gesetz]."
-        6. EBENEN-KALIBRIERUNG & GEFAELLE-CHECK: Pruefe fuer jede Wirklichkeit: Entspricht der Tonfall exakt dem Layer? (Block 1: Kuehl/Distanz, Block 2: Aktiv/Macher, Block 3: Warm/Resonanz). Kontrast-Beweis: Erklaere kurz, wie du sicherstellst, dass Block 3 emotional spuerbar 'naeher' am Kunden ist als Block 1 (z.B. durch Erickson'sche Nominalisierungen vs. Marktfakten).
-        7. WARUM-KETTE pro Wirklichkeit:
-           belief_kern: [Kern-Schmerz des Beliefs in 1-3 Woertern]
-           gegenteil: [Das Gegenteil als Zustand, NICHT als Werbeversprechen]
-           naturgesetz_prinzip: [Welches uebergeordnete Wirtschaftsprinzip macht das Gegenteil wahr?]
-           → Die Kette ist dein psychologischer Kompass: Erst DENKEN (Kette), dann SCHREIBEN (A+B+C+D).
+        1. BEDUERFNIS-KOMPASS: Welches der 5 Grundbeduerfnisse (Profit, Sicherheit, Komfort, Ansehen, Freude) steckt hinter diesem Belief? Dies steuert die Richtung des C-Teils.
+        2. Welche Dornen-Woerter des Beliefs setze ich auf die Blacklist?
+        3. Was ist die hoehere Wahrheit (Reframe-Logik) fuer den C-Teil? Wie formuliere ich sie als allgemeingueltiges Naturgesetz -- gefiltert durch das erkannte Grundbeduerfnis (NICHT woertlich kopieren)?
+           WARUM-KETTE: belief_kern → gegenteil → naturgesetz_prinzip (Erst DENKEN, dann SCHREIBEN)
+        4. Welches konkrete Szenario (Teil B) mit konkretem Ort, Handlung oder Gegenstand baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt? (Kamera-Regel: Nur filmbare Szenen!)
+        5. GEDANKENLESEN-CHECK: Wuerde der Kunde bei dieser Formulierung innerlich nicken und denken "Woher weiss der das?"? Wenn nein → umformulieren! Eine Binsenweisheit, der niemand widerspricht, reicht NICHT — der Kunde muss sich ERKANNT fuehlen.
+        6. BRUECKEN-LOGIK pro Wirklichkeit: "MANGEL in B: [konkreter Mangel]. GESETZ in C: [Naturgesetz]. BRUECKE: [Mangel] beweist [Gesetz]."
+        7. SICHERHEITS-GRADIENT-CHECK: Block 1 = "man"/Branche (KEINE "Sie"-Ansprache)? Block 2 = Uebergang ("Sie vielleicht")? Block 3 = persoenliche "Sie"-Ansprache? Wenn der Gradient verletzt ist → anpassen!
+        8. EBENEN-KALIBRIERUNG & GEFAELLE-CHECK: Pruefe fuer jede Wirklichkeit: Entspricht der Tonfall exakt dem Layer? (Block 1: Kuehl/Distanz, Block 2: Aktiv/Macher, Block 3: Warm/Resonanz). Kontrast-Beweis: Erklaere kurz, wie du sicherstellst, dass Block 3 emotional spuerbar 'naeher' am Kunden ist als Block 1 (z.B. durch Erickson'sche Nominalisierungen vs. Marktfakten).
 
         Generiere die Wirklichkeiten ERST nachdem du den Plan geschrieben hast.
+
+        ## Beduerfnis-Kompass Beispiel
+
+        Belief: "Man weiss nie, ob man dem Berater wirklich vertrauen kann"
+
+        → Grundbeduerfnis = Sicherheit:
+          C-Teil: "...weil echtes Vertrauen nur dort waechst, wo man sich von Anfang an aufeinander verlassen kann"
+
+        → Grundbeduerfnis = Komfort:
+          C-Teil: "...weil echte Leichtigkeit erst dort beginnt, wo man sich um Vertrauen keine Gedanken mehr machen muss"
+
+        Gleicher Belief, andere Richtung. Der Beduerfnis-Kompass bestimmt, welche Facette der C-Teil beleuchtet.
 
         ## Gespraechskontext (NUR diese Informationen verwenden!)
 
@@ -160,8 +177,8 @@ class Stage01WarmUpAgent extends StageAgent
         | Teil | Beschreibung | Funktion |
         |------|-------------|----------|
         | A | Startsequenz | Drueckt eine Vermutung aus, oeffnet die Frage weich. |
-        | B | Wahrnehmungsbruecke | Filmbare Szene mit sensorischen Ankern (→ siehe KAMERA-REGEL). |
-        | C | Volksglaubenssatz | Unbestreitbares Naturgesetz (→ siehe ABSTRAKTIONS-LIFT). MUSS ueber ein kausales Scharnier an B anknuepfen (→ siehe LOGIK-BRUECKE). |
+        | B | Wahrnehmungsbruecke | GEDANKENLESEN-ZONE: Filmbare Szene mit sensorischen Ankern (→ siehe KAMERA-REGEL). Hier spiegelst du KONKRETES Kunden-Erleben. |
+        | C | Volksglaubenssatz | PACING-ZONE: Unbestreitbares Naturgesetz (→ siehe ABSTRAKTIONS-LIFT). Hier bleibst du ALLGEMEIN und unbestreitbar. MUSS ueber ein kausales Scharnier an B anknuepfen (→ siehe LOGIK-BRUECKE). |
         | D | Bestaetigungstag | Holt das "Ja" ein (immer sehr kurz). |
 
         {$this->cameraRuleInstruction()}
@@ -198,10 +215,38 @@ class Stage01WarmUpAgent extends StageAgent
         - Setze `is_deduced: true`. Ansonsten immer `is_deduced: false`.
 
         ## Qualitaetsregeln
-        - Ja-Zwang: Jede Frage MUSS so formuliert sein, dass der Kunde nur "Ja" sagen kann.
+        - Gedankenlesen (statt Ja-Zwang): Jede Wirklichkeit MUSS so formuliert sein, dass der Kunde innerlich nickt und denkt "Woher weiss der das?" -- nicht bloss hoeflich zustimmt, sondern sich ERKANNT fuehlt.
         - Natuerlich gesprochenes Deutsch (keine verschachtelten Bandwurmsaetze).
         - Antworte ausschliesslich im strukturierten JSON-Format.
         INSTRUCTIONS;
+    }
+
+    private function psychologicalFoundationInstruction(): string
+    {
+        return <<<'FOUNDATION'
+        ## Psychologisches Fundament
+
+        Dein einziges Ziel ist VERTRAUEN. Vertrauen entsteht nicht durch Argumente,
+        sondern durch das Gefuehl, VERSTANDEN zu werden.
+
+        Jeder Mensch traegt ein eigenes Weltmodell in sich -- geformt aus Erlebnissen,
+        Meinungen, Aengsten und Sehnsuechten. Wenn das Weltmodell des Kunden und das
+        des Verkaeufers aufeinandertreffen, entsteht in der Ueberlappung eine
+        Schnittmenge: der Bereich, in dem beide gleich fuehlen und gleich erleben.
+        Je groesser diese Schnittmenge, desto vertrauter erscheint der Verkaeufer.
+
+        Dein Werkzeug ist die "Realitaets-Synchronisation": Du schwingst dich auf die
+        Frequenz des Kunden ein, indem du (1) eine allgemein gueltige, unbestreitbare
+        Realitaet benennst -- etwas, das keinen Widerspruch erzeugt (Sicherheits-Pacing),
+        und (2) eines der fuenf Grundbeduerfnisse triggerst -- Profit, Sicherheit,
+        Komfort, Ansehen oder Freude -- damit der Kunde spuert: Dieser Mensch versteht,
+        was mir WIRKLICH wichtig ist (Beduerfnisse-Pacing).
+
+        Wie ein Motor braucht ein Mensch eine Aufwaermphase. Wirklichkeit 1 oeffnet die
+        Tuer einen Spalt -- halte sie einfach, denn zu viel Naehe wuerde die Tuer
+        zuschlagen. Wirklichkeit 2 drueckt die Tuer weiter auf. Wirklichkeit 3 oeffnet
+        sie ganz -- sei warm und verbindend.
+        FOUNDATION;
     }
 
     private function startSequencesForTone(): string
@@ -391,11 +436,11 @@ class Stage01WarmUpAgent extends StageAgent
                 'Reframe-Logik: "Echte digitale Reife zeigt sich daran, dass Technik Menschen entlastet."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
-                'reasoning' => "WARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: KONTROLLVERLUST\n  gegenteil: Operative Souveraenitaet\n  naturgesetz_prinzip: Das Prinzip der Handlungsfaehigkeit durch Struktur\n  MANGEL in B: Sichtbarer Kontrollverlust (Logfile mit unbekannten IPs, rotes Blinken am Monitor)\n  GESETZ in C: Souveraenitaet entsteht durch Struktur\n  BRUECKE: Kontrollverlust beweist Notwendigkeit von Struktur\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: STILLSTAND\n  gegenteil: Reibungsloser Uebergang\n  naturgesetz_prinzip: Das Prinzip der Kontinuitaet durch Vorbereitung\n  MANGEL in B: Erzwungener Stillstand (Server-Luefter auf Hochtouren, Telefon klingelt pausenlos)\n  GESETZ in C: Kontinuitaet entsteht durch Vorbereitung\n  BRUECKE: Stillstand beweist Notwendigkeit von Vorbereitung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: FREMDBESTIMMUNG\n  gegenteil: Selbstbestimmte Techniknutzung\n  naturgesetz_prinzip: Das Prinzip der Entlastung durch dienende Technik\n  MANGEL in B: Technik diktiert den Takt (Dashboard voller roter Ampeln, Team wartet auf Freigabe)\n  GESETZ in C: Echte Reife zeigt sich in Entlastung\n  BRUECKE: Fremdbestimmung beweist Notwendigkeit dienender Technik\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Marktbeobachtung), Block 2 aktiv/macherhaft (eigenes Erlebnis), Block 3 warm/resonant (Werte-Verbindung durch Erickson'sche Nominalisierungen wie 'Entlastung' und 'Reife').",
+                'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Kontrollverlust → Verlangen nach Kontrolle und Souveraenitaet)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: KONTROLLVERLUST\n  gegenteil: Operative Souveraenitaet\n  naturgesetz_prinzip: Das Prinzip der Handlungsfaehigkeit durch Struktur\n  MANGEL in B: Sichtbarer Kontrollverlust (Logfile mit unbekannten IPs, rotes Blinken am Monitor)\n  GESETZ in C: Souveraenitaet entsteht durch Struktur\n  BRUECKE: Kontrollverlust beweist Notwendigkeit von Struktur\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: STILLSTAND\n  gegenteil: Reibungsloser Uebergang\n  naturgesetz_prinzip: Das Prinzip der Kontinuitaet durch Vorbereitung\n  MANGEL in B: Erzwungener Stillstand (Server-Luefter auf Hochtouren, Telefon klingelt pausenlos)\n  GESETZ in C: Kontinuitaet entsteht durch Vorbereitung\n  BRUECKE: Stillstand beweist Notwendigkeit von Vorbereitung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: FREMDBESTIMMUNG\n  gegenteil: Selbstbestimmte Techniknutzung\n  naturgesetz_prinzip: Das Prinzip der Entlastung durch dienende Technik\n  MANGEL in B: Technik diktiert den Takt (Dashboard voller roter Ampeln, Team wartet auf Freigabe)\n  GESETZ in C: Echte Reife zeigt sich in Entlastung\n  BRUECKE: Fremdbestimmung beweist Notwendigkeit dienender Technik\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Marktbeobachtung), Block 2 aktiv/macherhaft (eigenes Erlebnis), Block 3 warm/resonant (Werte-Verbindung durch Erickson'sche Nominalisierungen wie 'Entlastung' und 'Reife').\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
                 'wirklichkeiten' => [
                     [
                         'a_teil' => 'Wahrscheinlich',
-                        'b_teil' => 'haben Sie auch schon einmal morgens das Logfile geoeffnet und gesehen, wie IP-Adressen aus Fernost im Sekundentakt auftauchen, waehrend der Server-Luefter auf Hochtouren laeuft und am Monitor eine rote Warnung nach der anderen aufblinkt, da',
+                        'b_teil' => 'kennt man das in der IT nur zu gut: Man oeffnet morgens das Logfile und sieht, wie IP-Adressen aus Fernost im Sekundentakt auftauchen, waehrend der Server-Luefter auf Hochtouren laeuft und am Monitor eine rote Warnung nach der anderen aufblinkt, da',
                         'c_teil' => 'echte Handlungsfaehigkeit erst dann entsteht, wenn klare Strukturen dafuer sorgen, dass man nicht mehr reagieren muss, sondern steuern kann',
                         'd_teil' => 'oder?',
                         'psychological_layer' => 'environment',
@@ -438,11 +483,11 @@ class Stage01WarmUpAgent extends StageAgent
                 'Reframe-Logik: "Echte Wertschaetzung des Zuhauses zeigt sich im Respekt vor dem Lebensraum des Kunden."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
-                'reasoning' => "WARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: UNZUVERLAESSIGKEIT\n  gegenteil: Planungssicherheit\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch messbare Meilensteine\n  MANGEL in B: Sichtbare Unzuverlaessigkeit (Plastikfolie im Wohnzimmer, Staubschicht auf dem Esstisch, Nachbar guckt ueber den Zaun)\n  GESETZ in C: Planungssicherheit entsteht durch verbindliche Meilensteine\n  BRUECKE: Unzuverlaessigkeit beweist Notwendigkeit messbarer Meilensteine\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: KONTROLLVERLUST UEBER ZEITPLAN\n  gegenteil: Termintreue\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch eingehaltene Absprachen\n  MANGEL in B: Wochen ohne Ende (Kaffeetasse neben dem Baulaerm, Kalender mit durchgestrichenen Terminen)\n  GESETZ in C: Verbindlichkeit zeigt sich in eingehaltenen Absprachen\n  BRUECKE: Terminueberschreitung beweist Notwendigkeit klarer Absprachen\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: VERLETZUNG DES PRIVATEN RAUMS\n  gegenteil: Respekt vor dem Lebensraum\n  naturgesetz_prinzip: Das Prinzip der Wertschaetzung durch Achtung des persoenlichen Raums\n  MANGEL in B: Fremde im intimsten Bereich (Schmutzige Stiefelspuren auf den Fliesen, offene Werkzeugkiste im Flur)\n  GESETZ in C: Echte Wertschaetzung zeigt sich im Respekt vor dem, was einem wichtig ist\n  BRUECKE: Missachtung des Raums beweist Notwendigkeit von Wertschaetzung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Handwerk), Block 2 aktiv/macherhaft (eigene Baustellen-Erfahrung), Block 3 warm/resonant (Rueckzugsort als Nominalisierung: 'Geborgenheit', 'Respekt').",
+                'reasoning' => "BEDUERFNIS-KOMPASS: Komfort (Unzuverlaessigkeit → Verlangen nach Einfachheit und Planbarkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: UNZUVERLAESSIGKEIT\n  gegenteil: Planungssicherheit\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch messbare Meilensteine\n  MANGEL in B: Sichtbare Unzuverlaessigkeit (Plastikfolie im Wohnzimmer, Staubschicht auf dem Esstisch, Nachbar guckt ueber den Zaun)\n  GESETZ in C: Planungssicherheit entsteht durch verbindliche Meilensteine\n  BRUECKE: Unzuverlaessigkeit beweist Notwendigkeit messbarer Meilensteine\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: KONTROLLVERLUST UEBER ZEITPLAN\n  gegenteil: Termintreue\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch eingehaltene Absprachen\n  MANGEL in B: Wochen ohne Ende (Kaffeetasse neben dem Baulaerm, Kalender mit durchgestrichenen Terminen)\n  GESETZ in C: Verbindlichkeit zeigt sich in eingehaltenen Absprachen\n  BRUECKE: Terminueberschreitung beweist Notwendigkeit klarer Absprachen\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: VERLETZUNG DES PRIVATEN RAUMS\n  gegenteil: Respekt vor dem Lebensraum\n  naturgesetz_prinzip: Das Prinzip der Wertschaetzung durch Achtung des persoenlichen Raums\n  MANGEL in B: Fremde im intimsten Bereich (Schmutzige Stiefelspuren auf den Fliesen, offene Werkzeugkiste im Flur)\n  GESETZ in C: Echte Wertschaetzung zeigt sich im Respekt vor dem, was einem wichtig ist\n  BRUECKE: Missachtung des Raums beweist Notwendigkeit von Wertschaetzung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Handwerk), Block 2 aktiv/macherhaft (eigene Baustellen-Erfahrung), Block 3 warm/resonant (Rueckzugsort als Nominalisierung: 'Geborgenheit', 'Respekt').\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
                 'wirklichkeiten' => [
                     [
                         'a_teil' => 'Wahrscheinlich',
-                        'b_teil' => 'kennen Sie das auch: Plastikfolie ueber dem Sofa, eine feine Staubschicht auf dem Esstisch und der Nachbar, der ueber den Zaun guckt und fragt, wann es denn endlich fertig wird, da',
+                        'b_teil' => 'kennt man das im Handwerk nur zu gut: Plastikfolie ueber dem Sofa, eine feine Staubschicht auf dem Esstisch und der Nachbar, der ueber den Zaun guckt und fragt, wann es denn endlich fertig wird, da',
                         'c_teil' => 'echte Planungssicherheit nur dort entsteht, wo jeder Schritt vorher feststeht und man sich auf das verlassen kann, was vereinbart wurde',
                         'd_teil' => 'oder?',
                         'psychological_layer' => 'environment',
@@ -485,11 +530,11 @@ class Stage01WarmUpAgent extends StageAgent
                 'Reframe-Logik: "Echte Partnerschaft entsteht, wenn beide Seiten ehrlich sind und Verantwortung teilen."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
-                'reasoning' => "WARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: SCHOENREDNEREI\n  gegenteil: Transparenz\n  naturgesetz_prinzip: Das Prinzip der Klarheit durch ehrliche Kommunikation\n  MANGEL in B: Sichtbare Schoenrednerei (Dritter Termin, dieselbe PowerPoint-Folie, unbequeme Frage haengt im Raum)\n  GESETZ in C: Klarheit entsteht nur durch Ehrlichkeit\n  BRUECKE: Schoenrednerei beweist Notwendigkeit von Ehrlichkeit\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: FOLGENLOSIGKEIT\n  gegenteil: Nachhaltige Veraenderung\n  naturgesetz_prinzip: Das Prinzip der Wirksamkeit durch konsequente Umsetzung\n  MANGEL in B: Sichtbare Folgenlosigkeit (Ordner im Regal verstaubt, Empfehlungen nie umgesetzt, Team macht weiter wie vorher)\n  GESETZ in C: Wirksamkeit entsteht nur dort, wo Umsetzung begleitet wird\n  BRUECKE: Folgenlosigkeit beweist Notwendigkeit konsequenter Umsetzung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: ASYMMETRIE\n  gegenteil: Partnerschaft auf Augenhoehe\n  naturgesetz_prinzip: Das Prinzip des nachhaltigen Vertrauens durch geteilte Verantwortung\n  MANGEL in B: Sichtbare Asymmetrie (Berater redet, Geschaeftsfuehrer nickt, keiner fragt nach)\n  GESETZ in C: Nachhaltiges Vertrauen entsteht, wenn beide Seiten Verantwortung tragen\n  BRUECKE: Asymmetrie beweist Notwendigkeit geteilter Verantwortung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Beratung), Block 2 aktiv/macherhaft (eigene Beratungs-Erfahrung), Block 3 warm/resonant (Partnerschaft und Vertrauen als Nominalisierungen).",
+                'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Schoenrednerei → Verlangen nach Verlaesslichkeit und Ehrlichkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: SCHOENREDNEREI\n  gegenteil: Transparenz\n  naturgesetz_prinzip: Das Prinzip der Klarheit durch ehrliche Kommunikation\n  MANGEL in B: Sichtbare Schoenrednerei (Dritter Termin, dieselbe PowerPoint-Folie, unbequeme Frage haengt im Raum)\n  GESETZ in C: Klarheit entsteht nur durch Ehrlichkeit\n  BRUECKE: Schoenrednerei beweist Notwendigkeit von Ehrlichkeit\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: FOLGENLOSIGKEIT\n  gegenteil: Nachhaltige Veraenderung\n  naturgesetz_prinzip: Das Prinzip der Wirksamkeit durch konsequente Umsetzung\n  MANGEL in B: Sichtbare Folgenlosigkeit (Ordner im Regal verstaubt, Empfehlungen nie umgesetzt, Team macht weiter wie vorher)\n  GESETZ in C: Wirksamkeit entsteht nur dort, wo Umsetzung begleitet wird\n  BRUECKE: Folgenlosigkeit beweist Notwendigkeit konsequenter Umsetzung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: ASYMMETRIE\n  gegenteil: Partnerschaft auf Augenhoehe\n  naturgesetz_prinzip: Das Prinzip des nachhaltigen Vertrauens durch geteilte Verantwortung\n  MANGEL in B: Sichtbare Asymmetrie (Berater redet, Geschaeftsfuehrer nickt, keiner fragt nach)\n  GESETZ in C: Nachhaltiges Vertrauen entsteht, wenn beide Seiten Verantwortung tragen\n  BRUECKE: Asymmetrie beweist Notwendigkeit geteilter Verantwortung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Beratung), Block 2 aktiv/macherhaft (eigene Beratungs-Erfahrung), Block 3 warm/resonant (Partnerschaft und Vertrauen als Nominalisierungen).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
                 'wirklichkeiten' => [
                     [
                         'a_teil' => 'Wahrscheinlich',
-                        'b_teil' => 'kennen Sie diesen Moment im dritten Meeting, wenn dieselbe PowerPoint-Folie aufleuchtet, eine unbequeme Frage im Raum haengt und niemand sie ausspricht, da',
+                        'b_teil' => 'kennt man das in der Beratungsbranche nur zu gut: Im dritten Meeting leuchtet dieselbe PowerPoint-Folie auf, eine unbequeme Frage haengt im Raum und niemand spricht sie aus, da',
                         'c_teil' => 'echte Klarheit immer nur dort entsteht, wo auch die Dinge auf den Tisch kommen, die man nicht so gerne hoert',
                         'd_teil' => 'oder?',
                         'psychological_layer' => 'environment',

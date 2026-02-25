@@ -378,7 +378,7 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
             $line .= "\n   DORNEN-BLACKLIST (diese Woerter NIEMALS im B- oder C-Teil verwenden!): [{$dornenList}]";
 
             if ($belief->positive_reframe_logic) {
-                $line .= "\n   -> ZWINGENDE REFRAME-LOGIK (Nur dies fuer Teil C nutzen): \"{$belief->positive_reframe_logic}\"";
+                $line .= "\n   -> RICHTUNGS-IMPULS (Kompass fuer Teil C, nicht woertlich uebernehmen): \"{$belief->positive_reframe_logic}\"";
             }
 
             return $line;

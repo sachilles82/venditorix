@@ -183,9 +183,9 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
     {
         return [
             'ja_zwang' => [
-                'label' => 'Ja-Zwang',
-                'description_1' => 'Der Kunde kann leicht mit "Nein" oder "Vielleicht" antworten.',
-                'description_5' => 'Die Formulierung ist so unbestreitbar (Naturgesetz), dass sie nur "Ja" zulaesst.',
+                'label' => 'Gedankenlesen-Effekt',
+                'description_1' => 'Der Kunde fuehlt sich nicht angesprochen — die Formulierung ist zu allgemein oder zu offensichtlich.',
+                'description_5' => 'Der Kunde denkt sofort "Woher weiss der das?" — er fuehlt sich ERKANNT, nicht nur hoeflich abgeholt.',
             ],
             'belief_stimmigkeit' => [
                 'label' => 'Belief-Stimmigkeit',
