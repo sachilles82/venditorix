@@ -67,6 +67,31 @@ it('generates AI analysis and stores it on the empathy map', function () {
         ->and($map->ai_analysis['produkt'])->toHaveCount(1);
 });
 
+it('stores AI analysis metadata with provider model and token info', function () {
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
+
+    EmpathyMapAnalysisAgent::fake([
+        [
+            'marketing' => ['Test-Empfehlung'],
+            'vertrieb' => ['Test-Empfehlung'],
+            'produkt' => ['Test-Empfehlung'],
+        ],
+    ]);
+
+    Livewire::test(Show::class, ['empathyMap' => $map])
+        ->call('generateAiAnalysis');
+
+    $map->refresh();
+    expect($map->ai_analysis_meta)->toBeArray()
+        ->and($map->ai_analysis_meta)->toHaveKeys([
+            'provider', 'model', 'prompt_tokens', 'completion_tokens', 'cost', 'generated_at',
+        ])
+        ->and($map->ai_analysis_meta['prompt_tokens'])->toBeInt()
+        ->and($map->ai_analysis_meta['completion_tokens'])->toBeInt()
+        ->and($map->ai_analysis_meta['cost'])->toBeNumeric()
+        ->and($map->ai_analysis_meta['generated_at'])->toBeString();
+});
+
 it('displays existing AI analysis results', function () {
     $map = EmpathyMap::factory()->forUser($this->user)->create([
         'ai_analysis' => [
