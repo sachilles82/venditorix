@@ -29,7 +29,8 @@
         </flux:tabs>
 
         <div class="mt-6">
-            @if($tab === 'maps')
+            {{-- Maps Tab --}}
+            <div x-show="$wire.tab === 'maps'">
                 @if($this->maps->isEmpty())
                     <div class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 p-12 text-center dark:border-zinc-700">
                         <flux:icon.heart class="mb-4 size-12 text-zinc-400 dark:text-zinc-600" />
@@ -83,8 +84,10 @@
                         @endforeach
                     </ul>
                 @endif
-            @else
-                {{-- Templates Tab --}}
+            </div>
+
+            {{-- Templates Tab --}}
+            <div x-show="$wire.tab === 'templates'">
                 @if($this->templates->isEmpty())
                     <div class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 p-12 text-center dark:border-zinc-700">
                         <flux:icon.document-duplicate class="mb-4 size-12 text-zinc-400 dark:text-zinc-600" />
@@ -134,7 +137,7 @@
                         @endforeach
                     </ul>
                 @endif
-            @endif
+            </div>
         </div>
     </div>
 </div>
