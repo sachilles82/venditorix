@@ -31,6 +31,7 @@ class BenchmarkScenarioFactory extends Factory
             'speech_type' => SpeechType::VerkaufsleitfadenPos,
             'example_count' => 3,
             'example_size' => ExampleSize::Mittel,
+            'empathy_map_id' => null,
             'is_seeded' => false,
         ];
     }
@@ -53,5 +54,10 @@ class BenchmarkScenarioFactory extends Factory
         return $this->state(fn () => [
             'empathy_kernel_fixture' => $kernel,
         ]);
+    }
+
+    public function withEmpathyMap(\App\Models\EmpathyMap $map): static
+    {
+        return $this->state(fn () => ['empathy_map_id' => $map->id]);
     }
 }

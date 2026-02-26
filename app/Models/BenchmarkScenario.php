@@ -25,6 +25,7 @@ class BenchmarkScenario extends Model
         'industry_id',
         'product_id',
         'target_audience_id',
+        'empathy_map_id',
         'formality',
         'customer_mood',
         'sales_tone',
@@ -74,5 +75,10 @@ class BenchmarkScenario extends Model
     public function runs(): HasMany
     {
         return $this->hasMany(BenchmarkRun::class);
+    }
+
+    public function empathyMap(): BelongsTo
+    {
+        return $this->belongsTo(EmpathyMap::class);
     }
 }
