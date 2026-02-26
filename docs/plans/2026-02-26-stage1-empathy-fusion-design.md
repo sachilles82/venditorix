@@ -4,7 +4,7 @@
 
 **Goal:** Integrate the Empathy Map as a mandatory input into the Stage 1 generation pipeline so that "unbestreitbare Wirklichkeiten" are grounded in real customer pain/longing/doubt triads and customer language.
 
-**Architecture:** Three-phase approach: (1) Fix prompt-level issues (ReframeLogic MBA-tone, B/C design principle, few-shot consistency), (2) Wire EmpathyMap into the pipeline via new EmpathyFusionAgent + Script relation + orchestrator integration, (3) Add weighted scoring and empathy quality criterion to the evaluator.
+**Architecture:** Four-phase approach: (1) Fix prompt-level issues (ReframeLogic MBA-tone, B/C design principle, few-shot consistency), (2) Wire EmpathyMap into the pipeline via new EmpathyFusionAgent + EmpathyKernel Value Object + Script relation + orchestrator integration + stage snapshot for determinism, (3) Add weighted scoring and empathy quality criterion to the evaluator, (4) Final verification. Phase 5 (Future) documents deferred enhancements.
 
 **Tech Stack:** Laravel 12, Livewire 4, Pest 4, Laravel AI SDK (Agents, Promptable, HasStructuredOutput)
 
@@ -109,6 +109,8 @@ Expected: All pass
 **Step 8: Run Pint**
 
 Run: `vendor/bin/pint --dirty --format agent`
+
+**Note on Temperature:** The ReframeLogicAgent currently uses temperature 0.65. We keep this value unchanged for now — the Stammtisch-tone few-shots should sufficiently steer output quality. Temperature reduction to 0.3 is documented as a Future Enhancement (Phase 5) if MBA-tone continues leaking.
 
 **Step 9: Commit**
 
@@ -396,6 +398,88 @@ Allows linking a Script to an EmpathyMap for fusion pipeline integration."
 
 ---
 
+### Task 4b: Add empathy_kernel_snapshot to script_stages table
+
+**Files:**
+- Create: `database/migrations/2026_02_26_XXXXXX_add_empathy_kernel_snapshot_to_script_stages_table.php`
+- Modify: `app/Models/ScriptStage.php` (fillable + cast)
+
+**Context:** When regenerating or debugging a stage, we need deterministic reproducibility. The `empathy_kernel_snapshot` stores the exact EmpathyKernel JSON that was used during generation. This ensures that a re-evaluation or audit can always reference the exact fusion data that influenced the output.
+
+**Step 1: Create the migration**
+
+Run: `php artisan make:migration add_empathy_kernel_snapshot_to_script_stages_table --table=script_stages --no-interaction`
+
+**Step 2: Write the migration**
+
+```php
+public function up(): void
+{
+    Schema::table('script_stages', function (Blueprint $table) {
+        $table->json('empathy_kernel_snapshot')->nullable()->after('reasoning');
+    });
+}
+
+public function down(): void
+{
+    Schema::table('script_stages', function (Blueprint $table) {
+        $table->dropColumn('empathy_kernel_snapshot');
+    });
+}
+```
+
+**Step 3: Run the migration**
+
+Run: `php artisan migrate --no-interaction`
+
+**Step 4: Add fillable + cast to ScriptStage model**
+
+In `app/Models/ScriptStage.php`:
+- Add `'empathy_kernel_snapshot'` to `$fillable` array
+- Add cast: `'empathy_kernel_snapshot' => 'array'` in the `casts()` method (or `$casts` property, follow existing convention)
+
+**Step 5: Write the test**
+
+```php
+test('script stage can store empathy kernel snapshot', function () {
+    $stage = \App\Models\ScriptStage::factory()->create([
+        'empathy_kernel_snapshot' => [
+            'environment' => ['belief' => 'Test', 'fear' => 'Loss', 'longing' => 'Safety', 'doubt' => 'Will it work?', 'wording_markers' => ['test'], 'scene_anchors' => []],
+            'experience' => ['belief' => 'Test', 'fear' => 'Pain', 'longing' => 'Relief', 'doubt' => 'Again?', 'wording_markers' => ['again'], 'scene_anchors' => []],
+            'values' => ['belief' => 'Test', 'fear' => 'Betrayal', 'longing' => 'Trust', 'doubt' => 'Can I trust?', 'wording_markers' => ['trust'], 'scene_anchors' => []],
+        ],
+    ]);
+
+    $stage->refresh();
+
+    expect($stage->empathy_kernel_snapshot)->toBeArray()
+        ->toHaveKeys(['environment', 'experience', 'values'])
+        ->and($stage->empathy_kernel_snapshot['environment'])->toHaveKey('fear');
+});
+
+test('script stage empathy kernel snapshot is nullable', function () {
+    $stage = \App\Models\ScriptStage::factory()->create([
+        'empathy_kernel_snapshot' => null,
+    ]);
+
+    expect($stage->empathy_kernel_snapshot)->toBeNull();
+});
+```
+
+**Step 6: Run tests + Pint + Commit**
+
+```bash
+php artisan test --compact --filter="script stage can store empathy kernel"
+vendor/bin/pint --dirty --format agent
+git add database/migrations/*empathy_kernel_snapshot* app/Models/ScriptStage.php tests/
+git commit -m "feat(stages): add empathy_kernel_snapshot JSON column to script_stages
+
+Stores the exact EmpathyKernel fusion data used during generation for
+deterministic reproducibility and audit trail."
+```
+
+---
+
 ### Task 5: Create EmpathyFusionAgent
 
 **Files:**
@@ -607,6 +691,192 @@ psychological layer. Temperature 0.3 for stable creative abstraction."
 
 ---
 
+### Task 5b: Create EmpathyKernel Value Object
+
+**Files:**
+- Create: `app/Ai/Support/EmpathyKernel.php`
+- Test: `tests/Unit/Ai/EmpathyKernelTest.php`
+
+**Context:** The EmpathyKernel is a structured Value Object (DTO) that wraps the EmpathyFusionAgent output. It provides type-safe access to the triads per layer, is serializable to JSON (for the `empathy_kernel_snapshot`), and is constructable from both agent output and a stored snapshot. This replaces loose `?array $fusion` with a proper domain object.
+
+**Step 1: Create the Value Object**
+
+```php
+<?php
+
+namespace App\Ai\Support;
+
+use Illuminate\Contracts\Support\Arrayable;
+
+/**
+ * Structured fusion artifact per psychological layer.
+ *
+ * @phpstan-type EmpathyTriad array{belief: string, fear: string, longing: string, doubt: string, wording_markers: array<string>, scene_anchors: array<array{ort: string, handlung: string, gegenstand: string}>}
+ */
+class EmpathyKernel implements Arrayable
+{
+    /**
+     * @param  EmpathyTriad  $environment
+     * @param  EmpathyTriad  $experience
+     * @param  EmpathyTriad  $values
+     */
+    public function __construct(
+        public readonly array $environment,
+        public readonly array $experience,
+        public readonly array $values,
+    ) {}
+
+    /**
+     * Create from EmpathyFusionAgent response or stored snapshot.
+     *
+     * @param  array{environment: EmpathyTriad, experience: EmpathyTriad, values: EmpathyTriad}  $data
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            environment: $data['environment'],
+            experience: $data['experience'],
+            values: $data['values'],
+        );
+    }
+
+    /**
+     * Get the triad for a specific psychological layer.
+     *
+     * @return EmpathyTriad
+     */
+    public function forLayer(string $layer): array
+    {
+        return match ($layer) {
+            'environment' => $this->environment,
+            'experience' => $this->experience,
+            'values' => $this->values,
+            default => throw new \InvalidArgumentException("Unknown layer: {$layer}"),
+        };
+    }
+
+    /**
+     * Get all wording markers across all layers.
+     *
+     * @return array<string>
+     */
+    public function allWordingMarkers(): array
+    {
+        return array_merge(
+            $this->environment['wording_markers'] ?? [],
+            $this->experience['wording_markers'] ?? [],
+            $this->values['wording_markers'] ?? [],
+        );
+    }
+
+    /**
+     * Serialize to array (for JSON storage in empathy_kernel_snapshot).
+     *
+     * @return array{environment: EmpathyTriad, experience: EmpathyTriad, values: EmpathyTriad}
+     */
+    public function toArray(): array
+    {
+        return [
+            'environment' => $this->environment,
+            'experience' => $this->experience,
+            'values' => $this->values,
+        ];
+    }
+}
+```
+
+**Step 2: Write the test**
+
+```php
+<?php
+
+use App\Ai\Support\EmpathyKernel;
+
+test('empathy kernel can be created from array', function () {
+    $data = [
+        'environment' => [
+            'belief' => 'Zu teuer', 'fear' => 'Geldverschwendung', 'longing' => 'Faire Preise',
+            'doubt' => 'Lohnt sich das?', 'wording_markers' => ['teuer', 'Geld'],
+            'scene_anchors' => [['ort' => 'Buero', 'handlung' => 'Rechnung pruefen', 'gegenstand' => 'Rechnung']],
+        ],
+        'experience' => [
+            'belief' => 'Schlechte Erfahrung', 'fear' => 'Wieder enttaeuscht', 'longing' => 'Zuverlaessigkeit',
+            'doubt' => 'Wird es diesmal anders?', 'wording_markers' => ['enttaeuscht'],
+            'scene_anchors' => [['ort' => 'Zuhause', 'handlung' => 'Reklamation schreiben', 'gegenstand' => 'Laptop']],
+        ],
+        'values' => [
+            'belief' => 'Kein Vertrauen', 'fear' => 'Betrug', 'longing' => 'Ehrlichkeit',
+            'doubt' => 'Kann man dem glauben?', 'wording_markers' => ['ehrlich', 'Vertrauen'],
+            'scene_anchors' => [['ort' => 'Meeting', 'handlung' => 'Vertrag lesen', 'gegenstand' => 'Kleingedrucktes']],
+        ],
+    ];
+
+    $kernel = EmpathyKernel::fromArray($data);
+
+    expect($kernel->environment['fear'])->toBe('Geldverschwendung')
+        ->and($kernel->experience['longing'])->toBe('Zuverlaessigkeit')
+        ->and($kernel->values['doubt'])->toBe('Kann man dem glauben?');
+});
+
+test('empathy kernel forLayer returns correct triad', function () {
+    $kernel = EmpathyKernel::fromArray([
+        'environment' => ['belief' => 'A', 'fear' => 'fA', 'longing' => 'lA', 'doubt' => 'dA', 'wording_markers' => [], 'scene_anchors' => []],
+        'experience' => ['belief' => 'B', 'fear' => 'fB', 'longing' => 'lB', 'doubt' => 'dB', 'wording_markers' => [], 'scene_anchors' => []],
+        'values' => ['belief' => 'C', 'fear' => 'fC', 'longing' => 'lC', 'doubt' => 'dC', 'wording_markers' => [], 'scene_anchors' => []],
+    ]);
+
+    expect($kernel->forLayer('experience')['belief'])->toBe('B');
+});
+
+test('empathy kernel forLayer throws on unknown layer', function () {
+    $kernel = EmpathyKernel::fromArray([
+        'environment' => ['belief' => '', 'fear' => '', 'longing' => '', 'doubt' => '', 'wording_markers' => [], 'scene_anchors' => []],
+        'experience' => ['belief' => '', 'fear' => '', 'longing' => '', 'doubt' => '', 'wording_markers' => [], 'scene_anchors' => []],
+        'values' => ['belief' => '', 'fear' => '', 'longing' => '', 'doubt' => '', 'wording_markers' => [], 'scene_anchors' => []],
+    ]);
+
+    $kernel->forLayer('unknown');
+})->throws(InvalidArgumentException::class);
+
+test('empathy kernel allWordingMarkers merges all layers', function () {
+    $kernel = EmpathyKernel::fromArray([
+        'environment' => ['belief' => '', 'fear' => '', 'longing' => '', 'doubt' => '', 'wording_markers' => ['teuer'], 'scene_anchors' => []],
+        'experience' => ['belief' => '', 'fear' => '', 'longing' => '', 'doubt' => '', 'wording_markers' => ['enttaeuscht', 'nie wieder'], 'scene_anchors' => []],
+        'values' => ['belief' => '', 'fear' => '', 'longing' => '', 'doubt' => '', 'wording_markers' => ['ehrlich'], 'scene_anchors' => []],
+    ]);
+
+    expect($kernel->allWordingMarkers())->toBe(['teuer', 'enttaeuscht', 'nie wieder', 'ehrlich']);
+});
+
+test('empathy kernel serializes to array and back', function () {
+    $data = [
+        'environment' => ['belief' => 'A', 'fear' => 'f', 'longing' => 'l', 'doubt' => 'd', 'wording_markers' => ['w'], 'scene_anchors' => []],
+        'experience' => ['belief' => 'B', 'fear' => 'f', 'longing' => 'l', 'doubt' => 'd', 'wording_markers' => ['x'], 'scene_anchors' => []],
+        'values' => ['belief' => 'C', 'fear' => 'f', 'longing' => 'l', 'doubt' => 'd', 'wording_markers' => ['y'], 'scene_anchors' => []],
+    ];
+
+    $kernel = EmpathyKernel::fromArray($data);
+    $restored = EmpathyKernel::fromArray($kernel->toArray());
+
+    expect($restored->toArray())->toBe($data);
+});
+```
+
+**Step 3: Run tests + Pint + Commit**
+
+```bash
+php artisan test --compact tests/Unit/Ai/EmpathyKernelTest.php
+vendor/bin/pint --dirty --format agent
+git add app/Ai/Support/EmpathyKernel.php tests/Unit/Ai/EmpathyKernelTest.php
+git commit -m "feat(support): add EmpathyKernel Value Object for structured fusion triads
+
+Type-safe DTO wrapping fear/longing/doubt/wording_markers/scene_anchors
+per layer. Serializable via toArray() for empathy_kernel_snapshot storage.
+Constructable from agent output and stored snapshot via fromArray()."
+```
+
+---
+
 ### Task 6: Build EmpathyContextBuilder service
 
 **Files:**
@@ -729,14 +999,16 @@ git commit -m "feat(services): add EmpathyContextBuilder for compact map context
 
 **Context:** This is the core integration. The orchestrator calls EmpathyFusionAgent between belief selection and Stage01 generation. The fusion result is passed to Stage01WarmUpAgent as an optional constructor parameter, which then includes it in the prompt context.
 
-**Step 1: Add `?array $fusion` to Stage01WarmUpAgent constructor**
+**Step 1: Add `?EmpathyKernel $kernel` to Stage01WarmUpAgent constructor**
 
 ```php
 // Stage01WarmUpAgent.php
+use App\Ai\Support\EmpathyKernel;
+
 public function __construct(
     public Script $script,
     public int $exampleCount = 3,
-    public ?array $fusion = null,
+    public ?EmpathyKernel $kernel = null,
 ) {}
 ```
 
@@ -793,8 +1065,8 @@ In `Stage01WarmUpAgent::instructions()`, add a new block after the existing Denk
 
 ```php
 $empathyTriadeStep = '';
-if ($this->fusion) {
-    $fusionJson = json_encode($this->fusion, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+if ($this->kernel) {
+    $fusionJson = json_encode($this->kernel->toArray(), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     $empathyTriadeStep = <<<TRIADE
 
     ## Empathie-Triaden (PFLICHT — nutze diese als Generierungsgrundlage!)
@@ -824,7 +1096,7 @@ public function generate(Script $script, int $stageNumber, int $exampleCount = 3
     $provider = $script->ai_provider ?: config('ai.default');
     $model = $this->providerService->resolveModel($provider, $script->ai_model);
 
-    $fusion = null;
+    $kernel = null;
 
     if (! $correctionFeedback) {
         $this->enrichBeliefsWithReframeLogic($script, $provider, $model);
@@ -832,15 +1104,15 @@ public function generate(Script $script, int $stageNumber, int $exampleCount = 3
 
         // Empathy Fusion step (K3 fix)
         if ($stageNumber === 1 && $script->empathyMap) {
-            $fusion = $this->buildEmpathyFusion($script, $provider, $model);
+            $kernel = $this->buildEmpathyFusion($script, $provider, $model);
         }
     }
 
     $agent = $this->resolveAgent($script, $stageNumber, $exampleCount);
 
-    // Pass fusion to Stage01 if available
-    if ($agent instanceof Stage01WarmUpAgent && $fusion) {
-        $agent = new Stage01WarmUpAgent($script, $exampleCount, fusion: $fusion);
+    // Pass EmpathyKernel to Stage01 if available
+    if ($agent instanceof Stage01WarmUpAgent && $kernel) {
+        $agent = new Stage01WarmUpAgent($script, $exampleCount, kernel: $kernel);
     }
 
     $promptText = "Generiere die Bausteine fuer Stufe {$stageNumber} basierend auf dem Kontext im System-Prompt.";
@@ -862,15 +1134,15 @@ public function generate(Script $script, int $stageNumber, int $exampleCount = 3
         'blocks' => $transformed['blocks'],
         'usage' => $response->usage,
         'meta' => $response->meta,
+        'empathy_kernel' => $kernel, // EmpathyKernel VO or null — for snapshot storage
     ];
 }
 
 /**
  * Build empathy triads from the script's empathy map + selected beliefs.
- *
- * @return array<string, array{belief: string, fear: string, longing: string, doubt: string, wording_markers: array, scene_anchors: array}>|null
+ * Returns an EmpathyKernel Value Object for type-safe access and snapshot storage.
  */
-private function buildEmpathyFusion(Script $script, string $provider, string $model): ?array
+private function buildEmpathyFusion(Script $script, string $provider, string $model): ?\App\Ai\Support\EmpathyKernel
 {
     $script->loadMissing('empathyMap');
     $map = $script->empathyMap;
@@ -896,11 +1168,25 @@ private function buildEmpathyFusion(Script $script, string $provider, string $mo
         model: $model,
     );
 
-    return $response->toArray();
+    return \App\Ai\Support\EmpathyKernel::fromArray($response->toArray());
 }
 ```
 
-**Step 5: Write tests**
+**Step 5: Store empathy_kernel_snapshot in GenerateScriptStage job**
+
+In `app/Jobs/GenerateScriptStage.php`, after the `$result = $orchestrator->generate(...)` call, add snapshot storage:
+
+```php
+// Store empathy kernel snapshot for deterministic reproducibility
+$empathyKernel = $result['empathy_kernel'] ?? null;
+if ($empathyKernel instanceof \App\Ai\Support\EmpathyKernel) {
+    $this->stage->update(['empathy_kernel_snapshot' => $empathyKernel->toArray()]);
+}
+```
+
+This should be added inside the `for ($correctionAttempt ...)` loop, right after the `$result = $orchestrator->generate(...)` call (around line 68-73). The snapshot is stored on the first generation attempt. On correction attempts, the kernel is already stored and won't be overwritten (since `$correctionFeedback` is set and `buildEmpathyFusion` is skipped).
+
+**Step 6: Write tests**
 
 ```php
 test('orchestrator builds empathy fusion when script has empathy map', function () {
@@ -989,12 +1275,12 @@ test('orchestrator skips empathy fusion when script has no empathy map', functio
 });
 ```
 
-**Step 6: Run all tests**
+**Step 7: Run all tests**
 
 Run: `php artisan test --compact tests/Feature/Ai/ScriptOrchestratorAgentTest.php tests/Feature/Ai/EmpathyFusionAgentTest.php tests/Feature/Ai/Stage01WarmUpAgentTest.php`
 Expected: All pass
 
-**Step 7: Run Pint + Commit**
+**Step 8: Run Pint + Commit**
 
 ```bash
 vendor/bin/pint --dirty --format agent
@@ -1104,12 +1390,46 @@ git commit -m "chore: final cleanup and pint formatting"
 | `app/Ai/Agents/ScriptOrchestratorAgent.php` | Modify | 7 |
 | `app/Ai/Agents/EmpathyFusionAgent.php` | Create | 5 |
 | `app/Ai/Agents/QualityEvaluatorAgent.php` | Modify | 8 |
+| `app/Ai/Support/EmpathyKernel.php` | Create | 5b |
 | `app/Models/Script.php` | Modify | 4 |
+| `app/Models/ScriptStage.php` | Modify | 4b |
 | `app/Services/EmpathyContextBuilder.php` | Create | 6 |
+| `app/Jobs/GenerateScriptStage.php` | Modify | 7 |
 | `database/migrations/*_add_empathy_map_id_to_scripts_table.php` | Create | 4 |
+| `database/migrations/*_add_empathy_kernel_snapshot_to_script_stages_table.php` | Create | 4b |
 | `tests/Feature/Ai/ReframeLogicAgentTest.php` | Modify | 1 |
 | `tests/Feature/Ai/Stage01WarmUpAgentTest.php` | Modify | 2, 3 |
 | `tests/Feature/Ai/EmpathyFusionAgentTest.php` | Create | 5 |
+| `tests/Unit/Ai/EmpathyKernelTest.php` | Create | 5b |
 | `tests/Unit/Ai/EmpathyContextBuilderTest.php` | Create | 6 |
 | `tests/Feature/Ai/ScriptOrchestratorAgentTest.php` | Modify | 4, 7 |
 | `tests/Feature/Ai/HardRejectPackageDTest.php` | Modify | 8 |
+
+---
+
+## Phase 5: Future Enhancements (Deferred — YAGNI)
+
+The following enhancements are documented for future consideration but are NOT part of this implementation. They should only be pursued after the core pipeline proves stable in production.
+
+### Future 1: Benchmark Gold Fixtures with EmpathyMap
+
+**Rationale:** Add `empathy_map_id` to `BenchmarkScenario` so that gold-standard test fixtures include a complete EmpathyMap, enabling end-to-end quality regression testing with empathy context.
+
+**When:** After the pipeline has been running in production for 2-4 weeks and we have real data to validate against.
+
+**Scope:**
+- Add `empathy_map_id` nullable FK to `benchmark_scenarios` table
+- Create 2-3 gold EmpathyMap fixtures (IT, Handwerk, Beratung) as seeders
+- Extend BenchmarkRunner to assert empathy_kernel_snapshot presence and quality
+
+### Future 2: ReframeLogicAgent Temperature Reduction
+
+**Rationale:** Current temperature is 0.65. Reducing to 0.3 would produce more predictable reframe outputs. However, the current temperature is validated by existing production output and reducing it may reduce creative quality.
+
+**Decision:** Keep 0.65 for now. Monitor whether the new Stammtisch-tone few-shots (Task 1) produce sufficiently consistent output. If MBA-tone still leaks occasionally, consider reducing to 0.3-0.4 as a follow-up.
+
+### Future 3: EmpathyMap Auto-Generation from Script Context
+
+**Rationale:** If no EmpathyMap is linked to a Script, automatically generate a lightweight one from industry/product/belief context. This would make the fusion pipeline universally active.
+
+**Decision:** Deferred. The current design correctly treats EmpathyMap as an optional enrichment. Making it mandatory would require a UX flow for creating/selecting empathy maps during script creation.
