@@ -17,6 +17,8 @@ class Show extends Component
 
     public bool $generating = false;
 
+    public string $tab = 'deterministic';
+
     public function mount(EmpathyMap $empathyMap): void
     {
         if ($empathyMap->user_id !== Auth::id()) {
@@ -49,6 +51,7 @@ class Show extends Component
             ]),
             'generated' => $this->summary,
             'ai_analysis' => $this->empathyMap->ai_analysis,
+            'ai_analysis_meta' => $this->empathyMap->ai_analysis_meta,
         ];
 
         $filename = str($this->empathyMap->persona_name)
