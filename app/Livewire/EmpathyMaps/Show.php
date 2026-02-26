@@ -79,7 +79,24 @@ class Show extends Component
             );
             $analysis = $response->toArray();
 
-            $this->empathyMap->update(['ai_analysis' => $analysis]);
+            $meta = [
+                'provider' => $response->meta->provider,
+                'model' => $response->meta->model,
+                'prompt_tokens' => $response->usage->promptTokens,
+                'completion_tokens' => $response->usage->completionTokens,
+                'cost' => $aiService->calculateCost(
+                    $response->meta->provider ?? $provider,
+                    $response->meta->model ?? $model,
+                    $response->usage->promptTokens,
+                    $response->usage->completionTokens,
+                ),
+                'generated_at' => now()->toIso8601String(),
+            ];
+
+            $this->empathyMap->update([
+                'ai_analysis' => $analysis,
+                'ai_analysis_meta' => $meta,
+            ]);
             $this->empathyMap->refresh();
         } finally {
             $this->generating = false;
