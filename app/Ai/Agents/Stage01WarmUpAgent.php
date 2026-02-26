@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Support\EmpathyKernel;
 use App\Enums\PsychologicalLayer;
 use App\Models\Script;
 use App\Models\StageLibraryExample;
@@ -18,6 +19,7 @@ class Stage01WarmUpAgent extends StageAgent
     public function __construct(
         public Script $script,
         public int $exampleCount = 3,
+        public ?EmpathyKernel $kernel = null,
     ) {}
 
     public function stageNumber(): int
@@ -199,6 +201,8 @@ class Stage01WarmUpAgent extends StageAgent
 
         {$this->cameraRuleInstruction()}
 
+        {$this->empathyInstructions()}
+
         {$this->abstractionLiftInstruction()}
 
         {$this->logicBridgeInstruction()}
@@ -235,6 +239,45 @@ class Stage01WarmUpAgent extends StageAgent
         - Natuerlich gesprochenes Deutsch (keine verschachtelten Bandwurmsaetze).
         - Antworte ausschliesslich im strukturierten JSON-Format.
         INSTRUCTIONS;
+    }
+
+    private function empathyInstructions(): string
+    {
+        if (! $this->kernel) {
+            return '';
+        }
+
+        return "\n\n".$this->empathyZoneDesignPrinzip()
+            ."\n\n".$this->empathyKernelContext($this->kernel)
+            ."\n\n".$this->empathyTriadeInstruction();
+    }
+
+    private function empathyTriadeInstruction(): string
+    {
+        $tokens = implode(', ', $this->kernel->mirrorTokens);
+        $fears = implode(', ', $this->kernel->fears);
+        $longings = implode(', ', $this->kernel->longings);
+
+        return <<<TRIADE
+        ## EMPATHY-TRIADE-PFLICHT (NUR wenn EmpathyKernel vorhanden)
+
+        Jede Wirklichkeit MUSS folgende Triade enthalten:
+
+        1. **Fear/Pain im B-Teil:** Mindestens ein Fear ({$fears}) muss als SYMPTOM
+           in der B-Szene sichtbar werden (filmbar, Kamera-Regel!).
+        2. **Longing/Gain im C-Teil:** Mindestens ein Longing ({$longings}) muss als
+           HOEHERER WERT im Volksglaubenssatz mitschwingen.
+        3. **Mirror Token im B-Teil:** Mindestens ein Wort aus der Kundensprache
+           ({$tokens}) muss woertlich im B-Teil vorkommen.
+
+        Die Dramaturgie folgt dem Throughline: {$this->kernel->throughline}
+
+        Protokolliere in empathy_triade pro Wirklichkeit:
+        - fear_used: welcher Fear wurde gezeigt
+        - longing_used: welches Longing schwingt mit
+        - doubt_used: welcher Zweifel wurde adressiert
+        - mirror_token_used: welches Mirror Token wurde verwendet
+        TRIADE;
     }
 
     private function psychologicalFoundationInstruction(): string
@@ -623,6 +666,12 @@ class Stage01WarmUpAgent extends StageAgent
                     'dornen_vermieden' => $schema->array()->items($schema->string())
                         ->description('Liste der Dornen-Woerter aus dem Belief, die du bewusst NICHT im B- und C-Teil verwendet hast. Dient als Selbstkontrolle.')
                         ->required(),
+                    'empathy_triade' => $schema->object([
+                        'fear_used' => $schema->string()->required(),
+                        'longing_used' => $schema->string()->required(),
+                        'doubt_used' => $schema->string()->required(),
+                        'mirror_token_used' => $schema->string()->required(),
+                    ])->nullable(),
                 ])->withoutAdditionalProperties()
             )->min($this->exampleCount)->max($this->exampleCount)->required(),
         ];
