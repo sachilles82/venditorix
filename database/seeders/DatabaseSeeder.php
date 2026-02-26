@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             BenchmarkScenarioSeeder::class,
             AiProviderSettingSeeder::class,
             AiModelPriceSeeder::class,
+            EmpathyMapSeeder::class,
         ]);
     }
 }
