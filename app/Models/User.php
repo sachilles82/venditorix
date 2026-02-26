@@ -72,6 +72,11 @@ class User extends Authenticatable
         return $this->hasMany(TargetAudience::class);
     }
 
+    public function empathyMaps(): HasMany
+    {
+        return $this->hasMany(EmpathyMap::class);
+    }
+
     /**
      * Get the user's initials
      */
