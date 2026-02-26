@@ -7,6 +7,7 @@ use App\Enums\SpeechType;
 use App\Livewire\Benchmarks\ScenarioForm;
 use App\Models\Belief;
 use App\Models\BenchmarkScenario;
+use App\Models\EmpathyMap;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\TargetAudience;
@@ -22,6 +23,7 @@ beforeEach(function () {
     $this->industryBelief = Belief::factory()->forIndustry($this->industry)->create(['text' => 'Versicherung zahlt nicht']);
     $this->productBelief = Belief::factory()->forProduct($this->product)->create(['text' => 'Rendite schlechter als Sparbuch']);
     $this->targetAudience = TargetAudience::factory()->create(['name' => 'Privatperson', 'user_id' => null]);
+    $this->empathyMap = EmpathyMap::factory()->forUser($this->user)->create();
 });
 
 test('computed industries returns available industries', function () {
@@ -78,6 +80,7 @@ test('saveScenario in create mode creates a new scenario with beliefs', function
         ->set('selectedBeliefIds', [$this->generalBelief->id, $this->industryBelief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
+        ->set('empathyMapId', $this->empathyMap->id)
         ->call('saveScenario');
 
     $scenario = BenchmarkScenario::where('name', 'Neues Test-Szenario')->first();
@@ -112,6 +115,7 @@ test('saveScenario in edit mode updates existing scenario', function () {
         ->set('formality', $scenario->formality->value)
         ->set('customerMood', $scenario->customer_mood->value)
         ->set('selectedBeliefIds', [$this->generalBelief->id])
+        ->set('empathyMapId', $this->empathyMap->id)
         ->call('saveScenario');
 
     expect($scenario->fresh()->name)->toBe('Updated Name');
@@ -137,6 +141,7 @@ test('saveScenario in copy mode creates a new scenario', function () {
         ->set('formality', $scenario->formality->value)
         ->set('customerMood', $scenario->customer_mood->value)
         ->set('selectedBeliefIds', [$this->generalBelief->id])
+        ->set('empathyMapId', $this->empathyMap->id)
         ->call('saveScenario');
 
     expect(BenchmarkScenario::where('name', 'Kopie von Original')->count())->toBe(1)
@@ -158,6 +163,7 @@ test('saveScenario redirects to benchmark create with scenario id', function () 
         ->set('productId', $this->product->id)
         ->set('targetAudienceId', $this->targetAudience->id)
         ->set('selectedBeliefIds', [$this->generalBelief->id])
+        ->set('empathyMapId', $this->empathyMap->id)
         ->call('saveScenario')
         ->assertRedirect();
 });
