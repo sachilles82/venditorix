@@ -16,6 +16,10 @@
         'dramaturgie' => 'Dramaturgie',
         'formeltreue' => 'Formeltreue',
     ];
+
+    if ($this->scenarioKernel) {
+        $evaluationCriteria['empathy_alignment'] = 'Empathy-Verankerung';
+    }
 @endphp
 
 <div
@@ -50,6 +54,17 @@
                     @endif
                     <flux:text class="text-xs">{{ $benchmarkRun->created_at->format('d.m.Y H:i') }}</flux:text>
                 </div>
+                @if($this->scenarioKernel)
+                    <div class="mt-2 flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
+                        <flux:icon.heart class="size-3.5" />
+                        <span class="font-medium">{{ __('Empathy Kernel:') }}</span>
+                        <span>
+                            {{ count($this->scenarioKernel['fears'] ?? []) }} Fears,
+                            {{ count($this->scenarioKernel['longings'] ?? []) }} Longings,
+                            {{ count($this->scenarioKernel['mirrorTokens'] ?? []) }} Tokens
+                        </span>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -419,6 +434,54 @@
                                 @endforeach
                             </tr>
                         @endforeach
+
+                        {{-- Empathy Alignment Detail (expandable) --}}
+                        @if($this->scenarioKernel)
+                            <tbody x-data="{ open: false }" x-show="kiBewertung">
+                                <tr class="border-t border-zinc-100 dark:border-zinc-700/50">
+                                    <td
+                                        class="sticky left-0 z-10 cursor-pointer bg-white px-4 py-2.5 text-left dark:bg-zinc-800"
+                                        x-on:click="open = !open"
+                                        colspan="{{ count($this->selectedResults) + 1 }}"
+                                    >
+                                        <div class="flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                                            <flux:icon.chevron-right class="size-3 transition-transform" ::class="open && 'rotate-90'" />
+                                            <span>{{ __('Empathy-Details anzeigen') }}</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr x-show="open" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">
+                                    <td class="sticky left-0 z-10 bg-white px-4 py-2.5 align-top dark:bg-zinc-800">
+                                        <div class="space-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+                                            <div class="font-medium text-zinc-700 dark:text-zinc-300">{{ __('Kernel-Daten') }}</div>
+                                            <div>{{ __('Fears:') }} {{ implode(', ', $this->scenarioKernel['fears'] ?? []) }}</div>
+                                            <div>{{ __('Longings:') }} {{ implode(', ', $this->scenarioKernel['longings'] ?? []) }}</div>
+                                            <div>{{ __('Mirror Tokens:') }} {{ count($this->scenarioKernel['mirrorTokens'] ?? []) }}</div>
+                                        </div>
+                                    </td>
+                                    @foreach($this->selectedResults as $result)
+                                        @php $eval = $this->activeEvaluations[$result->id] ?? null; @endphp
+                                        <td class="min-w-[180px] px-4 py-2.5 align-top">
+                                            @if($eval?->scores && isset($eval->scores['mirror_tokens_found']))
+                                                <div class="flex flex-wrap gap-1">
+                                                    @foreach($eval->scores['mirror_tokens_found'] as $token)
+                                                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                                                            <flux:icon.check class="size-3" />
+                                                            {{ $token }}
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+                                                <div class="mt-1 text-xs text-zinc-500">
+                                                    {{ count($eval->scores['mirror_tokens_found']) }} / {{ count($this->scenarioKernel['mirrorTokens'] ?? []) }} {{ __('gefunden') }}
+                                                </div>
+                                            @else
+                                                <span class="text-zinc-400 dark:text-zinc-500">&mdash;</span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            </tbody>
+                        @endif
 
                         {{-- Summary row --}}
                         <tr x-show="kiBewertung" x-collapse class="border-t border-zinc-100 dark:border-zinc-700/50">

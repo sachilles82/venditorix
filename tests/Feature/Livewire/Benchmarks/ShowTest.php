@@ -690,3 +690,73 @@ it('shows copy buttons when evaluations exist', function () {
         ->assertDontSee('Noch keine KI-Bewertung')
         ->assertSeeHtml('wire:click="copyResultText('.$result->id.', false)"');
 });
+
+it('displays empathy alignment score when present in evaluation', function () {
+    $map = \App\Models\EmpathyMap::factory()->create();
+    $scenario = BenchmarkScenario::factory()->create([
+        'empathy_map_id' => $map->id,
+        'empathy_kernel_fixture' => [
+            'fears' => ['Kontrollverlust'],
+            'longings' => ['Souveraenitaet'],
+            'mirrorTokens' => ['Token1', 'Token2'],
+            'throughline' => 'Fear -> Doubt -> Longing',
+            'doubts' => [],
+            'sceneAnchors' => [],
+            'decisionCriteria' => [],
+            'sourceMeta' => [],
+        ],
+    ]);
+    $run = BenchmarkRun::factory()->create([
+        'benchmark_scenario_id' => $scenario->id,
+    ]);
+    $result = BenchmarkResult::factory()->completed()->create([
+        'benchmark_run_id' => $run->id,
+    ]);
+    $result->evaluations()->create([
+        'provider' => 'anthropic',
+        'model' => 'claude-sonnet-4-6',
+        'scores' => [
+            'gedankenlesen_effekt' => 4,
+            'belief_stimmigkeit' => 4,
+            'natuerlichkeit' => 4,
+            'zielgruppen_passung' => 4,
+            'dramaturgie' => 4,
+            'formeltreue' => 4,
+            'empathy_alignment' => 5,
+            'mirror_tokens_found' => ['Token1'],
+        ],
+        'summary' => 'Excellent',
+        'overall' => 4.5,
+        'cost' => 0.01,
+        'tokens' => 100,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('Empathy-Verankerung');
+});
+
+it('shows kernel info in show page header when scenario has kernel', function () {
+    $map = \App\Models\EmpathyMap::factory()->create();
+    $scenario = BenchmarkScenario::factory()->create([
+        'empathy_map_id' => $map->id,
+        'empathy_kernel_fixture' => [
+            'fears' => ['Kontrollverlust'],
+            'longings' => ['Souveraenitaet'],
+            'mirrorTokens' => ['Token1', 'Token2'],
+            'throughline' => 'Fear -> Doubt -> Longing',
+            'doubts' => [],
+            'sceneAnchors' => [],
+            'decisionCriteria' => [],
+            'sourceMeta' => [],
+        ],
+    ]);
+    $run = BenchmarkRun::factory()->create([
+        'benchmark_scenario_id' => $scenario->id,
+    ]);
+
+    Livewire::test(Show::class, ['benchmarkRun' => $run])
+        ->assertSee('Empathy Kernel:')
+        ->assertSee('1 Fears')
+        ->assertSee('1 Longings')
+        ->assertSee('2 Tokens');
+});

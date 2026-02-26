@@ -180,6 +180,13 @@ class Show extends Component
             ->isNotEmpty();
     }
 
+    /** @return array<string, mixed>|null */
+    #[Computed]
+    public function scenarioKernel(): ?array
+    {
+        return $this->benchmarkRun->scenario?->empathy_kernel_fixture;
+    }
+
     public function evaluateRun(): void
     {
         if (! $this->benchmarkRun->isFinished()) {
@@ -310,6 +317,7 @@ class Show extends Component
                 'zielgruppen_passung' => 'Zielgruppen-Passung',
                 'dramaturgie' => 'Dramaturgie',
                 'formeltreue' => 'Formeltreue',
+                'empathy_alignment' => 'Empathy-Verankerung',
             ];
 
             foreach ($criteriaLabels as $key => $label) {
