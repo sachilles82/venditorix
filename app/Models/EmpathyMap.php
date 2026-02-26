@@ -35,6 +35,7 @@ class EmpathyMap extends Model
         'custom_notes',
         'generated_summary',
         'ai_analysis',
+        'ai_analysis_meta',
         'is_template',
         'template_key',
     ];
@@ -52,6 +53,7 @@ class EmpathyMap extends Model
             'barriers' => 'array',
             'decision_criteria' => 'array',
             'ai_analysis' => 'array',
+            'ai_analysis_meta' => 'array',
             'is_template' => 'boolean',
             'trust' => 'integer',
             'price_focus' => 'integer',
