@@ -2,7 +2,9 @@
 
 namespace App\Livewire\EmpathyMaps;
 
+use App\Ai\Agents\EmpathyMapAnalysisAgent;
 use App\Models\EmpathyMap;
+use App\Services\AiProviderService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -12,6 +14,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class Show extends Component
 {
     public EmpathyMap $empathyMap;
+
+    public bool $generating = false;
 
     public function mount(EmpathyMap $empathyMap): void
     {
@@ -55,6 +59,61 @@ class Show extends Component
         return response()->streamDownload(function () use ($data) {
             echo json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         }, $filename, ['Content-Type' => 'application/json']);
+    }
+
+    public function generateAiAnalysis(): void
+    {
+        $this->generating = true;
+
+        try {
+            $aiService = app(AiProviderService::class);
+            [$provider, $model] = $aiService->getDefault();
+
+            $context = $this->buildAnalysisContext();
+
+            $agent = new EmpathyMapAnalysisAgent($context);
+            $response = $agent->prompt($context, provider: $provider, model: $model);
+            $analysis = $response->toArray();
+
+            $this->empathyMap->update(['ai_analysis' => $analysis]);
+            $this->empathyMap->refresh();
+        } finally {
+            $this->generating = false;
+        }
+    }
+
+    private function buildAnalysisContext(): string
+    {
+        $map = $this->empathyMap;
+        $summary = $this->summary;
+
+        $context = "## Empathy Map: {$map->persona_name}\n\n";
+        $context .= '**Produkt:** '.($map->product ?? 'k.A.')."\n";
+        $context .= '**Markt:** '.($map->market ?? 'k.A.')."\n";
+        $context .= '**Kaufphase:** '.($map->buying_stage?->label() ?? 'k.A.')."\n";
+        $context .= "**Vertrauen:** {$map->trust}/5\n";
+        $context .= "**Preisfokus:** {$map->price_focus}/5\n";
+        $context .= "**Risikoscheu:** {$map->risk_aversion}/5\n";
+        $context .= "**Beratungsbedarf:** {$map->advice_need}/5\n\n";
+
+        $context .= "### Sieht\n".collect($map->sees)->pluck('text')->map(fn ($t) => "- {$t}")->implode("\n")."\n\n";
+        $context .= "### Hoert\n".collect($map->hears)->pluck('text')->map(fn ($t) => "- {$t}")->implode("\n")."\n\n";
+        $context .= "### Sagt & Tut\n".collect($map->says_does)->pluck('text')->map(fn ($t) => "- {$t}")->implode("\n")."\n\n";
+        $context .= "### Denkt & Fuehlt\n".collect($map->thinks_feels)->pluck('text')->map(fn ($t) => "- {$t}")->implode("\n")."\n\n";
+        $context .= "### Probleme (priorisiert)\n".collect($map->pains)->map(fn ($p) => "- [{$p['priority']}] {$p['text']}")->implode("\n")."\n\n";
+        $context .= "### Vorteile (priorisiert)\n".collect($map->gains)->map(fn ($g) => "- [{$g['priority']}] {$g['text']}")->implode("\n")."\n\n";
+
+        if ($summary) {
+            $context .= "### Deterministische Zusammenfassung\n";
+            if (! empty($summary['profile'])) {
+                $context .= $summary['profile']."\n\n";
+            }
+            if (! empty($summary['approach'])) {
+                $context .= '**Empfohlene Ansprache:** '.implode('. ', $summary['approach'])."\n\n";
+            }
+        }
+
+        return $context;
     }
 
     public function render(): View

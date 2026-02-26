@@ -298,11 +298,72 @@
         </div>
     @endif
 
-    {{-- AI Analysis placeholder --}}
-    <div class="mb-8 rounded-xl border border-dashed border-zinc-300 p-6 text-center dark:border-zinc-600">
-        <flux:icon.sparkles class="mx-auto mb-3 size-8 text-zinc-400" />
-        <flux:heading size="base">{{ __('AI-Analyse') }}</flux:heading>
-        <flux:text class="mt-1">{{ __('Die AI-Analyse wird in einem späteren Update verfügbar sein.') }}</flux:text>
+    {{-- AI Analysis Section --}}
+    <div class="mb-8">
+        <div class="mb-4 flex items-center justify-between">
+            <flux:heading size="lg">{{ __('AI-Analyse') }}</flux:heading>
+        </div>
+
+        @if($empathyMap->ai_analysis)
+            <div class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                {{-- Marketing --}}
+                <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
+                    <h4 class="mb-3 font-semibold text-blue-700 dark:text-blue-300">{{ __('Marketing') }}</h4>
+                    <ul class="space-y-2">
+                        @foreach($empathyMap->ai_analysis['marketing'] ?? [] as $item)
+                            <li class="text-sm text-zinc-700 dark:text-zinc-300">{{ $item }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                {{-- Vertrieb --}}
+                <div class="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-900/20">
+                    <h4 class="mb-3 font-semibold text-green-700 dark:text-green-300">{{ __('Vertrieb') }}</h4>
+                    <ul class="space-y-2">
+                        @foreach($empathyMap->ai_analysis['vertrieb'] ?? [] as $item)
+                            <li class="text-sm text-zinc-700 dark:text-zinc-300">{{ $item }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                {{-- Produkt --}}
+                <div class="rounded-lg border border-purple-200 bg-purple-50 p-4 dark:border-purple-800 dark:bg-purple-900/20">
+                    <h4 class="mb-3 font-semibold text-purple-700 dark:text-purple-300">{{ __('Produkt') }}</h4>
+                    <ul class="space-y-2">
+                        @foreach($empathyMap->ai_analysis['produkt'] ?? [] as $item)
+                            <li class="text-sm text-zinc-700 dark:text-zinc-300">{{ $item }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+
+            <flux:button
+                wire:click="generateAiAnalysis"
+                wire:loading.attr="disabled"
+                wire:target="generateAiAnalysis"
+                variant="ghost"
+                size="sm"
+            >
+                <span wire:loading.remove wire:target="generateAiAnalysis">{{ __('Erneut generieren') }}</span>
+                <span wire:loading wire:target="generateAiAnalysis">{{ __('Generiere...') }}</span>
+            </flux:button>
+        @else
+            <div class="rounded-xl border-2 border-dashed border-zinc-300 p-6 text-center dark:border-zinc-600">
+                <flux:icon.sparkles class="mx-auto mb-3 size-8 text-zinc-400" />
+                <p class="mb-4 text-sm text-zinc-500 dark:text-zinc-400">
+                    {{ __('Lassen Sie die Empathy Map von der KI analysieren, um operative Handlungsempfehlungen fuer Marketing, Vertrieb und Produkt zu erhalten.') }}
+                </p>
+                <flux:button
+                    wire:click="generateAiAnalysis"
+                    wire:loading.attr="disabled"
+                    wire:target="generateAiAnalysis"
+                    variant="primary"
+                >
+                    <span wire:loading.remove wire:target="generateAiAnalysis">{{ __('AI-Analyse generieren') }}</span>
+                    <span wire:loading wire:target="generateAiAnalysis">{{ __('Generiere...') }}</span>
+                </flux:button>
+            </div>
+        @endif
     </div>
 
     {{-- Custom Notes --}}
