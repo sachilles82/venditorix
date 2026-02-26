@@ -169,9 +169,38 @@
                     </div>
 
                     {{-- Node 1: Start --}}
-                    <div class="flex justify-center">
-                        <div class="rounded-full bg-blue-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md">
+                    <div x-data="{ open: false }" class="flex flex-col items-center">
+                        <div @click="open = !open" class="cursor-pointer rounded-full bg-blue-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg">
                             User gibt Daten ein
+                        </div>
+                        <div x-show="open" x-cloak class="mt-2 w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                            <div class="space-y-2">
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Nutzer oeffnet die Seite "Neues Script erstellen" (Livewire-Komponente Scripts/Create)</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Folgende Felder werden ausgefuellt: Name, Sprechart (Telefon/POS), Branche, Produkt, Zielgruppe, Anrede (Sie/Du), Kundenstimmung, Verkaufston, Fuchs-Intensitaet (1-5), Anzahl Wirklichkeiten (2-4)</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Nutzer gibt 3 Glaubenssaetze ein &ndash; typische Kundenbedenken als Freitext oder aus vordefinierten Vorlagen</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Optional: KI-Anbieter und Modell koennen manuell gewaehlt werden (Standard kommt aus den Einstellungen)</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Klick auf "Generieren" ruft die Methode generate() auf und validiert alle Eingaben</span>
+                                </div>
+                                <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                    <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                    <span>app/Livewire/Scripts/Create.php</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -182,13 +211,39 @@
                     </div>
 
                     {{-- Node 2: Script & Stage werden erstellt --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900">
                             <div class="mb-1 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">2</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Script &amp; Stage werden erstellt</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Script &amp; Stage werden erstellt</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Das System legt ein neues Script an und erstellt eine Stage (Stufe 1: Aufwaermphase). Status: Wartend.</p>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ein neuer Script-Datensatz wird in der Datenbank erstellt mit allen Formular-Daten (Branche, Produkt, Zielgruppe, Stimmung, Ton etc.)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Die 3 ausgewaehlten Glaubenssaetze werden ueber eine Verknuepfungstabelle (script_belief) mit dem Script verbunden</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Eine ScriptStage wird angelegt: stage_number=1, name="Aufwaermphase und Vertrauensaufbau", status=Generating</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Die gewuenschte Anzahl Wirklichkeiten wird als example_count an der Stage gespeichert</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Models/Script.php, app/Models/ScriptStage.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -199,13 +254,39 @@
                     </div>
 
                     {{-- Node 3: Job wird in die Warteschlange gestellt --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900">
                             <div class="mb-1 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">3</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Job wird in die Warteschlange gestellt</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Job wird in die Warteschlange gestellt</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Die Generierung wird als Hintergrund-Auftrag gestartet. Der Nutzer muss nicht warten &ndash; die Seite aktualisiert sich automatisch.</p>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">GenerateScriptStage::dispatch($stage) stellt den Auftrag in Laravels Warteschlangen-System</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ein Queue-Worker nimmt den Auftrag auf und fuehrt die handle()-Methode aus</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Das System baut eine Provider-Kette auf: Primaer-Anbieter + Ersatz-Anbieter fuer den Fehlerfall (Failover)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Falls der Primaer-Anbieter versagt, wird automatisch der naechste Anbieter in der Kette versucht</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Jobs/GenerateScriptStage.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -216,11 +297,12 @@
                     </div>
 
                     {{-- Node 4: Orchestrator bereitet Kontext vor (Amber) --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border-2 border-amber-300 bg-amber-50/50 p-4 shadow-sm dark:border-amber-700 dark:bg-amber-950/20">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border-2 border-amber-300 bg-amber-50/50 p-4 shadow-sm transition-all hover:shadow-md dark:border-amber-700 dark:bg-amber-950/20">
                             <div class="mb-2 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-white">4</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Orchestrator bereitet Kontext vor</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Orchestrator bereitet Kontext vor</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="mb-3 pl-8 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Der Orchestrator (Dirigent) bereitet alles vor, was der KI-Agent braucht:</p>
                             <ul class="space-y-1.5 pl-8 text-xs text-zinc-500 dark:text-zinc-400">
@@ -229,6 +311,35 @@
                                 <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Glaubenssaetze werden nach emotionaler Resonanz sortiert</span></li>
                                 <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Pro psychologischer Ebene (Umgebung, Erfahrung, Werte) wird genau ein Glaubenssatz ausgewaehlt</span></li>
                             </ul>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-amber-200 pt-3 dark:border-amber-800">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">ScriptOrchestratorAgent::generate() wird aufgerufen mit dem Script, der Stage-Nummer (1) und der Beispiel-Anzahl (3)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Reframe-Logik: Fuer jeden Glaubenssatz ohne positive Umdeutung wird ein ReframeLogicAgent aufgerufen. Beispiel: "Kunden haben Angst vor hohen Kosten" wird zu "Kunden wuenschen sich Investitionssicherheit". Das Ergebnis wird dauerhaft gespeichert</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Empathie-Kernel: Falls das Script eine Empathie-Karte hat, wird der EmpathyKernelBuilder aufgerufen. Er extrahiert Aengste, Sehnsuechte, Zweifel, Spiegel-Woerter, Szenen-Anker und Entscheidungskriterien</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Belief-Ranking: Der BeliefResonanceScorer bewertet jeden Glaubenssatz gegen den Empathie-Kernel. Hoehere emotionale Resonanz = hoehere Prioritaet</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Belief-Auswahl: Pro psychologischer Ebene wird genau 1 Glaubenssatz ausgewaehlt &ndash; Prioritaet: Produkt &gt; Branche &gt; Allgemein</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Ai/Agents/ScriptOrchestratorAgent.php, app/Ai/Agents/ReframeLogicAgent.php, app/Ai/Support/EmpathyKernelBuilder.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -239,11 +350,12 @@
                     </div>
 
                     {{-- Node 5: KI-Agent generiert Wirklichkeiten (Purple) --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border-2 border-purple-300 bg-purple-50/50 p-4 shadow-sm dark:border-purple-700 dark:bg-purple-950/20">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border-2 border-purple-300 bg-purple-50/50 p-4 shadow-sm transition-all hover:shadow-md dark:border-purple-700 dark:bg-purple-950/20">
                             <div class="mb-2 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-purple-500 text-xs font-bold text-white">5</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">KI-Agent generiert Wirklichkeiten</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">KI-Agent generiert Wirklichkeiten</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="mb-3 pl-8 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Der Stage01-Agent erhaelt seine Anweisungen und generiert 3 unbestreitbare Wirklichkeiten. Jede besteht aus 4 Teilen:</p>
                             <ul class="space-y-1.5 pl-8 text-xs text-zinc-500 dark:text-zinc-400">
@@ -252,6 +364,43 @@
                                 <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>C (Volksglaubenssatz): Universelle Wahrheit als positive Umdeutung</span></li>
                                 <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>D (Bestaetigungstag): Abschluss-Frage &ndash; z.B. '...oder?', '...nicht wahr?'</span></li>
                             </ul>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-purple-200 pt-3 dark:border-purple-800">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Orchestrator erstellt einen Stage01WarmUpAgent mit Script, Beispiel-Anzahl und optionalem Empathie-Kernel</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Agent baut umfangreiche Prompt-Anweisungen (25+ Abschnitte): Psychologische Grundlage, Rolle als "Venditorix Strategie-Fuchs", Fuchs-Filter (8 Regeln), Intensitaets-Steuerung, Anti-Akademik-Filter, Kamera-Regel, Abstraktions-Lift, Logik-Bruecke</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Beispiele werden aus der StageLibraryExample-Tabelle geladen, priorisiert nach psychologischer Ebene</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ein JSON-Schema definiert die exakte Antwort-Struktur: reasoning + wirklichkeiten mit je a, b, c, d, belief_reference, psychological_layer</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Prompt wird an das KI-Modell gesendet (Temperature: 0.65, Timeout: 120s)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">6</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Die KI antwortet mit strukturiertem JSON: Denkprozess + 3 Wirklichkeiten (je A+B+C+D)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">7</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">transformResponse() wandelt jede Wirklichkeit in 4 Bloecke um: Wirklichkeit 1 = Bloecke 0-3, Wirklichkeit 2 = Bloecke 4-7, Wirklichkeit 3 = Bloecke 8-11</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Ai/Agents/Stage01WarmUpAgent.php, app/Ai/Agents/StageAgent.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -262,13 +411,43 @@
                     </div>
 
                     {{-- Node 6: Qualitaetspruefer bewertet (green border) --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border border-emerald-300 bg-white p-4 shadow-sm dark:border-emerald-700 dark:bg-zinc-900">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border border-emerald-300 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-emerald-700 dark:bg-zinc-900">
                             <div class="mb-1 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">6</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Qualitaetspruefer bewertet</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Qualitaetspruefer bewertet</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Ein zweiter KI-Agent prueft die generierten Texte auf 9 Kriterien: Gedankenlesen-Effekt, Natuerlichkeit, Zielgruppen-Passung, Dramaturgie, Formel-Treue u.v.m. Ergebnis: Score von 1&ndash;5.</p>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ein QualityEvaluatorAgent wird erstellt mit Stage-Nummer, Szenario-Kontext, Glaubenssaetzen und den generierten Texten (Temperature: 0.2 fuer strenge Bewertung)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Agent bewertet jeden Text auf 9 Kriterien (je 1-5 Punkte): Gedankenlesen-Effekt, Belief-Stimmigkeit, Natuerlichkeit, Zielgruppen-Passung, Dramaturgie, Formeltreue, Kybernetische Reihenfolge, Reframe-Qualitaet, Ebenen-Kalibrierung</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Optional 10. Kriterium (falls Empathie-Kernel vorhanden): Empathy-Alignment &ndash; Sind Mirror-Tokens im B-Teil? Sehnsuechte im C-Teil verankert?</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Gesamtscore-Berechnung: Ohne Kernel = Durchschnitt aller 9 Kriterien. Mit Kernel = gewichteter Durchschnitt (Gedankenlesen, Dramaturgie und Empathy zaehlen 1.5-fach)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Zusaetzlich wird das Reframe-Level klassifiziert: stagnant (Problem wiederholt), neutral (Problem vermieden) oder superior (echte Abstraktion)</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Ai/Agents/QualityEvaluatorAgent.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -279,13 +458,43 @@
                     </div>
 
                     {{-- Node 7: Hard-Cap Pruefung (red border) --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border border-red-300 bg-white p-4 shadow-sm dark:border-red-700 dark:bg-zinc-900">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border border-red-300 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-red-700 dark:bg-zinc-900">
                             <div class="mb-1 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">7</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Hard-Cap Pruefung</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Hard-Cap Pruefung</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Automatische Disqualifikation bei groben Fehlern: Berater-Sprache, falsche Reihenfolge der Bloecke, fehlende Szene im B-Teil oder negative Worte im C-Teil.</p>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">BenchmarkQualityChecker::enforceHardCaps() wird aufgerufen &ndash; rein regelbasiert, keine KI</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Dornen-Cross-Match (K.O. #1): Prueft ob C-Teile negative Woerter aus den Glaubenssaetzen enthalten. Verstoss &rarr; Score auf max. 1.5 gedeckelt</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Berater-Sprech-Detektion (K.O. #2): Sucht verbotene Woerter wie "optimieren", "implementieren", "Expertise", "Mehrwert". Verstoss &rarr; Score auf max. 2.0 gedeckelt</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ebenen-Bruch (K.O. #3): Prueft ob Bloecke Woerter verwenden die auf ihrer psychologischen Ebene verboten sind. Verstoss &rarr; Score auf max. 1.5 gedeckelt</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Bei jeder Verletzung: hardCapApplied=true, Gesamtscore wird gedeckelt, Zertifizierung wird verweigert</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Services/BenchmarkQualityChecker.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -310,14 +519,44 @@
                     </div>
 
                     {{-- Correction loop side-box --}}
-                    <div class="flex justify-center">
+                    <div x-data="{ open: false }" class="flex justify-center">
                         <div class="relative w-full max-w-md">
-                            <div class="ml-auto w-3/4 rounded-lg border-2 border-dashed border-orange-300 bg-orange-50/80 p-3 dark:border-orange-700 dark:bg-orange-950/30">
+                            <div @click="open = !open" class="ml-auto w-3/4 cursor-pointer rounded-lg border-2 border-dashed border-orange-300 bg-orange-50/80 p-3 transition-all hover:shadow-md dark:border-orange-700 dark:bg-orange-950/30">
                                 <div class="mb-1 flex items-center gap-2">
-                                    <span class="text-xs font-bold text-orange-600 dark:text-orange-400">&#x21bb; Korrekturschleife</span>
+                                    <span class="flex-1 text-xs font-bold text-orange-600 dark:text-orange-400">&#x21bb; Korrekturschleife</span>
                                     <span class="rounded bg-orange-200 px-1.5 py-0.5 text-[10px] font-medium text-orange-700 dark:bg-orange-800 dark:text-orange-300">max. 2x</span>
+                                    <svg :class="open && 'rotate-180'" class="size-3.5 shrink-0 text-orange-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                                 </div>
                                 <p class="text-[11px] leading-relaxed text-orange-500 dark:text-orange-400/70">Detaillierte Korrektur-Anweisung wird erstellt: Was war schlecht? Welche Hard-Caps verletzt? Empathie-Reparatur-Hinweise falls noetig. Dann zurueck zur Generierung.</p>
+                                <div x-show="open" x-cloak class="mt-3 border-t border-orange-200 pt-3 dark:border-orange-800">
+                                    <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                    <div class="space-y-2">
+                                        <div class="flex gap-2.5 text-xs">
+                                            <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                            <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Alle bisherigen Bloecke werden geloescht (stage.blocks()-&gt;delete())</span>
+                                        </div>
+                                        <div class="flex gap-2.5 text-xs">
+                                            <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                            <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Korrektur-Feedback wird zusammengebaut: "Dein letzter Entwurf wurde abgelehnt" + Kritik des Qualitaetspruefers + Hard-Cap Grund</span>
+                                        </div>
+                                        <div class="flex gap-2.5 text-xs">
+                                            <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                            <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Falls Empathie-Kernel und Alignment-Score &lt; 3: buildEmpathyRepairHints() erzeugt Reparatur-Anweisungen: "Verwende mindestens ein Mirror Token woertlich" und "Verankere mindestens eine Sehnsucht als hoeheren Wert"</span>
+                                        </div>
+                                        <div class="flex gap-2.5 text-xs">
+                                            <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                            <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der KI-Agent wird erneut aufgerufen &ndash; diesmal MIT dem Korrektur-Feedback als zusaetzliche Anweisung</span>
+                                        </div>
+                                        <div class="flex gap-2.5 text-xs">
+                                            <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                            <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Maximum: 2 Korrekturversuche (insgesamt 3 Durchlaeufe). Danach wird das beste Ergebnis verwendet, auch wenn der Score unter 4.0 liegt</span>
+                                        </div>
+                                        <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                            <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                            <span>app/Jobs/GenerateScriptStage.php, app/Ai/Agents/ScriptOrchestratorAgent.php</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -329,13 +568,43 @@
                     </div>
 
                     {{-- Node 10: Ergebnis wird gespeichert --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900">
                             <div class="mb-1 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">10</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Ergebnis wird gespeichert</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Ergebnis wird gespeichert</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Die 12 Textbausteine (3 Wirklichkeiten &times; 4 Teile) werden in der Datenbank gespeichert. Kosten und Token-Verbrauch werden protokolliert.</p>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Fuer jeden der 12 Bloecke (3 Wirklichkeiten &times; 4 Teile) wird ein StageBlock-Datensatz erstellt mit: block_type (A/B/C/D), label, content, sort_order, belief_reference, psychological_layer</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Falls Zertifizierung empfohlen (Score &ge; 4.5, alle Einzelkriterien &ge; 4.0): is_resonance_certified=true und fuchs_ritterschlag wird gesetzt</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Die Stage wird aktualisiert: status=Generated, generated_text, reasoning, ai_provider, ai_model, prompt_tokens, completion_tokens, total_cost</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ein GenerationLog-Eintrag wird erstellt (fuer Kosten-Tracking und Analyse)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Script-Status wird geprueft: Alle Stages fertig? &rarr; Complete. Sonst &rarr; Draft</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Models/StageBlock.php, app/Models/ScriptStage.php, app/Models/GenerationLog.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -346,9 +615,30 @@
                     </div>
 
                     {{-- Node 11: End --}}
-                    <div class="flex justify-center">
-                        <div class="rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md">
+                    <div x-data="{ open: false }" class="flex flex-col items-center">
+                        <div @click="open = !open" class="cursor-pointer rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg">
                             Script ist fertig
+                        </div>
+                        <div x-show="open" x-cloak class="mt-2 w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                            <div class="space-y-2">
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Nutzer sieht die fertigen Wirklichkeiten in der Oberflaeche (Livewire Scripts/Show)</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Jeder Block kann einzeln bearbeitet werden (Inline-Editing via Scripts/Edit)</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Das Script kann bei Bedarf komplett neu generiert werden</span>
+                                </div>
+                                <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                    <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                    <span>app/Livewire/Scripts/Show.php, app/Livewire/Scripts/Edit.php</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -361,9 +651,34 @@
                     </div>
 
                     {{-- Node 1: START --}}
-                    <div class="flex justify-center">
-                        <div class="rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md">
+                    <div x-data="{ open: false }" class="flex flex-col items-center">
+                        <div @click="open = !open" class="cursor-pointer rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg">
                             User erstellt Benchmark
+                        </div>
+                        <div x-show="open" x-cloak class="mt-2 w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                            <div class="space-y-2">
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Nutzer oeffnet "Neuer Benchmark" (Livewire Benchmarks/Create oder Benchmarks/Show)</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ein Testszenario wird ausgewaehlt oder neu erstellt &ndash; mit Branche, Produkt, Zielgruppe und Glaubenssaetzen</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Mehrere KI-Modelle werden per Checkbox ausgewaehlt (z.B. GPT-4o, Claude Sonnet, Gemini Pro, Llama)</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Klick auf "Benchmark starten" erstellt einen BenchmarkRun-Datensatz (status=Pending) und pro Modell einen BenchmarkResult-Datensatz (status=Pending)</span>
+                                </div>
+                                <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                    <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                    <span>app/Livewire/Benchmarks/Create.php, app/Livewire/Benchmarks/Show.php</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -374,13 +689,39 @@
                     </div>
 
                     {{-- Node 2: Process --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900">
                             <div class="mb-1 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">2</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Pro Modell: Auftrag gestartet</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Pro Modell: Auftrag gestartet</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Fuer jedes ausgewaehlte Modell wird parallel ein eigener Generierungs-Auftrag erstellt. Alle laufen gleichzeitig.</p>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Fuer jedes BenchmarkResult wird RunBenchmarkModel::dispatch($result, $scenario) aufgerufen</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Alle Auftraege landen PARALLEL in der Queue "benchmark" &ndash; sie werden gleichzeitig von verschiedenen Workern abgearbeitet</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Status-Updates: result.status wird auf Running gesetzt, run.status ebenfalls auf Running</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Jeder Job hat ein Timeout von 180 Sekunden und nur 1 Versuch (tries=1)</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Jobs/RunBenchmarkModel.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -391,13 +732,39 @@
                     </div>
 
                     {{-- Node 3: Process --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border border-zinc-200 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900">
                             <div class="mb-1 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">3</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Temporaeres Script aus Szenario</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Temporaeres Script aus Szenario</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Aus dem Testszenario (Branche, Produkt, Glaubenssaetze) wird ein temporaeres Script zusammengebaut &ndash; nur fuer diesen Test.</p>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Aus dem BenchmarkScenario wird ein temporaeres Script-Objekt gebaut &ndash; NICHT in der Datenbank gespeichert</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Das Script erhaelt alle Szenario-Eigenschaften: Branche, Produkt, Zielgruppe, Sprechart, Anrede, Kundenstimmung, Verkaufston</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Die Glaubenssaetze aus dem Szenario werden als Relation am Script gesetzt</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Falls das Szenario ein empathy_kernel_fixture hat: Ein EmpathyKernel wird direkt aus den gespeicherten Fixture-Daten geladen (kein Builder-Aufruf noetig)</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Jobs/RunBenchmarkModel.php, Zeilen 41-52</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -408,11 +775,12 @@
                     </div>
 
                     {{-- Node 4: Large Process (Purple) --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border-2 border-purple-300 bg-purple-50/50 p-4 shadow-sm dark:border-purple-700 dark:bg-purple-950/20">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border-2 border-purple-300 bg-purple-50/50 p-4 shadow-sm transition-all hover:shadow-md dark:border-purple-700 dark:bg-purple-950/20">
                             <div class="mb-2 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-purple-500 text-xs font-bold text-white">4</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">KI-Agent generiert</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">KI-Agent generiert</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="mb-3 pl-8 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Jedes Modell generiert seine Version der Wirklichkeiten. Wichtig: Kein Korrektur-Durchlauf &ndash; jedes Modell bekommt nur einen Versuch.</p>
                             <ul class="space-y-1.5 pl-8 text-xs text-zinc-500 dark:text-zinc-400">
@@ -420,6 +788,39 @@
                                 <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>Selbe A+B+C+D Formel und Qualitaetsregeln</span></li>
                                 <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>Aber: Nur ein einziger Versuch pro Modell</span></li>
                             </ul>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-purple-200 pt-3 dark:border-purple-800">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Orchestrator erstellt einen Stage01WarmUpAgent &ndash; identisch zum Script-Pfad mit denselben Anweisungen und Regeln</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Selbe A+B+C+D Formel, selbe Qualitaets-Regeln, selbe Few-Shot-Beispiele aus der StageLibraryExample-Tabelle</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">WICHTIGER Unterschied zum Script-Pfad: Nur EIN einziger Versuch pro Modell &ndash; keine Korrekturschleife!</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Der Prompt wird an das jeweilige KI-Modell gesendet und die Antwort zu Bloecken transformiert</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Kosten werden berechnet: providerService&rarr;calculateCost() mit Provider, Modell, Prompt-Tokens und Completion-Tokens</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">6</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Die Ausfuehrungsdauer wird gemessen (Startzeit bis Endzeit in Millisekunden)</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Jobs/RunBenchmarkModel.php, app/Ai/Agents/Stage01WarmUpAgent.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -430,13 +831,39 @@
                     </div>
 
                     {{-- Node 5: Process (Emerald border) --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border border-emerald-300 bg-white p-4 shadow-sm dark:border-emerald-700 dark:bg-zinc-900">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border border-emerald-300 bg-white p-4 shadow-sm transition-all hover:shadow-md dark:border-emerald-700 dark:bg-zinc-900">
                             <div class="mb-1 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">5</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Schnell-Bewertung</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Schnell-Bewertung</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Die generierten Texte werden automatisch auf Qualitaet geprueft: Struktur, Tonalitaet, Dornen-Woerter. Ergebnis: Qualitaets-Score pro Modell.</p>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">BenchmarkQualityChecker::evaluate() wird aufgerufen &ndash; regelbasierte Schnell-Pruefung, KEINE KI</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Prueft 7 Kriterien: Gueltiges JSON-Format, A+B+C+D Struktur korrekt, Anrede-Konsistenz (Sie/Du nicht gemischt), Glaubenssatz-Bezug in C-Teilen, richtige Anzahl Bloecke, kausales Scharnier vorhanden, keine Berater-Sprache</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Score = Anzahl bestandener Kriterien (0 bis 7)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Das BenchmarkResult wird aktualisiert: status=Completed, generated_blocks, quality_score, quality_details, prompt_tokens, completion_tokens, total_cost, duration_ms</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Services/BenchmarkQualityChecker.php, Methode evaluate()</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -467,11 +894,12 @@
                     </div>
 
                     {{-- Node 7: Large Process (Amber) --}}
-                    <div class="flex justify-center">
-                        <div class="w-full max-w-md rounded-xl border-2 border-amber-300 bg-amber-50/50 p-4 shadow-sm dark:border-amber-700 dark:bg-amber-950/20">
+                    <div x-data="{ open: false }" class="flex justify-center">
+                        <div @click="open = !open" class="w-full max-w-md cursor-pointer rounded-xl border-2 border-amber-300 bg-amber-50/50 p-4 shadow-sm transition-all hover:shadow-md dark:border-amber-700 dark:bg-amber-950/20">
                             <div class="mb-2 flex items-center gap-2">
                                 <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-white">7</span>
-                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Experten-Bewertung (Batch)</span>
+                                <span class="flex-1 text-sm font-semibold text-zinc-900 dark:text-white">Experten-Bewertung (Batch)</span>
+                                <svg :class="open && 'rotate-180'" class="size-4 shrink-0 text-zinc-400 transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
                             </div>
                             <p class="mb-3 pl-8 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Wenn alle Modelle fertig sind, werden ALLE Ergebnisse gemeinsam einem Bewertungs-KI vorgelegt. So kann die KI direkt vergleichen.</p>
                             <ul class="space-y-1.5 pl-8 text-xs text-zinc-500 dark:text-zinc-400">
@@ -479,6 +907,39 @@
                                 <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Ranking: Bestes bis schlechtestes Modell</span></li>
                                 <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Hard-Cap Pruefung wird nachtraeglich angewandt</span></li>
                             </ul>
+                            <div x-show="open" x-cloak class="mt-3 border-t border-amber-200 pt-3 dark:border-amber-800">
+                                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                                <div class="space-y-2">
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Alle abgeschlossenen BenchmarkResults werden mit ihren generierten Bloecken geladen</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Das Szenario wird mit Beliefs, Branche, Produkt, Zielgruppe und ggf. Empathie-Kernel geladen</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ein QualityEvaluatorAgent wird erstellt mit ALLEN Ergebnissen als Batch: texts = [{id: result1.id, blocks: [...]}, {id: result2.id, blocks: [...]}, ...]</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">EIN EINZIGER API-Call bewertet alle Ergebnisse gleichzeitig &ndash; die KI kann direkt vergleichen und ein Ranking erstellen</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">5</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Pro Result wird ein BenchmarkEvaluation-Datensatz erstellt: 9 Kriterien-Scores, Gesamtscore, Zusammenfassung, Kosten (gleichmaessig aufgeteilt)</span>
+                                    </div>
+                                    <div class="flex gap-2.5 text-xs">
+                                        <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">6</span>
+                                        <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">BenchmarkQualityChecker::enforceHardCaps() wird NACHTRAEGLICH auf jedes Ergebnis angewandt &ndash; bei Verletzung wird der Score gedeckelt</span>
+                                    </div>
+                                    <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                        <span>app/Jobs/EvaluateBenchmarkRun.php, app/Ai/Agents/QualityEvaluatorAgent.php</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -489,9 +950,34 @@
                     </div>
 
                     {{-- Node 8: END --}}
-                    <div class="flex justify-center">
-                        <div class="rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md">
+                    <div x-data="{ open: false }" class="flex flex-col items-center">
+                        <div @click="open = !open" class="cursor-pointer rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg">
                             Ergebnisse mit Vergleich
+                        </div>
+                        <div x-show="open" x-cloak class="mt-2 w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Schritt fuer Schritt</p>
+                            <div class="space-y-2">
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">1</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Die Livewire-Komponente Benchmarks/Show zeigt eine Vergleichstabelle mit allen Modellen</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">2</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Pro Modell: Gesamtscore, alle 9 Einzelkriterien, Kosten, Dauer, Token-Verbrauch</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">3</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Ranking: Bestes bis schlechtestes Modell, sortiert nach Gesamtscore</span>
+                                </div>
+                                <div class="flex gap-2.5 text-xs">
+                                    <span class="flex size-5 shrink-0 items-center justify-center rounded bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">4</span>
+                                    <span class="leading-relaxed text-zinc-600 dark:text-zinc-400">Die generierten Wirklichkeiten koennen direkt nebeneinander verglichen und per Button kopiert werden</span>
+                                </div>
+                                <div class="mt-2 flex items-center gap-1.5 border-t border-zinc-100 pt-2 text-[10px] text-zinc-400 dark:border-zinc-800">
+                                    <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                    <span>app/Livewire/Benchmarks/Show.php, app/Livewire/Benchmarks/Charts.php</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
