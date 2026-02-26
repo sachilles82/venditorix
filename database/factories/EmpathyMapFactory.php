@@ -37,6 +37,7 @@ class EmpathyMapFactory extends Factory
             'custom_notes' => null,
             'generated_summary' => null,
             'ai_analysis' => null,
+            'ai_analysis_meta' => null,
             'is_template' => false,
             'template_key' => null,
         ];
