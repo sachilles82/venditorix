@@ -1,0 +1,315 @@
+<div>
+    {{-- Action bar --}}
+    <div class="mb-6 flex items-center justify-between">
+        <flux:button variant="ghost" :href="route('empathy-maps.index')" wire:navigate icon="arrow-left">
+            {{ __('Zurück') }}
+        </flux:button>
+        <div class="flex gap-2">
+            <flux:button :href="route('empathy-maps.edit', $empathyMap)" wire:navigate icon="pencil-square">
+                {{ __('Bearbeiten') }}
+            </flux:button>
+            <flux:button wire:click="exportJson" icon="arrow-down-tray">
+                {{ __('JSON Export') }}
+            </flux:button>
+        </div>
+    </div>
+
+    {{-- Profi-Header --}}
+    <div class="mb-8 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
+        <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+                <flux:text class="text-xs uppercase tracking-wider text-zinc-400">{{ __('Persona') }}</flux:text>
+                <flux:heading size="lg" class="mt-1">{{ $empathyMap->persona_name }}</flux:heading>
+                <flux:text class="text-sm">{{ $empathyMap->name }}</flux:text>
+            </div>
+            <div>
+                <flux:text class="text-xs uppercase tracking-wider text-zinc-400">{{ __('Kontext') }}</flux:text>
+                <p class="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $empathyMap->product ?? '–' }} &middot; {{ $empathyMap->market ?? '–' }}</p>
+                <p class="text-sm text-zinc-500">{{ __('Kaufphase') }}: {{ $empathyMap->buying_stage?->label() }}</p>
+            </div>
+            <div>
+                <flux:text class="text-xs uppercase tracking-wider text-zinc-400">{{ __('Meta') }}</flux:text>
+                @if($empathyMap->data_sources)
+                    <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Quellen') }}: {{ $empathyMap->data_sources }}</p>
+                @endif
+                <p class="text-sm text-zinc-500">{{ __('Stand') }}: {{ $empathyMap->updated_at->format('d.m.Y') }}</p>
+            </div>
+        </div>
+    </div>
+
+    {{-- Stat Cards --}}
+    <div class="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        @foreach([
+            ['Vertrauen', $empathyMap->trust],
+            ['Preisfokus', $empathyMap->price_focus],
+            ['Risikoscheu', $empathyMap->risk_aversion],
+            ['Beratungsbedarf', $empathyMap->advice_need],
+        ] as [$label, $value])
+            <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                <flux:text class="text-xs text-zinc-400">{{ __($label) }}</flux:text>
+                <p class="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">{{ \App\Models\EmpathyMap::scoreLabel($value) }}</p>
+                <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-700">
+                    <div class="h-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" style="width: {{ $value * 20 }}%"></div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- Classic Empathy Map Cross-Layout --}}
+    <div class="mb-8">
+        <flux:heading size="lg" class="mb-4">{{ __('Empathy Map') }}</flux:heading>
+
+        <div class="relative mx-auto max-w-4xl">
+            {{-- The cross layout container --}}
+            <div class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800" style="aspect-ratio: 4/3;">
+
+                {{-- Diagonal lines via SVG --}}
+                <svg class="absolute inset-0 h-full w-full" preserveAspectRatio="none">
+                    <line x1="0" y1="0" x2="100%" y2="100%" stroke="currentColor" class="text-zinc-200 dark:text-zinc-700" stroke-width="1" />
+                    <line x1="100%" y1="0" x2="0" y2="100%" stroke="currentColor" class="text-zinc-200 dark:text-zinc-700" stroke-width="1" />
+                </svg>
+
+                {{-- Center persona avatar --}}
+                <div class="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
+                    <div class="flex size-20 items-center justify-center rounded-full border-2 border-zinc-300 bg-zinc-100 shadow-lg dark:border-zinc-600 dark:bg-zinc-700">
+                        <span class="text-2xl font-bold text-zinc-600 dark:text-zinc-300">
+                            {{ strtoupper(mb_substr($empathyMap->persona_name, 0, 2)) }}
+                        </span>
+                    </div>
+                </div>
+
+                {{-- Top: Denkt & Fühlt --}}
+                <div class="absolute left-1/2 top-0 z-20 w-3/5 -translate-x-1/2 px-4 pb-20 pt-4 text-center">
+                    <span class="inline-block rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-red-700 dark:text-red-400">
+                        {{ __('Denkt & Fühlt') }}
+                    </span>
+                    <div class="mt-3 space-y-1.5">
+                        @foreach($empathyMap->thinks_feels ?? [] as $item)
+                            <p @class([
+                                'text-xs leading-relaxed',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'green' ? 'text-green-700 dark:text-green-400' : '',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'yellow' ? 'text-yellow-700 dark:text-yellow-400' : '',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'orange' ? 'text-orange-700 dark:text-orange-400' : '',
+                            ])>{{ $item['text'] }}</p>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Left: Hört --}}
+                <div class="absolute left-0 top-1/2 z-20 w-2/5 -translate-y-1/2 py-4 pl-4 pr-20 text-left">
+                    <span class="inline-block rounded-full bg-green-500/15 px-3 py-1 text-xs font-semibold text-green-700 dark:text-green-400">
+                        {{ __('Hört') }}
+                    </span>
+                    <div class="mt-3 space-y-1.5">
+                        @foreach($empathyMap->hears ?? [] as $item)
+                            <p @class([
+                                'text-xs leading-relaxed',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'green' ? 'text-green-700 dark:text-green-400' : '',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'yellow' ? 'text-yellow-700 dark:text-yellow-400' : '',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'orange' ? 'text-orange-700 dark:text-orange-400' : '',
+                            ])>{{ $item['text'] }}</p>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Right: Sieht --}}
+                <div class="absolute right-0 top-1/2 z-20 w-2/5 -translate-y-1/2 py-4 pl-20 pr-4 text-right">
+                    <span class="inline-block rounded-full bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-400">
+                        {{ __('Sieht') }}
+                    </span>
+                    <div class="mt-3 space-y-1.5">
+                        @foreach($empathyMap->sees ?? [] as $item)
+                            <p @class([
+                                'text-xs leading-relaxed',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'green' ? 'text-green-700 dark:text-green-400' : '',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'yellow' ? 'text-yellow-700 dark:text-yellow-400' : '',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'orange' ? 'text-orange-700 dark:text-orange-400' : '',
+                            ])>{{ $item['text'] }}</p>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Bottom: Sagt & Tut --}}
+                <div class="absolute bottom-0 left-1/2 z-20 w-3/5 -translate-x-1/2 px-4 pb-4 pt-20 text-center">
+                    <span class="inline-block rounded-full bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-400">
+                        {{ __('Sagt & Tut') }}
+                    </span>
+                    <div class="mt-3 space-y-1.5">
+                        @foreach($empathyMap->says_does ?? [] as $item)
+                            <p @class([
+                                'text-xs leading-relaxed',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'green' ? 'text-green-700 dark:text-green-400' : '',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'yellow' ? 'text-yellow-700 dark:text-yellow-400' : '',
+                                \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->color() === 'orange' ? 'text-orange-700 dark:text-orange-400' : '',
+                            ])>{{ $item['text'] }}</p>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Evidence legend --}}
+        <div class="mt-3 flex items-center justify-center gap-4 text-xs text-zinc-500">
+            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-green-500"></span> {{ __('Beobachtet') }}</span>
+            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-yellow-500"></span> {{ __('Wahrscheinlich') }}</span>
+            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-orange-500"></span> {{ __('Annahme') }}</span>
+        </div>
+    </div>
+
+    {{-- Pain & Gain --}}
+    <div class="mb-8 grid gap-4 sm:grid-cols-2">
+        {{-- Pain --}}
+        <div class="rounded-xl border border-red-200 bg-red-50/50 p-5 dark:border-red-900/30 dark:bg-red-950/20">
+            <span class="inline-block rounded-full bg-red-500/15 px-3 py-1 text-sm font-semibold text-red-700 dark:text-red-400">
+                {{ __('Pain (Schmerzpunkte)') }}
+            </span>
+            <div class="mt-4 space-y-2">
+                @foreach($empathyMap->pains ?? [] as $index => $item)
+                    <div class="flex items-start gap-2">
+                        @if($index < 3)
+                            <flux:badge size="xs" color="red">Top {{ $index + 1 }}</flux:badge>
+                        @endif
+                        <span @class([
+                            'text-sm',
+                            'font-medium' => $index < 3,
+                        ])>{{ $item['text'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Gain --}}
+        <div class="rounded-xl border border-green-200 bg-green-50/50 p-5 dark:border-green-900/30 dark:bg-green-950/20">
+            <span class="inline-block rounded-full bg-green-500/15 px-3 py-1 text-sm font-semibold text-green-700 dark:text-green-400">
+                {{ __('Gain (Nutzen)') }}
+            </span>
+            <div class="mt-4 space-y-2">
+                @foreach($empathyMap->gains ?? [] as $index => $item)
+                    <div class="flex items-start gap-2">
+                        @if($index < 3)
+                            <flux:badge size="xs" color="green">Top {{ $index + 1 }}</flux:badge>
+                        @endif
+                        <span @class([
+                            'text-sm',
+                            'font-medium' => $index < 3,
+                        ])>{{ $item['text'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    {{-- Barriers & Decision Criteria --}}
+    @if(count($empathyMap->barriers ?? []) > 0 || count($empathyMap->decision_criteria ?? []) > 0)
+        <div class="mb-8 grid gap-4 sm:grid-cols-2">
+            @if(count($empathyMap->barriers ?? []) > 0)
+                <div class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+                    <flux:heading size="base" class="mb-3">{{ __('Kaufbarrieren') }}</flux:heading>
+                    <div class="space-y-2">
+                        @foreach($empathyMap->barriers as $item)
+                            <div class="flex items-center gap-2">
+                                <span @class([
+                                    'inline-flex rounded-full border px-2 py-0.5 text-xs',
+                                    \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->tailwindClasses(),
+                                ])>{{ \App\Enums\EvidenceLevel::tryFrom($item['evidence'] ?? 'annahme')?->label() }}</span>
+                                <span class="text-sm">{{ $item['text'] }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @if(count($empathyMap->decision_criteria ?? []) > 0)
+                <div class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+                    <flux:heading size="base" class="mb-3">{{ __('Entscheidungskriterien') }}</flux:heading>
+                    <div class="space-y-3">
+                        @foreach($empathyMap->decision_criteria as $criterion)
+                            <div>
+                                <div class="mb-1 flex items-center justify-between text-sm">
+                                    <span>{{ $criterion['text'] }}</span>
+                                    <span class="text-zinc-400">{{ $criterion['weight'] ?? 3 }}/5</span>
+                                </div>
+                                <div class="h-2 w-full rounded-full bg-zinc-200 dark:bg-zinc-700">
+                                    <div class="h-2 rounded-full bg-zinc-900 dark:bg-zinc-100" style="width: {{ ($criterion['weight'] ?? 3) * 20 }}%"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
+    @endif
+
+    {{-- Generated Summary --}}
+    @if($this->summary)
+        <div class="mb-8 space-y-6">
+            <flux:heading size="lg">{{ __('Generierte Analyse') }}</flux:heading>
+
+            {{-- Profile text --}}
+            <div class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+                <flux:heading size="base" class="mb-2">{{ __('Kundenprofil') }}</flux:heading>
+                <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{{ $this->summary['profile'] ?? '' }}</p>
+            </div>
+
+            {{-- Key Insights --}}
+            @if(! empty($this->summary['insights']))
+                <div class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+                    <flux:heading size="base" class="mb-3">{{ __('Schlüssel-Erkenntnisse') }}</flux:heading>
+                    <div class="space-y-2">
+                        @foreach($this->summary['insights'] as $insight)
+                            <div class="flex items-start gap-2 text-sm">
+                                <flux:icon.light-bulb class="mt-0.5 size-4 shrink-0 text-amber-500" />
+                                <span>{{ $insight }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            {{-- Approach recommendations --}}
+            @if(! empty($this->summary['approach']))
+                <div class="rounded-xl border border-green-200 bg-green-50/30 p-5 dark:border-green-900/30 dark:bg-green-950/10">
+                    <flux:heading size="base" class="mb-3">{{ __('Empfohlene Ansprache') }}</flux:heading>
+                    <ul class="space-y-2">
+                        @foreach($this->summary['approach'] as $item)
+                            <li class="flex items-start gap-2 text-sm">
+                                <flux:icon.check-circle class="mt-0.5 size-4 shrink-0 text-green-600 dark:text-green-400" />
+                                <span>{{ $item }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            {{-- Donts --}}
+            @if(! empty($this->summary['donts']))
+                <div class="rounded-xl border border-red-200 bg-red-50/30 p-5 dark:border-red-900/30 dark:bg-red-950/10">
+                    <flux:heading size="base" class="mb-3">{{ __('Vermeiden') }}</flux:heading>
+                    <ul class="space-y-2">
+                        @foreach($this->summary['donts'] as $item)
+                            <li class="flex items-start gap-2 text-sm">
+                                <flux:icon.x-circle class="mt-0.5 size-4 shrink-0 text-red-600 dark:text-red-400" />
+                                <span>{{ $item }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </div>
+    @endif
+
+    {{-- AI Analysis placeholder --}}
+    <div class="mb-8 rounded-xl border border-dashed border-zinc-300 p-6 text-center dark:border-zinc-600">
+        <flux:icon.sparkles class="mx-auto mb-3 size-8 text-zinc-400" />
+        <flux:heading size="base">{{ __('AI-Analyse') }}</flux:heading>
+        <flux:text class="mt-1">{{ __('Die AI-Analyse wird in einem späteren Update verfügbar sein.') }}</flux:text>
+    </div>
+
+    {{-- Custom Notes --}}
+    @if($empathyMap->custom_notes)
+        <div class="rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
+            <flux:heading size="base" class="mb-2">{{ __('Notizen') }}</flux:heading>
+            <p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{{ $empathyMap->custom_notes }}</p>
+        </div>
+    @endif
+</div>
