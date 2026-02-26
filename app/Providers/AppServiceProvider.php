@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\BeliefResonanceScorer;
+use App\Services\Scoring\KeywordResonanceScorer;
+use App\Services\Scoring\NullResonanceScorer;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +18,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(BeliefResonanceScorer::class, function () {
+            return match (config('venditorix.belief_resonance.scorer')) {
+                'keyword' => new KeywordResonanceScorer,
+                default => new NullResonanceScorer,
+            };
+        });
     }
 
     /**
