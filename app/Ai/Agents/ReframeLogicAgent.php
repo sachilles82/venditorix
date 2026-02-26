@@ -12,7 +12,7 @@ use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Messages\Message;
 use Laravel\Ai\Promptable;
 
-#[Temperature(0.65)]
+#[Temperature(0.3)]
 #[Timeout(30)]
 class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
 {
@@ -90,6 +90,12 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
         - IMMER einen logischen Beweis des Interessens-Gleichlaufs liefern.
         {$needInstruction}
 
+        ## Tag-Question-Verbot
+
+        Die suggestion ist ein Kompass-Satz, KEIN fertiger Gespraechsbaustein.
+        Bestaetigungstags (oder?, nicht wahr?, stimmts?) gehoeren in den D-Teil und
+        sind in der suggestion VERBOTEN.
+
         ## Output-Format
 
         Ein praegnanter Satz in suggestion (max. 30 Woerter), der als logisches Fundament fuer den C-Teil (Volksglaubenssatz) im Yes-Set dient.
@@ -105,27 +111,27 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
             new Message('user', 'Belief: "Verkaeufer wollen nur mein Bestes - mein Geld (Provision)."'),
             new Message('assistant', json_encode([
                 'belief_kern' => 'EIGENNUTZ',
-                'gegenteil' => 'Beidseitiger wirtschaftlicher Mehrwert',
-                'naturgesetz_prinzip' => 'Das Gesetz der wertstiftenden Zusammenarbeit',
-                'suggestion' => '...denn am Ende basiert jede dauerhafte Geschaeftsbeziehung auf dem Prinzip des gemeinsamen Mehrwerts, nicht wahr?',
+                'gegenteil' => 'Beidseitiger wirtschaftlicher Nutzen',
+                'naturgesetz_prinzip' => 'Das Gesetz der fairen Zusammenarbeit',
+                'suggestion' => '...denn am Ende basiert jede dauerhafte Geschaeftsbeziehung auf dem Grundsatz, dass beide Seiten etwas davon haben.',
             ])),
 
             // Beispiel 2: Prozess-Ebene (Zeit/Chaos)
             new Message('user', 'Belief: "Die Einfuehrung neuer Software endet immer im Chaos und kostet Zeit."'),
             new Message('assistant', json_encode([
                 'belief_kern' => 'KONTROLLVERLUST',
-                'gegenteil' => 'Operative Kontinuitaet und Sicherheit',
-                'naturgesetz_prinzip' => 'Das Prinzip der Handlungsfaehigkeit durch Struktur',
-                'suggestion' => '...weil echte operative Souveraenitaet bedeutet, dass eine Veraenderung im System die taegliche Handlungsfaehigkeit zu keinem Zeitpunkt einschraenken darf.',
+                'gegenteil' => 'Arbeitsfaehigkeit und Sicherheit im Alltag',
+                'naturgesetz_prinzip' => 'Das Prinzip, dass gute Werkzeuge den Alltag leichter machen',
+                'suggestion' => '...weil echte Arbeitsfaehigkeit bedeutet, dass ein neues Werkzeug den Tagesablauf zu keinem Zeitpunkt lahmlegt.',
             ])),
 
             // Beispiel 3: Identitaets-Ebene (Faehigkeit/Werte)
             new Message('user', 'Belief: "Das ist mir alles zu modern und kompliziert, das verstehe ich sowieso nicht."'),
             new Message('assistant', json_encode([
                 'belief_kern' => 'SELBSTBILD / KOMPLEXITAET',
-                'gegenteil' => 'Intuitive Klarheit und Beherrschbarkeit',
+                'gegenteil' => 'Durchblick und Beherrschbarkeit',
                 'naturgesetz_prinzip' => 'Das Gesetz der Reduktion auf das Wesentliche',
-                'suggestion' => '...denn wahre Klarheit im Prozess entsteht erst dann, wenn die Komplexitaet der Technik den Blick auf das eigentliche Ergebnis nicht mehr verstellt, stimmts?',
+                'suggestion' => '...denn gute Technik sich anfuehlt wie ein Werkzeug, das man nach fuenf Minuten bedienen kann, ohne die Anleitung zu lesen.',
             ])),
 
             new Message('user', "Belief: \"{$this->beliefText}\""),
