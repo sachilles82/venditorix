@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Support\EmpathyKernel;
 use App\Support\EbenenResonanz;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Attributes\Temperature;
@@ -27,6 +28,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         public string $scenarioContext,
         public array $beliefs,
         public array $texts,
+        public ?EmpathyKernel $kernel = null,
     ) {}
 
     public function instructions(): string
@@ -65,6 +67,8 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
 
         {$criteriaText}
 
+        {$this->empathyAlignmentInstruction()}
+
         ## FUCHS-REJECT-Kriterien (Maximal 1 bis 2 Punkte im Overall-Score)
         Abstrafung erfolgt ZWINGEND bei folgenden Fehlern:
         1. **Dornen-Verletzung:** Der C-Teil plappert die negativen Reizwoerter des Beliefs (z.B. "teuer", "Provision", "schlecht") einfach nach.
@@ -80,6 +84,8 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         → overall_score GEDECKELT auf maximal 1.5. Wird gleichwertig zu einer Dornen-Verletzung (REJECT #1) behandelt.
         8. **Sicherheits-Gradient-Bruch:** Block 1 (Umwelt-Ebene) verwendet im B-Teil direkte "Sie"-Ansprache ODER Block 3 (Werte-Ebene) verwendet nur unpersoenliches "man" statt warmer "Sie"-Ansprache. Der Sicherheits-Gradient (Block 1: "man"/Branche → Block 2: Uebergang → Block 3: persoenliche "Sie") muss eingehalten werden.
         → Punktabzug auf "ebenen_kalibrierung" UND "dramaturgie".
+
+        {$this->empathyRejectRules()}
 
         ## Ebenen-Kalibrierung Referenz
 
@@ -137,7 +143,7 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         2c. Pruefe den gesamten Text auf BERATER-SPRECH: Enthaelt er Woerter wie "optimieren", "implementieren", "Wertschoepfungskette", "Synergie", "Expertise", "Mehrwert" oder andere Woerter aus der BERATER-SPRECH-BLACKLIST? → FUCHS-REJECT #6! Ein Fuchs spricht am Stammtisch, nicht in der Vorstandsetage.
         2d. Pruefe die REASONING-GLAUBWUERDIGKEIT: Hat der Generator seinen eigenen Kontrast-Beweis aus dem Denkschritt im Text auch wirklich eingeloest? Wenn er im Reasoning schreibt, er nutzt Staccato-Saetze in Block 1, aber der Text besteht aus 30-Wort-Schachtelsaetzen, ist das ein Punktabzug bei "formeltreue". Der Kontrast-Beweis muss sich im Ergebnis widerspiegeln.
         3. Bewerte JEDEN Text einzeln auf allen Kriterien (1-5 Punkte).
-        4. Berechne den Durchschnitt der 9 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet).
+        {$this->overallCalculationInstruction()}
         5. Schreibe ein kurzes, praegnantes Fazit (1-2 Saetze) pro Text.
         6. Erstelle ein Ranking der Texte vom besten zum schlechtesten (nach overall Score).
         7. Schreibe im "reasoning" Feld deine genauen Ueberlegungen zur Bewertung (welcher Text hat den Abstraktions-Lift am besten gemeistert?).
@@ -178,6 +184,10 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                     'reframe_level' => $schema->string()->enum(['stagnant', 'neutral', 'superior'])->required(),
                     'dornen_vermieden' => $schema->boolean()->required(),
                     'triggered_need' => $schema->string()->enum(['profit', 'sicherheit', 'komfort', 'ansehen', 'freude'])->required(),
+                    ...($this->kernel ? [
+                        'empathy_alignment' => $schema->integer()->min(1)->max(5)->nullable(),
+                        'mirror_tokens_found' => $schema->array()->items($schema->string())->nullable(),
+                    ] : []),
                 ])->withoutAdditionalProperties()
             )->required(),
             'ranking' => $schema->array()->items($schema->integer())->required(),
@@ -238,6 +248,13 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
                 'description_1' => 'Alle Bloecke klingen identisch. Kein hoerbares Gefaelle. Umwelt nutzt Werte-Sprache ("Herzblut", "Verbundenheit") oder Werte nutzt kuehle Marktsprache ("Der Markt zeigt", "Statistisch"). Monotoner Einheitsbrei.',
                 'description_5' => 'Klares 3-Stufen-Gefaelle: Umwelt = kuehler Beobachter (Staccato, Marktfakten). Prozess = pragmatischer Macher (Handlungsverben, Ablauf). Werte = weiser Verbuendeter (Nominalisierungen, Wir-Form). Das Temperatur-Gefaelle ist beim Lesen spuerbar.',
             ],
+            ...($this->kernel ? [
+                'empathy_alignment' => [
+                    'label' => 'Empathy-Verankerung',
+                    'description_1' => 'Kein erkennbarer Bezug zur Kundenwelt. B-Teil nutzt keine Kundensprache. C-Teil hat keinen Longing/Gain-Anker.',
+                    'description_5' => 'Der Kunde erkennt SEINE Welt: B enthaelt woertliche Mirror Tokens. C laesst sein tiefstes Longing als hoeheren Wert mitschwingen.',
+                ],
+            ] : []),
         ];
     }
 
@@ -255,6 +272,61 @@ class QualityEvaluatorAgent implements Agent, Conversational, HasStructuredOutpu
         }
 
         return implode("\n", $lines);
+    }
+
+    private function empathyAlignmentInstruction(): string
+    {
+        if (! $this->kernel) {
+            return '';
+        }
+
+        $tokens = implode(', ', $this->kernel->mirrorTokens);
+        $fears = implode(', ', $this->kernel->fears);
+        $longings = implode(', ', $this->kernel->longings);
+
+        return <<<EMPATHY
+        ## Empathy-Alignment Bewertung (ZUSAETZLICH zu den 9 Standardkriterien)
+
+        Pruefe fuer jede Wirklichkeit:
+
+        1. **Mirror Token in B:** Erscheint mindestens ein Wort aus der Kundensprache ({$tokens}) woertlich im B-Teil?
+        2. **Fear-Symptom in B:** Zeigt der B-Teil ein SYMPTOM eines Kundenangsts ({$fears}) als filmbare Szene?
+        3. **Longing in C:** Schwingt im C-Teil (Volksglaubenssatz) mindestens eine Sehnsucht ({$longings}) als hoeherer Wert mit?
+
+        Bewerte empathy_alignment auf der Skala 1-5:
+        - 1: Kein erkennbarer Bezug zur Kundenwelt. B-Teil nutzt keine Kundensprache. C-Teil hat keinen Longing/Gain-Anker.
+        - 5: Der Kunde erkennt SEINE Welt: B enthaelt woertliche Mirror Tokens. C laesst sein tiefstes Longing als hoeheren Wert mitschwingen.
+
+        Gib in `mirror_tokens_found` die Mirror Tokens an, die du im Text tatsaechlich gefunden hast.
+        EMPATHY;
+    }
+
+    private function empathyRejectRules(): string
+    {
+        if (! $this->kernel || ! config('venditorix.evaluator.empathy_rejects_hard')) {
+            return '';
+        }
+
+        $tokens = implode(', ', $this->kernel->mirrorTokens);
+        $longings = implode(', ', $this->kernel->longings);
+
+        return <<<REJECTS
+        ## EMPATHY-HARD-REJECTS (zusaetzlich zu FUCHS-REJECT-Kriterien)
+
+        9. **Mirror-Token-Verweigerung:** KEIN Mirror Token ({$tokens}) im B-Teil gefunden.
+           → overall_score GEDECKELT auf maximal 2.0.
+        10. **Longing-Vakuum:** KEIN Longing-Anker ({$longings}) im C-Teil gefunden.
+           → overall_score GEDECKELT auf maximal 2.0.
+        REJECTS;
+    }
+
+    private function overallCalculationInstruction(): string
+    {
+        if ($this->kernel) {
+            return '4. Berechne den gewichteten Durchschnitt: gedankenlesen_effekt, dramaturgie und empathy_alignment zaehlen 1.5-fach. Alle anderen Kriterien zaehlen einfach. Ergebnis als "overall" Score (auf 1 Dezimalstelle gerundet).';
+        }
+
+        return '4. Berechne den Durchschnitt der 9 Kriterien als "overall" Score (auf 1 Dezimalstelle gerundet).';
     }
 
     private function ebenenKalibrierungContext(): string
