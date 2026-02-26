@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
+use App\Ai\Support\EmpathyKernel;
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
 use App\Models\BenchmarkResult;
@@ -39,10 +40,15 @@ class RunBenchmarkModel implements ShouldQueue
         try {
             $script = $this->buildTemporaryScript();
 
+            $kernel = $this->scenario->empathy_kernel_fixture
+                ? EmpathyKernel::fromArray($this->scenario->empathy_kernel_fixture)
+                : null;
+
             $agent = $orchestrator->resolveAgent(
                 $script,
                 1,
                 $this->scenario->example_count,
+                $kernel,
             );
 
             $this->result->update(['started_at' => now()]);

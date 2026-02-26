@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Ai\Agents\QualityEvaluatorAgent;
+use App\Ai\Support\EmpathyKernel;
 use App\Enums\BenchmarkResultStatus;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
@@ -42,6 +43,10 @@ class EvaluateBenchmarkRun implements ShouldQueue
             ->with(['beliefs', 'industry', 'product', 'targetAudience'])
             ->first();
 
+        $kernel = $scenario->empathy_kernel_fixture
+            ? EmpathyKernel::fromArray($scenario->empathy_kernel_fixture)
+            : null;
+
         $agent = new QualityEvaluatorAgent(
             stageNumber: 1,
             scenarioContext: $this->buildScenarioContext($scenario),
@@ -50,6 +55,7 @@ class EvaluateBenchmarkRun implements ShouldQueue
                 'id' => $r->id,
                 'blocks' => $r->generated_blocks,
             ])->all(),
+            kernel: $kernel,
         );
 
         $this->handleWithAgent($agent, $completedResults, $scenario->beliefs->pluck('text')->all());
