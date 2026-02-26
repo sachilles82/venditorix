@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Empathy Map Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --panel-3: #0b1220;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --line: #334155;
+      --primary: #22c55e;
+      --primary-2: #16a34a;
+      --accent: #38bdf8;
+      --danger: #f97316;
+      --warning: #facc15;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .35);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.15), transparent 26%),
+        radial-gradient(circle at top left, rgba(34, 197, 94, 0.12), transparent 26%),
+        linear-gradient(180deg, #0b1020 0%, #0f172a 100%);
+      color: var(--text);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .panel {
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar {
+      padding: 20px;
+      position: sticky;
+      top: 20px;
+      height: calc(100vh - 40px);
+      overflow: auto;
+    }
+
+    .main {
+      padding: 20px;
+      overflow: auto;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      padding: 22px;
+      background: linear-gradient(135deg, rgba(56,189,248,.12), rgba(34,197,94,.10));
+      border: 1px solid rgba(148, 163, 184, .14);
+      border-radius: 22px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 70ch;
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(56,189,248,.25);
+      background: rgba(15, 23, 42, .5);
+      color: #c4f1ff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .section {
+      margin-bottom: 18px;
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 18px;
+    }
+
+    .section h3 {
+      font-size: 15px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section h3 span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #dbe4f0;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(2, 6, 23, 0.72);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      outline: none;
+      transition: .2s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+    }
+
+    textarea { min-height: 84px; resize: vertical; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .slider-wrap {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(2, 6, 23, 0.65);
+      color: #dbe4f0;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: .2s ease;
+    }
+
+    .chip input { display: none; }
+    .chip.active {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.15);
+      color: #dcfce7;
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white;
+    }
+
+    .btn-secondary {
+      background: rgba(56, 189, 248, .12);
+      color: #d7f4ff;
+      border: 1px solid rgba(56, 189, 248, .25);
+    }
+
+    .btn-muted {
+      background: rgba(148, 163, 184, .10);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, .12);
+    }
+
+    .btn-warning {
+      background: rgba(249, 115, 22, .12);
+      color: #ffedd5;
+      border: 1px solid rgba(249, 115, 22, .24);
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 18px;
+    }
+
+    .stat .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat .value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 18px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: #d8e2ef;
+      line-height: 1.55;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .list-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.10);
+      color: #dbe4f0;
+      font-size: 14px;
+    }
+
+    .map {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .map-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(17,24,39,.95), rgba(15,23,42,.92));
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      min-height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -40px auto;
+      width: 130px;
+      height: 130px;
+      background: radial-gradient(circle, rgba(56,189,248,.14), transparent 68%);
+      pointer-events: none;
+    }
+
+    .map-card h4 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .map-card small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .token {
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(2, 6, 23, 0.56);
+      color: #dbe4f0;
+    }
+
+    .tone-good { border-color: rgba(34, 197, 94, .35); background: rgba(34, 197, 94, .12); }
+    .tone-pain { border-color: rgba(249, 115, 22, .35); background: rgba(249, 115, 22, .10); }
+    .tone-info { border-color: rgba(56, 189, 248, .35); background: rgba(56, 189, 248, .10); }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .empty {
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+      color: var(--muted);
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      background: rgba(2, 6, 23, 0.35);
+    }
+
+    .mini-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .summary, .stats, .map { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="panel sidebar">
+      <div class="section" style="padding:0; background:none; border:none; margin-bottom:14px;">
+        <h2 style="font-size:24px; margin-bottom:8px;">Empathy Map Builder</h2>
+        <p style="color:var(--muted); line-height:1.5; font-size:14px;">
+          Wähle einen Kundentyp, ergänze Einflussfaktoren, Schmerzpunkte und Ziele – daraus wird automatisch ein strukturiertes Kundenprofil mit Empathy Map erzeugt.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>1. Grundprofil <span>Vorlage + Kontext</span></h3>
+        <label for="template">Kundentyp-Vorlage</label>
+        <select id="template">
+          <option value="skeptisch-privat">Skeptischer Privatkunde</option>
+          <option value="preisfokus-privat">Preisfokussierter Privatkunde</option>
+          <option value="qualitaet-privat">Qualitätsorientierter Käufer</option>
+          <option value="b2b-einkauf">B2B Einkaufsleiter</option>
+          <option value="geschaeftsfuehrer-kmu">Geschäftsführer KMU</option>
+          <option value="early-adopter">Early Adopter / Innovator</option>
+        </select>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="personaName">Persona-Name</label>
+            <input id="personaName" type="text" placeholder="z. B. Martin, skeptischer Käufer" />
+          </div>
+          <div>
+            <label for="ageRange">Alter / Phase</label>
+            <input id="ageRange" type="text" placeholder="z. B. 35–50, Familienphase" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="product">Produkt / Angebot</label>
+            <input id="product" type="text" placeholder="z. B. Neuwagen, SaaS, Dienstleistung" />
+          </div>
+          <div>
+            <label for="market">Markt / Branche</label>
+            <input id="market" type="text" placeholder="z. B. Automobil, B2B Software" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="buyingStage">Kaufphase</label>
+          <select id="buyingStage">
+            <option>Erstinformation</option>
+            <option>Vergleichsphase</option>
+            <option>konkrete Evaluation</option>
+            <option>kurz vor Entscheidung</option>
+            <option>Bestandskunde / Erneuerung</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>2. Verhaltensregler <span>Skaliere den Typ</span></h3>
+        <div class="slider-wrap">
+          <div class="slider-row"><span>Vertrauen</span><strong id="trustValue">2</strong></div>
+          <input id="trust" type="range" min="1" max="5" value="2" />
+        </div>
+        <div class="slider-wrap">
+          <div class="slider-row"><span>Preisfokus</span><strong id="priceValue">4</strong></div>
+          <input id="price" type="range" min="1" max="5" value="4" />
+        </div>
+        <div class="slider-wrap">
+          <div class="slider-row"><span>Risikoscheu</span><strong id="riskValue">4</strong></div>
+          <input id="risk" type="range" min="1" max="5" value="4" />
+        </div>
+        <div class="slider-wrap" style="margin-bottom:0;">
+          <div class="slider-row"><span>Beratungsbedarf</span><strong id="adviceValue">4</strong></div>
+          <input id="advice" type="range" min="1" max="5" value="4" />
+        </div>
+      </div>
+
+      <div id="dynamicSections"></div>
+
+      <div class="section">
+        <h3>3. Freitext-Zusätze <span>Optional</span></h3>
+        <label for="customNotes">Spezielle Beobachtungen, Einwände oder Kontext</label>
+        <textarea id="customNotes" placeholder="z. B. hatte schlechte Erfahrungen mit früheren Anbietern, vergleicht stark online, sucht Sicherheit vor Fehlentscheidung"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="generateBtn">Profil generieren</button>
+        <button class="btn-secondary" id="templateBtn">Vorlage laden</button>
+        <button class="btn-muted" id="demoBtn">Demo-Daten</button>
+        <button class="btn-muted" id="clearBtn">Leeren</button>
+        <button class="btn-secondary" id="saveBtn">Lokal speichern</button>
+        <button class="btn-warning" id="exportBtn">JSON exportieren</button>
+      </div>
+    </aside>
+
+    <main class="panel main">
+      <div class="hero">
+        <div>
+          <div class="badge">Interaktive Kunden-Empathie-Karte</div>
+          <h1 id="headline">Noch kein Profil generiert</h1>
+          <p id="subheadline">Wähle links den Kundentyp und die relevanten Einflussfaktoren aus. Danach generiert die Seite ein strukturiertes Kundenprofil, zentrale Trigger, Einwände und eine vollständige Empathy Map.</p>
+        </div>
+        <div class="badge" id="personaBadge">Status: leer</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Vertrauen</div>
+          <div class="value" id="statTrust">–</div>
+        </div>
+        <div class="stat">
+          <div class="label">Preisfokus</div>
+          <div class="value" id="statPrice">–</div>
+        </div>
+        <div class="stat">
+          <div class="label">Risikoscheu</div>
+          <div class="value" id="statRisk">–</div>
+        </div>
+        <div class="stat">
+          <div class="label">Beratungsbedarf</div>
+          <div class="value" id="statAdvice">–</div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <section class="card">
+          <div class="mini-title">Automatisch generiertes Kernprofil</div>
+          <h3 id="coreTitle">Kundenprofil</h3>
+          <p id="coreSummary">Hier erscheint nach der Generierung eine zusammenhängende Beschreibung des Kundentyps, seiner Denkweise, seines Kaufstils und seiner wichtigsten Bedürfnisse.</p>
+          <div class="list" id="insightList">
+            <div class="empty">Noch keine Insights vorhanden.</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="mini-title">Empfohlene Ansprache</div>
+          <h3 id="approachTitle">Vertriebs- & Marketing-Ansatz</h3>
+          <p id="approachSummary">Nach der Generierung siehst du hier, wie man diesen Kundentyp ansprechen sollte, worauf man verzichten sollte und welche Argumentationslogik Vertrauen aufbaut.</p>
+          <div class="list" id="approachList">
+            <div class="empty">Noch keine Handlungsempfehlungen vorhanden.</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="map" id="mapContainer">
+        <div class="map-card">
+          <h4>Was sieht er/sie?</h4>
+          <small>Umfeld, Markt, Konkurrenz, sichtbare Reize, externe Einflüsse.</small>
+          <div class="tokens"><div class="empty">Noch leer.</div></div>
+        </div>
+        <div class="map-card">
+          <h4>Was hört er/sie?</h4>
+          <small>Meinungen, Empfehlungen, Medien, Familie, Kollegen, Branchenstimmen.</small>
+          <div class="tokens"><div class="empty">Noch leer.</div></div>
+        </div>
+        <div class="map-card">
+          <h4>Was sagt und tut er/sie?</h4>
+          <small>Außenverhalten, Einwände, Vergleichsverhalten, Fragen, Auftreten.</small>
+          <div class="tokens"><div class="empty">Noch leer.</div></div>
+        </div>
+        <div class="map-card">
+          <h4>Was denkt und fühlt er/sie?</h4>
+          <small>Innere Motive, Unsicherheiten, Wünsche, emotionale Treiber.</small>
+          <div class="tokens"><div class="empty">Noch leer.</div></div>
+        </div>
+        <div class="map-card">
+          <h4>Pain (Schmerzpunkte)</h4>
+          <small>Ängste, Frust, Risiken, Hindernisse, negative Folgen.</small>
+          <div class="tokens"><div class="empty">Noch leer.</div></div>
+        </div>
+        <div class="map-card">
+          <h4>Gain (Nutzen / Erfolg)</h4>
+          <small>Gewünschte Resultate, Sicherheit, Status, Erleichterung, Fortschritt.</small>
+          <div class="tokens"><div class="empty">Noch leer.</div></div>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        Tipp: Nutze diese Seite idealerweise mit echten Kundeninterviews, Verkaufsnotizen oder Support-Feedback. So wird aus einer Hypothese ein belastbares Kundenbild.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const fields = [
+      {
+        key: 'sees',
+        title: 'Was sieht der Kunde?',
+        hint: 'Sichtbare Eindrücke und Marktsignale',
+        customPlaceholder: 'Eigene Beobachtung hinzufügen',
+        options: [
+          'viele ähnliche Angebote',
+          'aggressive Werbeversprechen',
+          'starken Wettbewerbsvergleich',
+          'steigende Preise',
+          'komplizierte Produktwelten',
+          'Bewertungen und Sterne',
+          'Freunde mit Alternativen',
+          'Rabattaktionen und Bundles'
+        ]
+      },
+      {
+        key: 'hears',
+        title: 'Was hört der Kunde?',
+        hint: 'Einflüsse aus Umfeld und Medien',
+        customPlaceholder: 'Eigene Aussage / Einfluss hinzufügen',
+        options: [
+          'Freunde warnen vor Fehlkäufen',
+          'Online-Bewertungen beeinflussen stark',
+          'Verkäufer übertreiben oft',
+          'man sollte hart verhandeln',
+          'Qualität zahlt sich aus',
+          'das günstigste Angebot reicht',
+          'Expertenmeinungen sind wichtig',
+          'Service nach dem Kauf zählt'
+        ]
+      },
+      {
+        key: 'saysDoes',
+        title: 'Was sagt und tut der Kunde?',
+        hint: 'Außenverhalten und typische Aktionen',
+        customPlaceholder: 'Eigene Verhaltensbeobachtung hinzufügen',
+        options: [
+          'vergleicht lange',
+          'stellt viele Detailfragen',
+          'will Bedenkzeit',
+          'fragt nach Referenzen',
+          'verhandelt stark über Preis',
+          'vermeidet zu schnelle Zusagen',
+          'liest Bewertungen vor dem Kauf',
+          'sucht eine zweite Meinung'
+        ]
+      },
+      {
+        key: 'thinksFeels',
+        title: 'Was denkt und fühlt der Kunde?',
+        hint: 'Innere Logik, Zweifel, Wünsche',
+        customPlaceholder: 'Eigenen Gedanken / inneren Trigger hinzufügen',
+        options: [
+          'ich will keinen Fehler machen',
+          'ich möchte fair behandelt werden',
+          'ich brauche Sicherheit',
+          'ich will nicht über den Tisch gezogen werden',
+          'ich möchte die beste Entscheidung',
+          'ich will Aufwand vermeiden',
+          'ich will später nichts bereuen',
+          'ich möchte kompetent wirken'
+        ]
+      },
+      {
+        key: 'pains',
+        title: 'Pain / Schmerzpunkte',
+        hint: 'Hindernisse, Ängste, Frust',
+        customPlaceholder: 'Eigenen Schmerzpunkt hinzufügen',
+        options: [
+          'Angst vor Fehlentscheidung',
+          'Misstrauen gegenüber Verkäufern',
+          'zu wenig Transparenz',
+          'zu hohe Gesamtkosten',
+          'Zeitverlust durch Vergleich',
+          'komplizierter Entscheidungsprozess',
+          'schlechte Erfahrungen aus der Vergangenheit',
+          'unsichere Folgekosten'
+        ]
+      },
+      {
+        key: 'gains',
+        title: 'Gain / gewünschter Nutzen',
+        hint: 'Erfolg, Sicherheit, positives Zielbild',
+        customPlaceholder: 'Eigenen gewünschten Nutzen hinzufügen',
+        options: [
+          'klare und faire Entscheidung',
+          'Sicherheit und Transparenz',
+          'gutes Preis-Leistungs-Verhältnis',
+          'spürbare Entlastung',
+          'verlässlicher Partner',
+          'schnelle Orientierung',
+          'gutes Gefühl nach dem Kauf',
+          'langfristiger Nutzen'
+        ]
+      }
+    ];
+
+    const templates = {
+      'skeptisch-privat': {
+        personaName: 'Skeptischer Privatkunde',
+        ageRange: '35–55, verantwortungsbewusst',
+        product: 'Neuwagen / größere Anschaffung',
+        market: 'B2C / Automobil',
+        buyingStage: 'Vergleichsphase',
+        trust: 2,
+        price: 4,
+        risk: 5,
+        advice: 4,
+        selected: {
+          sees: ['viele ähnliche Angebote', 'aggressive Werbeversprechen', 'starken Wettbewerbsvergleich', 'Bewertungen und Sterne'],
+          hears: ['Freunde warnen vor Fehlkäufen', 'Verkäufer übertreiben oft', 'man sollte hart verhandeln', 'Online-Bewertungen beeinflussen stark'],
+          saysDoes: ['vergleicht lange', 'stellt viele Detailfragen', 'will Bedenkzeit', 'vermeidet zu schnelle Zusagen'],
+          thinksFeels: ['ich will keinen Fehler machen', 'ich will nicht über den Tisch gezogen werden', 'ich brauche Sicherheit', 'ich will später nichts bereuen'],
+          pains: ['Angst vor Fehlentscheidung', 'Misstrauen gegenüber Verkäufern', 'zu wenig Transparenz', 'unsichere Folgekosten'],
+          gains: ['Sicherheit und Transparenz', 'klare und faire Entscheidung', 'gutes Gefühl nach dem Kauf', 'langfristiger Nutzen']
+        },
+        customNotes: 'Reagiert schlecht auf Druck. Vertrauen entsteht durch Ehrlichkeit, Vergleichbarkeit und nachvollziehbare Argumente.'
+      },
+      'preisfokus-privat': {
+        personaName: 'Preisfokussierter Käufer',
+        ageRange: '25–45, budgetbewusst',
+        product: 'Anschaffung mit Kostenfokus',
+        market: 'B2C',
+        buyingStage: 'konkrete Evaluation',
+        trust: 3,
+        price: 5,
+        risk: 4,
+        advice: 3,
+        selected: {
+          sees: ['Rabattaktionen und Bundles', 'steigende Preise', 'viele ähnliche Angebote'],
+          hears: ['das günstigste Angebot reicht', 'man sollte hart verhandeln', 'Online-Bewertungen beeinflussen stark'],
+          saysDoes: ['verhandelt stark über Preis', 'vergleicht lange', 'liest Bewertungen vor dem Kauf'],
+          thinksFeels: ['ich möchte die beste Entscheidung', 'ich will Aufwand vermeiden'],
+          pains: ['zu hohe Gesamtkosten', 'Zeitverlust durch Vergleich', 'unsichere Folgekosten'],
+          gains: ['gutes Preis-Leistungs-Verhältnis', 'schnelle Orientierung', 'klare und faire Entscheidung']
+        },
+        customNotes: 'Kauft nicht automatisch das Billigste, sondern das scheinbar vernünftigste Gesamtpaket.'
+      },
+      'qualitaet-privat': {
+        personaName: 'Qualitätsorientierter Käufer',
+        ageRange: '30–60, anspruchsvoll',
+        product: 'Hochwertiges Produkt / Premium-Angebot',
+        market: 'B2C',
+        buyingStage: 'konkrete Evaluation',
+        trust: 3,
+        price: 2,
+        risk: 4,
+        advice: 4,
+        selected: {
+          sees: ['komplizierte Produktwelten', 'starken Wettbewerbsvergleich', 'Bewertungen und Sterne'],
+          hears: ['Qualität zahlt sich aus', 'Expertenmeinungen sind wichtig', 'Service nach dem Kauf zählt'],
+          saysDoes: ['stellt viele Detailfragen', 'fragt nach Referenzen', 'sucht eine zweite Meinung'],
+          thinksFeels: ['ich möchte die beste Entscheidung', 'ich brauche Sicherheit', 'ich möchte kompetent wirken'],
+          pains: ['zu wenig Transparenz', 'komplizierter Entscheidungsprozess', 'schlechte Erfahrungen aus der Vergangenheit'],
+          gains: ['langfristiger Nutzen', 'verlässlicher Partner', 'gutes Gefühl nach dem Kauf']
+        },
+        customNotes: 'Lässt sich durch Qualität, Belege und Seriosität überzeugen – nicht durch künstliche Verknappung.'
+      },
+      'b2b-einkauf': {
+        personaName: 'B2B Einkaufsleiter',
+        ageRange: '35–55, KPI-getrieben',
+        product: 'B2B Lösung / Dienstleistung / Software',
+        market: 'B2B',
+        buyingStage: 'konkrete Evaluation',
+        trust: 3,
+        price: 4,
+        risk: 5,
+        advice: 4,
+        selected: {
+          sees: ['viele ähnliche Angebote', 'starken Wettbewerbsvergleich', 'komplizierte Produktwelten'],
+          hears: ['Expertenmeinungen sind wichtig', 'Service nach dem Kauf zählt', 'Qualität zahlt sich aus'],
+          saysDoes: ['fragt nach Referenzen', 'stellt viele Detailfragen', 'vergleicht lange', 'sucht eine zweite Meinung'],
+          thinksFeels: ['ich will keinen Fehler machen', 'ich brauche Sicherheit', 'ich möchte kompetent wirken'],
+          pains: ['Angst vor Fehlentscheidung', 'komplizierter Entscheidungsprozess', 'zu wenig Transparenz'],
+          gains: ['verlässlicher Partner', 'Sicherheit und Transparenz', 'langfristiger Nutzen']
+        },
+        customNotes: 'Muss intern Entscheidungen rechtfertigen. Braucht belastbare Beweise, Risikoreduktion und saubere Vergleichbarkeit.'
+      },
+      'geschaeftsfuehrer-kmu': {
+        personaName: 'Geschäftsführer KMU',
+        ageRange: '40–60, unter Zeitdruck',
+        product: 'Lösung mit direktem Business-Nutzen',
+        market: 'B2B',
+        buyingStage: 'kurz vor Entscheidung',
+        trust: 3,
+        price: 3,
+        risk: 4,
+        advice: 2,
+        selected: {
+          sees: ['steigende Preise', 'starken Wettbewerbsvergleich', 'komplizierte Produktwelten'],
+          hears: ['Service nach dem Kauf zählt', 'Qualität zahlt sich aus'],
+          saysDoes: ['stellt viele Detailfragen', 'vermeidet zu schnelle Zusagen'],
+          thinksFeels: ['ich will Aufwand vermeiden', 'ich brauche Sicherheit', 'ich möchte die beste Entscheidung'],
+          pains: ['Zeitverlust durch Vergleich', 'zu wenig Transparenz', 'komplizierter Entscheidungsprozess'],
+          gains: ['spürbare Entlastung', 'verlässlicher Partner', 'schnelle Orientierung']
+        },
+        customNotes: 'Will schnelle Klarheit, keine unnötige Komplexität und einen Anbieter, der Verantwortung übernimmt.'
+      },
+      'early-adopter': {
+        personaName: 'Early Adopter / Innovator',
+        ageRange: '25–45, offen für Neues',
+        product: 'Neue Technologie / innovatives Angebot',
+        market: 'B2C oder B2B',
+        buyingStage: 'Erstinformation',
+        trust: 4,
+        price: 2,
+        risk: 2,
+        advice: 2,
+        selected: {
+          sees: ['aggressive Werbeversprechen', 'komplizierte Produktwelten', 'Freunde mit Alternativen'],
+          hears: ['Expertenmeinungen sind wichtig', 'Qualität zahlt sich aus'],
+          saysDoes: ['liest Bewertungen vor dem Kauf', 'sucht eine zweite Meinung'],
+          thinksFeels: ['ich möchte die beste Entscheidung', 'ich möchte kompetent wirken'],
+          pains: ['zu wenig Transparenz', 'komplizierter Entscheidungsprozess'],
+          gains: ['langfristiger Nutzen', 'spürbare Entlastung', 'gutes Gefühl nach dem Kauf']
+        },
+        customNotes: 'Ist offen für Innovation, erwartet aber ein starkes Nutzenbild und glaubwürdige Differenzierung.'
+      }
+    };
+
+    const dynamicSections = document.getElementById('dynamicSections');
+    const mapCards = Array.from(document.querySelectorAll('.map-card .tokens'));
+
+    function createDynamicSections() {
+      dynamicSections.innerHTML = '';
+
+      fields.forEach(field => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'section';
+        wrapper.innerHTML = `
+          <h3>${field.title} <span>${field.hint}</span></h3>
+          <div class="options" id="options-${field.key}"></div>
+          <label for="custom-${field.key}">Eigener Zusatz</label>
+          <input type="text" id="custom-${field.key}" placeholder="${field.customPlaceholder}" />
+        `;
+        dynamicSections.appendChild(wrapper);
+
+        const optionsWrap = wrapper.querySelector(`#options-${field.key}`);
+        field.options.forEach(option => {
+          const label = document.createElement('label');
+          label.className = 'chip';
+          label.innerHTML = `<input type="checkbox" value="${escapeHtml(option)}" data-field="${field.key}" />${escapeHtml(option)}`;
+          label.addEventListener('click', () => {
+            setTimeout(() => label.classList.toggle('active', label.querySelector('input').checked), 0);
+          });
+          optionsWrap.appendChild(label);
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function updateSliderValue(id, valueId) {
+      const slider = document.getElementById(id);
+      const output = document.getElementById(valueId);
+      const fn = () => output.textContent = slider.value;
+      slider.addEventListener('input', fn);
+      fn();
+    }
+
+    function setChipSelection(fieldKey, values = []) {
+      document.querySelectorAll(`input[data-field="${fieldKey}"]`).forEach(input => {
+        input.checked = values.includes(input.value);
+        input.closest('.chip').classList.toggle('active', input.checked);
+      });
+    }
+
+    function getSelected(fieldKey) {
+      const selected = Array.from(document.querySelectorAll(`input[data-field="${fieldKey}"]:checked`)).map(el => el.value);
+      const customValue = document.getElementById(`custom-${fieldKey}`)?.value.trim();
+      if (customValue) selected.push(customValue);
+      return unique(selected);
+    }
+
+    function unique(arr) {
+      return [...new Set(arr.filter(Boolean))];
+    }
+
+    function labelScore(value) {
+      const map = { 1: 'sehr niedrig', 2: 'niedrig', 3: 'mittel', 4: 'hoch', 5: 'sehr hoch' };
+      return map[value] || '–';
+    }
+
+    function buildProfile(data) {
+      const trust = Number(data.trust);
+      const price = Number(data.price);
+      const risk = Number(data.risk);
+      const advice = Number(data.advice);
+
+      const trustText = trust <= 2 ? 'ist anfangs misstrauisch und braucht belegbare Glaubwürdigkeit' : trust >= 4 ? 'ist grundsätzlich offen und lässt sich schneller auf neue Anbieter ein' : 'ist vorsichtig offen, wenn die Kommunikation konsistent und nachvollziehbar wirkt';
+      const priceText = price >= 4 ? 'bewertet Angebote stark nach Preis-Leistungs-Verhältnis und Gesamtkosten' : price <= 2 ? 'stellt Wert, Qualität und langfristigen Nutzen über den reinen Preis' : 'prüft Preis und Wert relativ ausgewogen';
+      const riskText = risk >= 4 ? 'möchte Risiken minimieren und Fehlentscheidungen möglichst ausschließen' : risk <= 2 ? 'ist eher experimentierfreudig und toleriert Unsicherheit eher' : 'balanciert Chancen und Risiken pragmatisch';
+      const adviceText = advice >= 4 ? 'braucht Orientierung, Vergleichbarkeit und einen beratenden Kaufprozess' : advice <= 2 ? 'möchte schnell zum Punkt kommen und keine überflüssige Beratung' : 'schätzt Beratung, solange sie effizient und relevant bleibt';
+
+      const painsTop = prioritize(data.pains, ['Angst vor Fehlentscheidung', 'Misstrauen gegenüber Verkäufern', 'zu wenig Transparenz', 'zu hohe Gesamtkosten', 'unsichere Folgekosten']);
+      const gainsTop = prioritize(data.gains, ['Sicherheit und Transparenz', 'klare und faire Entscheidung', 'gutes Preis-Leistungs-Verhältnis', 'verlässlicher Partner', 'langfristiger Nutzen']);
+      const thoughtsTop = prioritize(data.thinksFeels, ['ich will keinen Fehler machen', 'ich brauche Sicherheit', 'ich will nicht über den Tisch gezogen werden', 'ich will später nichts bereuen']);
+      const behaviorsTop = prioritize(data.saysDoes, ['vergleicht lange', 'stellt viele Detailfragen', 'will Bedenkzeit', 'fragt nach Referenzen']);
+
+      const profile = `${data.personaName || 'Dieser Kundentyp'} befindet sich in der Phase „${data.buyingStage}“ im Markt „${data.market || 'nicht definiert'}“ rund um das Angebot „${data.product || 'nicht definiert'}“. Er/Sie ${trustText}, ${priceText}, ${riskText} und ${adviceText}. Typisch ist ein Verhalten, bei dem ${formatNaturalList(behaviorsTop.slice(0, 3)) || 'mehrere Signale gleichzeitig sichtbar werden'}. Im Kern dreht sich die Entscheidung oft um ${formatNaturalList(thoughtsTop.slice(0, 3)) || 'Sicherheit, Orientierung und Nutzen'}.`;
+
+      const approach = [];
+      if (trust <= 2) approach.push('Vertrauen zuerst aufbauen: transparent, ruhig, faktenbasiert kommunizieren');
+      if (price >= 4) approach.push('Nicht nur Preis verteidigen, sondern Gesamtnutzen und Folgekosten klar erklären');
+      if (risk >= 4) approach.push('Risiko reduzieren: Referenzen, Vergleiche, Garantien und nachvollziehbare Sicherheit geben');
+      if (advice >= 4) approach.push('Schritt-für-Schritt führen statt mit zu vielen Optionen zu überfordern');
+      if (advice <= 2) approach.push('Kurz, klar und entscheidungsorientiert argumentieren');
+      if (trust >= 4 && risk <= 2) approach.push('Innovation und Differenzierung mutiger herausstellen');
+      if (data.hears.includes('Online-Bewertungen beeinflussen stark')) approach.push('Social Proof sichtbar machen: Bewertungen, Cases, Erfahrungen');
+      if (data.saysDoes.includes('verhandelt stark über Preis')) approach.push('Klare Preislogik und Abgrenzung zu Billiglösungen vorbereiten');
+      if (data.saysDoes.includes('fragt nach Referenzen')) approach.push('Belege und Referenzen frühzeitig einbauen');
+      if (data.customNotes) approach.push('Spezifischen Kontext aus den Notizen aktiv in Ansprache und Einwandbehandlung nutzen');
+
+      const donts = [];
+      if (trust <= 2) donts.push('Kein Druck, keine übertriebenen Versprechen, keine Manipulation');
+      if (price >= 4) donts.push('Nicht nur Premium behaupten – den Wert konkret machen');
+      if (risk >= 4) donts.push('Unklare Aussagen und vage Nutzenversprechen vermeiden');
+      if (advice >= 4) donts.push('Zu viele Optionen gleichzeitig vermeiden');
+
+      const keyInsights = unique([
+        painsTop[0] ? `Hauptschmerz: ${painsTop[0]}` : '',
+        gainsTop[0] ? `Hauptziel: ${gainsTop[0]}` : '',
+        thoughtsTop[0] ? `Innerer Treiber: ${thoughtsTop[0]}` : '',
+        behaviorsTop[0] ? `Sichtbares Verhalten: ${behaviorsTop[0]}` : '',
+        data.hears[0] ? `Wichtiger externer Einfluss: ${data.hears[0]}` : '',
+        data.sees[0] ? `Marktsignal: ${data.sees[0]}` : ''
+      ]).slice(0, 6);
+
+      return {
+        profile,
+        approach,
+        donts,
+        keyInsights,
+        painsTop,
+        gainsTop,
+      };
+    }
+
+    function prioritize(values, preferred) {
+      const hits = preferred.filter(item => values.includes(item));
+      const others = values.filter(item => !hits.includes(item));
+      return [...hits, ...others];
+    }
+
+    function formatNaturalList(items) {
+      if (!items || !items.length) return '';
+      if (items.length === 1) return items[0];
+      if (items.length === 2) return `${items[0]} und ${items[1]}`;
+      return `${items.slice(0, -1).join(', ')} und ${items[items.length - 1]}`;
+    }
+
+    function renderTokens(container, items, tone = 'tone-info') {
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = '<div class="empty">Noch leer.</div>';
+        return;
+      }
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = `token ${tone}`;
+        div.textContent = item;
+        container.appendChild(div);
+      });
+    }
+
+    function collectData() {
+      return {
+        template: document.getElementById('template').value,
+        personaName: document.getElementById('personaName').value.trim(),
+        ageRange: document.getElementById('ageRange').value.trim(),
+        product: document.getElementById('product').value.trim(),
+        market: document.getElementById('market').value.trim(),
+        buyingStage: document.getElementById('buyingStage').value,
+        trust: document.getElementById('trust').value,
+        price: document.getElementById('price').value,
+        risk: document.getElementById('risk').value,
+        advice: document.getElementById('advice').value,
+        sees: getSelected('sees'),
+        hears: getSelected('hears'),
+        saysDoes: getSelected('saysDoes'),
+        thinksFeels: getSelected('thinksFeels'),
+        pains: getSelected('pains'),
+        gains: getSelected('gains'),
+        customNotes: document.getElementById('customNotes').value.trim()
+      };
+    }
+
+    function generateProfile() {
+      const data = collectData();
+      const result = buildProfile(data);
+
+      document.getElementById('headline').textContent = `${data.personaName || 'Unbenannte Persona'} – ${data.product || 'ohne Produktbezug'}`;
+      document.getElementById('subheadline').textContent = `Kundentyp im Markt „${data.market || 'nicht definiert'}“, Kaufphase „${data.buyingStage}“. Alter / Phase: ${data.ageRange || 'nicht angegeben'}.`;
+      document.getElementById('personaBadge').textContent = `Vorlage: ${document.getElementById('template').selectedOptions[0].textContent}`;
+
+      document.getElementById('statTrust').textContent = labelScore(Number(data.trust));
+      document.getElementById('statPrice').textContent = labelScore(Number(data.price));
+      document.getElementById('statRisk').textContent = labelScore(Number(data.risk));
+      document.getElementById('statAdvice').textContent = labelScore(Number(data.advice));
+
+      document.getElementById('coreTitle').textContent = `${data.personaName || 'Kundenprofil'} – Zusammenfassung`;
+      document.getElementById('coreSummary').textContent = result.profile;
+      document.getElementById('approachTitle').textContent = 'So solltest du diesen Typ ansprechen';
+      document.getElementById('approachSummary').textContent = `Top Gains: ${formatNaturalList(result.gainsTop.slice(0, 3)) || 'noch nicht definiert'}. Top Pains: ${formatNaturalList(result.painsTop.slice(0, 3)) || 'noch nicht definiert'}.`;
+
+      renderList('insightList', result.keyInsights);
+      renderList('approachList', [...result.approach.slice(0, 5), ...result.donts.slice(0, 3).map(x => `Vermeiden: ${x}`)]);
+
+      renderTokens(mapCards[0], data.sees, 'tone-info');
+      renderTokens(mapCards[1], data.hears, 'tone-info');
+      renderTokens(mapCards[2], data.saysDoes, 'tone-info');
+      renderTokens(mapCards[3], data.thinksFeels, 'tone-info');
+      renderTokens(mapCards[4], data.pains, 'tone-pain');
+      renderTokens(mapCards[5], data.gains, 'tone-good');
+
+      persistLocal(data);
+    }
+
+    function renderList(id, items) {
+      const el = document.getElementById(id);
+      el.innerHTML = '';
+      if (!items.length) {
+        el.innerHTML = '<div class="empty">Keine Daten vorhanden.</div>';
+        return;
+      }
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.textContent = item;
+        el.appendChild(div);
+      });
+    }
+
+    function applyTemplate(templateKey) {
+      const t = templates[templateKey];
+      if (!t) return;
+
+      document.getElementById('personaName').value = t.personaName || '';
+      document.getElementById('ageRange').value = t.ageRange || '';
+      document.getElementById('product').value = t.product || '';
+      document.getElementById('market').value = t.market || '';
+      document.getElementById('buyingStage').value = t.buyingStage || 'Erstinformation';
+      document.getElementById('trust').value = t.trust || 3;
+      document.getElementById('price').value = t.price || 3;
+      document.getElementById('risk').value = t.risk || 3;
+      document.getElementById('advice').value = t.advice || 3;
+      document.getElementById('customNotes').value = t.customNotes || '';
+
+      ['sees', 'hears', 'saysDoes', 'thinksFeels', 'pains', 'gains'].forEach(key => {
+        setChipSelection(key, t.selected?.[key] || []);
+        const custom = document.getElementById(`custom-${key}`);
+        if (custom) custom.value = '';
+      });
+
+      ['trustValue', 'priceValue', 'riskValue', 'adviceValue'].forEach((id, index) => {
+        const sources = ['trust', 'price', 'risk', 'advice'];
+        document.getElementById(id).textContent = document.getElementById(sources[index]).value;
+      });
+    }
+
+    function clearAll() {
+      document.getElementById('personaName').value = '';
+      document.getElementById('ageRange').value = '';
+      document.getElementById('product').value = '';
+      document.getElementById('market').value = '';
+      document.getElementById('buyingStage').value = 'Erstinformation';
+      document.getElementById('trust').value = 3;
+      document.getElementById('price').value = 3;
+      document.getElementById('risk').value = 3;
+      document.getElementById('advice').value = 3;
+      document.getElementById('customNotes').value = '';
+
+      fields.forEach(field => {
+        setChipSelection(field.key, []);
+        document.getElementById(`custom-${field.key}`).value = '';
+      });
+
+      ['trustValue', 'priceValue', 'riskValue', 'adviceValue'].forEach((id, index) => {
+        const sources = ['trust', 'price', 'risk', 'advice'];
+        document.getElementById(id).textContent = document.getElementById(sources[index]).value;
+      });
+    }
+
+    function persistLocal(data) {
+      localStorage.setItem('empathy-map-builder-state', JSON.stringify(data));
+    }
+
+    function loadLocal() {
+      const raw = localStorage.getItem('empathy-map-builder-state');
+      if (!raw) return false;
+      try {
+        const data = JSON.parse(raw);
+        document.getElementById('template').value = data.template || 'skeptisch-privat';
+        document.getElementById('personaName').value = data.personaName || '';
+        document.getElementById('ageRange').value = data.ageRange || '';
+        document.getElementById('product').value = data.product || '';
+        document.getElementById('market').value = data.market || '';
+        document.getElementById('buyingStage').value = data.buyingStage || 'Erstinformation';
+        document.getElementById('trust').value = data.trust || 3;
+        document.getElementById('price').value = data.price || 3;
+        document.getElementById('risk').value = data.risk || 3;
+        document.getElementById('advice').value = data.advice || 3;
+        document.getElementById('customNotes').value = data.customNotes || '';
+
+        fields.forEach(field => {
+          setChipSelection(field.key, data[field.key] || []);
+          document.getElementById(`custom-${field.key}`).value = '';
+        });
+
+        ['trustValue', 'priceValue', 'riskValue', 'adviceValue'].forEach((id, index) => {
+          const sources = ['trust', 'price', 'risk', 'advice'];
+          document.getElementById(id).textContent = document.getElementById(sources[index]).value;
+        });
+        return true;
+      } catch (e) {
+        console.warn('Lokaler Speicher konnte nicht geladen werden', e);
+        return false;
+      }
+    }
+
+    function exportJson() {
+      const data = collectData();
+      const generated = buildProfile(data);
+      const payload = {
+        createdAt: new Date().toISOString(),
+        input: data,
+        generated
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slugify(data.personaName || 'empathy-map')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function slugify(value) {
+      return String(value)
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9äöüß]+/gi, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+    }
+
+    function loadDemo() {
+      document.getElementById('template').value = 'skeptisch-privat';
+      applyTemplate('skeptisch-privat');
+      document.getElementById('personaName').value = 'Martin – skeptischer Autokäufer';
+      document.getElementById('product').value = 'Neuwagen mit Sonderausstattung';
+      document.getElementById('market').value = 'Automobil / Privatkunde';
+      document.getElementById('custom-sees').value = 'Testberichte und Vergleichsvideos auf YouTube';
+      document.getElementById('custom-hears').value = 'Autohändler empfehlen oft das Modell mit der höchsten Marge';
+      document.getElementById('custom-pains').value = 'Sonderausstattung teuer, aber schwacher Wiederverkaufswert';
+      document.getElementById('custom-gains').value = 'Kauf ohne Reue und mit nachvollziehbarer Werthaltigkeit';
+      document.getElementById('customNotes').value = 'Ton sollte ruhig, seriös und ohne Druck sein. Der Kunde akzeptiert nur Argumente, die er als nachvollziehbar und fair erlebt.';
+      generateProfile();
+    }
+
+    document.getElementById('templateBtn').addEventListener('click', () => applyTemplate(document.getElementById('template').value));
+    document.getElementById('generateBtn').addEventListener('click', generateProfile);
+    document.getElementById('clearBtn').addEventListener('click', clearAll);
+    document.getElementById('saveBtn').addEventListener('click', () => persistLocal(collectData()));
+    document.getElementById('exportBtn').addEventListener('click', exportJson);
+    document.getElementById('demoBtn').addEventListener('click', loadDemo);
+    document.getElementById('template').addEventListener('change', e => applyTemplate(e.target.value));
+
+    createDynamicSections();
+    updateSliderValue('trust', 'trustValue');
+    updateSliderValue('price', 'priceValue');
+    updateSliderValue('risk', 'riskValue');
+    updateSliderValue('advice', 'adviceValue');
+
+    if (!loadLocal()) {
+      applyTemplate('skeptisch-privat');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,574 @@
+Hier ist eine zusammenfassung der Empathie karte: Ja. Die **Customer Empathy Map** ist im Kern ein Werkzeug, mit dem du **nicht nur demografische Fakten**, sondern vor allem **Einflüsse, Wahrnehmungen, Gefühle, Motive, Hindernisse und Ziele** eines Kunden sichtbar machst.
+
+Wichtigster Grundsatz dabei:
+
+**Du willst nicht raten, was der Kunde “wirklich denkt”, sondern verstehen, welchen Einflüssen er ausgesetzt ist und wie diese sein Verhalten prägen.**
+
+---
+
+## Die wichtigsten Sachen kurz zusammengefasst
+
+Die Empathy Map hilft dir, diese 6 Bereiche eines Kunden zu verstehen:
+
+1. **Was sieht er/sie?**
+   Umfeld, Markt, Konkurrenz, sichtbare Probleme, Alltagssituation.
+
+2. **Was hört er/sie?**
+   Familie, Freunde, Kollegen, Social Media, Experten, Werbung, Meinungen.
+
+3. **Was sagt und tut er/sie?**
+   Außendarstellung, Verhalten, Einwände, Kaufverhalten, Reaktionen.
+
+4. **Was denkt und fühlt er/sie?**
+   Wünsche, Sorgen, Unsicherheiten, Hoffnungen, innere Konflikte.
+
+5. **Pain (Schmerzpunkte)**
+   Frustrationen, Hindernisse, Risiken, Ängste, Kosten, Zeitverlust.
+
+6. **Gain (Nutzen / Erfolg)**
+   Ziele, gewünschte Resultate, Vorteile, Erleichterung, Sicherheit, Status.
+
+---
+
+## Was die Empathy Map wirklich leistet
+
+Sie gibt dir:
+
+* **tieferes Kundenverständnis**
+* **mehr Klarheit über echte Bedürfnisse**
+* **bessere Kommunikation**
+* **bessere Angebote**
+* **präzisere Marketing- und Verkaufsansprache**
+* **mehr Kundenzufriedenheit**
+
+Sie leistet **nicht**:
+
+* Gedankenlesen
+* absolute Wahrheit
+* perfekte psychologische Diagnose
+
+Sie ist also ein **Arbeitsmodell**, kein Beweisstück.
+
+---
+
+# Schritt für Schritt: So gehst du vor, um maximale Kunden-Empathie zu entwickeln
+
+## Schritt 1: Wähle genau **einen** klaren Kundentyp aus
+
+Nicht „alle Kunden“.
+Sondern z. B.:
+
+* skeptischer Privatkunde beim Neuwagenkauf
+* Einkaufsleiter im B2B
+* preisbewusste Familie
+* Geschäftsführer eines KMU
+
+Je genauer der Kundentyp, desto besser die Map.
+
+Frage dich:
+
+* Wer genau ist diese Person?
+* In welcher Situation steckt sie gerade?
+* Welches Problem will sie lösen?
+* In welchem Moment der Customer Journey ist sie?
+
+---
+
+## Schritt 2: Definiere den konkreten Kontext
+
+Empathie funktioniert nur mit Kontext.
+
+Beispiel:
+
+* Kauft der Kunde zum ersten Mal?
+* Vergleicht er Anbieter?
+* Hat er schlechte Vorerfahrungen?
+* Ist er unter Zeitdruck?
+* Hat er Budgetdruck?
+* Hat er Angst, einen Fehler zu machen?
+
+Nicht nur **wer** der Kunde ist, sondern **in welcher Lage** er ist, zählt.
+
+---
+
+## Schritt 3: Sammle echte Daten statt Fantasie
+
+Maximale Empathie entsteht nicht durch Bauchgefühl allein.
+
+Nutze möglichst viele reale Quellen:
+
+* Kundeninterviews
+* Verkaufsgespräche
+* Supportanfragen
+* Reklamationen
+* Bewertungen
+* E-Mails
+* Chatverläufe
+* Außendienst-/Vertriebserfahrungen
+* Marktforschung
+* Social-Media-Kommentare
+* Konkurrenzbewertungen
+
+Goldene Regel:
+
+**Erst Beobachtung, dann Interpretation.**
+
+---
+
+## Schritt 4: Workshop machen und Wissen bündeln
+
+Hol die richtigen Personen zusammen:
+
+* Vertrieb
+* Marketing
+* Kundenservice
+* Produkt
+* Geschäftsführung
+* eventuell echte Kunden
+
+Warum?
+Weil jede Abteilung andere Teile der Kundenrealität sieht.
+
+Im Workshop:
+
+* alle Beobachtungen sammeln
+* Aussagen clustern
+* Wiederholungen erkennen
+* Widersprüche markieren
+* nur Relevantes behalten
+
+---
+
+## Schritt 5: Die Map von außen nach innen ausfüllen
+
+Ein sehr guter Ablauf ist:
+
+### A. Zuerst: **Was sieht der Kunde?**
+
+Fragen:
+
+* Was nimmt er im Alltag wahr?
+* Welche Angebote sieht er?
+* Welche Konkurrenz sieht er?
+* Welche Probleme springen ihm ins Auge?
+* Welche Trends oder Standards sieht er?
+
+### B. Dann: **Was hört der Kunde?**
+
+Fragen:
+
+* Wer beeinflusst ihn?
+* Was sagen Freunde, Kollegen, Partner?
+* Welche Expertenstimmen hört er?
+* Welche Mythen, Vorurteile oder Warnungen hört er?
+* Welche Werbeversprechen hört er ständig?
+
+### C. Danach: **Was sagt und tut er?**
+
+Fragen:
+
+* Was äußert er offen?
+* Welche Einwände bringt er?
+* Wie verhält er sich beim Kaufen?
+* Was vergleicht er?
+* Wo zögert er?
+* Was macht er, obwohl er etwas anderes fühlt?
+
+### D. Dann erst: **Was denkt und fühlt er?**
+
+Fragen:
+
+* Was ist ihm wirklich wichtig?
+* Wovor hat er Angst?
+* Was will er vermeiden?
+* Worüber grübelt er?
+* Was würde ihm Sicherheit geben?
+* Was wäre für ihn ein „guter Kauf“?
+
+Das ist wichtig:
+Viele Teams beginnen direkt mit „denken und fühlen“. Das ist oft zu spekulativ.
+Besser: erst **sichtbare Fakten**, dann **innere Motive** ableiten.
+
+---
+
+## Schritt 6: Pain und Gain sauber herausarbeiten
+
+### Pain
+
+Hier sammelst du alles, was belastet:
+
+* Angst vor Fehlentscheidung
+* Misstrauen gegenüber Verkäufern
+* Zeitverlust
+* zu hohe Kosten
+* komplizierte Prozesse
+* Überforderung
+* fehlende Transparenz
+* Risiko, sich zu blamieren oder Geld zu verlieren
+
+### Gain
+
+Hier sammelst du alles, was der Kunde gewinnen will:
+
+* Sicherheit
+* Klarheit
+* Einfachheit
+* Zeitersparnis
+* Status
+* gutes Gefühl
+* planbare Kosten
+* messbarer Nutzen
+* Anerkennung
+* Kontrolle
+
+Wichtig:
+**Pain und Gain sind oft stärker als reine Produktmerkmale.**
+
+Der Kunde kauft selten „Features“.
+Er kauft:
+
+* weniger Risiko
+* mehr Sicherheit
+* weniger Aufwand
+* mehr Erfolg
+* mehr Ruhe
+
+---
+
+## Schritt 7: Hypothesen von belegten Erkenntnissen trennen
+
+Das ist einer der wichtigsten Schritte überhaupt.
+
+Markiere alles in 3 Kategorien:
+
+* **Beobachtet** → wirklich gesagt / gesehen / dokumentiert
+* **Wahrscheinlich** → plausible Ableitung
+* **Annahme** → noch unbewiesen
+
+So verhinderst du, dass ihr euch selbst Geschichten erzählt.
+
+---
+
+## Schritt 8: Mit echten Kunden validieren
+
+Wenn du maximale Kunden-Empathie willst, musst du prüfen, ob deine Map stimmt.
+
+Das geht durch:
+
+* Interviews
+* kurze Feedbackgespräche
+* Test-Calls
+* Umfragen
+* Verkaufsdialoge
+* Nutzertests
+
+Fragen wie:
+
+* Was war Ihnen in dieser Situation am wichtigsten?
+* Was hat Sie unsicher gemacht?
+* Was hat Sie fast vom Kauf abgehalten?
+* Wovor hatten Sie am meisten Bedenken?
+* Was hätte Ihnen die Entscheidung leichter gemacht?
+
+---
+
+## Schritt 9: Interne Sicht mit externer Sicht vergleichen
+
+Das ist der stärkste Hebel.
+
+Vergleiche:
+
+* Was glaubt dein Unternehmen?
+* Was sagt der Kunde wirklich?
+
+Dann erkennst du:
+
+* wo ihr richtig liegt
+* wo ihr falsche Annahmen habt
+* wo Kommunikation nicht passt
+* wo Produkt und Nutzenversprechen auseinanderlaufen
+
+Genau dort entsteht echtes Lernen.
+
+---
+
+## Schritt 10: Aus der Map konkrete Maßnahmen ableiten
+
+Die Empathy Map bringt nur dann etwas, wenn du sie in Handlungen übersetzt.
+
+Leite daraus ab:
+
+### Für Marketing
+
+* Welche Botschaften treffen wirklich?
+* Welche Worte benutzt der Kunde selbst?
+* Welche Kanäle sind relevant?
+* Welche Einwände müssen vorweggenommen werden?
+
+### Für Vertrieb
+
+* Welche Sorgen müssen zuerst entkräftet werden?
+* Welche Fragen sollte man stellen?
+* Welche Argumente bauen Vertrauen auf?
+* Welche Aussagen triggern Misstrauen?
+
+### Für Produkt / Angebot
+
+* Was muss einfacher werden?
+* Wo fehlt Transparenz?
+* Welche Funktion ist aus Kundensicht wirklich wertvoll?
+* Was ist unnötig oder verwirrend?
+
+### Für Service / Customer Experience
+
+* Wo fühlt sich der Kunde alleingelassen?
+* Wo braucht er Sicherheit?
+* Wo entstehen Reibung, Frust oder Unsicherheit?
+
+---
+
+# So bekommst du **maximale** Kunden-Empathie
+
+Wenn du wirklich tief gehen willst, dann arbeite nach diesem Prinzip:
+
+## 1. Nicht vom Produkt ausgehen, sondern vom Alltag des Kunden
+
+Frage nicht zuerst:
+
+* Wie verkaufen wir besser?
+
+Frage zuerst:
+
+* Wie lebt, denkt, entscheidet und zweifelt der Kunde?
+
+---
+
+## 2. Nicht nur Worte sammeln, sondern Spannungen verstehen
+
+Zum Beispiel:
+
+Der Kunde sagt:
+
+* „Ich muss noch überlegen.“
+
+Vielleicht fühlt er aber:
+
+* Angst vor Fehlentscheidung
+* Misstrauen
+* Überforderung
+* fehlende Sicherheit
+
+Empathie heißt:
+**Hinter der Aussage die emotionale Logik erkennen.**
+
+---
+
+## 3. Nicht nur rationale Motive betrachten
+
+Kaufentscheidungen sind selten rein logisch.
+
+Oft wirken gleichzeitig:
+
+* Preis
+* Angst
+* Vertrauen
+* Status
+* Gewohnheit
+* soziale Einflüsse
+* Selbstbild
+* Bequemlichkeit
+
+---
+
+## 4. Kunden nicht als homogene Masse sehen
+
+Baue lieber mehrere Maps für verschiedene Typen:
+
+* skeptisch
+* preisgetrieben
+* qualitätsorientiert
+* risikoscheu
+* schnell entscheidend
+* stark beratungsbedürftig
+
+Ein einziger „Durchschnittskunde“ ist meist zu oberflächlich.
+
+---
+
+## 5. Die Sprache des Kunden übernehmen
+
+Wenn du echte Empathie willst, sprich wie der Kunde denkt.
+
+Nicht:
+
+* „innovative Mobilitätslösung mit optimierter Performance“
+
+Sondern:
+
+* „Ich will kein Auto kaufen, das mir später Probleme macht.“
+
+Die Originalsprache des Kunden ist pures Gold.
+
+---
+
+# Ein idealer Praxis-Ablauf
+
+So würde ich es konkret machen:
+
+## Phase 1 – Vorbereitung
+
+* Zielgruppe auswählen
+* Situation definieren
+* vorhandene Kundendaten sammeln
+* Workshop vorbereiten
+
+## Phase 2 – Erste Empathy Map intern
+
+* Vertrieb, Marketing, Service einbeziehen
+* 6 Felder ausfüllen
+* Hypothesen markieren
+
+## Phase 3 – Kundenvalidierung
+
+* Interviews führen
+* Aussagen sammeln
+* Map korrigieren
+
+## Phase 4 – Finalisierung
+
+* wichtigste Pain Points priorisieren
+* wichtigste Gains priorisieren
+* Kernaussagen formulieren
+
+## Phase 5 – Umsetzung
+
+* Marketingbotschaften anpassen
+* Verkaufsleitfäden anpassen
+* Einwandbehandlung verbessern
+* Angebot / Service optimieren
+
+## Phase 6 – Regelmäßig aktualisieren
+
+Eine Empathy Map ist nicht statisch.
+Märkte, Kundenängste, Kanäle und Erwartungen verändern sich.
+
+---
+
+# Die häufigsten Fehler
+
+Vermeide diese Punkte:
+
+* zu allgemein bleiben
+* mehrere Zielgruppen in eine Map mischen
+* nur intern spekulieren
+* zu schnell in „denken und fühlen“ springen
+* nur rationale Punkte erfassen
+* Map erstellen, aber nichts daraus ableiten
+* keine Validierung mit echten Kunden machen
+
+---
+
+# Meine Empfehlung für die beste Vorgehensweise
+
+Wenn du es professionell machen willst, dann nutze diese Reihenfolge:
+
+**1. Zielgruppe eingrenzen**
+**2. Kaufsituation definieren**
+**3. echte Kundendaten sammeln**
+**4. Workshop intern durchführen**
+**5. Empathy Map ausfüllen**
+**6. Pain/Gain priorisieren**
+**7. mit echten Kunden validieren**
+**8. Diskrepanzen erkennen**
+**9. Botschaften, Angebot und Vertrieb anpassen**
+**10. regelmäßig aktualisieren**
+
+---
+
+# Ein Satz, der alles auf den Punkt bringt
+
+**Maximale Kunden-Empathie entsteht, wenn du nicht nur verstehst, was der Kunde kaufen will, sondern warum er zögert, was ihn beeinflusst, was ihn emotional blockiert und was ihm echte Sicherheit gibt.**
+
+Wenn du willst, kann ich dir als Nächstes direkt eine **konkrete Customer Empathy Map Vorlage zum Ausfüllen** erstellen — zum Beispiel für:
+
+* **skeptischen Privatkunden im Automobilbereich**
+* **B2B-Entscheider**
+* **deine SaaS / Sales-Cockpit-Zielgruppe** hier ist eine andere Erklärung der Empatiekarte: Empathy Maps: So verstehen Sie Ihre Kunden Bestimmt kennen Sie die Redensart „Versetzen Sie sich doch einmal in meine Lage“. Das beschreibt anschaulich, was Empathie bedeutet. Eine empathische Herangehensweise meint, sich vorzustellen, wie es einem an Stelle einer bestimmten Person ergehen würde. Empathie zählt zu den Soft Skills und hilft Ihnen zu verstehen, wie andere Menschen die Welt erleben. 
+
+Die Erstellung einer Empathy Map ist auch nützlich, um Kundenbedürfnisse zu identifizieren. Dabei kreieren Sie eine detaillierte Nutzer-Persona und versuchen, sich in diese hineinzuversetzen. Das ermöglicht Ihnen, wertvolle Informationen über die Erfahrung Ihrer Kunden zu gewinnen, die Sie folglich für die Verbesserung von Produkten und die Stärkung Ihrer Verkaufsstrategie nutzen können.
+
+Was ist eine Empathy Map?
+Eine Empathy Map ist ein Tool, mit dem Sie ermitteln können, wie Ihre Zielgruppe denkt, fühlt und handelt, um deren Bedürfnisse und Wünsche besser verstehen zu können. In der Regel umfasst eine solche Darstellung vier Quadranten: denken und fühlen, sagen und tun, sehen und hören.  
+
+Bevor eine Empathy Map allerdings zum Einsatz kommen kann, müssen Sie sich eine Nutzer-Persona oder ein Szenario überlegen, um eine Ihrer Zielgruppen zu repräsentieren. Bei der Erstellung einer Persona gibt es zwei „Methoden“. Einerseits können Sie Ihre Persona beschreiben, zum Beispiel „der selbstbewusste Einkäufer“ oder „der neugierige Käufer“. In groben Zügen steht diese Persona also für die Motivation eines Kunden. Das kann Produkt-, Marketing- und Vertriebsteams eine Vorstellung davon geben, an welche Zielgruppe sie sich richten. 
+
+Andererseits, und das ist die zweite Methode, kann Ihre Persona eine spezifische Person sein. Und genau diesen Persona-Typ brauchen Sie auch für Ihre Empathy Map. Bei dieser Persona handelt es sich um eine erfundene Person, für die Sie einen Namen, ein Alter, aber auch Vorlieben und Abneigungen festlegen. Indem Sie einer Persona einen Namen, ein Gesicht und ein Alter geben, ist es einfacher, sich empathisch in sie hineinzuversetzen. Einsatzgebiete von Empathy Maps
+Empathy Maps sind immer dann hilfreich, wenn Sie mehr über Ihr Zielpublikum erfahren und seine Denkweise verstehen möchten. Wir empfehlen Ihnen, sie im Zuge der Produktplanung einzusetzen, sie können aber auch zu einem späteren Zeitpunkt wichtige Informationen bieten, zum Beispiel, wenn Sie Ihr Produkt verbessern möchten. 
+
+Bei Marketingkampagnen oder Vertriebsstrategien lassen sich Empathy Maps als Orientierungshilfe einsetzen. Ob Sie bei Null anfangen oder nach Lücken in Ihrer bestehenden Strategie suchen: Eine Empathy Map bietet in beiden Fällen Orientierung und Unterstützung.
+
+Wer verwendet Empathy Maps?
+Produktteams, die sichergehen wollen, dass sie sich im Laufe des gesamten Entwicklungsprozesses am Endnutzer orientieren.
+
+Marketingteams, die die Unternehmensstrategie durch das Erkennen von Kundenproblemen und -wünschen verbessern wollen.
+
+Design- und Entwicklerteams, die Einblicke in die Nutzererfahrung (UX) und die Benutzeroberfläche (UI) gewinnen wollen. 
+
+An der Erstellung einer Empathy Map sollte immer das gesamte Team mitwirken. Gemeinsam versuchen Sie und Ihre Teammitglieder bei einem Brainstorming herauszufinden, wie Nutzer Ihr Angebot erleben. Versuchen Sie Ihre Ideen dann in einer möglichst zutreffenden Darstellung zusammenzuführen. 
+
+Die 4 Elemente einer Empathy Map
+Eine Empathy Map besteht aus vier Quadranten, die in Kombination Rückschlüsse auf die Denkweise Ihres Endnutzers ermöglichen. Zusätzlich zu den vier Quadranten sollten Sie auch die Problemstellungen und den Nutzen für Ihre Persona bzw. die Bedürfnisse und Erwartungen Ihrer Kunden beschreiben. Während Sie sich anhand der Problemstellungen und des Nutzen orientieren können, bieten Ihnen die vier Quadranten die Möglichkeit, das Leben Ihres Kunden aus seiner Perspektive zu betrachten. 
+
+Problemstellungen: Mit welchen Problemstellungen ist Ihr Kunde im Leben konfrontiert? Welche Bedürfnisse hat die Persona?
+
+Nutzen: Welche Erwartungen hat Ihr Kunde? Wie sollen seine Bedürfnisse abgedeckt werden?
+
+Denken und fühlen: Was sind die größten Sorgen und Wünsche des Kunden? Welche Werte vertritt er? Was beschäftigt ihn?
+
+Hören: Wer nimmt wesentlichen Einfluss auf den Nutzer?
+
+Sehen: Was sieht der Nutzer in seiner Umgebung, das ihn beeinflussen könnte?
+
+Sagen und machen: Was sagt und macht der Nutzer, um seine Bedürfnisse abzudecken?
+
+Damit das Ausfüllen Ihrer Empathy Map einfacher ist, stellen Sie sich eine Nutzer-Persona vor. So wissen Sie, wer Ihr Kunde ist, bevor Sie sich überlegen, wie sein Leben aussehen könnte. Bedenken Sie: Damit Ihre Empathy Map effektiv ist, benötigen Sie eine Nutzer-Persona, also eine Art erfundenen Kunden. Wenn Sie noch unsicher sind, auf welche Nutzer-Persona Sie sich beziehen wollen, beschreiben Sie sie zunächst kurz oberhalb der Grafik.
+
+So erstellen Sie eine Empathy Map
+Höchstwahrscheinlich hat Ihr Unternehmen mehr als eine Kunden-Persona. Damit Sie jede einzelne gut verstehen können, erstellen Sie für jede Persona eine Empathy Map. Diese können Sie mithilfe der unten beschriebenen Schritte erstellen und diesen Prozess dann in Ihren Workflow integrieren. Auf diese Weise können Teammitglieder das Vorgehen so oft wie nötig wiederholen. 1. Was sind Ihre Ziele?
+Legen Sie unbedingt klare Ziele für Ihre Empathy Map fest. Nur so können Sie wissen, wie umfangreich Sie sich mit jeder Persona auseinandersetzen müssen. Höchstwahrscheinlich werden Sie übergeordnete Ziele verfolgen, wie die Verbesserung der Unternehmensstrategie, um Kundenbedürfnisse besser bedienen zu können. Stecken Sie sich aber auch kleinere, spezifische Ziele, damit Sie am Ende wissen, ob die fertige Empathy Map auch Ihren Erwartungen entspricht.
+
+Mögliche Ziele könnten sein:
+
+Informationen zu Endnutzern im Altersbereich von 25-35 Jahren erheben.
+
+Herausarbeiten, in welchen Bereichen Ihr aktuelles Produkt den Bedürfnissen Ihres Zielpublikums nicht entspricht.
+
+Festlegen, wie Sie das Produkt verbessern werden, um den Erwartungen dieser Zielgruppe zu entsprechen.
+
+Wir empfehlen Ihnen, sich zunächst etwas Zeit zu nehmen, um den Umfang Ihrer Empathy Map einzugrenzen. Am besten gelingt Ihnen das anhand eines konkreten Szenarios. Die Empathy Map hilft Ihnen dann dabei herauszufinden, wie der Nutzer dieses Szenario erleben würde.
+
+2. Wie sieht die Umgebung Ihres Nutzers aus?
+Versetzen Sie sich in die Lage Ihres Nutzers und beginnen Sie bei beobachtbaren äußeren Aspekten. Vielleicht haben Sie bereits eine Vorstellung davon, wie sich ein Nutzer verhält, Ziel dieses Schrittes ist es aber, eine genauere Idee davon zu entwickeln, warum er sich so verhält.
+
+Machen: Ziel einer Nutzerforschung ist es, die Verhaltensweisen von Nutzern zu identifizieren. Sammeln Sie hierbei Kundendaten, die zu Ihrer Persona passen. Können Sie bestimmte Verhaltensmuster bei diesen Kunden erkennen? Fragen wie „Welche Technologie nutzen sie?“, „Wie interagieren sie mit anderen?“ und „Wie würden sie ein auftretendes Problem lösen?“ können wichtige Hinweise geben.
+
+Sagen: Führen Sie Interviews mit Ihren Nutzern durch und hören Sie aktiv zu, um herauszufinden, was Ihre Nutzer in bestimmten Situationen sagen. Eine weitere Möglichkeit bietet die Analyse von Telefongesprächen zwischen Nutzern und Ihrem Kundenservice.
+
+Sehen: Alter, Standort und Persönlichkeit Ihrer Nutzer können sich auf die Einflussfaktoren auswirken. Analysieren Sie anhand der Verhaltensweisen Ihrer Nutzer, was sie beeinflussen könnte. Das könnten zum Beispiel Online-Werbung, Nachrichtenkonsum oder Fernsehen sein. 
+
+Hören: Welche Faktoren in der Umgebung Ihres Nutzers könnten ihn beeinflussen? Eine junge Mutter, die den Großteil ihrer Zeit mit ihrem Baby verbringt, achtet wahrscheinlich vor allem auf die Produktsicherheit, während der Fokus eines Studenten vielleicht eher auf dem Design eines Produkts liegt, weil er dazugehören möchte. 
+
+3. Was geht in Ihrem Nutzer vor?
+Nachdem Sie sich mit den beobachtbaren Elementen auseinandergesetzt haben, möchten Sie nun wissen, wie ihr Kunde denkt. Natürlich kann man nie wissen, was im Kopf eines anderen Menschen vorgeht, aber Sie können eine fundierte Einschätzung vornehmen. 
+
+Denken: Gedanken können Gefühle auslösen. Wenn ein Nutzer beispielsweise eine Entscheidungsblockade hat und nicht weiß, welches Produkt er wählen soll, denkt er womöglich „Ich befürchte, die falsche Entscheidung zu treffen“.
+
+Fühlen: Wie denken Sie, dass sich Ihr Nutzer fühlt? Begründen Sie Ihre Überlegungen anhand all den Informationen, die Sie bereits zum Verhalten eines Nutzers in Hinblick auf ein Problem gesammelt haben. Manche Nutzer spüren beim Kauf eines Produkts vielleicht Unsicherheit, was zu einer Entscheidungsblockade führen kann. Andere agieren eher impulsiv und entscheiden sich schon nach einer kurzen Suche für ein Produkt. 
+
+Die Beschreibungen zum Fühlen und Denken werden nicht auf jeden einzelnen Nutzer zutreffen und das ist in Ordnung. Selbst Nutzer, die derselben Zielgruppe zuzurechnen sind, haben unterschiedliche Gedanken und Verhaltensweisen. Ziel bei diesem Schritt ist es, die Gefühle zu erfassen, die Nutzer am häufigsten haben.
+
+4. Wie sieht das große Ganze aus?
+Ihre Empathy Map ist nun vollständig und somit ist es an der Zeit, einen Schritt zurück zu machen. Sehen Sie sich die ausgefüllte Grafik an und stellen Sie Überlegungen zur Nutzererfahrung an. Fragen Sie auch Ihre Teammitglieder nach ihren Gedanken zum Erstellungsprozess und überlegen Sie gemeinsam, ob Sie durch die Empathy Map neue Erkenntnisse oder Ideen für das weitere Vorgehen gewonnen haben.  
+
+Sie könnten zum Beispiel festgestellt haben, dass Ihren Nutzern die Sicherheit viel wichtiger ist, als Sie bisher angenommen haben. Das könnte bedeuten, dass das Marketingteam die Sicherheitsfunktionen in Zukunft stärker in den Vordergrund rücken wird. Speichern Sie Ihre Empathy Map in einem gemeinsam genutzten Ordner, damit Ihr Team bei zukünftigen Projekten jederzeit darauf zugreifen kann. Vorlage und Beispiel
+Das Bild unten zeigt eine beispielhafte Empathy Map. Die Nutzer-Persona heißt Stephanie Davis. Sie ist 29 Jahre alt und lebt als angestellte Redakteurin in einer Großstadt, wo sie ortsunabhängig arbeitet. Ihr Computer funktioniert nicht mehr, deshalb ist sie nun auf der Suche nach einem neuen. wie schätzt du diese zwei beispiele ein? sind alle relevanten informationen vorhanden? gib mir eine experten meinung ab. Ich finde die visualisierung des Beispiels Stepahnie Davis sehr aufschlussreich
