@@ -30,4 +30,15 @@ class ScriptStageFactory extends Factory
             'generated_text' => fake()->paragraph(3),
         ]);
     }
+
+    /**
+     * @param  array<string, mixed>  $kernel
+     */
+    public function withKernelSnapshot(array $kernel): static
+    {
+        return $this->state(fn () => [
+            'empathy_kernel_snapshot' => $kernel,
+            'empathy_kernel_hash' => hash('sha256', json_encode($kernel)),
+        ]);
+    }
 }

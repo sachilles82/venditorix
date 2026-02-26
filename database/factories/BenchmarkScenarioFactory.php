@@ -44,4 +44,14 @@ class BenchmarkScenarioFactory extends Factory
     {
         return $this->state(fn () => ['is_seeded' => true]);
     }
+
+    /**
+     * @param  array<string, mixed>  $kernel
+     */
+    public function withEmpathyFixture(array $kernel): static
+    {
+        return $this->state(fn () => [
+            'empathy_kernel_fixture' => $kernel,
+        ]);
+    }
 }

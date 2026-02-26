@@ -7,6 +7,7 @@ use App\Enums\Formality;
 use App\Enums\SalesTone;
 use App\Enums\ScriptStatus;
 use App\Enums\SpeechType;
+use App\Models\EmpathyMap;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\TargetAudience;
@@ -45,5 +46,12 @@ class ScriptFactory extends Factory
     public function complete(): static
     {
         return $this->state(fn () => ['status' => ScriptStatus::Complete]);
+    }
+
+    public function withEmpathyMap(): static
+    {
+        return $this->state(fn () => [
+            'empathy_map_id' => EmpathyMap::factory(),
+        ]);
     }
 }
