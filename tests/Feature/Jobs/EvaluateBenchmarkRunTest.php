@@ -153,6 +153,70 @@ it('handles agent exceptions gracefully', function () {
     expect($this->results[0]->evaluations()->count())->toBe(0);
 });
 
+it('persists mirror_tokens_found in evaluation scores when present', function () {
+    $mockResponse = new StructuredAgentResponse(
+        invocationId: 'eval-test',
+        structured: [
+            'reasoning' => 'Empathie-Evaluation',
+            'evaluations' => [
+                [
+                    'text_id' => 1,
+                    'scores' => [
+                        'gedankenlesen_effekt' => 4,
+                        'belief_stimmigkeit' => 5,
+                        'natuerlichkeit' => 4,
+                        'zielgruppen_passung' => 3,
+                        'dramaturgie' => 4,
+                        'formeltreue' => 5,
+                        'empathy_alignment' => 4,
+                    ],
+                    'overall' => 4.2,
+                    'summary' => 'Starker Text mit gutem Gedankenlesen-Effekt.',
+                    'mirror_tokens_found' => ['Kontrollverlust', 'Stillstand'],
+                ],
+                [
+                    'text_id' => 2,
+                    'scores' => [
+                        'gedankenlesen_effekt' => 3,
+                        'belief_stimmigkeit' => 4,
+                        'natuerlichkeit' => 3,
+                        'zielgruppen_passung' => 4,
+                        'dramaturgie' => 3,
+                        'formeltreue' => 4,
+                        'empathy_alignment' => 3,
+                    ],
+                    'overall' => 3.5,
+                    'summary' => 'Solider Text, etwas steif.',
+                    'mirror_tokens_found' => ['Unsicherheit'],
+                ],
+            ],
+            'ranking' => [1, 2],
+        ],
+        text: '',
+        usage: new Usage(promptTokens: 3000, completionTokens: 500),
+        meta: new Meta(provider: 'anthropic', model: 'claude-sonnet-4-6'),
+    );
+
+    $mockAgent = Mockery::mock(QualityEvaluatorAgent::class);
+    $mockAgent->shouldReceive('prompt')->once()->andReturn($mockResponse);
+
+    $job = new EvaluateBenchmarkRun(
+        run: $this->run,
+        provider: 'anthropic',
+        model: 'claude-sonnet-4-6',
+    );
+
+    $job->handleWithAgent($mockAgent);
+
+    $eval0 = $this->results[0]->evaluations()->where('provider', 'anthropic')->where('model', 'claude-sonnet-4-6')->first();
+    $eval1 = $this->results[1]->evaluations()->where('provider', 'anthropic')->where('model', 'claude-sonnet-4-6')->first();
+
+    expect($eval0->scores)->toHaveKey('mirror_tokens_found')
+        ->and($eval0->scores['mirror_tokens_found'])->toBe(['Kontrollverlust', 'Stillstand'])
+        ->and($eval1->scores)->toHaveKey('mirror_tokens_found')
+        ->and($eval1->scores['mirror_tokens_found'])->toBe(['Unsicherheit']);
+});
+
 it('allows multiple evaluators to coexist for the same results', function () {
     $mockResponse = new StructuredAgentResponse(
         invocationId: 'eval-test',

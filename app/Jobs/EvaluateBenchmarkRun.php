@@ -97,13 +97,19 @@ class EvaluateBenchmarkRun implements ShouldQueue
                     continue;
                 }
 
+                $scores = $evaluation['scores'];
+
+                if (isset($evaluation['mirror_tokens_found'])) {
+                    $scores['mirror_tokens_found'] = $evaluation['mirror_tokens_found'];
+                }
+
                 $result->evaluations()->updateOrCreate(
                     [
                         'provider' => $this->provider,
                         'model' => $this->model,
                     ],
                     [
-                        'scores' => $evaluation['scores'],
+                        'scores' => $scores,
                         'summary' => $evaluation['summary'],
                         'overall' => $evaluation['overall'],
                         'cost' => $totalCost / $resultCount,
