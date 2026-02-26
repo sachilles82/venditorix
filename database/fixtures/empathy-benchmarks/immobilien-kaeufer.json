@@ -1,0 +1,110 @@
+{
+    "name": "Immobilien-Erstkaeufer-Skeptiker",
+    "empathy_kernel": {
+        "fears": [
+            "versteckte Maengel",
+            "ueberhoehte Preise",
+            "Bindung an falschen Makler"
+        ],
+        "longings": [
+            "Sicherheit beim Kauf",
+            "ehrliche Einschaetzung",
+            "bezahlbares Eigenheim"
+        ],
+        "doubts": [
+            "Ist der Preis angemessen?",
+            "Verschweigt der Makler etwas?"
+        ],
+        "mirrorTokens": [
+            "Courtage",
+            "Makler",
+            "Gutachten",
+            "Quadratmeter",
+            "Nebenkosten",
+            "Grundriss",
+            "Besichtigung",
+            "Finanzierung"
+        ],
+        "sceneAnchors": {
+            "environment": [
+                {
+                    "ort": "Hauseingang",
+                    "handlung": "betrachtet Fassade skeptisch",
+                    "gegenstand": "Expose-Mappe"
+                },
+                {
+                    "ort": "Keller",
+                    "handlung": "prueft Waende auf Feuchtigkeit",
+                    "gegenstand": "Taschenlampe"
+                }
+            ],
+            "experience": [
+                {
+                    "ort": "Maklerbuero",
+                    "handlung": "hoert Verkaufsargumente",
+                    "gegenstand": "Objektfotos"
+                },
+                {
+                    "ort": "Bank",
+                    "handlung": "rechnet Finanzierung durch",
+                    "gegenstand": "Kreditvertrag"
+                }
+            ],
+            "values": [
+                {
+                    "ort": "Kinderzimmer",
+                    "handlung": "stellt sich Zukunft vor",
+                    "gegenstand": "leerer Raum"
+                },
+                {
+                    "ort": "Garten",
+                    "handlung": "plant gemeinsames Leben",
+                    "gegenstand": "Grundstuecksgrenze"
+                }
+            ]
+        },
+        "decisionCriteria": [
+            "Unabhaengiges Gutachten vor Kaufentscheidung",
+            "Transparente Nebenkostenaufstellung",
+            "Keine zeitliche Druckausuebung durch Makler"
+        ],
+        "throughline": "Angst vor Fehlkauf → Wunsch nach ehrlicher Bewertung → Erkenntnis dass gruendliche Pruefung Sicherheit gibt",
+        "sourceMeta": {
+            "empathy_map_id": 0,
+            "updated_at": "2026-02-26",
+            "kernel_version": "1.0"
+        }
+    },
+    "beliefs": {
+        "environment": {
+            "text": "Immobilienpreise sind voellig uebertrieben",
+            "positive_reframe_logic": "Der Glaubenssatz 'Preise sind uebertrieben' wird umgedeutet: Wer den Markt versteht und vergleicht, findet auch in schwierigen Zeiten faire Angebote. Volksglaubenssatz: Geduld und Wissen schuetzen vor Fehlentscheidungen."
+        },
+        "experience": {
+            "text": "Makler kassieren Courtage ohne echte Leistung",
+            "positive_reframe_logic": "Die Erfahrung 'Courtage ohne Leistung' wird umgedeutet: Ein guter Makler erspart Wochen eigener Recherche und schuetzt vor teuren Fehlern. Volksglaubenssatz: Echte Leistung erkennt man am Ergebnis, nicht am Preis."
+        },
+        "values": {
+            "text": "Ein Haus kaufen heisst Sicherheit fuer die Familie",
+            "positive_reframe_logic": "Der Werte-Glaubenssatz 'Haus gleich Sicherheit' wird verstaerkt: Wer bewusst und informiert kauft, schafft ein stabiles Fundament fuer die Familie. Volksglaubenssatz: Sicherheit entsteht durch kluge Entscheidungen, nicht durch Eile."
+        }
+    },
+    "script_config": {
+        "speech_type": "nk_termin",
+        "product": "Wohnimmobilie",
+        "market": "B2C / Immobilien",
+        "customer_need": "Erstes Eigenheim fuer junge Familie ohne Risiko",
+        "age_range": "28-40"
+    },
+    "expected_patterns": {
+        "mirror_tokens_required": [
+            "Courtage",
+            "Makler"
+        ],
+        "longing_anchors_required": [
+            "Sicherheit beim Kauf"
+        ],
+        "min_empathy_alignment": 3,
+        "min_overall": 3.5
+    }
+}

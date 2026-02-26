@@ -1,0 +1,110 @@
+{
+    "name": "Handwerk-Badsanierung-Hausbesitzer",
+    "empathy_kernel": {
+        "fears": [
+            "Pfusch am Bau",
+            "explodierende Kosten",
+            "endlose Bauzeit"
+        ],
+        "longings": [
+            "saubere Arbeit",
+            "fester Preis",
+            "termingerecht fertig"
+        ],
+        "doubts": [
+            "Wird das teurer als geplant?",
+            "Kann man dem Handwerker vertrauen?"
+        ],
+        "mirrorTokens": [
+            "Kostenvoranschlag",
+            "Baustelle",
+            "Termin",
+            "Fliesen",
+            "Rohre",
+            "Sanitaer",
+            "Abnahme",
+            "Nachbesserung"
+        ],
+        "sceneAnchors": {
+            "environment": [
+                {
+                    "ort": "Badezimmer",
+                    "handlung": "zeigt auf Risse in den Fliesen",
+                    "gegenstand": "alte Fliesen"
+                },
+                {
+                    "ort": "Flur",
+                    "handlung": "schaut auf Bauschutt",
+                    "gegenstand": "Staubplane"
+                }
+            ],
+            "experience": [
+                {
+                    "ort": "Kueche",
+                    "handlung": "vergleicht Angebote",
+                    "gegenstand": "drei Kostenvoranschlaege"
+                },
+                {
+                    "ort": "Nachbarwohnung",
+                    "handlung": "hoert Horrorgeschichte vom Nachbarn",
+                    "gegenstand": "Fotos der Pfusch-Baustelle"
+                }
+            ],
+            "values": [
+                {
+                    "ort": "Wohnzimmer",
+                    "handlung": "plant mit Partnerin das neue Bad",
+                    "gegenstand": "Katalog mit Badmoebeln"
+                },
+                {
+                    "ort": "Baumarkt",
+                    "handlung": "informiert sich ueber Materialien",
+                    "gegenstand": "Musterfliesen"
+                }
+            ]
+        },
+        "decisionCriteria": [
+            "Schriftlicher Festpreis mit klarer Leistungsbeschreibung",
+            "Referenzen von abgeschlossenen Projekten in der Nachbarschaft",
+            "Verbindlicher Zeitplan mit Vertragsstrafe bei Verzoegerung"
+        ],
+        "throughline": "Angst vor Pfusch und Kostenfalle → Sehnsucht nach zuverlaessigem Handwerker → Erkenntnis dass klare Vereinbarungen beide Seiten schuetzen",
+        "sourceMeta": {
+            "empathy_map_id": 0,
+            "updated_at": "2026-02-26",
+            "kernel_version": "1.0"
+        }
+    },
+    "beliefs": {
+        "environment": {
+            "text": "Handwerker halten nie den Termin ein",
+            "positive_reframe_logic": "Der Glaubenssatz 'Handwerker halten nie den Termin' wird umgedeutet: Wer vorab einen verbindlichen Zeitplan vereinbart und Meilensteine definiert, behaelt die Kontrolle. Volksglaubenssatz: Klare Absprachen sind die beste Garantie fuer Puenktlichkeit."
+        },
+        "experience": {
+            "text": "Am Ende wird es immer teurer als geplant",
+            "positive_reframe_logic": "Die Erfahrung 'es wird immer teurer' wird umgedeutet: Ein detaillierter Kostenvoranschlag mit Festpreisgarantie schuetzt vor Ueberraschungen. Volksglaubenssatz: Wer vorher genau hinschaut, zahlt nachher keinen Cent zu viel."
+        },
+        "values": {
+            "text": "Zuverlaessigkeit ist das Wichtigste bei einem Handwerker",
+            "positive_reframe_logic": "Der Werte-Glaubenssatz 'Zuverlaessigkeit ist das Wichtigste' wird verstaerkt: Echte Zuverlaessigkeit zeigt sich nicht in Worten sondern in Referenzen und fertiggestellten Projekten. Volksglaubenssatz: An den Taten sollt ihr sie erkennen."
+        }
+    },
+    "script_config": {
+        "speech_type": "nk_termin",
+        "product": "Badsanierung",
+        "market": "B2C / Handwerk",
+        "customer_need": "Komplette Badsanierung ohne Stress und Kostenueberschreitung",
+        "age_range": "35-60"
+    },
+    "expected_patterns": {
+        "mirror_tokens_required": [
+            "Kostenvoranschlag",
+            "Termin"
+        ],
+        "longing_anchors_required": [
+            "saubere Arbeit"
+        ],
+        "min_empathy_alignment": 3,
+        "min_overall": 3.5
+    }
+}

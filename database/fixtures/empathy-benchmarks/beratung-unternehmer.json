@@ -1,0 +1,110 @@
+{
+    "name": "Beratung-KMU-Geschaeftsfuehrer",
+    "empathy_kernel": {
+        "fears": [
+            "teures Papier ohne Umsetzung",
+            "Standardloesungen statt Massarbeit",
+            "Kontrollverlust"
+        ],
+        "longings": [
+            "praktische Loesungen",
+            "schnelle Ergebnisse",
+            "Sparringspartner auf Augenhoehe"
+        ],
+        "doubts": [
+            "Versteht der Berater mein Geschaeft?",
+            "Lohnt sich die Investition?"
+        ],
+        "mirrorTokens": [
+            "Tagessatz",
+            "PowerPoint",
+            "Konzept",
+            "Umsetzung",
+            "Mittelstand",
+            "Alltag",
+            "Tagesgeschaeft",
+            "Ergebnis"
+        ],
+        "sceneAnchors": {
+            "environment": [
+                {
+                    "ort": "Werkshalle",
+                    "handlung": "fuehrt Berater durch den Betrieb",
+                    "gegenstand": "Produktionsanlage"
+                },
+                {
+                    "ort": "Buero",
+                    "handlung": "stapelt ungelesene Konzeptmappen",
+                    "gegenstand": "Beratungsordner"
+                }
+            ],
+            "experience": [
+                {
+                    "ort": "Besprechungsraum",
+                    "handlung": "sieht PowerPoint-Praesentation",
+                    "gegenstand": "Beamer"
+                },
+                {
+                    "ort": "Schreibtisch",
+                    "handlung": "liest Rechnung des letzten Beraters",
+                    "gegenstand": "Honorarrechnung"
+                }
+            ],
+            "values": [
+                {
+                    "ort": "Stammtisch",
+                    "handlung": "tauscht sich mit anderen Unternehmern aus",
+                    "gegenstand": "Bierglas"
+                },
+                {
+                    "ort": "Lagerhalle",
+                    "handlung": "loest Problem selbst mit Bordmitteln",
+                    "gegenstand": "Whiteboard mit Notizen"
+                }
+            ]
+        },
+        "decisionCriteria": [
+            "Branchenspezifische Erfahrung statt generischer Methodik",
+            "Bezahlung nach messbaren Ergebnissen statt reinem Tagessatz",
+            "Berater muss im Tagesgeschaeft mitarbeiten nicht nur beobachten"
+        ],
+        "throughline": "Frust ueber leere Konzepte → Sehnsucht nach echtem Sparringspartner → Erkenntnis dass gute Beratung im Alltag stattfindet nicht auf Papier",
+        "sourceMeta": {
+            "empathy_map_id": 0,
+            "updated_at": "2026-02-26",
+            "kernel_version": "1.0"
+        }
+    },
+    "beliefs": {
+        "environment": {
+            "text": "Berater reden viel und veraendern wenig",
+            "positive_reframe_logic": "Der Glaubenssatz 'Berater reden viel und veraendern wenig' wird umgedeutet: Wer einen Berater an konkreten Ergebnissen misst statt an Stunden, bekommt echte Veraenderung. Volksglaubenssatz: Wer Ergebnisse will muss Ergebnisse vereinbaren."
+        },
+        "experience": {
+            "text": "Am Ende liegt ein teures Konzept in der Schublade",
+            "positive_reframe_logic": "Die Erfahrung 'teures Konzept in der Schublade' wird umgedeutet: Gute Beratung liefert keine Dokumente sondern begleitete Umsetzung mit messbarem Fortschritt. Volksglaubenssatz: Der Wert einer Idee zeigt sich erst in der Umsetzung."
+        },
+        "values": {
+            "text": "Wer beraten will muss den Alltag im Betrieb kennen",
+            "positive_reframe_logic": "Der Werte-Glaubenssatz 'Berater muss Alltag kennen' wird verstaerkt: Nur wer mitanpackt und den Betrieb von innen erlebt, kann praxistaugliche Loesungen entwickeln. Volksglaubenssatz: Verstehen kommt vor Veraendern."
+        }
+    },
+    "script_config": {
+        "speech_type": "nk_termin",
+        "product": "Unternehmensberatung",
+        "market": "B2B / Beratung",
+        "customer_need": "Praxisnahe Beratung die im Tagesgeschaeft ankommt und messbare Ergebnisse liefert",
+        "age_range": "40-60"
+    },
+    "expected_patterns": {
+        "mirror_tokens_required": [
+            "Tagessatz",
+            "Umsetzung"
+        ],
+        "longing_anchors_required": [
+            "praktische Loesungen"
+        ],
+        "min_empathy_alignment": 3,
+        "min_overall": 3.5
+    }
+}

@@ -1,0 +1,110 @@
+{
+    "name": "SaaS-IT-Leiter-Skeptiker",
+    "empathy_kernel": {
+        "fears": [
+            "Datenverlust bei Migration",
+            "versteckte Folgekosten",
+            "Abhaengigkeit vom Anbieter"
+        ],
+        "longings": [
+            "reibungsloser Betrieb",
+            "Kontrolle ueber eigene Daten",
+            "Entlastung des Teams"
+        ],
+        "doubts": [
+            "Funktioniert die Integration?",
+            "Was passiert bei Anbieterwechsel?"
+        ],
+        "mirrorTokens": [
+            "Migration",
+            "Schnittstelle",
+            "Datensicherheit",
+            "Lizenzkosten",
+            "Ausfallzeit",
+            "Support",
+            "Update",
+            "Rollout"
+        ],
+        "sceneAnchors": {
+            "environment": [
+                {
+                    "ort": "Serverraum",
+                    "handlung": "prueft Systemstatus",
+                    "gegenstand": "Monitor mit Fehlermeldung"
+                },
+                {
+                    "ort": "Grossraumbuero",
+                    "handlung": "beobachtet genervte Mitarbeiter",
+                    "gegenstand": "Laptop mit Ladekreis"
+                }
+            ],
+            "experience": [
+                {
+                    "ort": "Meeting-Raum",
+                    "handlung": "hoert Vertriebspraesentation",
+                    "gegenstand": "Beamer-Folie mit Preistabelle"
+                },
+                {
+                    "ort": "Homeoffice",
+                    "handlung": "testet Demoversion",
+                    "gegenstand": "zweiter Bildschirm"
+                }
+            ],
+            "values": [
+                {
+                    "ort": "Geschaeftsfuehrung",
+                    "handlung": "verteidigt IT-Budget",
+                    "gegenstand": "Kostenaufstellung"
+                },
+                {
+                    "ort": "Kantine",
+                    "handlung": "hoert Beschwerden vom Team",
+                    "gegenstand": "Kaffeetasse"
+                }
+            ]
+        },
+        "decisionCriteria": [
+            "Nachweis erfolgreicher Migration bei vergleichbaren Unternehmen",
+            "Klare Exit-Strategie und Datenportabilitaet",
+            "Fester Kostenrahmen ohne versteckte Lizenzstaffeln"
+        ],
+        "throughline": "Angst vor Kontrollverlust → Wunsch nach stabiler Loesung → Erkenntnis dass der richtige Partner Freiraeume schafft",
+        "sourceMeta": {
+            "empathy_map_id": 0,
+            "updated_at": "2026-02-26",
+            "kernel_version": "1.0"
+        }
+    },
+    "beliefs": {
+        "environment": {
+            "text": "Jede neue Software bringt erstmal Chaos",
+            "positive_reframe_logic": "Der Glaubenssatz 'neue Software gleich Chaos' wird umgedeutet: Mit einem strukturierten Rollout-Plan wird der Wechsel zur Chance statt zum Risiko. Volksglaubenssatz: Gute Vorbereitung macht jede Veraenderung beherrschbar."
+        },
+        "experience": {
+            "text": "Anbieter versprechen viel und liefern wenig",
+            "positive_reframe_logic": "Die Erfahrung 'viel versprochen wenig geliefert' wird umgedeutet: Wer Referenzen prueft und Pilotphasen vereinbart, erkennt echte Leistung vor dem Kauf. Volksglaubenssatz: Vertrauen waechst durch gemeinsame Erfolge, nicht durch Folien."
+        },
+        "values": {
+            "text": "Gute IT muss einfach laufen, ohne staendige Baustellen",
+            "positive_reframe_logic": "Der Werte-Glaubenssatz 'IT muss laufen' wird verstaerkt: Die beste Technologie ist die, ueber die niemand nachdenken muss. Volksglaubenssatz: Zuverlaessigkeit ist kein Luxus sondern Grundvoraussetzung."
+        }
+    },
+    "script_config": {
+        "speech_type": "nk_termin",
+        "product": "Cloud-Software",
+        "market": "B2B / SaaS",
+        "customer_need": "Zuverlaessige Loesung die bestehende Systeme abloeost ohne Betriebsunterbrechung",
+        "age_range": "30-50"
+    },
+    "expected_patterns": {
+        "mirror_tokens_required": [
+            "Migration",
+            "Schnittstelle"
+        ],
+        "longing_anchors_required": [
+            "reibungsloser Betrieb"
+        ],
+        "min_empathy_alignment": 3,
+        "min_overall": 3.5
+    }
+}

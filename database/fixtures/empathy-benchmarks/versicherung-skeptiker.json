@@ -1,0 +1,110 @@
+{
+    "name": "Versicherung-Skeptiker-GF",
+    "empathy_kernel": {
+        "fears": [
+            "versteckte Klauseln",
+            "ueberteuerte Praemien",
+            "Abhaengigkeit vom Vertreter"
+        ],
+        "longings": [
+            "faire Beratung",
+            "Transparenz",
+            "Selbstbestimmung"
+        ],
+        "doubts": [
+            "Brauche ich das wirklich?",
+            "Zahlt die Versicherung im Ernstfall?"
+        ],
+        "mirrorTokens": [
+            "Provision",
+            "aufgeschwatzt",
+            "Kleingedrucktes",
+            "Praemie",
+            "Selbstbehalt",
+            "Kuendigung",
+            "Verkaufsgespraech",
+            "Vertreter"
+        ],
+        "sceneAnchors": {
+            "environment": [
+                {
+                    "ort": "Buero",
+                    "handlung": "blickt auf Police",
+                    "gegenstand": "Versicherungsordner"
+                },
+                {
+                    "ort": "Schreibtisch",
+                    "handlung": "liest Kleingedrucktes",
+                    "gegenstand": "Vertragsdokument"
+                }
+            ],
+            "experience": [
+                {
+                    "ort": "Konferenzraum",
+                    "handlung": "hoert Vertreter zu",
+                    "gegenstand": "Praesentation"
+                },
+                {
+                    "ort": "Telefon",
+                    "handlung": "wartet auf Schadensregulierung",
+                    "gegenstand": "Hoerer"
+                }
+            ],
+            "values": [
+                {
+                    "ort": "Wohnzimmer",
+                    "handlung": "rechnet Praemien nach",
+                    "gegenstand": "Taschenrechner"
+                },
+                {
+                    "ort": "Kueche",
+                    "handlung": "bespricht mit Partner",
+                    "gegenstand": "Unterlagen"
+                }
+            ]
+        },
+        "decisionCriteria": [
+            "Preis-Leistungs-Verhaeltnis muss stimmen",
+            "Keine versteckten Ausschluesse",
+            "Unabhaengige Empfehlung statt Verkaufsdruck"
+        ],
+        "throughline": "Misstrauen gegenueber Vertretern → Sehnsucht nach ehrlicher Beratung → Erkenntnis dass Transparenz Vertrauen schafft",
+        "sourceMeta": {
+            "empathy_map_id": 0,
+            "updated_at": "2026-02-26",
+            "kernel_version": "1.0"
+        }
+    },
+    "beliefs": {
+        "environment": {
+            "text": "Versicherungsvertreter wollen nur verkaufen",
+            "positive_reframe_logic": "Der Glaubenssatz 'Vertreter wollen nur verkaufen' wird umgedeutet: Wer offen beraten wird, erkennt den echten Mehrwert einer passenden Absicherung. Volksglaubenssatz: Gute Beratung zeigt sich daran, dass man auch mal Nein sagt."
+        },
+        "experience": {
+            "text": "Man zahlt jahrelang und bekommt im Schadensfall Aerger",
+            "positive_reframe_logic": "Die Erfahrung 'man bekommt nur Aerger' wird umgedeutet: Wer vorher die richtigen Fragen stellt, bekommt im Ernstfall genau die Leistung die vereinbart war. Volksglaubenssatz: Wer sich vorbereitet, wird nicht enttaeuscht."
+        },
+        "values": {
+            "text": "Ehrliche Beratung gibt es in der Versicherungsbranche nicht",
+            "positive_reframe_logic": "Der Werte-Glaubenssatz 'ehrliche Beratung gibt es nicht' wird umgedeutet: Es gibt Berater die auf Provision verzichten und offen ueber Alternativen sprechen. Volksglaubenssatz: Vertrauen entsteht durch Handeln, nicht durch Versprechen."
+        }
+    },
+    "script_config": {
+        "speech_type": "nk_termin",
+        "product": "Gewerbeversicherung",
+        "market": "B2B / Versicherung",
+        "customer_need": "Absicherung des Unternehmens ohne Abhaengigkeit vom Vertreter",
+        "age_range": "35-55"
+    },
+    "expected_patterns": {
+        "mirror_tokens_required": [
+            "Provision",
+            "Kleingedrucktes"
+        ],
+        "longing_anchors_required": [
+            "faire Beratung"
+        ],
+        "min_empathy_alignment": 3,
+        "min_overall": 3.5
+    }
+}
