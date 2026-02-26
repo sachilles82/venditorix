@@ -72,7 +72,11 @@ class Show extends Component
             $context = $this->buildAnalysisContext();
 
             $agent = new EmpathyMapAnalysisAgent($context);
-            $response = $agent->prompt($context, provider: $provider, model: $model);
+            $response = $agent->prompt(
+                'Analysiere die Empathy Map und erstelle operative Handlungsempfehlungen.',
+                provider: $provider,
+                model: $model,
+            );
             $analysis = $response->toArray();
 
             $this->empathyMap->update(['ai_analysis' => $analysis]);
