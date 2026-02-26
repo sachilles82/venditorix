@@ -6,6 +6,7 @@ use App\Enums\BuyingStage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EmpathyMap extends Model
 {
@@ -65,6 +66,11 @@ class EmpathyMap extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function scripts(): HasMany
+    {
+        return $this->hasMany(Script::class);
     }
 
     public function scopeForUser($query, int $userId)

@@ -33,6 +33,7 @@ class BenchmarkScenario extends Model
         'example_count',
         'example_size',
         'is_seeded',
+        'empathy_kernel_fixture',
     ];
 
     protected function casts(): array
@@ -46,6 +47,7 @@ class BenchmarkScenario extends Model
             'example_size' => ExampleSize::class,
             'example_count' => 'integer',
             'is_seeded' => 'boolean',
+            'empathy_kernel_fixture' => 'array',
         ];
     }
 

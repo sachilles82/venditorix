@@ -26,6 +26,8 @@ class ScriptStage extends Model
         'prompt_tokens',
         'completion_tokens',
         'total_cost',
+        'empathy_kernel_snapshot',
+        'empathy_kernel_hash',
     ];
 
     protected function casts(): array
@@ -35,6 +37,7 @@ class ScriptStage extends Model
             'prompt_tokens' => 'integer',
             'completion_tokens' => 'integer',
             'total_cost' => 'decimal:6',
+            'empathy_kernel_snapshot' => 'array',
         ];
     }
 

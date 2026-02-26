@@ -31,6 +31,7 @@ class Script extends Model
         'industry_id',
         'product_id',
         'target_audience_id',
+        'empathy_map_id',
         'status',
         'ai_provider',
         'ai_model',
@@ -66,6 +67,11 @@ class Script extends Model
     public function targetAudience(): BelongsTo
     {
         return $this->belongsTo(TargetAudience::class);
+    }
+
+    public function empathyMap(): BelongsTo
+    {
+        return $this->belongsTo(EmpathyMap::class);
     }
 
     public function beliefs(): BelongsToMany
