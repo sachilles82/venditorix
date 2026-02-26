@@ -3,6 +3,7 @@
 namespace App\Ai\Agents;
 
 use App\Ai\Support\EmpathyKernel;
+use App\Contracts\BeliefResonanceScorer;
 use App\Enums\PsychologicalLayer;
 use App\Exceptions\EmpathyKernelRequiredException;
 use App\Models\Script;
@@ -15,6 +16,7 @@ class ScriptOrchestratorAgent
     public function __construct(
         private AiProviderService $providerService,
         private EmpathyKernelBuilder $kernelBuilder,
+        private BeliefResonanceScorer $resonanceScorer,
     ) {}
 
     public function resolveAgent(Script $script, int $stageNumber, int $exampleCount = 3, ?EmpathyKernel $kernel = null): StageAgent
@@ -41,6 +43,10 @@ class ScriptOrchestratorAgent
         }
 
         $kernel = $this->buildEmpathyKernel($script);
+
+        if ($kernel) {
+            $this->rankBeliefs($this->selectBeliefs($script), $kernel);
+        }
 
         $agent = $this->resolveAgent($script, $stageNumber, $exampleCount, $kernel);
 
@@ -87,6 +93,26 @@ class ScriptOrchestratorAgent
         }
 
         return $this->kernelBuilder->build($map);
+    }
+
+    /**
+     * Re-rank beliefs by empathy resonance when a kernel is available.
+     *
+     * Currently one-per-layer, so selection stays the same.
+     * Scores become relevant when multiple candidates per layer exist (Phase 2).
+     *
+     * @param  array<string, \App\Models\Belief>  $selectedBeliefs
+     * @return array<string, \App\Models\Belief>
+     */
+    private function rankBeliefs(array $selectedBeliefs, ?EmpathyKernel $kernel): array
+    {
+        if (! $kernel || empty($selectedBeliefs)) {
+            return $selectedBeliefs;
+        }
+
+        $this->resonanceScorer->scoreAndRank(collect($selectedBeliefs), $kernel);
+
+        return $selectedBeliefs;
     }
 
     /**
