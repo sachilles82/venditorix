@@ -1,0 +1,449 @@
+Ja – die Empathy Map ist bei dir vorhanden, aber sie “hängt daneben”: sie ist als Modell + Agent da (EmpathyMap.php, EmpathyMapAnalysisAgent.php), wird aber nicht als zwingender Input in die Stufe-1-Generierung der unbestreitbaren Wirklichkeiten eingespeist. Genau das ist in deiner bestehenden Analyse als GAP K3 (Empathie-Schritt fehlt) beschrieben: Pipeline läuft faktisch Beliefs → Reframe → Stage01WarmUp → Output ohne Empathie-Fusion. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Unten bekommst du:
+
+Gap-Analyse 2.0 (Kybernetik Stufe 1 + Empathy Map) als direkter Vergleich Theorie vs Code-Ist vs Soll-Änderung
+
+den exakten Workflow als reproduzierbare Pipeline (so wie ich “manuell” zu den starken Wirklichkeiten komme – aber jetzt als Code-Ritual)
+
+konkrete Änderungen an deinen Agents (inkl. neuer “Fusion-Agent” und prompt-chirurgischer Eingriffe)
+
+1) Gap-Analyse 2.0: Kybernetik-Stufe-1 + Empathy-Map-Fusion
+Ausgangslage (dein aktueller Stand)
+
+Deine Analyse trifft es: Theorie weiß WARUM, Code weiß WIE – aber Empathie/Seele fehlt. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+ReframeLogic produziert aktuell zu oft akademisch und schiebt dadurch Stilfehler in Stage01, trotz Anti-Akademik-Filter. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+QualityEvaluator gewichtet Vertrauen/Gedankenlesen nicht höher, obwohl Stage01 “Vertrauen ist das einzige Ziel” sagt. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Empathie (Ängste + Sehnsüchte + Zweifel) ist als Theorie-Baustein klar, im Code aber nur als “Belief = Angst” abgebildet – Sehnsucht & Zweifel fehlen explizit. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Gap-Matrix (neu, “Fusion-fähig”)
+
+E1 – Empathy Map wird nicht in Stage01 “verrechnet” (KRITISCH)
+
+Theorie: Wirklichkeit muss Weltmodell-Schnittmenge sichtbar machen (Empathie → Gemeinsamkeit → Vertrauen). 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Code-Ist: Stage01 nutzt scriptContext() (Beliefs + Reframe-Impuls), aber kein Empathy-Kernel als Pflichtinput. Pipeline laut Analyse ohne Empathie-Schritt. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Soll: Empathy Map MUSS vor der Formulierung eine “Empathy-Signatur” liefern (Angst/Sehnsucht/Zweifel + Kundenwortschatz + Szene-Anker). Ohne das darf Stage01 nicht starten.
+
+E2 – “Sehnsucht hinter der Angst” fehlt als Generatorprinzip (KRITISCH)
+
+Theorie: nicht nur Angst spiegeln, sondern den höheren Wert (Sicherheit etc.) und die Sehnsucht mitführen.
+
+Code-Ist: Belief→Reframe→Truism, Sehnsucht/Doubt werden nicht systematisch extrahiert. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Soll: Pro Wirklichkeit Pflicht: Angst (Pain) + Sehnsucht (Gain) + Zweifel (Barrier/Unsicherheit) → dann erst B-Szene + C-Naturgesetz.
+
+E3 – B=spezifisch (Gedankenlesen) / C=allgemein (Pacing) ist nicht explizit erklärt (KRITISCH)
+
+Du hast das im Code implizit brilliant gelöst (Kamera-Regel vs Abstraktions-Lift), aber im Prompt ist es nicht als Designprinzip verankert → die KI “vermischt Ziele”. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Soll: In der Foundation: B ist die Gedankenlesen-Zone (maximal kundenspezifisch), C ist die Pacing-Zone (maximal universell).
+
+E4 – “Verbale Spiegelung” (Kundensprache) vs Abstraktion kollidiert (HOCH)
+
+Deine Analyse nennt den Widerspruch und die Lösung: Spiegelung in B, Abstraktion in C. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Soll: Empathy-Map liefert “Original-Wortschatz” → Stage01 MUSS mindestens 1–2 Formulierungen daraus im B-Teil spiegeln.
+
+E5 – Evaluator gewichtet Vertrauen nicht als Oberziel (MITTEL/HOCH)
+
+Aktuell Overall = Durchschnitt 9 Kriterien; sollte gedankenlesen_effekt stärker gewichten. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Soll: Weighted Score + harte Caps bleiben.
+
+E6 – ReframeLogic Few-Shots “ziehen” Stage01 in MBA-Ton (HOCH)
+
+Genau so in deiner Analyse beschrieben. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Soll: ReframeLogic-Few-Shots auf Volksglaubenssatz-Ton umbauen (Stammtisch, direkt, emotional), und keine “Prinzip/operative Souveränität”-Wörter.
+
+E7 – Schema/Few-Shot Drift (HOCH, technisch)
+
+In Stage01WarmUpAgent.php sind Few-Shots teilweise mit a_teil/b_teil statt a/b + fehlen belief_reference/is_deduced. Das kann die Structured-Output-Stabilität killen.
+
+Soll: Few-Shots exakt ans Schema anpassen.
+
+2) Der reproduzierbare “Premium-Workflow” als Pipeline (99.99%-fähig)
+
+So bekommst du die Qualität für jedes Profil reproduzierbar:
+
+Schritt 0 — Empathy Map → “Empathy-Kernel” (komprimiertes Weltmodell)
+
+Aus der Empathy Map erzeugst du ein kleines, hartes Arbeitsobjekt:
+
+Top 3 Pains (Angst-Energie)
+
+Top 3 Gains (Sehnsucht-Energie)
+
+Top 3 Barriers/Zweifel
+
+Top 5 Decision Criteria (Prüfmaßstab)
+
+8–15 Customer-Wording-Marker (Originalsprache)
+
+1–2 typische Mikro-Szenen pro Feld (sieht/hört/sagt&macht)
+
+➡️ Das ist die “Seele”, die deinem Code aktuell fehlt (dein GAP K3). 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Schritt 1 — Beliefs auswählen (pro Ebene) mit Resonanz zur Empathy Map
+
+Nicht nur “product>industry>general”, sondern:
+
+Layer bleibt fix (Umwelt/Erfahrung/Werte)
+
+Innerhalb Layer: Priorität Scope und Resonanzscore gegen Empathy-Kernel
+(z.B. Keyword-Overlap + optional LLM-Scorer mit Temp 0.0)
+
+Schritt 2 — Pro ausgewähltem Belief: “Triade” erzwingen
+
+Für jede Ebene wird vor dem Schreiben zwingend gebaut:
+
+Angst (Pain) – “wovor schützt sich der Kunde?”
+
+Sehnsucht (Gain) – “was will er stattdessen fühlen/gewinnen?”
+
+Zweifel (Barrier) – “welche Frage hält ihn zurück?”
+
+➡️ Das ist exakt das fehlende Bindeglied aus deiner Analyse. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Schritt 3 — A/B/C/D als Rollen mit klarer Zuständigkeit
+
+A = Eintritt (weich, abhängig von Trust/Risk)
+
+B = Gedankenlesen-Zone: kundenspezifische Szene + Kundensprache + Symptom (Kamera-Regel)
+
+C = Pacing-Zone: Volksglaubenssatz (Taxifahrer-Test) + Sehnsucht als höherer Wert
+
+D = Mini-Ja (soft)
+
+➡️ Dieses Designprinzip muss explizit in den Prompt, sonst “vermischt” das Modell die Ziele. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Schritt 4 — Dramaturgie als Einheit (Sicherheitsrampe)
+
+Block 1: Außenwelt/neutral (man/Branche)
+Block 2: Erfahrungsnah (Sie vielleicht)
+Block 3: Werte/nah (Sie direkt)
+
+Das ist bei dir konzeptionell da, aber als Einheit-Zwang noch nicht ausreichend verankert. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Schritt 5 — Auto-Quality-Loop (Evaluator-gesteuert)
+
+Score weighted auf Vertrauen/Gedankenlesen
+
+harte Reject-Caps bleiben
+
+1–2 Korrekturversuche (hast du schon als Innovation erwähnt). 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+3) Konkrete Implementierung in deinem Projekt (Code-Änderungen)
+A) Empathy Map muss in den Stage-Kontext rein (StageAgent)
+
+Ziel: Stage01 sieht nicht nur Beliefs, sondern auch Empathy-Kernel.
+
+Änderung (Pattern):
+
+StageAgent::scriptContext() erweitert um einen Block Empathy Map:
+
+Du gibst nur Top-Items aus, sonst explodieren Tokens
+
+Beispiel (Pseudo-Patch):
+
+// StageAgent.php
+public function scriptContext(): string
+{
+    $base = ...; // bestehend
+    $empathy = $this->buildEmpathyContext(); // neu, falls vorhanden
+
+    return $base . ($empathy ? "\n\n".$empathy : '');
+}
+
+protected function buildEmpathyContext(): ?string
+{
+    $map = $this->script->empathyMap ?? null; // Relation im Script ergänzen
+    if (! $map) return null;
+
+    $pains = $map->topItems('pains', 3);
+    $gains = $map->topItems('gains', 3);
+    $barriers = $map->topItems('barriers', 3);
+
+    return implode("\n", array_filter([
+        "Empathy Map (Profil):",
+        "- Persona: {$map->persona_name} ({$map->age_range})",
+        "- Vertrauen: {$map->trust}/5, Preisfokus: {$map->price_focus}/5, Risikoaversion: {$map->risk_aversion}/5, Beratungsbedarf: {$map->advice_need}/5",
+        "- Top Pains: " . implode(' | ', array_map(fn($x)=>$x['text'], $pains)),
+        "- Top Gains: " . implode(' | ', array_map(fn($x)=>$x['text'], $gains)),
+        "- Top Barriers/Zweifel: " . implode(' | ', array_map(fn($x)=>$x['text'], $barriers)),
+        "- Customer-Wording: " . implode(' | ', array_slice(array_merge(
+              $map->textsFrom('says_does'),
+              $map->textsFrom('thinks_feels')
+          ), 0, 10)),
+    ]));
+}
+
+Hinweis: Dafür brauchst du im Script Model eine Relation/ID (empathy_map_id). Du hast das Model schon, also ist das der kleinste “Haken” für die Fusion.
+
+B) Neuer Agent: EmpathyFusionAgent (der fehlende K3-Schritt)
+
+Du hast EmpathyMapAnalysisAgent, aber der gibt Empfehlungen aus. Du brauchst stattdessen einen Agent, der für Stage01 eine “Empathy-Signatur” baut.
+
+Output (structured): pro Layer/Belief:
+
+fear (Angst)
+
+longing (Sehnsucht)
+
+doubt (Zweifel)
+
+wording_markers (2–4 echte Wörter/Phrasen)
+
+scene_anchors (Ort/Handlung/Gegenstand Vorschläge)
+
+Skeleton:
+
+<?php
+
+namespace App\Ai\Agents;
+
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Ai\Attributes\Temperature;
+use Laravel\Ai\Attributes\Timeout;
+use Laravel\Ai\Contracts\Agent;
+use Laravel\Ai\Contracts\Conversational;
+use Laravel\Ai\Contracts\HasStructuredOutput;
+use Laravel\Ai\Messages\Message;
+use Laravel\Ai\Promptable;
+
+#[Temperature(0.0)]
+#[Timeout(60)]
+class EmpathyFusionAgent implements Agent, Conversational, HasStructuredOutput
+{
+    use Promptable;
+
+    public function __construct(
+        public string $empathyMapContext,
+        public array $selectedBeliefsByLayer, // ['environment'=>"...", 'experience'=>"...", 'values'=>"..."]
+    ) {}
+
+    public function instructions(): string
+    {
+        return <<<'INSTRUCTIONS'
+Du bist ein Kybernetik-Experte fuer Stufe 1 (Aufwaermphase) UND Empathy-Map-Experte.
+
+Aufgabe:
+Für JEDE Ebene (environment/experience/values) musst du aus Empathy Map + Belief eine "Triade" ableiten:
+- fear: Wovor schuetzt sich der Kunde (in Kundensprache)
+- longing: Was will er stattdessen (Gain, höherer Wert)
+- doubt: Welche innere Frage blockiert ihn
+- wording_markers: 2-4 Originalwoerter/Redewendungen aus der Map (says_does/thinks_feels)
+- scene_anchors: 2 konkrete Vorschlaege (ORT/HANDLUNG/GEGENSTAND) passend zu Persona
+
+Regeln:
+- Keine Marketing-Sprache, keine abstrakten MBA-Woerter.
+- fear/longing/doubt muessen direkt aus Map-Items ableitbar sein.
+- Die scene_anchors muessen "filmbare" Anker liefern (Kamera-Regel kompatibel).
+
+Antworte NUR als JSON.
+INSTRUCTIONS;
+    }
+
+    public function messages(): iterable
+    {
+        return [
+            new Message('user', "EMPATHY_MAP:\n{$this->empathyMapContext}\n\nSELECTED_BELIEFS:\n".json_encode($this->selectedBeliefsByLayer)),
+        ];
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        $triad = $schema->object([
+            'belief' => $schema->string()->required(),
+            'fear' => $schema->string()->required(),
+            'longing' => $schema->string()->required(),
+            'doubt' => $schema->string()->required(),
+            'wording_markers' => $schema->array()->items($schema->string())->min(2)->max(4)->required(),
+            'scene_anchors' => $schema->array()->items(
+                $schema->object([
+                    'ort' => $schema->string()->required(),
+                    'handlung' => $schema->string()->required(),
+                    'gegenstand' => $schema->string()->required(),
+                ])->withoutAdditionalProperties()
+            )->min(2)->max(2)->required(),
+        ])->withoutAdditionalProperties();
+
+        return [
+            'environment' => $triad->required(),
+            'experience' => $triad->required(),
+            'values' => $triad->required(),
+        ];
+    }
+}
+
+Damit hast du den “Empathie-Schritt” nicht als Gefühl, sondern als hartes Datenobjekt im Prozess. Genau das fehlt laut deiner Analyse. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+C) ScriptOrchestrator: Empathy-Fusion zwischen selectBeliefs und Stage01
+
+Genau an der Stelle, die deine Analyse als fehlend markiert. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Pseudo-Patch:
+
+// ScriptOrchestratorAgent.php (generate)
+
+$selected = $this->selectBeliefs($script);
+
+// 1) Empathy-Kernel bauen (falls empathy map vorhanden)
+$fusion = null;
+if ($script->empathyMap) {
+    $empathyContext = app(EmpathyContextBuilder::class)->build($script->empathyMap);
+    $fusionAgent = new EmpathyFusionAgent($empathyContext, [
+        'environment' => $selected['environment']->text ?? '',
+        'experience'  => $selected['experience']->text ?? '',
+        'values'      => $selected['values']->text ?? '',
+    ]);
+
+    $fusion = $fusionAgent->prompt('Baue die Empathy-Triaden.', provider:$provider, model:$model);
+}
+
+// 2) Stage01 bekommt fusion als Kontext (z.B. via constructor param)
+$agent = new Stage01WarmUpAgent($script, $exampleCount, fusion: $fusion);
+D) Stage01WarmUpAgent: Prompt muss Empathy-Triade erzwingen
+
+Du ergänzt zwei Dinge:
+
+Foundation: B-Zone vs C-Zone explizit machen (K2-Fix). 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Reasoning-Step 0: Empathy-Triade pro Ebene (K3-Fix). 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Konkrete Prompt-Ergänzungen:
+
+In psychologicalFoundationInstruction() ergänzen:
+
+DESIGNPRINZIP (PFLICHT):
+- Teil B = GEDANKENLESEN-ZONE: so spezifisch wie möglich (Persona, Szene, Kundensprache).
+- Teil C = PACING-ZONE: so allgemein wie möglich (Taxifahrer-Test). Volksglaubenssatz, kein Pitch.
+B baut Nähe. C baut Sicherheit.
+
+In “Denkschritt” vorne hinzufügen:
+
+0. EMPATHIE-TRIADE pro Ebene:
+   Angst (Pain) → Sehnsucht (Gain) → Zweifel (Barrier).
+   Nutze 1-2 wording_markers aus der Empathy Map im B-Teil wortwörtlich.
+   Nutze longing als inhaltlichen Kompass für den C-Teil (höherer Wert).
+
+Das macht aus deinem “Gedankenlesen-Check” (der heute eher nachträgliches Prüfen ist) ein Generierungsprinzip, genau wie deine Analyse fordert. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Und wichtig: bring deine Few-Shots auf Schema-Konsistenz (E7). Sonst “lernt” das Modell falsche Keys/fehlende Required-Fields.
+
+E) ReframeLogicAgent: von MBA-Prinzipien zu Volksglaubenssatz-Kompass
+
+Deine Analyse zeigt den Stilbruch glasklar. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+
+Änderungen:
+
+Few-Shots ersetzen (kein “operative Souveränität”, kein “Prinzip des Mehrwerts”)
+
+suggestion ohne “nicht wahr?/stimmt’s?” (sonst wird’s kopiert)
+
+Mehr “Stammtisch-Naturgesetze” (kurz, bodenständig, allgemein)
+
+Beispiel-Few-Shot neu:
+
+// ReframeLogicAgent.php - messages() Few Shots (Beispiel)
+new Message('user', 'Belief: "Verkaeufer wollen nur mein Geld (Provision)."'),
+new Message('assistant', json_encode([
+  'belief_kern' => 'MISSTRAUEN',
+  'gegenteil' => 'Ehrlichkeit und Fairness',
+  'naturgesetz_prinzip' => 'Vertrauen entsteht nur, wenn beide Seiten offen spielen',
+  'suggestion' => 'Am Ende bleibt man nur dort, wo man das Gefuehl hat, fair behandelt zu werden.',
+])),
+F) QualityEvaluatorAgent: Weighted Overall (Vertrauen gewinnt)
+
+Das ist direkt aus deiner Gap-Analyse ableitbar. 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+
+Ändere in den Instructions die Berechnung:
+
+overall = 0.30*gedankenlesen_effekt
+        + 0.15*belief_stimmigkeit
+        + 0.10*natuerlichkeit
+        + 0.10*zielgruppen_passung
+        + 0.15*dramaturgie
+        + 0.05*formeltreue
+        + 0.05*kybernetische_reihenfolge
+        + 0.05*reframe_qualitaet
+        + 0.05*ebenen_kalibrierung
+
+(Reject-Caps bleiben wie sie sind.)
+
+Optional (sehr empfehlenswert): neues Kriterium empathie_treffer (1–5) → prüft: kommt Kundensprache & Triade im B/C wirklich vor?
+
+4) Warum das dann “zu 99.99%” reproduzierbar wird
+
+Weil du den Prozess von “kreativ raten” auf Compiler-Regeln umstellst:
+
+Empathy Map wird zu harten Inputs (Triade + Wording + Szeneanker)
+
+Belief-Auswahl wird resonanzbasiert
+
+B/C bekommen klare Rollen (Gedankenlesen vs Pacing) 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Evaluator bewertet Vertrauen als Oberziel 
+
+2026-02-26-stufe1-gap-analyse-a…
+
+Stilbruch ReframeLogic wird beseitigt 
+
+2026-02-26-stufe1-gap-analyse-a…
