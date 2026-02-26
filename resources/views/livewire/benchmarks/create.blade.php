@@ -85,6 +85,24 @@
                     </div>
                 @endforeach
             </div>
+            @if($this->selectedScenarioKernel)
+                <div class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/50 px-4 py-3 dark:border-emerald-800/30 dark:bg-emerald-900/10">
+                    <div class="flex items-center gap-2 text-sm text-emerald-800 dark:text-emerald-300">
+                        <flux:icon.heart class="size-4 shrink-0" />
+                        <span class="font-medium">{{ __('Empathy Kernel:') }}</span>
+                        <span>
+                            {{ count($this->selectedScenarioKernel['fears'] ?? []) }} Fears,
+                            {{ count($this->selectedScenarioKernel['longings'] ?? []) }} Longings,
+                            {{ count($this->selectedScenarioKernel['mirrorTokens'] ?? []) }} Mirror Tokens
+                        </span>
+                    </div>
+                    @if($this->selectedScenarioKernel['throughline'] ?? null)
+                        <div class="mt-1 text-xs text-emerald-600 dark:text-emerald-400">
+                            {{ $this->selectedScenarioKernel['throughline'] }}
+                        </div>
+                    @endif
+                </div>
+            @endif
             @error('scenarioId') <flux:text class="mt-1 text-sm text-red-500">{{ $message }}</flux:text> @enderror
         </flux:fieldset>
 

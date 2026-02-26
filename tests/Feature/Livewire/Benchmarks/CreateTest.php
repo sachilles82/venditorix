@@ -7,6 +7,7 @@ use App\Livewire\Benchmarks\Create;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
+use App\Models\EmpathyMap;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -86,4 +87,39 @@ it('ignores invalid scenario query parameter', function () {
     Livewire::withQueryParams(['scenario' => 99999])
         ->test(Create::class)
         ->assertSet('scenarioId', null);
+});
+
+it('shows kernel summary when scenario with kernel is selected', function () {
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
+    $scenario = BenchmarkScenario::factory()->create([
+        'empathy_map_id' => $map->id,
+        'empathy_kernel_fixture' => [
+            'fears' => ['Kontrollverlust', 'Stillstand'],
+            'longings' => ['Souveraenitaet'],
+            'mirrorTokens' => ['Token1', 'Token2', 'Token3'],
+            'throughline' => 'Kontrollverlust -> Unsicherheit -> Souveraenitaet',
+            'doubts' => [],
+            'sceneAnchors' => [],
+            'decisionCriteria' => [],
+            'sourceMeta' => [],
+        ],
+    ]);
+
+    Livewire::test(Create::class)
+        ->set('scenarioId', $scenario->id)
+        ->assertSee('Empathy Kernel:')
+        ->assertSee('2 Fears')
+        ->assertSee('1 Longings')
+        ->assertSee('3 Mirror Tokens')
+        ->assertSee('Kontrollverlust -> Unsicherheit -> Souveraenitaet');
+});
+
+it('does not show kernel info when scenario has no kernel', function () {
+    $scenario = BenchmarkScenario::factory()->create([
+        'empathy_kernel_fixture' => null,
+    ]);
+
+    Livewire::test(Create::class)
+        ->set('scenarioId', $scenario->id)
+        ->assertDontSee('Empathy Kernel:');
 });

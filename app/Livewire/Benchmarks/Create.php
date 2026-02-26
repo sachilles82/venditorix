@@ -81,6 +81,17 @@ class Create extends Component
         return $providers;
     }
 
+    /** @return array<string, mixed>|null */
+    #[Computed]
+    public function selectedScenarioKernel(): ?array
+    {
+        if (! $this->scenarioId) {
+            return null;
+        }
+
+        return BenchmarkScenario::find($this->scenarioId)?->empathy_kernel_fixture;
+    }
+
     public function toggleSize(string $size): void
     {
         if (in_array($size, $this->selectedSizes)) {
