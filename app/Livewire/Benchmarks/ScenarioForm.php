@@ -12,9 +12,11 @@ use App\Enums\SalesTone;
 use App\Enums\SpeechType;
 use App\Models\Belief;
 use App\Models\BenchmarkScenario;
+use App\Models\EmpathyMap;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\TargetAudience;
+use App\Services\EmpathyKernelBuilder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -39,6 +41,8 @@ class ScenarioForm extends Component
     public ?int $productId = null;
 
     public ?int $targetAudienceId = null;
+
+    public ?int $empathyMapId = null;
 
     public string $formality = 'sie';
 
@@ -164,6 +168,42 @@ class ScenarioForm extends Component
             ->get();
     }
 
+    /** @return EloquentCollection<int, EmpathyMap> */
+    #[Computed]
+    public function empathyMaps(): EloquentCollection
+    {
+        return EmpathyMap::query()
+            ->where(function ($q) {
+                $q->forUser(Auth::id())
+                    ->orWhere(fn ($q2) => $q2->templatesFor(Auth::id()));
+            })
+            ->orderBy('name')
+            ->get();
+    }
+
+    /** @return array<string, mixed>|null */
+    #[Computed]
+    public function kernelPreview(): ?array
+    {
+        if (! $this->empathyMapId) {
+            return null;
+        }
+
+        $map = EmpathyMap::find($this->empathyMapId);
+        if (! $map) {
+            return null;
+        }
+
+        $kernel = app(EmpathyKernelBuilder::class)->build($map);
+
+        return [
+            'fears' => $kernel->fears,
+            'longings' => $kernel->longings,
+            'mirrorTokens' => $kernel->mirrorTokens,
+            'throughline' => $kernel->throughline,
+        ];
+    }
+
     public function saveScenario(): void
     {
         $validated = $this->validate([
@@ -180,6 +220,7 @@ class ScenarioForm extends Component
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
             'exampleSize' => ['required', 'string', 'in:kurz,mittel,lang'],
+            'empathyMapId' => ['required', 'integer', 'exists:empathy_maps,id'],
         ]);
 
         $data = [
@@ -192,6 +233,7 @@ class ScenarioForm extends Component
             'customer_mood' => $validated['customerMood'],
             'sales_tone' => $validated['salesTone'],
             'customer_need' => $validated['customerNeed'],
+            'empathy_map_id' => $validated['empathyMapId'],
             'example_count' => $validated['exampleCount'],
             'example_size' => $validated['exampleSize'],
             'is_seeded' => false,
@@ -206,7 +248,30 @@ class ScenarioForm extends Component
 
         $scenario->beliefs()->sync($validated['selectedBeliefIds']);
 
+        $empathyMap = EmpathyMap::findOrFail($validated['empathyMapId']);
+        $kernel = app(EmpathyKernelBuilder::class)->build($empathyMap);
+        $scenario->update(['empathy_kernel_fixture' => $kernel->toArray()]);
+
         $this->redirect(route('benchmarks.create', ['scenario' => $scenario->id]), navigate: true);
+    }
+
+    public function rebuildKernel(): void
+    {
+        if ($this->scenarioMode !== 'edit' || ! $this->editingScenarioId) {
+            return;
+        }
+
+        $scenario = BenchmarkScenario::findOrFail($this->editingScenarioId);
+
+        if (! $scenario->empathy_map_id) {
+            return;
+        }
+
+        $map = EmpathyMap::findOrFail($scenario->empathy_map_id);
+        $kernel = app(EmpathyKernelBuilder::class)->build($map);
+        $scenario->update(['empathy_kernel_fixture' => $kernel->toArray()]);
+
+        unset($this->kernelPreview);
     }
 
     public function deleteScenario(): void
@@ -420,6 +485,7 @@ class ScenarioForm extends Component
         $this->exampleCount = $scenario->example_count;
         $this->exampleSize = $scenario->example_size->value;
         $this->customerNeed = $scenario->customer_need?->value;
+        $this->empathyMapId = $scenario->empathy_map_id;
     }
 
     public function render(): View

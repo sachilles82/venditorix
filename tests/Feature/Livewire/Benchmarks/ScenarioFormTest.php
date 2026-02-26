@@ -3,6 +3,7 @@
 use App\Livewire\Benchmarks\ScenarioForm;
 use App\Models\Belief;
 use App\Models\BenchmarkScenario;
+use App\Models\EmpathyMap;
 use App\Models\Industry;
 use App\Models\User;
 use Livewire\Livewire;
@@ -31,6 +32,7 @@ it('renders the copy page', function () {
 it('creates a scenario and redirects to benchmark create', function () {
     $industry = Industry::factory()->create();
     $belief = Belief::factory()->general()->create();
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
 
     Livewire::test(ScenarioForm::class)
         ->set('scenarioName', 'Test Scenario')
@@ -41,6 +43,7 @@ it('creates a scenario and redirects to benchmark create', function () {
         ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
+        ->set('empathyMapId', $map->id)
         ->call('saveScenario')
         ->assertRedirect();
 
@@ -56,6 +59,7 @@ it('creates a scenario and redirects to benchmark create', function () {
 it('updates an existing scenario', function () {
     $scenario = BenchmarkScenario::factory()->create();
     $belief = Belief::factory()->general()->create();
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
 
     Livewire::test(ScenarioForm::class)
         ->set('scenarioMode', 'edit')
@@ -68,6 +72,7 @@ it('updates an existing scenario', function () {
         ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', $scenario->example_count)
         ->set('exampleSize', $scenario->example_size->value)
+        ->set('empathyMapId', $map->id)
         ->call('saveScenario')
         ->assertRedirect();
 
@@ -77,6 +82,7 @@ it('updates an existing scenario', function () {
 it('copies a scenario as a new record', function () {
     $scenario = BenchmarkScenario::factory()->create();
     $belief = Belief::factory()->general()->create();
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
 
     Livewire::test(ScenarioForm::class)
         ->set('scenarioMode', 'copy')
@@ -88,6 +94,7 @@ it('copies a scenario as a new record', function () {
         ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', $scenario->example_count)
         ->set('exampleSize', $scenario->example_size->value)
+        ->set('empathyMapId', $map->id)
         ->call('saveScenario')
         ->assertRedirect();
 
@@ -122,8 +129,9 @@ it('validates required fields', function () {
         ->set('speechType', null)
         ->set('industryId', null)
         ->set('selectedBeliefIds', [])
+        ->set('empathyMapId', null)
         ->call('saveScenario')
-        ->assertHasErrors(['scenarioName', 'speechType', 'industryId', 'selectedBeliefIds']);
+        ->assertHasErrors(['scenarioName', 'speechType', 'industryId', 'selectedBeliefIds', 'empathyMapId']);
 });
 
 it('creates an industry inline', function () {
@@ -140,6 +148,7 @@ it('creates an industry inline', function () {
 it('saves sales tone to scenario', function () {
     $industry = Industry::factory()->create();
     $belief = Belief::factory()->general()->create();
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
 
     Livewire::test(ScenarioForm::class)
         ->set('scenarioName', 'Tone Test')
@@ -151,6 +160,7 @@ it('saves sales tone to scenario', function () {
         ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
+        ->set('empathyMapId', $map->id)
         ->call('saveScenario')
         ->assertRedirect();
 
@@ -180,6 +190,7 @@ it('toggles belief selection', function () {
 it('saves customer need to scenario', function () {
     $industry = Industry::factory()->create();
     $belief = Belief::factory()->general()->create();
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
 
     Livewire::test(ScenarioForm::class)
         ->set('scenarioName', 'Need Test')
@@ -192,6 +203,7 @@ it('saves customer need to scenario', function () {
         ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
+        ->set('empathyMapId', $map->id)
         ->call('saveScenario')
         ->assertRedirect();
 
@@ -201,6 +213,7 @@ it('saves customer need to scenario', function () {
 it('allows null customer need', function () {
     $industry = Industry::factory()->create();
     $belief = Belief::factory()->general()->create();
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
 
     Livewire::test(ScenarioForm::class)
         ->set('scenarioName', 'No Need Test')
@@ -213,6 +226,7 @@ it('allows null customer need', function () {
         ->set('selectedBeliefIds', [$belief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
+        ->set('empathyMapId', $map->id)
         ->call('saveScenario')
         ->assertRedirect();
 
@@ -224,4 +238,80 @@ it('loads customer need from existing scenario', function () {
 
     $this->get(route('benchmarks.scenarios.edit', $scenario))
         ->assertOk();
+});
+
+it('requires empathy map id to save scenario', function () {
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioName', 'Test')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('industryId', Industry::factory()->create()->id)
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('selectedBeliefIds', [Belief::factory()->general()->create()->id])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->set('empathyMapId', null)
+        ->call('saveScenario')
+        ->assertHasErrors(['empathyMapId']);
+});
+
+it('saves scenario with empathy map and builds kernel fixture', function () {
+    $map = EmpathyMap::factory()->forUser($this->user)->create([
+        'pains' => [
+            ['text' => 'Angst vor Fehlentscheidung', 'evidence' => 'annahme', 'priority' => 1],
+            ['text' => 'Kontrollverlust', 'evidence' => 'annahme', 'priority' => 2],
+        ],
+        'gains' => [
+            ['text' => 'Sicherheit', 'evidence' => 'annahme', 'priority' => 1],
+        ],
+    ]);
+    $industry = Industry::factory()->create();
+    $belief = Belief::factory()->general()->create();
+
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioName', 'Empathy Test')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('industryId', $industry->id)
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('selectedBeliefIds', [$belief->id])
+        ->set('exampleCount', 3)
+        ->set('exampleSize', 'mittel')
+        ->set('empathyMapId', $map->id)
+        ->call('saveScenario')
+        ->assertRedirect();
+
+    $scenario = BenchmarkScenario::first();
+
+    expect($scenario->empathy_map_id)->toBe($map->id)
+        ->and($scenario->empathy_kernel_fixture)->not->toBeNull()
+        ->and($scenario->empathy_kernel_fixture)->toHaveKeys(['fears', 'longings', 'mirrorTokens', 'throughline']);
+});
+
+it('loads empathy map id from existing scenario on edit', function () {
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
+    $scenario = BenchmarkScenario::factory()->create(['empathy_map_id' => $map->id]);
+
+    $this->get(route('benchmarks.scenarios.edit', $scenario))
+        ->assertOk()
+        ->assertSeeLivewire(ScenarioForm::class);
+});
+
+it('rebuilds kernel fixture when rebuildKernel is called', function () {
+    $map = EmpathyMap::factory()->forUser($this->user)->create();
+    $scenario = BenchmarkScenario::factory()->create([
+        'empathy_map_id' => $map->id,
+        'empathy_kernel_fixture' => ['old' => 'data'],
+    ]);
+
+    Livewire::test(ScenarioForm::class)
+        ->set('scenarioMode', 'edit')
+        ->set('editingScenarioId', $scenario->id)
+        ->set('empathyMapId', $map->id)
+        ->call('rebuildKernel');
+
+    $fresh = $scenario->fresh();
+
+    expect($fresh->empathy_kernel_fixture)->not->toBe(['old' => 'data'])
+        ->and($fresh->empathy_kernel_fixture)->toHaveKeys(['fears', 'longings', 'mirrorTokens']);
 });

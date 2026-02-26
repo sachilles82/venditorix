@@ -132,6 +132,70 @@
             </div>
         </flux:fieldset>
 
+        {{-- Empathy Map --}}
+        <flux:fieldset>
+            <flux:legend>{{ __('Empathy Map') }}</flux:legend>
+
+            <div class="space-y-3">
+                <flux:select
+                    wire:model.live="empathyMapId"
+                    variant="listbox"
+                    :label="__('Kunden-Persona')"
+                    :placeholder="__('Empathy Map waehlen...')"
+                    required
+                >
+                    @foreach($this->empathyMaps as $map)
+                        <flux:select.option :value="$map->id">{{ $map->name }} ({{ $map->persona_name }})</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:error name="empathyMapId" />
+
+                @if($this->kernelPreview)
+                    <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-800/50">
+                        <flux:heading size="sm" class="mb-2">{{ __('Kernel-Vorschau') }}</flux:heading>
+                        <div class="grid gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+                            @if($this->kernelPreview['fears'])
+                                <div>
+                                    <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ __('Fears:') }}</span>
+                                    {{ implode(', ', $this->kernelPreview['fears']) }}
+                                </div>
+                            @endif
+                            @if($this->kernelPreview['longings'])
+                                <div>
+                                    <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ __('Longings:') }}</span>
+                                    {{ implode(', ', $this->kernelPreview['longings']) }}
+                                </div>
+                            @endif
+                            <div>
+                                <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ __('Mirror Tokens:') }}</span>
+                                {{ count($this->kernelPreview['mirrorTokens']) }} {{ __('Tokens') }}
+                            </div>
+                            @if($this->kernelPreview['throughline'])
+                                <div>
+                                    <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ __('Throughline:') }}</span>
+                                    {{ $this->kernelPreview['throughline'] }}
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
+                @if($scenarioMode === 'edit' && $this->kernelPreview)
+                    <flux:button
+                        type="button"
+                        wire:click="rebuildKernel"
+                        wire:loading.attr="disabled"
+                        variant="subtle"
+                        size="sm"
+                        icon="arrow-path"
+                    >
+                        <span wire:loading.remove wire:target="rebuildKernel">{{ __('Kernel neu bauen') }}</span>
+                        <span wire:loading wire:target="rebuildKernel">{{ __('Baut Kernel...') }}</span>
+                    </flux:button>
+                @endif
+            </div>
+        </flux:fieldset>
+
         {{-- Verkaufs-Tonalitaet --}}
         <flux:fieldset>
             <flux:legend>{{ __('Verkaufs-Tonalitaet') }}</flux:legend>
