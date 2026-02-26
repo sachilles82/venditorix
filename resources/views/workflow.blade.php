@@ -12,6 +12,7 @@
             <nav class="flex gap-1 overflow-x-auto rounded-lg border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-700 dark:bg-zinc-900">
                 <template x-for="t in [
                     {id: 'overview', label: 'Uebersicht', icon: 'eye'},
+                    {id: 'flowchart', label: 'Flowchart', icon: 'arrows-right-left'},
                     {id: 'script-flow', label: 'Script-Flow', icon: 'document-text'},
                     {id: 'benchmark-flow', label: 'Benchmark-Flow', icon: 'beaker'},
                     {id: 'agents', label: 'Agents', icon: 'cpu-chip'},
@@ -19,7 +20,8 @@
                     {id: 'enums', label: 'Enums', icon: 'tag'},
                     {id: 'formula', label: 'A+B+C+D Formel', icon: 'puzzle-piece'},
                     {id: 'quality', label: 'Qualitaetspipeline', icon: 'shield-check'},
-                    {id: 'trace', label: 'Code-Trace (12 Blocks)', icon: 'code-bracket'},
+                    {id: 'trace', label: 'Code-Trace (19 Steps)', icon: 'code-bracket'},
+                    {id: 'flowcharts', label: 'Flowcharts', icon: 'arrows-right-left'},
                     {id: 'prompt', label: 'Update-Prompt', icon: 'clipboard-document'},
                 ]" :key="t.id">
                     <button
@@ -99,12 +101,12 @@
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         @php
                             $groups = [
-                                ['Agents (5)', 'purple', ['StageAgent (Abstract)', 'Stage01WarmUpAgent', 'QualityEvaluatorAgent', 'ReframeLogicAgent', 'ScriptOrchestratorAgent']],
+                                ['Agents (7)', 'purple', ['StageAgent (Abstract)', 'Stage01WarmUpAgent', 'QualityEvaluatorAgent', 'ReframeLogicAgent', 'ScriptOrchestratorAgent', 'EmpathyFusionAgent', 'EmpathyMapAnalysisAgent']],
                                 ['Jobs (3)', 'amber', ['GenerateScriptStage', 'RunBenchmarkModel', 'EvaluateBenchmarkRun']],
-                                ['Services (2)', 'green', ['AiProviderService', 'BenchmarkQualityChecker']],
-                                ['Models (16)', 'sky', ['Script', 'ScriptStage', 'StageBlock', 'Belief', 'TargetAudience', 'Industry', 'Product', 'User', 'BenchmarkScenario', 'BenchmarkRun', 'BenchmarkResult', 'BenchmarkEvaluation', 'AiProviderSetting', 'AiModelPrice', 'GenerationLog', 'StageLibraryExample']],
-                                ['Enums (14)', 'orange', ['PsychologicalLayer', 'SalesTone', 'Formality', 'CustomerMood', 'SpeechType', 'ExampleSize', 'AgeGroup', 'BeliefScope', 'TargetAudienceRole', 'ScriptStatus', 'StageStatus', 'BenchmarkRunStatus', 'BenchmarkResultStatus', 'GenerationType']],
-                                ['Livewire (18)', 'cyan', ['Scripts/Create', 'Scripts/Show', 'Scripts/Index', 'Scripts/Edit', 'Benchmarks/Create', 'Benchmarks/Show', 'Benchmarks/Index', 'Benchmarks/Charts', 'Benchmarks/ScenarioForm', 'Settings/Profile', 'Settings/Password', 'Settings/Appearance', 'Settings/Theme', 'Settings/AiProviders', 'Settings/TwoFactor', 'Settings/TwoFactor/RecoveryCodes', 'Settings/DeleteUserForm', 'Actions/Logout']],
+                                ['Services (4)', 'green', ['AiProviderService', 'BenchmarkQualityChecker', 'EmpathyKernelBuilder', 'EmpathyMapSummaryGenerator']],
+                                ['Models (17)', 'sky', ['Script', 'ScriptStage', 'StageBlock', 'Belief', 'TargetAudience', 'Industry', 'Product', 'User', 'EmpathyMap', 'BenchmarkScenario', 'BenchmarkRun', 'BenchmarkResult', 'BenchmarkEvaluation', 'AiProviderSetting', 'AiModelPrice', 'GenerationLog', 'StageLibraryExample']],
+                                ['Enums (17)', 'orange', ['PsychologicalLayer', 'SalesTone', 'Formality', 'CustomerMood', 'CustomerNeed', 'SpeechType', 'ExampleSize', 'AgeGroup', 'BeliefScope', 'BuyingStage', 'EvidenceLevel', 'TargetAudienceRole', 'ScriptStatus', 'StageStatus', 'BenchmarkRunStatus', 'BenchmarkResultStatus', 'GenerationType']],
+                                ['Livewire (22)', 'cyan', ['Scripts/Create', 'Scripts/Show', 'Scripts/Index', 'Scripts/Edit', 'Benchmarks/Create', 'Benchmarks/Show', 'Benchmarks/Index', 'Benchmarks/Charts', 'Benchmarks/ScenarioForm', 'EmpathyMaps/Create', 'EmpathyMaps/Show', 'EmpathyMaps/Edit', 'EmpathyMaps/Index', 'Settings/Profile', 'Settings/Password', 'Settings/Appearance', 'Settings/Theme', 'Settings/AiProviders', 'Settings/TwoFactor', 'Settings/TwoFactor/RecoveryCodes', 'Settings/DeleteUserForm', 'Actions/Logout']],
                             ];
                         @endphp
                         @foreach ($groups as [$title, $color, $items])
@@ -135,10 +137,10 @@
                                 ['Stage Pattern', 'Abstrakte StageAgent-Basis + konkrete Implementierungen. Erweiterbar auf Stage 2, 3 usw.'],
                                 ['Factory Pattern', 'ScriptOrchestratorAgent::resolveAgent() routet nach Stage-Nummer zum richtigen Agent.'],
                                 ['Structured Output', 'Alle Agents nutzen JsonSchema fuer deterministische, parsbare JSON-Antworten.'],
-                                ['Temperature Tuning', 'Kreativ (0.55) fuer Generierung, Deterministisch (0.3) fuer Evaluation, Balanced (0.4) fuer Logik.'],
+                                ['Temperature Tuning', 'Kreativ (0.65) fuer Generierung, Deterministisch (0.3) fuer Evaluation und Logik, Analytisch (0.0) fuer Empathy Fusion.'],
                                 ['Prompt Engineering', 'Umfangreiche Instruktionen + Few-Shot-Beispiele aus StageLibraryExample fuer Konsistenz.'],
                                 ['Vendor Override', 'GeminiSchemaMap Override behebt Prism-Bug fuer Gemini API transparent.'],
-                                ['Self-Correction', 'Correction-Loop mit BenchmarkQualityChecker: score < 4.0 triggert Neugenerierung mit Feedback (max 2 Runden).'],
+                                ['Self-Correction', 'Correction-Loop: QualityEvaluatorAgent score < 4.0 oder Hard-Cap triggert Neugenerierung mit Feedback + Empathy-Repair-Hints (max 2 Runden).'],
                                 ['Response Transformation', 'AI-Schema (wirklichkeiten a/b/c/d) wird via transformResponse() in einheitliches blocks-Format umgewandelt.'],
                             ];
                         @endphp
@@ -150,6 +152,350 @@
                         @endforeach
                     </div>
                 </div>
+            </div>
+        </div>
+
+        {{-- ============================================================ --}}
+        {{-- TAB: FLOWCHART --}}
+        {{-- ============================================================ --}}
+        <div x-show="tab === 'flowchart'" x-cloak>
+            <div class="grid gap-8 lg:grid-cols-2">
+
+                {{-- Flowchart 1: Script-Erstellung --}}
+                <div class="space-y-0">
+                    <div class="mb-6 flex items-center gap-3">
+                        <flux:badge color="blue" size="lg">Pfad 1</flux:badge>
+                        <flux:heading size="lg">Script-Erstellung (Produktiv)</flux:heading>
+                    </div>
+
+                    {{-- Node 1: Start --}}
+                    <div class="flex justify-center">
+                        <div class="rounded-full bg-blue-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md">
+                            User gibt Daten ein
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 2: Script & Stage werden erstellt --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <div class="mb-1 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">2</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Script &amp; Stage werden erstellt</span>
+                            </div>
+                            <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Das System legt ein neues Script an und erstellt eine Stage (Stufe 1: Aufwaermphase). Status: Wartend.</p>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 3: Job wird in die Warteschlange gestellt --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <div class="mb-1 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">3</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Job wird in die Warteschlange gestellt</span>
+                            </div>
+                            <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Die Generierung wird als Hintergrund-Auftrag gestartet. Der Nutzer muss nicht warten &ndash; die Seite aktualisiert sich automatisch.</p>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 4: Orchestrator bereitet Kontext vor (Amber) --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border-2 border-amber-300 bg-amber-50/50 p-4 shadow-sm dark:border-amber-700 dark:bg-amber-950/20">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-white">4</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Orchestrator bereitet Kontext vor</span>
+                            </div>
+                            <p class="mb-3 pl-8 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Der Orchestrator (Dirigent) bereitet alles vor, was der KI-Agent braucht:</p>
+                            <ul class="space-y-1.5 pl-8 text-xs text-zinc-500 dark:text-zinc-400">
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Glaubenssaetze werden umgedeutet (Reframe): Aus jedem negativen Bedenken wird eine positive Perspektive abgeleitet</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Falls vorhanden: Empathie-Karte wird geladen (Aengste, Sehnsuechte, Zweifel des Kunden)</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Glaubenssaetze werden nach emotionaler Resonanz sortiert</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Pro psychologischer Ebene (Umgebung, Erfahrung, Werte) wird genau ein Glaubenssatz ausgewaehlt</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 5: KI-Agent generiert Wirklichkeiten (Purple) --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border-2 border-purple-300 bg-purple-50/50 p-4 shadow-sm dark:border-purple-700 dark:bg-purple-950/20">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-purple-500 text-xs font-bold text-white">5</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">KI-Agent generiert Wirklichkeiten</span>
+                            </div>
+                            <p class="mb-3 pl-8 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Der Stage01-Agent erhaelt seine Anweisungen und generiert 3 unbestreitbare Wirklichkeiten. Jede besteht aus 4 Teilen:</p>
+                            <ul class="space-y-1.5 pl-8 text-xs text-zinc-500 dark:text-zinc-400">
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>A (Startsequenz): Weicher Einstieg &ndash; z.B. 'Vermutlich kennen Sie das...'</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>B (Wahrnehmungsbruecke): Konkrete, filmbare Szene aus dem Kundenalltag</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>C (Volksglaubenssatz): Universelle Wahrheit als positive Umdeutung</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>D (Bestaetigungstag): Abschluss-Frage &ndash; z.B. '...oder?', '...nicht wahr?'</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 6: Qualitaetspruefer bewertet (green border) --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border border-emerald-300 bg-white p-4 shadow-sm dark:border-emerald-700 dark:bg-zinc-900">
+                            <div class="mb-1 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">6</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Qualitaetspruefer bewertet</span>
+                            </div>
+                            <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Ein zweiter KI-Agent prueft die generierten Texte auf 9 Kriterien: Gedankenlesen-Effekt, Natuerlichkeit, Zielgruppen-Passung, Dramaturgie, Formel-Treue u.v.m. Ergebnis: Score von 1&ndash;5.</p>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 7: Hard-Cap Pruefung (red border) --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border border-red-300 bg-white p-4 shadow-sm dark:border-red-700 dark:bg-zinc-900">
+                            <div class="mb-1 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">7</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Hard-Cap Pruefung</span>
+                            </div>
+                            <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Automatische Disqualifikation bei groben Fehlern: Berater-Sprache, falsche Reihenfolge der Bloecke, fehlende Szene im B-Teil oder negative Worte im C-Teil.</p>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 8: Decision Diamond --}}
+                    <div class="flex flex-col items-center py-2">
+                        <div class="relative flex size-28 items-center justify-center">
+                            <div class="absolute inset-2 rotate-45 rounded-lg border-2 border-yellow-400 bg-yellow-50 shadow-sm dark:border-yellow-600 dark:bg-yellow-900/30"></div>
+                            <span class="relative z-10 text-center text-xs font-bold leading-tight text-yellow-800 dark:text-yellow-200">Bestanden?<br>Score &ge; 4.0?</span>
+                        </div>
+                    </div>
+
+                    {{-- Ja/Nein indicator --}}
+                    <div class="flex items-center justify-center gap-6 text-xs font-semibold">
+                        <span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Ja &darr;</span>
+                        <span class="rounded bg-red-100 px-2 py-0.5 text-red-600 dark:bg-red-900/30 dark:text-red-400">Nein &rarr;</span>
+                    </div>
+
+                    {{-- Correction loop side-box --}}
+                    <div class="flex justify-center">
+                        <div class="relative w-full max-w-md">
+                            <div class="ml-auto w-3/4 rounded-lg border-2 border-dashed border-orange-300 bg-orange-50/80 p-3 dark:border-orange-700 dark:bg-orange-950/30">
+                                <div class="mb-1 flex items-center gap-2">
+                                    <span class="text-xs font-bold text-orange-600 dark:text-orange-400">&#x21bb; Korrekturschleife</span>
+                                    <span class="rounded bg-orange-200 px-1.5 py-0.5 text-[10px] font-medium text-orange-700 dark:bg-orange-800 dark:text-orange-300">max. 2x</span>
+                                </div>
+                                <p class="text-[11px] leading-relaxed text-orange-500 dark:text-orange-400/70">Detaillierte Korrektur-Anweisung wird erstellt: Was war schlecht? Welche Hard-Caps verletzt? Empathie-Reparatur-Hinweise falls noetig. Dann zurueck zur Generierung.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 10: Ergebnis wird gespeichert --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <div class="mb-1 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">10</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Ergebnis wird gespeichert</span>
+                            </div>
+                            <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Die 12 Textbausteine (3 Wirklichkeiten &times; 4 Teile) werden in der Datenbank gespeichert. Kosten und Token-Verbrauch werden protokolliert.</p>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 11: End --}}
+                    <div class="flex justify-center">
+                        <div class="rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md">
+                            Script ist fertig
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Flowchart 2: Benchmark --}}
+                <div class="space-y-0 lg:border-l lg:border-zinc-200 lg:pl-8 lg:dark:border-zinc-700">
+                    <div class="mb-6 flex items-center gap-3">
+                        <flux:badge color="emerald" size="lg">Pfad 2</flux:badge>
+                        <flux:heading size="lg">Benchmark (A/B-Testing)</flux:heading>
+                    </div>
+
+                    {{-- Node 1: START --}}
+                    <div class="flex justify-center">
+                        <div class="rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md">
+                            User erstellt Benchmark
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 2: Process --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <div class="mb-1 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">2</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Pro Modell: Auftrag gestartet</span>
+                            </div>
+                            <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Fuer jedes ausgewaehlte Modell wird parallel ein eigener Generierungs-Auftrag erstellt. Alle laufen gleichzeitig.</p>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 3: Process --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                            <div class="mb-1 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">3</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Temporaeres Script aus Szenario</span>
+                            </div>
+                            <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Aus dem Testszenario (Branche, Produkt, Glaubenssaetze) wird ein temporaeres Script zusammengebaut &ndash; nur fuer diesen Test.</p>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 4: Large Process (Purple) --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border-2 border-purple-300 bg-purple-50/50 p-4 shadow-sm dark:border-purple-700 dark:bg-purple-950/20">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-purple-500 text-xs font-bold text-white">4</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">KI-Agent generiert</span>
+                            </div>
+                            <p class="mb-3 pl-8 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Jedes Modell generiert seine Version der Wirklichkeiten. Wichtig: Kein Korrektur-Durchlauf &ndash; jedes Modell bekommt nur einen Versuch.</p>
+                            <ul class="space-y-1.5 pl-8 text-xs text-zinc-500 dark:text-zinc-400">
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>Gleicher Stage01-Agent wie beim Script-Pfad</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>Selbe A+B+C+D Formel und Qualitaetsregeln</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-purple-400"></span><span>Aber: Nur ein einziger Versuch pro Modell</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 5: Process (Emerald border) --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border border-emerald-300 bg-white p-4 shadow-sm dark:border-emerald-700 dark:bg-zinc-900">
+                            <div class="mb-1 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">5</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Schnell-Bewertung</span>
+                            </div>
+                            <p class="pl-8 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">Die generierten Texte werden automatisch auf Qualitaet geprueft: Struktur, Tonalitaet, Dornen-Woerter. Ergebnis: Qualitaets-Score pro Modell.</p>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 6: Decision Diamond --}}
+                    <div class="flex flex-col items-center py-2">
+                        <div class="relative flex size-28 items-center justify-center">
+                            <div class="absolute inset-2 rotate-45 rounded-lg border-2 border-yellow-400 bg-yellow-50 shadow-sm dark:border-yellow-600 dark:bg-yellow-900/30"></div>
+                            <span class="relative z-10 text-center text-xs font-bold leading-tight text-yellow-800 dark:text-yellow-200">Alle Modelle<br>fertig?</span>
+                        </div>
+                    </div>
+
+                    {{-- Decision labels --}}
+                    <div class="flex items-center justify-center gap-6 text-xs font-semibold">
+                        <span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">Ja &darr;</span>
+                        <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">Nein: Warten</span>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 7: Large Process (Amber) --}}
+                    <div class="flex justify-center">
+                        <div class="w-full max-w-md rounded-xl border-2 border-amber-300 bg-amber-50/50 p-4 shadow-sm dark:border-amber-700 dark:bg-amber-950/20">
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-white">7</span>
+                                <span class="text-sm font-semibold text-zinc-900 dark:text-white">Experten-Bewertung (Batch)</span>
+                            </div>
+                            <p class="mb-3 pl-8 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">Wenn alle Modelle fertig sind, werden ALLE Ergebnisse gemeinsam einem Bewertungs-KI vorgelegt. So kann die KI direkt vergleichen.</p>
+                            <ul class="space-y-1.5 pl-8 text-xs text-zinc-500 dark:text-zinc-400">
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Bewertung auf 9 Qualitaetskriterien</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Ranking: Bestes bis schlechtestes Modell</span></li>
+                                <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-amber-400"></span><span>Hard-Cap Pruefung wird nachtraeglich angewandt</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    {{-- Arrow --}}
+                    <div class="flex flex-col items-center">
+                        <div class="h-6 w-px bg-zinc-300 dark:bg-zinc-600"></div>
+                        <div class="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-zinc-300 dark:border-t-zinc-600"></div>
+                    </div>
+
+                    {{-- Node 8: END --}}
+                    <div class="flex justify-center">
+                        <div class="rounded-full bg-emerald-500 px-6 py-3 text-center text-sm font-semibold text-white shadow-md">
+                            Ergebnisse mit Vergleich
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -173,10 +519,12 @@
                                     'file' => 'app/Livewire/Scripts/Create.php',
                                     'color' => 'blue',
                                     'details' => [
-                                        'Felder: name, speechCategory, speechType, formality, customerMood, salesTone',
+                                        'Felder: name, speechCategory, speechType, formality, customerMood, salesTone, customerNeed',
                                         'Branche + Produkt auswaehlen oder inline erstellen',
                                         'Zielgruppe mit Rolle und Altersgruppe',
                                         'Glaubenssaetze auswaehlen (general / industry / product)',
+                                        'Grundbeduerfnis (CustomerNeed) auswaehlen: Profit, Sicherheit, Komfort, Ansehen, Freude',
+                                        'Optional: EmpathyMap verknuepfen (empathy_map_id)',
                                         'AI Provider + Model waehlen',
                                         'Beispielanzahl (2-4) festlegen',
                                     ],
@@ -215,7 +563,8 @@
                                     'color' => 'green',
                                     'details' => [
                                         'enrichBeliefsWithReframeLogic() - Auto-generiert fehlende Reframe-Logik via ReframeLogicAgent',
-                                        'resolveAgent() routet nach stageNumber (1 = Stage01WarmUpAgent)',
+                                        'buildEmpathyKernel() - Laedt EmpathyKernel aus Script.empathyMap (optional)',
+                                        'resolveAgent() routet nach stageNumber (1 = Stage01WarmUpAgent), uebergibt optional EmpathyKernel',
                                         'Provider/Model aus Script oder Config lesen',
                                         'agent->prompt() mit System-Instruktionen + User-Message aufrufen',
                                         'transformResponse() wandelt wirklichkeiten-Schema in blocks-Format',
@@ -229,7 +578,7 @@
                                     'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php',
                                     'color' => 'purple',
                                     'details' => [
-                                        'Temperature: 0.55, Timeout: 120s',
+                                        'Temperature: 0.65, Timeout: 120s',
                                         'instructions(): ~160 Zeilen System-Prompt mit A+B+C+D Formel',
                                         'scriptContext(): Beliefs nach PsychologicalLayer gruppiert',
                                         'messages(): loadLayerAwareExamples() (max 2 pro Layer, max 6) oder fallbackFewShots()',
@@ -257,11 +606,13 @@
                                     'file' => 'app/Jobs/GenerateScriptStage.php:57-102',
                                     'color' => 'amber',
                                     'details' => [
-                                        'BenchmarkQualityChecker prueft generierte Blocks (score 0-5)',
-                                        'Wenn score < 4.0: Blocks loeschen, correctionFeedback generieren',
-                                        'Agent erneut aufrufen mit Feedback zur Selbstkorrektur',
+                                        'QualityEvaluatorAgent bewertet Blocks (overall 1-5) + BenchmarkQualityChecker enforceHardCaps()',
+                                        'Wenn overall < 4.0 oder hardCapApplied: Blocks loeschen, correctionFeedback generieren',
+                                        'Bei hardCapApplied: HARD-CAP Grund (z.B. Dornen-Cross, Berater-Sprech, Ebenen-Bruch) ins Feedback',
+                                        'Bei empathyAlignment < 3: buildEmpathyRepairHints() generiert Korrektur-Hints (Mirror Tokens, Sehnsuchte, Aengste)',
+                                        'Agent erneut aufrufen mit kombiniertem Feedback zur Selbstkorrektur',
                                         'Maximal 2 Korrekturrunden (maxCorrectionAttempts = 2)',
-                                        'CertificationResult Objekt: passed, score, critique, isCertified, vagueTerms',
+                                        'CertificationResult Objekt: passed, score, critique, isCertified, vagueTerms, hardCapApplied, hardCapReason, empathyAlignment, mirrorTokensFound',
                                     ],
                                 ],
                                 [
@@ -272,7 +623,9 @@
                                     'color' => 'red',
                                     'details' => [
                                         'Temperature: 0.3 (deterministische Bewertung)',
-                                        '9 Kriterien: gedankenlesen_effekt, belief_stimmigkeit, natuerlichkeit, ...',
+                                        '9 Kriterien: gedankenlesen_effekt, belief_stimmigkeit, natuerlichkeit, zielgruppen_passung, dramaturgie, formeltreue, kybernetische_reihenfolge, reframe_qualitaet, ebenen_kalibrierung',
+                                        '+ 2 bedingte Kriterien: empathy_alignment, mirror_tokens_found (wenn EmpathyKernel vorhanden)',
+                                        'Zusatzfelder: reframe_level, dornen_vermieden, triggered_need pro Evaluation',
                                         'Vague Terms Radar: erkennt abstrakte Nominalisierungen',
                                         'Resonanz-Zertifizierung wenn avg >= 4.5 (CertificationResult)',
                                         'detected_vague_terms, is_resonance_certified, fuchs_ritterschlag auf StageBlock speichern',
@@ -406,8 +759,9 @@
                                     'details' => [
                                         'BenchmarkResult + BenchmarkRun status = Running',
                                         'Temporaeres Script-Objekt aus BenchmarkScenario aufbauen',
-                                        'industry, product, targetAudience, formality, mood, speech_type, sales_tone uebernehmen',
+                                        'industry, product, targetAudience, formality, mood, speech_type, sales_tone, customer_need uebernehmen',
                                         'Beliefs aus Pivot-Tabelle belief_benchmark_scenario laden',
+                                        'Wenn empathy_kernel_fixture vorhanden: EmpathyKernel::fromArray() laden und an Agent uebergeben',
                                         'example_size aus Result oder Scenario lesen',
                                     ],
                                 ],
@@ -447,7 +801,7 @@
                                         'Blocks extrahieren (block_type, label, content, belief_reference)',
                                         'Token-Usage: prompt_tokens + completion_tokens',
                                         'Kosten berechnen via AiProviderService::calculateCost()',
-                                        'BenchmarkQualityChecker::evaluate() - 5 Strukturpruefungen',
+                                        'BenchmarkQualityChecker::evaluate() - 7 Strukturpruefungen',
                                         'BenchmarkResult updaten: status=Completed, generated_blocks, quality_score, quality_details',
                                         'duration_ms via microtime(true) Messung',
                                     ],
@@ -612,7 +966,7 @@
                                         ['Provider/Model', 'Aus Script-Konfiguration', 'Aus BenchmarkResult (variiert pro Test)'],
                                         ['Daten-Quelle', 'Script Model (User-Input)', 'BenchmarkScenario (vordefiniert)'],
                                         ['Ergebnis', 'ScriptStage + StageBlock Records', 'BenchmarkResult.generated_blocks (JSON)'],
-                                        ['Qualitaetspruefung', 'QualityEvaluatorAgent (8 Kriterien)', 'BenchmarkQualityChecker (5 Checks) + optional QualityEvaluatorAgent'],
+                                        ['Qualitaetspruefung', 'QualityEvaluatorAgent (9+2 Kriterien) + enforceHardCaps()', 'BenchmarkQualityChecker (7 Checks) + optional QualityEvaluatorAgent'],
                                         ['Mehrere Models', 'Nein - ein Model pro Script', 'Ja - N Models parallel A/B-getestet'],
                                         ['Self-Correction', 'Ja - Correction-Loop (max 2 Runden)', 'Nein - einmalige Generierung'],
                                         ['Groessen-Variation', 'Nein - fixe Groesse', 'Ja - kurz/mittel/lang pro Result'],
@@ -666,22 +1020,25 @@
                             'file' => 'app/Ai/Agents/Stage01WarmUpAgent.php',
                             'type' => 'Stage Implementation',
                             'color' => 'purple',
-                            'temp' => 0.55,
+                            'temp' => 0.65,
                             'timeout' => 120,
                             'implements' => ['extends StageAgent'],
-                            'constructor' => 'Script $script, int $exampleCount = 3',
-                            'purpose' => 'Generiert "unbestreitbare Wirklichkeiten" fuer Stufe 1: Aufwaermphase und Vertrauensaufbau. Kybernetische Verkaufstechnik.',
+                            'constructor' => 'Script $script, int $exampleCount = 3, ?EmpathyKernel $kernel = null',
+                            'purpose' => 'Generiert "unbestreitbare Wirklichkeiten" fuer Stufe 1: Aufwaermphase und Vertrauensaufbau. Kybernetische Verkaufstechnik mit optionaler Empathy-Integration.',
                             'methods' => [
-                                'instructions(): string' => '~160 Zeilen: A+B+C+D Formel, Anti-Halluzinationsregeln, Negativbeispiele, Startsequenzen, Wahrnehmungsbruecken',
-                                'messages(): iterable' => 'loadLayerAwareExamples() (max 2 pro Layer, max 6) oder fallbackFewShots() (2 Messages)',
-                                'schema(): array' => 'JSON-Schema mit wirklichkeiten (a/b/c/d Felder) - wird via transformResponse() in blocks umgewandelt',
+                                'instructions(): string' => '~160+ Zeilen: A+B+C+D Formel, Anti-Halluzinationsregeln, Negativbeispiele, Startsequenzen, Wahrnehmungsbruecken, BEDUERFNIS-KOMPASS, optional Empathy-Instruktionen',
+                                'messages(): iterable' => 'loadLayerAwareExamples() (max 2 pro Layer, max 6) oder fallbackFewShots() (3 Messages)',
+                                'schema(): array' => 'JSON-Schema mit wirklichkeiten (a/b/c/d + dornen_vermieden + empathy_triade) - wird via transformResponse() in blocks umgewandelt',
                                 'transformResponse(array): array' => 'Wandelt wirklichkeiten-Format (a/b/c/d) in blocks-Format (block_type, label, content, sort_order 0-11)',
                                 'startSequencesForTone()' => 'Tone-spezifische Startsequenzen (analytical/direct/empathetic: je 7, balanced: alle 41)',
                                 'allStartSequences()' => '41 universelle Startsequenzen',
                                 'loadLayerAwareExamples()' => 'Laedt StageLibraryExamples: max 2 pro PsychologicalLayer, priorisiert',
-                                'fallbackFewShots()' => 'Hardcoded Immobilien-Beispiel (2 Messages) als Fallback',
+                                'fallbackFewShots()' => 'Hardcoded Branch-Beispiele (3 Messages: IT, Handwerk, Beratung) als Fallback',
+                                'empathyInstructions()' => 'Generiert zusaetzliche Empathy-Anweisungen wenn Kernel vorhanden',
+                                'empathyTriadeInstruction()' => 'EMPATHY-TRIADE-PFLICHT: fear_used, longing_used, doubt_used, mirror_token_used',
+                                'empathyKernelContext()' => 'Rendert EmpathyKernel-Daten in den Prompt (Aengste, Sehnsuchte, Mirror Tokens)',
                             ],
-                            'schema' => '{ reasoning: string, wirklichkeiten: [{ a: string, b: string, c: string, d: string, belief_reference: string, psychological_layer: enum[environment|experience|values], is_deduced: bool }] }  -->  transformResponse() wandelt in: { reasoning, blocks: [{ block_type, label, content, belief_reference, psychological_layer, is_deduced, sort_order }] }',
+                            'schema' => '{ reasoning: string, wirklichkeiten: [{ a: string, b: string, c: string, d: string, belief_reference: string, psychological_layer: enum[environment|experience|values], is_deduced: bool, dornen_vermieden: [string], empathy_triade: { fear_used, longing_used, doubt_used, mirror_token_used } | null }] }  -->  transformResponse() wandelt in: { reasoning, blocks: [{ block_type, label, content, belief_reference, psychological_layer, is_deduced, sort_order }] }',
                         ],
                         [
                             'name' => 'QualityEvaluatorAgent',
@@ -691,20 +1048,22 @@
                             'temp' => 0.3,
                             'timeout' => 120,
                             'implements' => ['Agent', 'Conversational', 'HasStructuredOutput', 'Promptable'],
-                            'constructor' => 'int $stageNumber, string $scenarioContext, array $beliefs, array $texts',
-                            'purpose' => 'Blind-Bewertung generierter Verkaufstexte gegen 8 Qualitaetskriterien. Kennt nicht welches Model den Text generiert hat.',
+                            'constructor' => 'int $stageNumber, string $scenarioContext, array $beliefs, array $texts, ?EmpathyKernel $kernel = null',
+                            'purpose' => 'Blind-Bewertung generierter Verkaufstexte gegen 9+2 Qualitaetskriterien. Kennt nicht welches Model den Text generiert hat. Optional Empathy-Alignment.',
                             'methods' => [
-                                'instructions(): string' => '8 Bewertungskriterien, 4 REJECT-Regeln, Resonanz-Zertifizierung, Vague Terms Radar',
+                                'instructions(): string' => '9 Bewertungskriterien, 8+2 REJECT-Regeln, Resonanz-Zertifizierung, Vague Terms Radar',
                                 'messages(): iterable' => 'Minimale Instruction: "Bewerte die Texte anhand der strengen Fuchs-Kriterien."',
+                                'empathyAlignmentInstruction()' => 'Zusaetzliche Bewertungskriterien wenn EmpathyKernel vorhanden (empathy_alignment, mirror_tokens_found)',
+                                'empathyRejectRules()' => 'Hard-Rejects #9-10 fuer Empathy (Empathy-Blindheit, Mirror-Token-Verweigerung)',
                             ],
-                            'schema' => '{ reasoning: string, evaluations: [{ text_id, scores: {8 dims}, overall: 1-5, summary }], ranking: [int], recommends_certification: bool, detected_vague_terms: [string], syntax_valid: bool }',
+                            'schema' => '{ reasoning: string, evaluations: [{ text_id, scores: {9 dims + 2 conditional}, overall: 1-5, summary, reframe_level: enum, dornen_vermieden: bool, triggered_need: enum }], ranking: [int], recommends_certification: bool, detected_vague_terms: [string], syntax_valid: bool, empathy_alignment: 1-5|null, mirror_tokens_found: [string]|null }',
                         ],
                         [
                             'name' => 'ReframeLogicAgent',
                             'file' => 'app/Ai/Agents/ReframeLogicAgent.php',
                             'type' => 'Utility',
                             'color' => 'teal',
-                            'temp' => 0.4,
+                            'temp' => 0.3,
                             'timeout' => 30,
                             'implements' => ['Agent', 'Conversational', 'HasStructuredOutput', 'Promptable'],
                             'constructor' => 'string $beliefText',
@@ -723,15 +1082,50 @@
                             'temp' => null,
                             'timeout' => null,
                             'implements' => [],
-                            'constructor' => 'AiProviderService $providerService',
-                            'purpose' => 'Agent-Factory und Orchestrierung. Routet Scripts zum richtigen Stage-Agent, generiert Content, selektiert relevante Beliefs.',
+                            'constructor' => 'AiProviderService $providerService, EmpathyKernelBuilder $kernelBuilder, BeliefResonanceScorer $resonanceScorer',
+                            'purpose' => 'Agent-Factory und Orchestrierung. Routet Scripts zum richtigen Stage-Agent, generiert Content, selektiert und rankt Beliefs, baut EmpathyKernel.',
                             'methods' => [
-                                'resolveAgent(Script, int, int): StageAgent' => 'Factory: Stage 1 = Stage01WarmUpAgent (erweiterbar)',
-                                'generate(Script, int, int, ?string): array' => 'Orchestriert: enrichBeliefs, Agent aufloesen, prompt(), transformResponse()',
+                                'resolveAgent(Script, int, int, ?EmpathyKernel): StageAgent' => 'Factory: Stage 1 = Stage01WarmUpAgent (erweiterbar), optional EmpathyKernel durchreichen',
+                                'generate(Script, int, int, ?string): array' => 'Orchestriert: enrichBeliefs, buildEmpathyKernel, Agent aufloesen, prompt(), transformResponse()',
                                 'selectBeliefs(Script): array' => 'Waehlt 1 Belief pro PsychologicalLayer. Prioritaet: product > industry > general',
                                 'enrichBeliefsWithReframeLogic(Script)' => 'Auto-generiert Reframe-Logik fuer Beliefs ohne via ReframeLogicAgent',
+                                'buildEmpathyKernel(Script): ?EmpathyKernel' => 'Laedt EmpathyKernel aus Script.empathyMap wenn vorhanden',
+                                'buildEmpathyRepairHints(?EmpathyKernel, ?int): string' => 'Generiert Korrektur-Hints bei niedrigem Empathy-Alignment (Mirror Tokens, Sehnsuchte, Aengste)',
+                                'rankBeliefs(Collection, ?EmpathyKernel): Collection' => 'Rankt Beliefs nach Empathy-Resonanz wenn Kernel vorhanden',
                             ],
                             'schema' => null,
+                        ],
+                        [
+                            'name' => 'EmpathyFusionAgent',
+                            'file' => 'app/Ai/Agents/EmpathyFusionAgent.php',
+                            'type' => 'Empathy',
+                            'color' => 'rose',
+                            'temp' => 0.0,
+                            'timeout' => 60,
+                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput', 'Promptable'],
+                            'constructor' => 'string $mapContext',
+                            'purpose' => 'Szenen-Architekt fuer Venditorix Verkaufsskripte. Generiert filmbare Szene-Anker und Throughline aus EmpathyMap-Daten. Deterministisch (Temperature 0.0).',
+                            'methods' => [
+                                'instructions(): string' => 'Instruktionen fuer filmbare Szenen-Generierung pro PsychologicalLayer',
+                                'messages(): iterable' => 'EmpathyMap-Kontext als User-Message',
+                            ],
+                            'schema' => '{ scene_anchors: { environment: [{ ort, handlung, gegenstand }], experience: [...], values: [...] }, throughline: string }',
+                        ],
+                        [
+                            'name' => 'EmpathyMapAnalysisAgent',
+                            'file' => 'app/Ai/Agents/EmpathyMapAnalysisAgent.php',
+                            'type' => 'Empathy',
+                            'color' => 'rose',
+                            'temp' => 0.7,
+                            'timeout' => 120,
+                            'implements' => ['Agent', 'Conversational', 'HasStructuredOutput', 'Promptable'],
+                            'constructor' => 'string $mapContext',
+                            'purpose' => 'Experte fuer Kundenpsychologie. Analysiert EmpathyMap-Daten und leitet Marketing-, Vertriebs- und Produktempfehlungen ab. Kreativ (Temperature 0.7).',
+                            'methods' => [
+                                'instructions(): string' => 'Instruktionen fuer psychologische Analyse und Handlungsempfehlungen',
+                                'messages(): iterable' => 'EmpathyMap-Kontext als User-Message',
+                            ],
+                            'schema' => '{ marketing: [string], vertrieb: [string], produkt: [string] }',
                         ],
                     ];
                 @endphp
@@ -811,11 +1205,15 @@
                             <div class="space-y-1">
                                 @php
                                     $certProps = [
-                                        'bool $passed' => 'Ob die Qualitaetspruefung bestanden wurde (score >= 4.0)',
+                                        'bool $passed' => 'Ob die Qualitaetspruefung bestanden wurde (score >= 4.0 UND kein Hard-Cap)',
                                         'float $score' => 'Durchschnittlicher Overall-Score (1-5)',
                                         'string $critique' => 'Textuelle Kritik/Feedback fuer Correction-Loop',
-                                        'bool $isCertified' => 'Resonanz-Zertifizierung (avg >= 4.5, kein Score < 4.0)',
+                                        'bool $isCertified' => 'Resonanz-Zertifizierung (avg >= 4.5, kein Score < 4.0, kein Hard-Cap)',
                                         'array $vagueTerms' => 'Erkannte abstrakte Nominalisierungen',
+                                        'bool|null $hardCapApplied' => 'Ob Hard-Cap Grund erkannt wurde (Dornen-Cross, Berater-Sprech, Ebenen-Bruch)',
+                                        'string|null $hardCapReason' => 'Textuelle Erklaerung fuer Hard-Cap-Ausloesung',
+                                        'int|null $empathyAlignment' => 'Empathy-Alignment-Score (1-5), null wenn kein EmpathyKernel',
+                                        'array|null $mirrorTokensFound' => 'Erkannte Mirror-Tokens aus der Evaluation',
                                     ];
                                 @endphp
                                 @foreach ($certProps as $prop => $desc)
@@ -860,10 +1258,13 @@
                                         'industry_id' => 'FK Industry',
                                         'product_id' => 'FK Product',
                                         'target_audience_id' => 'FK TargetAudience',
+                                        'customer_need' => 'CustomerNeed Enum',
+                                        'fuchs_intensity' => 'int',
+                                        'empathy_map_id' => 'FK EmpathyMap (nullable)',
                                         'status' => 'ScriptStatus Enum',
                                         'ai_provider, ai_model' => 'string',
                                     ],
-                                    'relations' => ['hasMany: stages()', 'belongsToMany: beliefs()', 'belongsTo: industry(), product(), targetAudience(), user()'],
+                                    'relations' => ['hasMany: stages()', 'belongsToMany: beliefs()', 'belongsTo: industry(), product(), targetAudience(), user(), empathyMap()'],
                                 ],
                                 [
                                     'name' => 'ScriptStage',
@@ -879,6 +1280,8 @@
                                         'ai_provider, ai_model' => 'string',
                                         'prompt_tokens, completion_tokens' => 'int',
                                         'total_cost' => 'decimal',
+                                        'empathy_kernel_snapshot' => 'JSON array (nullable)',
+                                        'empathy_kernel_hash' => 'string (nullable)',
                                     ],
                                     'relations' => ['belongsTo: script()', 'hasMany: blocks(), generationLogs()'],
                                 ],
@@ -961,6 +1364,26 @@
                                     'relations' => [],
                                 ],
                                 [
+                                    'name' => 'EmpathyMap',
+                                    'file' => 'app/Models/EmpathyMap.php',
+                                    'color' => 'rose',
+                                    'fields' => [
+                                        'user_id' => 'FK User (nullable)',
+                                        'name, persona_name' => 'string',
+                                        'age_range' => 'string (nullable)',
+                                        'product, market' => 'string (nullable)',
+                                        'buying_stage' => 'BuyingStage Enum',
+                                        'data_sources' => 'text (nullable)',
+                                        'trust, price_focus, risk_aversion, advice_need' => 'tinyInteger (1-5)',
+                                        'sees, hears, says_does, thinks_feels, pains, gains, barriers, decision_criteria' => 'JSON array',
+                                        'custom_notes, generated_summary' => 'text (nullable)',
+                                        'ai_analysis' => 'JSON (nullable)',
+                                        'is_template' => 'boolean',
+                                        'template_key' => 'string (nullable, unique)',
+                                    ],
+                                    'relations' => ['belongsTo: user()', 'hasMany: scripts()'],
+                                ],
+                                [
                                     'name' => 'BenchmarkScenario',
                                     'file' => 'app/Models/BenchmarkScenario.php',
                                     'color' => 'emerald',
@@ -975,6 +1398,8 @@
                                         'speech_type' => 'SpeechType Enum',
                                         'example_count' => 'int (default 3)',
                                         'example_size' => 'ExampleSize Enum',
+                                        'customer_need' => 'CustomerNeed Enum (nullable)',
+                                        'empathy_kernel_fixture' => 'JSON array (nullable)',
                                         'is_seeded' => 'boolean',
                                     ],
                                     'relations' => ['belongsTo: industry(), product(), targetAudience()', 'belongsToMany: beliefs()', 'hasMany: runs()'],
@@ -1166,6 +1591,19 @@
                                     ],
                                 ],
                                 [
+                                    'name' => 'CustomerNeed',
+                                    'file' => 'app/Enums/CustomerNeed.php',
+                                    'color' => 'pink',
+                                    'impact' => 'Steuert den BEDUERFNIS-KOMPASS im Agent-Prompt und triggered_need in der Evaluation',
+                                    'cases' => [
+                                        'Profit' => 'Was bringt mir das finanziell?',
+                                        'Sicherheit' => 'Kann ich dem vertrauen?',
+                                        'Komfort' => 'Wie einfach und bequem ist das?',
+                                        'Ansehen' => 'Was denken andere ueber mich?',
+                                        'Freude' => 'Fuehlt sich das richtig und gut an?',
+                                    ],
+                                ],
+                                [
                                     'name' => 'SpeechType',
                                     'file' => 'app/Enums/SpeechType.php',
                                     'color' => 'cyan',
@@ -1269,6 +1707,30 @@
                                         'StageRegen ("stage_regen")' => 'Komplette Stage-Neugenerierung',
                                         'ExampleRegen ("example_regen")' => 'Einzelnes Beispiel (Wirklichkeit) neu generiert',
                                         'BlockRegen ("block_regen")' => 'Einzelner Block (A/B/C/D) neu generiert',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'BuyingStage',
+                                    'file' => 'app/Enums/BuyingStage.php',
+                                    'color' => 'rose',
+                                    'impact' => 'Steuert Kaufprozess-Phase in EmpathyMap - beeinflusst Empathy-Analyse und Szenen-Generierung',
+                                    'cases' => [
+                                        'Erstinformation' => 'Kunde informiert sich erstmals ueber das Thema',
+                                        'Vergleich ("Vergleichsphase")' => 'Kunde vergleicht aktiv verschiedene Anbieter',
+                                        'Evaluation ("Konkrete Evaluation")' => 'Kunde evaluiert konkret eine Loesung',
+                                        'Entscheidung ("Kurz vor Entscheidung")' => 'Kunde steht kurz vor der Kaufentscheidung',
+                                        'Bestandskunde ("Bestandskunde / Erneuerung")' => 'Bestandskunde, Vertragsverlaengerung oder Upsell',
+                                    ],
+                                ],
+                                [
+                                    'name' => 'EvidenceLevel',
+                                    'file' => 'app/Enums/EvidenceLevel.php',
+                                    'color' => 'lime',
+                                    'impact' => 'Bewertet Evidenz-Grad in EmpathyMap-Analysen - zeigt Zuverlaessigkeit der Daten an',
+                                    'cases' => [
+                                        'Beobachtet (green)' => 'Direkt beobachtete oder durch Daten belegte Erkenntnis',
+                                        'Wahrscheinlich (yellow)' => 'Hohe Wahrscheinlichkeit basierend auf Erfahrungswerten',
+                                        'Annahme (orange)' => 'Hypothese ohne direkte Validierung',
                                     ],
                                 ],
                             ];
@@ -1461,7 +1923,7 @@
                                 <span class="flex size-8 items-center justify-center rounded-full bg-green-600 text-sm font-bold text-white">1</span>
                                 <flux:heading size="base">BenchmarkQualityChecker</flux:heading>
                             </div>
-                            <flux:text size="sm" class="mb-3">Automatischer Strukturcheck - 5 binaere Pruefungen (bestanden/nicht bestanden). Score = Anzahl bestandener Checks (0-5).</flux:text>
+                            <flux:text size="sm" class="mb-3">Automatischer Strukturcheck - 7 binaere Pruefungen (bestanden/nicht bestanden). Score = Anzahl bestandener Checks (0-7).</flux:text>
                             <div class="space-y-2">
                                 @php
                                     $checks = [
@@ -1470,6 +1932,8 @@
                                         ['checkFormality()', 'Konsistente Sie/Du Anrede (keine Mischung)'],
                                         ['checkBeliefReference()', 'C-Blocks referenzieren Beliefs (3+ Wort-Overlap)'],
                                         ['checkBlockCount()', 'Total Blocks = exampleCount x 4'],
+                                        ['checkCausalHinge()', 'B&rarr;C haben Kausal-Scharnier ("weil", "denn", "da", "damit")'],
+                                        ['checkForbiddenTerms()', 'Keine Berater-Sprech Woerter ("optimieren", "implementieren", "Expertise", "Mehrwert")'],
                                     ];
                                 @endphp
                                 @foreach ($checks as [$method, $desc])
@@ -1485,24 +1949,52 @@
                             <div class="mt-3 text-xs text-zinc-400">Datei: app/Services/BenchmarkQualityChecker.php</div>
                         </div>
 
+                        {{-- Stufe 1b: enforceHardCaps --}}
+                        <div class="rounded-lg border-2 border-amber-200 p-5 dark:border-amber-800 lg:col-span-2">
+                            <div class="mb-4 flex items-center gap-2">
+                                <span class="flex size-8 items-center justify-center rounded-full bg-amber-600 text-sm font-bold text-white">1b</span>
+                                <flux:heading size="base">PHP-Sanitizer: enforceHardCaps()</flux:heading>
+                            </div>
+                            <flux:text size="sm" class="mb-3">Semantische K.O.-Pruefung nach QualityEvaluatorAgent. Erkennt Muster die der AI-Evaluator uebersehen koennte. Bei Violation: Score-Cap auf 1.5-2.0.</flux:text>
+                            <div class="grid gap-2 sm:grid-cols-3">
+                                @php
+                                    $hardCaps = [
+                                        ['Dornen-Cross-Match', 'amber', 'PsychologicalThornMap::findViolation() prueft C-Blocks gegen Belief-Dornen. Max Score: 1.5'],
+                                        ['Berater-Sprech', 'amber', 'FuchsVokabular::forbiddenTermsPattern() prueft alle Blocks auf verbotene Fachwoerter. Max Score: 2.0'],
+                                        ['Ebenen-Bruch', 'amber', 'EbenenResonanz::forbiddenWordsPattern() prueft Layer-spezifische verbotene Woerter. Max Score: 1.5'],
+                                    ];
+                                @endphp
+                                @foreach ($hardCaps as [$hcName, $hcColor, $hcDesc])
+                                    <div class="rounded bg-{{ $hcColor }}-50 p-2 text-sm dark:bg-{{ $hcColor }}-950/20">
+                                        <span class="font-medium text-{{ $hcColor }}-700 dark:text-{{ $hcColor }}-400">{{ $hcName }}</span>
+                                        <div class="mt-1 text-zinc-500 dark:text-zinc-400">{{ $hcDesc }}</div>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <div class="mt-3 text-xs text-zinc-400">Datei: app/Services/BenchmarkQualityChecker.php (enforceHardCaps)</div>
+                        </div>
+
                         {{-- Stufe 2: QualityEvaluatorAgent --}}
                         <div class="rounded-lg border-2 border-red-200 p-5 dark:border-red-800">
                             <div class="mb-4 flex items-center gap-2">
                                 <span class="flex size-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">2</span>
                                 <flux:heading size="base">QualityEvaluatorAgent (KI)</flux:heading>
                             </div>
-                            <flux:text size="sm" class="mb-3">KI-basierte Blind-Evaluation. 8 Dimensionen auf 1-5 Skala. Temperature: 0.3 (deterministisch).</flux:text>
+                            <flux:text size="sm" class="mb-3">KI-basierte Blind-Evaluation. 9 Dimensionen auf 1-5 Skala + 2 bedingte. Temperature: 0.3 (deterministisch). Gewichtet wenn EmpathyKernel vorhanden.</flux:text>
                             <div class="space-y-2">
                                 @php
                                     $criteria = [
-                                        ['gedankenlesen_effekt', 'Gedankenlesen-Effekt', 'Woher weiss der das ueber mich?'],
+                                        ['gedankenlesen_effekt', 'Gedankenlesen-Effekt', 'Woher weiss der das ueber mich? (1.5x gewichtet bei Empathy)'],
                                         ['belief_stimmigkeit', 'Belief-Stimmigkeit', 'Passt der Belief natuerlich?'],
                                         ['natuerlichkeit', 'Natuerlichkeit', 'Gesprochenes Deutsch vs. Behoerdenbrief?'],
                                         ['zielgruppen_passung', 'Zielgruppen-Passung', 'Ton passend fuer Alter/Rolle?'],
-                                        ['dramaturgie', 'Dramaturgie', 'Emotionale Eskalation ueber 3 Wirklichkeiten?'],
+                                        ['dramaturgie', 'Dramaturgie', 'Emotionale Eskalation ueber 3 Wirklichkeiten? (1.5x gewichtet bei Empathy)'],
                                         ['formeltreue', 'Formeltreue', 'Perfekte A+B+C+D Struktur?'],
-                                        ['kybernetische_reihenfolge', 'Kybernetische Reihenfolge', 'Environment → Experience → Values?'],
+                                        ['kybernetische_reihenfolge', 'Kybernetische Reihenfolge', 'Environment &rarr; Experience &rarr; Values?'],
                                         ['reframe_qualitaet', 'Reframe-Qualitaet', 'Negativen Belief positiv transformiert?'],
+                                        ['ebenen_kalibrierung', 'Ebenen-Kalibrierung', 'Klares 3-Stufen-Gefaelle: Umwelt=kuehler Beobachter, Prozess=pragmatischer Macher, Werte=weiser Verbuendeter'],
+                                        ['empathy_alignment', 'Empathy-Alignment (bedingt)', 'Nur wenn EmpathyKernel: Wie gut aligned Textstruktur mit Kundenaengsten? (1.5x gewichtet)'],
+                                        ['mirror_tokens_found', 'Mirror-Tokens (bedingt)', 'Nur wenn EmpathyKernel: Wurden psychologische Spiegel-Tokens erkannt?'],
                                     ];
                                 @endphp
                                 @foreach ($criteria as [$key, $label, $desc])
@@ -1544,15 +2036,19 @@
                 {{-- REJECT-Kriterien --}}
                 <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
                     <flux:heading size="lg" class="mb-4">REJECT-Kriterien (maximal 1-2 Punkte)</flux:heading>
-                    <flux:text class="mb-4">Bei Auftreten einer dieser Bedingungen werden maximal 1 bis 2 Punkte im Overall-Score vergeben.</flux:text>
+                    <flux:text class="mb-4">Bei Auftreten einer dieser Bedingungen werden maximal 1 bis 2 Punkte im Overall-Score vergeben. 8 Standard-Regeln + 2 bedingte Empathy-Regeln.</flux:text>
 
                     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         @php
                             $rejects = [
-                                ['Dornen-Verletzung', 'C-Teil plappert negative Reizwoerter aus dem Belief nach statt positiv umzuformulieren'],
-                                ['Szenario-Verweigerung', 'B-Teil ohne echte Szene - nur ein Fuellwort statt nachfuehlbarer Wahrnehmungsbruecke'],
-                                ['Angst-Trigger', 'Block provoziert eine "Nein"-Antwort oder laesst Bedenken negativ stehen'],
-                                ['Struktur-Bruch', 'Blocks in falscher Reihenfolge (z.B. Values vor Environment)'],
+                                ['#1 Dornen-Verletzung', 'C-Teil plappert negative Reizwoerter aus dem Belief nach statt positiv umzuformulieren'],
+                                ['#2 Szenario-Verweigerung', 'B-Teil ohne echte Szene - nur ein Fuellwort statt nachfuehlbarer Wahrnehmungsbruecke'],
+                                ['#3 Angst-Trigger', 'Block provoziert eine "Nein"-Antwort oder laesst Bedenken negativ stehen'],
+                                ['#4 Struktur-Bruch', 'Blocks in falscher Reihenfolge (z.B. Values vor Environment)'],
+                                ['#5 Scharnier-Bruch', 'Keine kausalen Scharniere (weil/denn/da) zwischen B und C'],
+                                ['#6 Berater-Sprech', 'Enthaelt Woerter wie "optimieren", "implementieren", "Expertise", "Mehrwert"'],
+                                ['#7 Ebenen-Bruch', 'Temperatur-Gefaelle verletzt: Block 1 zu nah, Block 3 zu sachlich'],
+                                ['#8 Sicherheits-Gradient', 'Block 1 nutzt "Sie" statt "man", Block 3 nutzt "man" statt "Sie"'],
                             ];
                         @endphp
                         @foreach ($rejects as [$title, $desc])
