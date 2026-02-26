@@ -2,21 +2,25 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Support\EmpathyKernel;
 use App\Enums\PsychologicalLayer;
+use App\Exceptions\EmpathyKernelRequiredException;
 use App\Models\Script;
 use App\Services\AiProviderService;
+use App\Services\EmpathyKernelBuilder;
 use InvalidArgumentException;
 
 class ScriptOrchestratorAgent
 {
     public function __construct(
         private AiProviderService $providerService,
+        private EmpathyKernelBuilder $kernelBuilder,
     ) {}
 
-    public function resolveAgent(Script $script, int $stageNumber, int $exampleCount = 3): StageAgent
+    public function resolveAgent(Script $script, int $stageNumber, int $exampleCount = 3, ?EmpathyKernel $kernel = null): StageAgent
     {
         return match ($stageNumber) {
-            1 => new Stage01WarmUpAgent($script, $exampleCount),
+            1 => new Stage01WarmUpAgent($script, $exampleCount, $kernel),
             default => throw new InvalidArgumentException(
                 "Stage {$stageNumber} agent not implemented yet."
             ),
@@ -24,7 +28,7 @@ class ScriptOrchestratorAgent
     }
 
     /**
-     * @return array{reasoning: string, blocks: array<int, array{block_type: string, label: string, content: string, sort_order: int}>, usage: \Laravel\Ai\Responses\Data\Usage, meta: \Laravel\Ai\Responses\Data\Meta}
+     * @return array{reasoning: string, blocks: array<int, array{block_type: string, label: string, content: string, sort_order: int}>, usage: \Laravel\Ai\Responses\Data\Usage, meta: \Laravel\Ai\Responses\Data\Meta, empathy_kernel: array|null, empathy_kernel_hash: string|null}
      */
     public function generate(Script $script, int $stageNumber, int $exampleCount = 3, ?string $correctionFeedback = null): array
     {
@@ -36,7 +40,9 @@ class ScriptOrchestratorAgent
             $script->load('beliefs');
         }
 
-        $agent = $this->resolveAgent($script, $stageNumber, $exampleCount);
+        $kernel = $this->buildEmpathyKernel($script);
+
+        $agent = $this->resolveAgent($script, $stageNumber, $exampleCount, $kernel);
 
         $promptText = "Generiere die Bausteine fuer Stufe {$stageNumber} basierend auf dem Kontext im System-Prompt.";
 
@@ -57,7 +63,30 @@ class ScriptOrchestratorAgent
             'blocks' => $transformed['blocks'],
             'usage' => $response->usage,
             'meta' => $response->meta,
+            'empathy_kernel' => $kernel?->toArray(),
+            'empathy_kernel_hash' => $kernel?->hash(),
         ];
+    }
+
+    private function buildEmpathyKernel(Script $script): ?EmpathyKernel
+    {
+        if (! $script->empathy_map_id) {
+            return null;
+        }
+
+        $map = $script->empathyMap;
+
+        if (! $map) {
+            if (config('venditorix.empathy_kernel.required')) {
+                throw new EmpathyKernelRequiredException(
+                    "Script {$script->id} references empathy_map_id {$script->empathy_map_id} but the map no longer exists."
+                );
+            }
+
+            return null;
+        }
+
+        return $this->kernelBuilder->build($map);
     }
 
     /**
