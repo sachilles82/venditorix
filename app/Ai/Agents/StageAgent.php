@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Support\EmpathyKernel;
 use App\Enums\PsychologicalLayer;
 use App\Models\Script;
 use App\Support\EbenenResonanz;
@@ -362,6 +363,69 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
     protected function psychologicalLayerInstruction(): string
     {
         return EbenenResonanz::allLayersPrompt();
+    }
+
+    /**
+     * Designprinzip: B-Zone (Gedankenlesen, kundenspezifisch) vs. C-Zone (Pacing, universell).
+     * Empathy befeuert B, Kybernetik stabilisiert C.
+     */
+    protected function empathyZoneDesignPrinzip(): string
+    {
+        return <<<'RULE'
+        ## DESIGNPRINZIP: B-Zone vs. C-Zone
+
+        B = GEDANKENLESEN-ZONE (maximal kundenspezifisch)
+        - Die Szene im B-Teil muss den Kunden in SEINER Welt zeigen
+        - Nutze Mirror Tokens (Originalsprache des Kunden) woertlich
+        - Zeige das SYMPTOM des Fears/Pain als filmbare Szene
+        - Je praeziser die Szene, desto staerker der "Woher weiss der das?"-Effekt
+
+        C = PACING-ZONE (maximal allgemein)
+        - Der Volksglaubenssatz im C-Teil muss universell sein
+        - Taxifahrer-Test: Wuerde ein Unbeteiligter sofort nicken?
+        - Das Longing/Gain schwingt als HOEHERER WERT mit, nicht als Pitch
+        - Abstraktions-Lift: Problem-Ebene → Wert-Ebene
+
+        REGEL: Empathy befeuert B. Kybernetik stabilisiert C.
+        RULE;
+    }
+
+    /**
+     * Render the EmpathyKernel as a structured prompt context block
+     * for injection into stage agent instructions.
+     */
+    protected function empathyKernelContext(EmpathyKernel $kernel): string
+    {
+        $fears = implode(', ', $kernel->fears);
+        $longings = implode(', ', $kernel->longings);
+        $doubts = implode(', ', $kernel->doubts);
+        $tokens = implode(', ', $kernel->mirrorTokens);
+        $criteria = implode(', ', $kernel->decisionCriteria);
+
+        $anchors = '';
+        foreach ($kernel->sceneAnchors as $layer => $items) {
+            $anchors .= "\n  {$layer}:";
+            foreach ($items as $item) {
+                $ort = $item['ort'] ?? '';
+                $handlung = $item['handlung'] ?? '';
+                $gegenstand = $item['gegenstand'] ?? '';
+                $anchors .= "\n    - Ort: {$ort}, Handlung: {$handlung}, Gegenstand: {$gegenstand}";
+            }
+        }
+
+        return <<<CONTEXT
+        ## Kunden-Psychologie (EmpathyKernel)
+
+        Aengste: {$fears}
+        Sehnsuechte: {$longings}
+        Zweifel: {$doubts}
+        Kundensprache (Mirror Tokens): {$tokens}
+        Entscheidungskriterien: {$criteria}
+        Dramaturgie: {$kernel->throughline}
+
+        Szene-Anker pro Ebene:
+        {$anchors}
+        CONTEXT;
     }
 
     private function formatLayerBeliefs(Collection $beliefs): string
