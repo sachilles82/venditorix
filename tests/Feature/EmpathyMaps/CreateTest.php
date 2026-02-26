@@ -53,7 +53,8 @@ it('saves an empathy map', function () {
     expect($map)->not->toBeNull()
         ->and($map->name)->toBe('Mein Verkaufstest')
         ->and($map->persona_name)->toBe('Skeptischer Käufer')
-        ->and($map->trust)->toBe(2);
+        ->and($map->trust)->toBe(2)
+        ->and($map->generated_summary)->not->toBeNull();
 });
 
 it('toggles items in chip fields', function () {
