@@ -289,12 +289,18 @@ it('saves scenario with empathy map and builds kernel fixture', function () {
 });
 
 it('loads empathy map id from existing scenario on edit', function () {
-    $map = EmpathyMap::factory()->forUser($this->user)->create();
-    $scenario = BenchmarkScenario::factory()->create(['empathy_map_id' => $map->id]);
+    $map = EmpathyMap::factory()->forUser($this->user)->create([
+        'name' => 'Test Empathy Map',
+        'persona_name' => 'Skeptischer Kunde',
+    ]);
+    $scenario = BenchmarkScenario::factory()->create([
+        'empathy_map_id' => $map->id,
+    ]);
 
     $this->get(route('benchmarks.scenarios.edit', $scenario))
         ->assertOk()
-        ->assertSeeLivewire(ScenarioForm::class);
+        ->assertSeeLivewire(ScenarioForm::class)
+        ->assertSee('Test Empathy Map');
 });
 
 it('rebuilds kernel fixture when rebuildKernel is called', function () {

@@ -30,9 +30,13 @@ Integration des EmpathyKernel-Systems in die Benchmark-Frontend-Komponenten (Sce
 
 ```
 benchmark_scenarios:
-  + empathy_map_id  (FK, unsignedBigInteger, NOT NULL)
-    → empathy_maps.id (constrained, cascadeOnDelete)
+  + empathy_map_id  (FK, unsignedBigInteger, nullable)
+    → empathy_maps.id (constrained, nullOnDelete)
 ```
+
+> **Hinweis:** nullable, damit existierende Zeilen nicht brechen. Die Validierung im
+> ScenarioForm erzwingt das Feld als Pflichtfeld. `nullOnDelete` statt `cascadeOnDelete`,
+> damit Szenarien erhalten bleiben wenn eine EmpathyMap geloescht wird.
 
 `empathy_kernel_fixture` (JSON, nullable) existiert bereits.
 

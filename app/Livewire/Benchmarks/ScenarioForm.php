@@ -261,13 +261,14 @@ class ScenarioForm extends Component
             return;
         }
 
-        $scenario = BenchmarkScenario::findOrFail($this->editingScenarioId);
+        $mapId = $this->empathyMapId;
 
-        if (! $scenario->empathy_map_id) {
+        if (! $mapId) {
             return;
         }
 
-        $map = EmpathyMap::findOrFail($scenario->empathy_map_id);
+        $scenario = BenchmarkScenario::findOrFail($this->editingScenarioId);
+        $map = EmpathyMap::findOrFail($mapId);
         $kernel = app(EmpathyKernelBuilder::class)->build($map);
         $scenario->update(['empathy_kernel_fixture' => $kernel->toArray()]);
 
