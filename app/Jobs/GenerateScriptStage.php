@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
 use App\Ai\Support\CertificationResult;
+use App\Ai\Support\EmpathyKernel;
 use App\Enums\GenerationType;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
@@ -99,6 +100,15 @@ class GenerateScriptStage implements ShouldQueue
                     }
 
                     $correctionFeedback .= 'Bitte halte dich strikt an das Pitch-Verbot in Stufe 1 und generiere Teil C neu als reinen Truism.';
+
+                    $empathyHints = $orchestrator->buildEmpathyRepairHints(
+                        isset($result['empathy_kernel']) ? EmpathyKernel::fromArray($result['empathy_kernel']) : null,
+                        $certification->empathyAlignment,
+                    );
+
+                    if ($empathyHints) {
+                        $correctionFeedback .= "\n\n{$empathyHints}";
+                    }
 
                     Log::info('Stage correction triggered', [
                         'stage_id' => $this->stage->id,
@@ -238,6 +248,9 @@ class GenerateScriptStage implements ShouldQueue
                 $isCertified = false;
             }
 
+            $empathyAlignment = $sanitizedEval['evaluations'][0]['empathy_alignment'] ?? null;
+            $mirrorTokensFound = $sanitizedEval['evaluations'][0]['mirror_tokens_found'] ?? null;
+
             $stage->blocks()->update([
                 'is_resonance_certified' => $isCertified,
                 'detected_vague_terms' => json_encode($vagueTerms),
@@ -253,6 +266,8 @@ class GenerateScriptStage implements ShouldQueue
                 hardCapApplied: $capResult['hard_cap_applied'],
                 hardCapReason: $capResult['hard_cap_reason'],
                 reframeLevel: $reframeLevel,
+                empathyAlignment: is_int($empathyAlignment) ? $empathyAlignment : null,
+                mirrorTokensFound: is_array($mirrorTokensFound) ? $mirrorTokensFound : null,
             );
         } catch (\Throwable $e) {
             Log::warning('Certification evaluation failed', [

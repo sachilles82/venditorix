@@ -74,6 +74,27 @@ class ScriptOrchestratorAgent
         ];
     }
 
+    /**
+     * Build empathy-specific repair hints for the correction loop.
+     *
+     * @return string Repair hint text to append to correction feedback, or empty string if not applicable.
+     */
+    public function buildEmpathyRepairHints(?EmpathyKernel $kernel, ?int $empathyAlignment): string
+    {
+        if (! $kernel || $empathyAlignment === null || $empathyAlignment >= 3) {
+            return '';
+        }
+
+        $mirrorTokens = implode(', ', $kernel->mirrorTokens);
+        $longings = implode(', ', $kernel->longings);
+        $fears = implode(', ', $kernel->fears);
+
+        return "EMPATHY-KORREKTUR:\n"
+            ."B-Teil: Verwende mindestens ein Mirror Token woertlich: [{$mirrorTokens}]\n"
+            ."C-Teil: Verankere mindestens eine Sehnsucht als hoeheren Wert: [{$longings}]\n"
+            ."Zeige ein Symptom dieser Angst als filmbare Szene im B-Teil: [{$fears}]";
+    }
+
     private function buildEmpathyKernel(Script $script): ?EmpathyKernel
     {
         if (! $script->empathy_map_id) {

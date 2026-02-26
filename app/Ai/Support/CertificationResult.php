@@ -14,5 +14,8 @@ class CertificationResult
         public bool $hardCapApplied = false,
         public ?string $hardCapReason = null,
         public ?string $reframeLevel = null,
+        public ?int $empathyAlignment = null,
+        /** @var array<string>|null */
+        public ?array $mirrorTokensFound = null,
     ) {}
 }
