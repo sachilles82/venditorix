@@ -131,3 +131,27 @@ it('can regenerate AI analysis over existing one', function () {
     $map->refresh();
     expect($map->ai_analysis['marketing'][0])->toBe('Neue Marketing-Empfehlung');
 });
+
+it('displays AI analysis metadata in the view', function () {
+    $map = EmpathyMap::factory()->forUser($this->user)->create([
+        'ai_analysis' => [
+            'marketing' => ['Test'],
+            'vertrieb' => ['Test'],
+            'produkt' => ['Test'],
+        ],
+        'ai_analysis_meta' => [
+            'provider' => 'deepseek',
+            'model' => 'deepseek-chat',
+            'prompt_tokens' => 1200,
+            'completion_tokens' => 450,
+            'cost' => 0.0034,
+            'generated_at' => '2026-02-26T14:30:00+00:00',
+        ],
+    ]);
+
+    Livewire::test(Show::class, ['empathyMap' => $map])
+        ->assertSee('deepseek/deepseek-chat')
+        ->assertSee('1.200')
+        ->assertSee('450')
+        ->assertSee('26.02.2026 14:30');
+});
