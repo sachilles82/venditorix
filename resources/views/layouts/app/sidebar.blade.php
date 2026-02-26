@@ -20,6 +20,9 @@
                 <flux:sidebar.item icon="beaker" :href="route('benchmarks.index')" :current="request()->routeIs('benchmarks.*')" wire:navigate>
                     {{ __('Benchmarks') }}
                 </flux:sidebar.item>
+                <flux:sidebar.item icon="heart" :href="route('empathy-maps.index')" :current="request()->routeIs('empathy-maps.*')" wire:navigate>
+                    {{ __('Empathy Maps') }}
+                </flux:sidebar.item>
                 <flux:sidebar.item icon="cpu-chip" :href="route('ai-providers.edit')" :current="request()->routeIs('ai-providers.*')" wire:navigate>
                     {{ __('AI Providers') }}
                 </flux:sidebar.item>

@@ -13,6 +13,9 @@
                 <flux:navbar.item icon="layout-grid" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                     {{ __('Dashboard') }}
                 </flux:navbar.item>
+                <flux:navbar.item icon="heart" :href="route('empathy-maps.index')" :current="request()->routeIs('empathy-maps.*')" wire:navigate>
+                    {{ __('Empathy Maps') }}
+                </flux:navbar.item>
             </flux:navbar>
 
             <flux:spacer />
