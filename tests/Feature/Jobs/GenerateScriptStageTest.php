@@ -134,3 +134,49 @@ test('job retries generation when certification score is below threshold', funct
     // The Stage01WarmUpAgent should have been prompted twice (initial + correction)
     Stage01WarmUpAgent::assertPrompted(fn ($prompt) => $prompt->contains('Korrektur-Anweisung'));
 });
+
+it('policy_audit includes all new checks after validation', function () {
+    // Setup: Create a script with an attached belief
+    $script = Script::factory()->create();
+    $belief = Belief::factory()->environment()->create();
+    $script->beliefs()->attach($belief);
+
+    $stage = ScriptStage::factory()->create([
+        'script_id' => $script->id,
+        'stage_number' => 1,
+        'example_count' => 1,
+    ]);
+
+    // Create blocks with known violations
+    $stage->blocks()->createMany([
+        ['block_type' => 'A', 'label' => 'Teil A', 'content' => 'Vermutlich', 'sort_order' => 0, 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'label' => 'Teil B', 'content' => 'Kennen Sie das? Sie sitzen am Tisch', 'sort_order' => 1, 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'label' => 'Teil C', 'content' => 'weil echte Klarheit nur dort entsteht wo man hinschaut', 'sort_order' => 2, 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'label' => 'Teil D', 'content' => 'oder?', 'sort_order' => 3, 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ]);
+
+    // Call validateWirklichkeiten via reflection
+    $job = new GenerateScriptStage($stage);
+    $method = new \ReflectionMethod($job, 'validateWirklichkeiten');
+    $method->setAccessible(true);
+    $audit = $method->invoke($job, $stage);
+
+    // Verify all expected checks are present
+    expect($audit['checks'])->toHaveKeys([
+        'a_staffelung',
+        'd_variation',
+        'single_hinge_in_c',
+        'hinge_in_b',
+        'c_starts_with_hinge',
+        'b_starter_overlap',
+        'scene_cliche',
+        'akademik_in_c',
+        'c_schablonen',
+        'forbidden_b_starters',
+    ]);
+
+    // Verify our new checks caught the violations
+    expect($audit['checks']['c_schablonen']['passed'])->toBeFalse()
+        ->and($audit['checks']['forbidden_b_starters']['passed'])->toBeFalse()
+        ->and($audit['checks']['scene_cliche']['passed'])->toBeFalse();
+});
