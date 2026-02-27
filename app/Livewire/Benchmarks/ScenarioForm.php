@@ -59,6 +59,8 @@ class ScenarioForm extends Component
 
     public string $exampleSize = 'mittel';
 
+    public int $fuchsIntensity = 3;
+
     // -- Inline create fields --
     public string $newIndustryName = '';
 
@@ -220,6 +222,7 @@ class ScenarioForm extends Component
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
             'exampleSize' => ['required', 'string', 'in:kurz,mittel,lang'],
+            'fuchsIntensity' => ['required', 'integer', 'min:1', 'max:5'],
             'empathyMapId' => ['required', 'integer', 'exists:empathy_maps,id'],
         ]);
 
@@ -236,6 +239,7 @@ class ScenarioForm extends Component
             'empathy_map_id' => $validated['empathyMapId'],
             'example_count' => $validated['exampleCount'],
             'example_size' => $validated['exampleSize'],
+            'fuchs_intensity' => $validated['fuchsIntensity'],
             'is_seeded' => false,
         ];
 
@@ -257,18 +261,12 @@ class ScenarioForm extends Component
 
     public function rebuildKernel(): void
     {
-        if ($this->scenarioMode !== 'edit' || ! $this->editingScenarioId) {
-            return;
-        }
-
-        $mapId = $this->empathyMapId;
-
-        if (! $mapId) {
+        if ($this->scenarioMode !== 'edit' || ! $this->editingScenarioId || ! $this->empathyMapId) {
             return;
         }
 
         $scenario = BenchmarkScenario::findOrFail($this->editingScenarioId);
-        $map = EmpathyMap::findOrFail($mapId);
+        $map = EmpathyMap::findOrFail($this->empathyMapId);
         $kernel = app(EmpathyKernelBuilder::class)->build($map);
         $scenario->update(['empathy_kernel_fixture' => $kernel->toArray()]);
 
@@ -493,6 +491,7 @@ class ScenarioForm extends Component
         $this->selectedBeliefIds = $scenario->beliefs->pluck('id')->all();
         $this->exampleCount = $scenario->example_count;
         $this->exampleSize = $scenario->example_size->value;
+        $this->fuchsIntensity = $scenario->fuchs_intensity;
         $this->customerNeed = $scenario->customer_need?->value;
         $this->empathyMapId = $scenario->empathy_map_id;
     }

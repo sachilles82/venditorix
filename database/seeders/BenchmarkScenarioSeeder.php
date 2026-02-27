@@ -7,6 +7,7 @@ use App\Enums\CustomerMood;
 use App\Enums\CustomerNeed;
 use App\Enums\ExampleSize;
 use App\Enums\Formality;
+use App\Enums\SalesTone;
 use App\Enums\SpeechType;
 use App\Models\Belief;
 use App\Models\BenchmarkScenario;
@@ -29,6 +30,8 @@ class BenchmarkScenarioSeeder extends Seeder
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Skeptisch,
                 'customer_need' => CustomerNeed::Sicherheit,
+                'sales_tone' => SalesTone::Balanced,
+                'fuchs_intensity' => 3,
             ],
             [
                 'name' => 'Immobilien — Gleichgueltiger Privatperson',
@@ -39,6 +42,8 @@ class BenchmarkScenarioSeeder extends Seeder
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Gleichgueltig,
                 'customer_need' => CustomerNeed::Profit,
+                'sales_tone' => SalesTone::Balanced,
+                'fuchs_intensity' => 3,
             ],
             [
                 'name' => 'Automobil — Skeptischer Privatkunde',
@@ -49,6 +54,8 @@ class BenchmarkScenarioSeeder extends Seeder
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Skeptisch,
                 'customer_need' => CustomerNeed::Komfort,
+                'sales_tone' => SalesTone::Balanced,
+                'fuchs_intensity' => 3,
             ],
             [
                 'name' => 'Energie — Neugieriger Freiberufler',
@@ -59,6 +66,8 @@ class BenchmarkScenarioSeeder extends Seeder
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Neugierig,
                 'customer_need' => CustomerNeed::Profit,
+                'sales_tone' => SalesTone::Soft,
+                'fuchs_intensity' => 2,
             ],
             [
                 'name' => 'IT — Genervte Führungskraft',
@@ -69,6 +78,8 @@ class BenchmarkScenarioSeeder extends Seeder
                 'formality' => Formality::Sie,
                 'customer_mood' => CustomerMood::Genervt,
                 'customer_need' => CustomerNeed::Komfort,
+                'sales_tone' => SalesTone::Assertive,
+                'fuchs_intensity' => 4,
             ],
         ];
 
@@ -91,6 +102,8 @@ class BenchmarkScenarioSeeder extends Seeder
                     'formality' => $data['formality'],
                     'customer_mood' => $data['customer_mood'],
                     'customer_need' => $data['customer_need'],
+                    'sales_tone' => $data['sales_tone'],
+                    'fuchs_intensity' => $data['fuchs_intensity'],
                     'speech_type' => SpeechType::VerkaufsleitfadenPos,
                     'example_count' => 3,
                     'example_size' => ExampleSize::Mittel,
@@ -99,17 +112,11 @@ class BenchmarkScenarioSeeder extends Seeder
             );
 
             // Attach relevant beliefs: 1 general + 1 industry + 1 product
-            $beliefIds = collect();
+            $beliefIds = Belief::where('scope', BeliefScope::General)->whereNull('user_id')->limit(1)->pluck('id');
 
             $beliefIds = $beliefIds->merge(
-                Belief::where('scope', BeliefScope::General)->whereNull('user_id')->limit(1)->pluck('id')
+                Belief::where('scope', BeliefScope::Industry)->where('industry_id', $industry->id)->whereNull('user_id')->limit(1)->pluck('id')
             );
-
-            if ($industry) {
-                $beliefIds = $beliefIds->merge(
-                    Belief::where('scope', BeliefScope::Industry)->where('industry_id', $industry->id)->whereNull('user_id')->limit(1)->pluck('id')
-                );
-            }
 
             if ($product) {
                 $beliefIds = $beliefIds->merge(
