@@ -120,7 +120,13 @@ class GenerateScriptStage implements ShouldQueue
                     }
 
                     // Build correction feedback for next attempt
-                    $correctionFeedback = 'Korrektur-Anweisung: Dein letzter Entwurf wurde abgelehnt. '
+                    $correctionFeedback = '';
+
+                    if ($policyAudit['meta']['kernel_missing'] ?? false) {
+                        $correctionFeedback .= "WARNUNG: Empathy-Kernel fehlt trotz verknuepfter EmpathyMap. Empathy-basierte Qualitaet kann nicht geprueft werden.\n\n";
+                    }
+
+                    $correctionFeedback .= 'Korrektur-Anweisung: Dein letzter Entwurf wurde abgelehnt. '
                         ."Grund: {$certification->critique} ";
 
                     if ($certification->hardCapApplied) {
@@ -464,6 +470,9 @@ class GenerateScriptStage implements ShouldQueue
 
     /**
      * Build per-example empathy repair hints from specific check failures in policy_audit.
+     *
+     * Currently handles mirror_token_b and longing_hinge_c checks.
+     * TODO: SceneAnchorCheck repair hints will be added when Sektion 5 implements the scene_anchor check infrastructure.
      *
      * @param  array{checks: array, examples: array, meta: array}  $audit
      */
