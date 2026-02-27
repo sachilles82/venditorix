@@ -183,7 +183,7 @@ Neu: `{ belief_kern, gegenteil, naturgesetz_prinzip, principle, folk_rule }`
 
 | Check | Prueft | Fail-Bedingung | Hard-Cap |
 |---|---|---|---|
-| `double_hinge` | B+C kombiniert | Hinge-Count > 1 | formeltreue max 2.0 |
+| `single_hinge_in_c` | C allein | Hinge-Count in C ≠ 1 | formeltreue max 2.0 |
 | `hinge_in_b` | B allein | B enthaelt Hinge-Wort | formeltreue max 2.0 |
 | `c_starts_with_hinge` | C-Start | C beginnt nicht mit Hinge | formeltreue max 2.0 |
 | `b_starter_overlap` | B-Start | B beginnt mit A-Starter-Wort | natuerlichkeit max 2.0 |
