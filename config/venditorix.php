@@ -114,6 +114,7 @@ return [
             'wahre\s+\w+\s+(entsteht|zeigt\s+sich|beginnt)',
             'bedeutet,?\s+dass',
             'zeigt\s+sich\s+(immer\s+)?(darin|dort|dann)',
+            'sich\s+(immer\s+)?(darin|dort|dann)\s+zeigt',
             'nur\s+dort\s+(entsteht|beginnt|waechst)',
         ],
 

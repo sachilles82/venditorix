@@ -604,3 +604,127 @@ it('checkAkademikInC detects signifikant from extended config list', function ()
     expect($result['passed'])->toBeFalse()
         ->and($result['violations'][0])->toContain('signifikant');
 });
+
+// ==============================
+// checkCSchablonen
+// ==============================
+
+it('passes c_schablonen when C has no template phrases', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil Sie dann von Anfang an wissen, was auf Sie zukommt', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkCSchablonen($blocks);
+
+    expect($result['passed'])->toBeTrue()
+        ->and($result['violations'])->toBeEmpty();
+});
+
+it('fails c_schablonen when C contains echte_X_entsteht', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil echte Klarheit nur dort entsteht, wo alle Fakten offen liegen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkCSchablonen($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'])->toHaveCount(1)
+        ->and($result['violations'][0])->toContain('C-Schablone')
+        ->and($result['repairs'][0]['check'])->toBe('c_schablonen');
+});
+
+it('fails c_schablonen when C contains bedeutet_dass', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil echte Werthaltigkeit bedeutet, dass man langfristig denkt', 'example_index' => 0, 'psychological_layer' => 'values'],
+    ];
+
+    $result = $checker->checkCSchablonen($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('bedeutet');
+});
+
+it('fails c_schablonen when C contains zeigt_sich_darin', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil echte Geborgenheit sich immer darin zeigt', 'example_index' => 0, 'psychological_layer' => 'values'],
+    ];
+
+    $result = $checker->checkCSchablonen($blocks);
+
+    expect($result['passed'])->toBeFalse();
+});
+
+it('fails c_schablonen when C contains wahre_X_entsteht', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil wahre Souveraenitaet entsteht, wenn man die Fakten kennt', 'example_index' => 0, 'psychological_layer' => 'experience'],
+    ];
+
+    $result = $checker->checkCSchablonen($blocks);
+
+    expect($result['passed'])->toBeFalse();
+});
+
+it('fails c_schablonen when C contains nur_dort_entsteht', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'da echte Klarheit nur dort entsteht wo Transparenz herrscht', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkCSchablonen($blocks);
+
+    expect($result['passed'])->toBeFalse();
+});
+
+it('detects multiple c_schablonen across wirklichkeiten', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil echte Klarheit entsteht wenn man vergleicht', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'denn wahre Sicherheit zeigt sich darin wie man plant', 'example_index' => 1, 'psychological_layer' => 'experience'],
+        ['block_type' => 'C', 'content' => 'weil Sie dann wissen was auf Sie zukommt', 'example_index' => 2, 'psychological_layer' => 'values'],
+    ];
+
+    $result = $checker->checkCSchablonen($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'])->toHaveCount(2);
+});
+
+it('enforces hard cap from policy_audit c_schablonen at 1.5', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'weil Klarheit zaehlt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => ['formeltreue' => 4.0, 'natuerlichkeit' => 4.0]]],
+        'recommends_certification' => true,
+    ];
+
+    $policyAudit = [
+        'checks' => [
+            'c_schablonen' => ['passed' => false, 'violations' => ['C-Schablone'], 'repairs' => []],
+        ],
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, ['Belief'], $aiEvaluation, $policyAudit);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_max_score'])->toBe(1.5)
+        ->and($result['evaluation']['evaluations'][0]['scores']['natuerlichkeit'])->toBe(1.5);
+});

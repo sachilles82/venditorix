@@ -50,12 +50,14 @@ class GenerateScriptStage implements ShouldQueue
 
         $attempts = collect([['provider' => $primaryProvider, 'model' => $primaryModel]]);
 
-        $failoverChain = $providerService->getFailoverChain($primaryProvider);
-        foreach ($failoverChain as $fallback) {
-            $attempts->push([
-                'provider' => $fallback->provider_slug,
-                'model' => $fallback->default_model,
-            ]);
+        if (! $script->is_benchmark) {
+            $failoverChain = $providerService->getFailoverChain($primaryProvider);
+            foreach ($failoverChain as $fallback) {
+                $attempts->push([
+                    'provider' => $fallback->provider_slug,
+                    'model' => $fallback->default_model,
+                ]);
+            }
         }
 
         $lastException = null;
@@ -367,6 +369,7 @@ class GenerateScriptStage implements ShouldQueue
             'b_starter_overlap' => $checker->checkBStarterOverlap($blocks),
             'scene_cliche' => $checker->checkSceneCliche($blocks),
             'akademik_in_c' => $checker->checkAkademikInC($blocks),
+            'c_schablonen' => $checker->checkCSchablonen($blocks),
         ];
 
         if ($kernel) {
@@ -537,7 +540,7 @@ class GenerateScriptStage implements ShouldQueue
             }
         }
 
-        $structuredChecks = ['scene_cliche', 'hinge_in_b', 'single_hinge_in_c', 'c_starts_with_hinge', 'b_starter_overlap', 'akademik_in_c'];
+        $structuredChecks = ['scene_cliche', 'hinge_in_b', 'single_hinge_in_c', 'c_starts_with_hinge', 'b_starter_overlap', 'akademik_in_c', 'c_schablonen'];
         foreach ($structuredChecks as $checkName) {
             $check = $checks[$checkName] ?? null;
             if ($check && ! ($check['passed'] ?? true)) {

@@ -275,6 +275,7 @@ class BenchmarkQualityChecker
             'b_starter_overlap' => 2.0,
             'scene_cliche' => 2.5,
             'akademik_in_c' => 2.0,
+            'c_schablonen' => 1.5,
         ];
         foreach ($natuerlichkeitChecks as $checkName => $maxScore) {
             if (isset($policyChecks[$checkName]) && ! ($policyChecks[$checkName]['passed'] ?? true)) {
@@ -743,6 +744,50 @@ class BenchmarkQualityChecker
                     'layer' => $layer,
                     'hint' => "Ersetze '{$found}' durch ein alltagssprachliches Synonym.",
                     'preserve' => ['longing_hinge_c', 'mirror_token_b', 'layer_dramaturgie'],
+                ];
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check C blocks for template/schablonen phrases that sound "almost good" but are hollow.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkCSchablonen(array $blocks): array
+    {
+        $patterns = config('venditorix.wirklichkeit_spec.c_schablonen_patterns', []);
+
+        if (empty($patterns)) {
+            return ['passed' => true, 'violations' => [], 'repairs' => []];
+        }
+
+        $combinedRegex = '/('.implode('|', $patterns).')/ui';
+
+        $cBlocks = collect($blocks)->where('block_type', 'C');
+        $violations = [];
+        $repairs = [];
+
+        foreach ($cBlocks as $cBlock) {
+            $idx = $cBlock['example_index'] ?? '?';
+            $layer = $cBlock['psychological_layer'] ?? 'unknown';
+
+            if (preg_match($combinedRegex, $cBlock['content'], $matches)) {
+                $found = mb_strtolower(trim($matches[0]));
+                $violations[] = "Wirklichkeit {$idx}: C-Schablone '{$found}' gefunden";
+                $repairs[] = [
+                    'check' => 'c_schablonen',
+                    'example_index' => $idx,
+                    'layer' => $layer,
+                    'hint' => "Ersetze die Schablone '{$found}' durch einen konkreten, alltagssprachlichen Satz ohne abstrakte Formeln.",
+                    'preserve' => ['longing_hinge_c', 'single_hinge_in_c', 'mirror_token_b'],
                 ];
             }
         }
