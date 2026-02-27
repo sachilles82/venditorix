@@ -139,6 +139,12 @@
                         <flux:radio :value="$mood->value" :label="$mood->label()" :description="$mood->description()" />
                     @endforeach
                 </flux:radio.group>
+
+                <flux:radio.group wire:model="customerNeed" :label="__('Grundbeduerfnis des Kunden')" variant="cards" class="flex-wrap">
+                    @foreach(\App\Enums\CustomerNeed::cases() as $need)
+                        <flux:radio :value="$need->value" :label="$need->label()" :description="$need->description()" />
+                    @endforeach
+                </flux:radio.group>
             </div>
         </flux:card>
 

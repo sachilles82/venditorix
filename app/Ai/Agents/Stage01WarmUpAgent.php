@@ -802,6 +802,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Fehler', 'blenden', 'ueber den Tisch', 'Angst'],
                             'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Autohaus-Ausstellung', 'handlung' => 'Preisschild lesen', 'gegenstand' => 'Preisschild am Rueckspiegel'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Wahrscheinlich',
@@ -813,6 +814,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['passt nicht', 'Marge', 'Trick', 'Manipulation'],
                             'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Beratungstisch im Autohaus', 'handlung' => 'Angebotsblaetter vergleichen', 'gegenstand' => 'Taschenrechner'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Vielleicht',
@@ -824,6 +826,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Abzocke', 'Geld verschwendet', 'reinlegen', 'teuer'],
                             'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Konfigurator-Station im Autohaus', 'handlung' => 'Extras auswaehlen', 'gegenstand' => 'Tablet mit Konfigurator'],
+                            'empathy_triade' => null,
                         ],
                     ],
                 ])),
@@ -866,6 +869,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Haken', 'Trick', 'Falle', 'ueberraschen'],
                             'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Zuhause am Laptop', 'handlung' => 'Fussnote im Angebot lesen', 'gegenstand' => 'Angebots-PDF'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Wahrscheinlich',
@@ -877,6 +881,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Verkaufslogik', 'Push', 'Druck', 'Manipulation'],
                             'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Telefonat unterwegs', 'handlung' => 'Stichpunkte notieren', 'gegenstand' => 'Notiz-App'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Vielleicht',
@@ -888,6 +893,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Papier', 'Blendwerk', 'Abzocke', 'teuer'],
                             'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Zuhause', 'handlung' => 'Optionsliste durchscrollen', 'gegenstand' => 'Leasing-Konfigurator'],
+                            'empathy_triade' => null,
                         ],
                     ],
                 ])),
@@ -930,6 +936,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Misstrauen', 'Angst', 'ueber den Tisch', 'Fehlkauf'],
                             'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Autohaus-Ausstellung', 'handlung' => 'Material anfassen', 'gegenstand' => 'Tuerrand'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Wahrscheinlich',
@@ -941,6 +948,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Misstrauen', 'Gerede', 'Trick', 'Push'],
                             'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Beratungsecke im Autohaus', 'handlung' => 'Preisliste querlesen', 'gegenstand' => 'Preisliste'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Vielleicht',
@@ -952,6 +960,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['lohnt nicht', 'Abzocke', 'teuer', 'rausgeschmissen'],
                             'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Konfigurator-Station im Autohaus', 'handlung' => 'Aufpreis pruefen', 'gegenstand' => 'Ausstattungsliste'],
+                            'empathy_triade' => null,
                         ],
                     ],
                 ])),
@@ -994,6 +1003,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Fehlgriff', 'ueberfordert', 'Chaos', 'Risiko'],
                             'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Schreibtisch', 'handlung' => 'Tabs vergleichen', 'gegenstand' => 'Anforderungsliste'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Wahrscheinlich',
@@ -1005,6 +1015,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Versprechen', 'Trick', 'Enttaeuschung', 'Luecken'],
                             'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Demo-Call', 'handlung' => 'Klickpfad verfolgen', 'gegenstand' => 'Bildschirmfreigabe'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Vielleicht',
@@ -1016,6 +1027,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Mehrarbeit', 'Pflegeaufwand', 'Ueberlastung', 'Hektik'],
                             'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Arbeitsplatz', 'handlung' => 'Aufgabenliste ansehen', 'gegenstand' => 'Team-Board'],
+                            'empathy_triade' => null,
                         ],
                     ],
                 ])),
@@ -1058,6 +1070,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['unzuverlaessig', 'warten', 'Ausrede', 'chaotisch'],
                             'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Zuhause', 'handlung' => 'Kalender checken', 'gegenstand' => 'Handy mit Termin'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Wahrscheinlich',
@@ -1069,6 +1082,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Abzocke', 'Nachtrag', 'Ueberraschung', 'Trick'],
                             'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Kuechentisch', 'handlung' => 'Positionen markieren', 'gegenstand' => 'Angebotspapier'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Vielleicht',
@@ -1080,6 +1094,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Dauerbaustelle', 'AErger', 'Streit', 'Chaos'],
                             'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Wohnung', 'handlung' => 'Abends durchgehen', 'gegenstand' => 'abgedeckte Moebel'],
+                            'empathy_triade' => null,
                         ],
                     ],
                 ])),
@@ -1122,6 +1137,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Fehler', 'Strafe', 'Panik', 'Schuld'],
                             'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Office', 'handlung' => 'Report pruefen', 'gegenstand' => 'Report-PDF'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Wahrscheinlich',
@@ -1133,6 +1149,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Chaos', 'Dauerproblem', 'Blockade', 'Frust'],
                             'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Projekt-Call', 'handlung' => 'Schnittstellen durchgehen', 'gegenstand' => 'Schnittstellenliste'],
+                            'empathy_triade' => null,
                         ],
                         [
                             'a' => 'Vielleicht',
@@ -1144,6 +1161,7 @@ class Stage01WarmUpAgent extends StageAgent
                             'is_deduced' => false,
                             'dornen_vermieden' => ['Kontrollverlust', 'Mehrarbeit', 'Stress', 'Druck'],
                             'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Betrieb', 'handlung' => 'Nacharbeit vermeiden', 'gegenstand' => 'Task-Liste'],
+                            'empathy_triade' => null,
                         ],
                     ],
                 ])),

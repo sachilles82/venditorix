@@ -5,6 +5,7 @@ namespace App\Livewire\Scripts;
 use App\Ai\Agents\ReframeLogicAgent;
 use App\Enums\BeliefScope;
 use App\Enums\CustomerMood;
+use App\Enums\CustomerNeed;
 use App\Enums\Formality;
 use App\Enums\PsychologicalLayer;
 use App\Enums\SalesTone;
@@ -51,6 +52,8 @@ class Create extends Component
     public string $customerMood = 'skeptisch';
 
     public string $salesTone = 'balanced';
+
+    public ?string $customerNeed = null;
 
     public int $fuchsIntensity = 3;
 
@@ -351,14 +354,7 @@ class Create extends Component
                 fn (int $beliefId) => $beliefId !== $id,
             ));
         } else {
-            $this->selectedBeliefIds = array_values(array_filter(
-                $this->selectedBeliefIds,
-                function (int $existingId) use ($layer) {
-                    $existing = Belief::find($existingId);
-
-                    return $existing && $existing->psychological_layer->value !== $layer;
-                },
-            ));
+            $this->selectedBeliefIds = $this->removeBeliefsByLayer($layer);
             $this->selectedBeliefIds[] = $id;
 
             $this->confirmedSuggestions[$layer] = false;
@@ -399,15 +395,7 @@ class Create extends Component
 
         $this->confirmedSuggestions[$layerValue] = true;
 
-        $layer = PsychologicalLayer::from($layerValue);
-        $this->selectedBeliefIds = array_values(array_filter(
-            $this->selectedBeliefIds,
-            function (int $existingId) use ($layer) {
-                $existing = Belief::find($existingId);
-
-                return $existing && $existing->psychological_layer !== $layer;
-            },
-        ));
+        $this->selectedBeliefIds = $this->removeBeliefsByLayer($layerValue);
 
         unset($this->selectedBeliefPerLayer);
         unset($this->coveredLayerCount);
@@ -449,14 +437,7 @@ class Create extends Component
         ]);
 
         $layer = $belief->psychological_layer->value;
-        $this->selectedBeliefIds = array_values(array_filter(
-            $this->selectedBeliefIds,
-            function (int $existingId) use ($layer) {
-                $existing = Belief::find($existingId);
-
-                return $existing && $existing->psychological_layer->value !== $layer;
-            },
-        ));
+        $this->selectedBeliefIds = $this->removeBeliefsByLayer($layer);
         $this->selectedBeliefIds[] = $belief->id;
         $this->confirmedSuggestions[$layer] = false;
 
@@ -489,6 +470,26 @@ class Create extends Component
         $response = $agent->prompt($this->newBeliefText);
 
         $this->newBeliefReframeLogic = $response['folk_rule'] ?? '';
+    }
+
+    /**
+     * Remove selected beliefs that belong to the given psychological layer (single query).
+     *
+     * @return array<int, int>
+     */
+    private function removeBeliefsByLayer(string $layerValue): array
+    {
+        if (empty($this->selectedBeliefIds)) {
+            return [];
+        }
+
+        $beliefLayers = Belief::whereIn('id', $this->selectedBeliefIds)
+            ->pluck('psychological_layer', 'id');
+
+        return array_values(array_filter(
+            $this->selectedBeliefIds,
+            fn (int $id) => ($beliefLayers[$id] ?? null)?->value !== $layerValue,
+        ));
     }
 
     private static function mapScopeToLayer(BeliefScope $scope): PsychologicalLayer
@@ -581,6 +582,7 @@ class Create extends Component
             'formality' => ['required', 'string', Rule::enum(Formality::class)],
             'customerMood' => ['required', 'string', Rule::enum(CustomerMood::class)],
             'salesTone' => ['required', 'string', Rule::enum(SalesTone::class)],
+            'customerNeed' => ['nullable', 'string', Rule::enum(CustomerNeed::class)],
             'fuchsIntensity' => ['required', 'integer', 'min:1', 'max:5'],
             'industryId' => ['required', 'integer', 'exists:industries,id'],
             'productId' => ['required', 'integer', 'exists:products,id'],
@@ -601,6 +603,7 @@ class Create extends Component
             'formality' => $validated['formality'],
             'customer_mood' => $validated['customerMood'],
             'sales_tone' => $validated['salesTone'],
+            'customer_need' => $validated['customerNeed'] ?? null,
             'fuchs_intensity' => $validated['fuchsIntensity'],
             'industry_id' => $validated['industryId'],
             'product_id' => $validated['productId'],

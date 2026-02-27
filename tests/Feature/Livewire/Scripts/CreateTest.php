@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CustomerMood;
+use App\Enums\CustomerNeed;
 use App\Enums\Formality;
 use App\Jobs\GenerateScriptStage;
 use App\Livewire\Scripts\Create;
@@ -156,4 +157,41 @@ test('generate validates fuchs_intensity is between 1 and 5', function () {
         ->set('selectedBeliefIds', [$this->belief->id])
         ->call('generate')
         ->assertHasErrors(['fuchsIntensity']);
+});
+
+test('generate stores customer_need on script', function () {
+    Livewire::test(Create::class)
+        ->set('name', 'Test Script')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'balanced')
+        ->set('customerNeed', 'sicherheit')
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('selectedBeliefIds', [$this->belief->id])
+        ->call('generate')
+        ->assertRedirect();
+
+    $script = Script::first();
+    expect($script->customer_need)->toBe(CustomerNeed::Sicherheit);
+});
+
+test('generate allows null customer_need', function () {
+    Livewire::test(Create::class)
+        ->set('name', 'Test Script')
+        ->set('speechType', 'verkaufsleitfaden-pos')
+        ->set('formality', 'sie')
+        ->set('customerMood', 'skeptisch')
+        ->set('salesTone', 'balanced')
+        ->set('industryId', $this->industry->id)
+        ->set('productId', $this->product->id)
+        ->set('targetAudienceId', $this->targetAudience->id)
+        ->set('selectedBeliefIds', [$this->belief->id])
+        ->call('generate')
+        ->assertRedirect();
+
+    $script = Script::first();
+    expect($script->customer_need)->toBeNull();
 });
