@@ -370,6 +370,7 @@ class GenerateScriptStage implements ShouldQueue
             'scene_cliche' => $checker->checkSceneCliche($blocks),
             'akademik_in_c' => $checker->checkAkademikInC($blocks),
             'c_schablonen' => $checker->checkCSchablonen($blocks),
+            'forbidden_b_starters' => $checker->checkForbiddenBStarters($blocks),
         ];
 
         if ($kernel) {
@@ -540,7 +541,7 @@ class GenerateScriptStage implements ShouldQueue
             }
         }
 
-        $structuredChecks = ['scene_cliche', 'hinge_in_b', 'single_hinge_in_c', 'c_starts_with_hinge', 'b_starter_overlap', 'akademik_in_c', 'c_schablonen'];
+        $structuredChecks = ['scene_cliche', 'hinge_in_b', 'single_hinge_in_c', 'c_starts_with_hinge', 'b_starter_overlap', 'akademik_in_c', 'c_schablonen', 'forbidden_b_starters'];
         foreach ($structuredChecks as $checkName) {
             $check = $checks[$checkName] ?? null;
             if ($check && ! ($check['passed'] ?? true)) {

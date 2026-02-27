@@ -728,3 +728,57 @@ it('enforces hard cap from policy_audit c_schablonen at 1.5', function () {
         ->and($result['hard_cap_max_score'])->toBe(1.5)
         ->and($result['evaluation']['evaluations'][0]['scores']['natuerlichkeit'])->toBe(1.5);
 });
+
+// ==============================
+// checkForbiddenBStarters
+// ==============================
+
+it('passes forbidden_b_starters when B starts with a scene', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'oeffnen Sie morgens die Logfiles und sehen rote Meldungen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkForbiddenBStarters($blocks);
+
+    expect($result['passed'])->toBeTrue();
+});
+
+it('fails forbidden_b_starters when B starts with kennen_sie_das', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'Kennen Sie das? Sie sitzen abends am Tisch', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkForbiddenBStarters($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('kennen sie das')
+        ->and($result['repairs'][0]['check'])->toBe('forbidden_b_starters');
+});
+
+it('fails forbidden_b_starters when B contains kennen_sie_diesen_moment mid-text', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'Vielleicht kennen Sie diesen Moment: Sie vergleichen Angebote', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkForbiddenBStarters($blocks);
+
+    expect($result['passed'])->toBeFalse();
+});
+
+it('fails forbidden_b_starters when B contains sie_kennen_das', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'Sie kennen das sicher: abends liegt der dritte Prospekt auf dem Tisch', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkForbiddenBStarters($blocks);
+
+    expect($result['passed'])->toBeFalse();
+});

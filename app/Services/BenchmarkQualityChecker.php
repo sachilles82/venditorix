@@ -276,6 +276,7 @@ class BenchmarkQualityChecker
             'scene_cliche' => 2.5,
             'akademik_in_c' => 2.0,
             'c_schablonen' => 1.5,
+            'forbidden_b_starters' => 2.0,
         ];
         foreach ($natuerlichkeitChecks as $checkName => $maxScore) {
             if (isset($policyChecks[$checkName]) && ! ($policyChecks[$checkName]['passed'] ?? true)) {
@@ -644,6 +645,53 @@ class BenchmarkQualityChecker
                         'layer' => $layer,
                         'hint' => "Entferne '{$starter}' am B-Anfang. B muss sofort mit einer Szene starten.",
                         'preserve' => ['a_staffelung', 'mirror_token_b', 'layer_dramaturgie'],
+                    ];
+
+                    break;
+                }
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check B blocks for forbidden starter phrases (e.g. "Kennen Sie das").
+     * These are empathy-faking phrases that break immersion.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkForbiddenBStarters(array $blocks): array
+    {
+        $forbidden = config('venditorix.wirklichkeit_spec.forbidden_b_starters', []);
+
+        if (empty($forbidden)) {
+            return ['passed' => true, 'violations' => [], 'repairs' => []];
+        }
+
+        $bBlocks = collect($blocks)->where('block_type', 'B');
+        $violations = [];
+        $repairs = [];
+
+        foreach ($bBlocks as $bBlock) {
+            $idx = $bBlock['example_index'] ?? '?';
+            $layer = $bBlock['psychological_layer'] ?? 'unknown';
+            $contentLower = mb_strtolower($bBlock['content']);
+
+            foreach ($forbidden as $phrase) {
+                if (str_contains($contentLower, $phrase)) {
+                    $violations[] = "Wirklichkeit {$idx}: B-Teil enthaelt verbotene Phrase '{$phrase}'";
+                    $repairs[] = [
+                        'check' => 'forbidden_b_starters',
+                        'example_index' => $idx,
+                        'layer' => $layer,
+                        'hint' => "Entferne '{$phrase}' und starte B direkt mit einer konkreten Szene/Handlung.",
+                        'preserve' => ['mirror_token_b', 'a_staffelung', 'layer_dramaturgie'],
                     ];
 
                     break;
