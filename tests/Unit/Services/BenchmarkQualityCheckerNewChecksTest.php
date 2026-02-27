@@ -851,3 +851,91 @@ it('detects thorn violation in B block not just C', function () {
     expect($result['hard_cap_applied'])->toBeTrue()
         ->and($result['hard_cap_reason'])->toContain('Dornen-Verletzung');
 });
+
+// ==============================
+// checkDornen policy_audit integration
+// ==============================
+
+it('checkDornen detects thorn words in B and C blocks', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'denkt man sofort: Der will nur verkaufen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil Vertrauen zaehlt', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $beliefs = ['Viele Kunden haben Angst vor Provision und versteckten Gebuehren'];
+
+    $result = $checker->checkDornen($blocks, $beliefs);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('Dorn')
+        ->and($result['violations'][0])->toContain('verkaufen')
+        ->and($result['repairs'])->not->toBeEmpty()
+        ->and($result['repairs'][0]['check'])->toBe('dornen');
+});
+
+it('checkDornen passes when no thorn words present', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'haben Sie gestern Abend noch ueber eine wichtige Entscheidung nachgedacht', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil man sich erst dann sicher fuehlt, wenn alles klar ist', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $beliefs = ['Viele Kunden haben Angst vor Provision und versteckten Gebuehren'];
+
+    $result = $checker->checkDornen($blocks, $beliefs);
+
+    expect($result['passed'])->toBeTrue()
+        ->and($result['violations'])->toBeEmpty();
+});
+
+it('checkDornen only checks B and C blocks, not A or D', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Provision ist teuer', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'haben Sie gestern nachgedacht', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil man sich sicher fuehlen will', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'Provision oder?', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $beliefs = ['Viele Kunden haben Angst vor Provision'];
+
+    $result = $checker->checkDornen($blocks, $beliefs);
+
+    expect($result['passed'])->toBeTrue();
+});
+
+it('enforceHardCaps uses dornen from policy_audit checks', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'sauberer Text ohne Dornen', 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil man sich sicher fuehlen will', 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'psychological_layer' => 'environment'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => ['natuerlichkeit' => 4.0]]],
+        'recommends_certification' => true,
+    ];
+
+    $policyAudit = [
+        'checks' => [
+            'dornen' => ['passed' => false, 'violations' => ['Wirklichkeit 0: Dorn "verkaufen" in B-Teil']],
+        ],
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, [], $aiEvaluation, $policyAudit);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_reason'])->toContain('dornen')
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBeLessThanOrEqual(1.5);
+});

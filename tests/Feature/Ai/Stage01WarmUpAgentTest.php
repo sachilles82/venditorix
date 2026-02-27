@@ -1107,6 +1107,50 @@ test('agent instructions contain beduerfnis-kompass and sicherheits-gradient-che
         ->toContain('SICHERHEITS-GRADIENT-CHECK');
 });
 
+test('transformResponse injects belief_source from script belief_source_meta', function () {
+    $script = Script::factory()->create([
+        'belief_source_meta' => [
+            'environment' => ['source' => 'user_confirmed'],
+            'experience' => ['source' => 'empathy_suggestion'],
+            'values' => ['source' => 'deduced'],
+        ],
+    ]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $response = [
+        'reasoning' => 'Test',
+        'wirklichkeiten' => [
+            ['a' => 'A1', 'b' => 'B1', 'c' => 'C1', 'd' => 'D1', 'belief_reference' => 'B1', 'psychological_layer' => 'environment', 'is_deduced' => false, 'dornen_vermieden' => []],
+            ['a' => 'A2', 'b' => 'B2', 'c' => 'C2', 'd' => 'D2', 'belief_reference' => 'B2', 'psychological_layer' => 'experience', 'is_deduced' => false, 'dornen_vermieden' => []],
+            ['a' => 'A3', 'b' => 'B3', 'c' => 'C3', 'd' => 'D3', 'belief_reference' => 'B3', 'psychological_layer' => 'values', 'is_deduced' => true, 'dornen_vermieden' => []],
+        ],
+    ];
+
+    $result = $agent->transformResponse($response);
+
+    // Each block in a wirklichkeit gets the belief_source from the layer's meta
+    expect($result['blocks'][0]['belief_source'])->toBe('user_confirmed')  // env A
+        ->and($result['blocks'][1]['belief_source'])->toBe('user_confirmed')  // env B
+        ->and($result['blocks'][4]['belief_source'])->toBe('empathy_suggestion')  // exp A
+        ->and($result['blocks'][8]['belief_source'])->toBe('deduced');  // val A
+});
+
+test('transformResponse defaults belief_source to deduced when meta is null', function () {
+    $script = Script::factory()->create(['belief_source_meta' => null]);
+    $agent = new Stage01WarmUpAgent($script);
+
+    $response = [
+        'reasoning' => 'Test',
+        'wirklichkeiten' => [
+            ['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D', 'belief_reference' => 'Ref', 'psychological_layer' => 'environment', 'is_deduced' => false, 'dornen_vermieden' => []],
+        ],
+    ];
+
+    $result = $agent->transformResponse($response);
+
+    expect($result['blocks'][0]['belief_source'])->toBe('deduced');
+});
+
 test('agent instructions contain customer need context when need is set on script', function () {
     $script = Script::factory()->create([
         'customer_need' => \App\Enums\CustomerNeed::Komfort,

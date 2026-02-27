@@ -1306,8 +1306,12 @@ class Stage01WarmUpAgent extends StageAgent
         $blocks = [];
         $sortOrder = 0;
 
+        $beliefSourceMeta = $this->script->belief_source_meta ?? [];
+
         foreach ($response['wirklichkeiten'] as $exampleIndex => $wirklichkeit) {
             $sceneAnchor = $wirklichkeit['used_scene_anchor'] ?? null;
+            $layer = $wirklichkeit['psychological_layer'];
+            $beliefSource = $beliefSourceMeta[$layer]['source'] ?? 'deduced';
 
             foreach ($labels as $key => $label) {
                 $blockData = [
@@ -1315,7 +1319,8 @@ class Stage01WarmUpAgent extends StageAgent
                     'label' => $label,
                     'content' => $wirklichkeit[$key],
                     'belief_reference' => $wirklichkeit['belief_reference'],
-                    'psychological_layer' => $wirklichkeit['psychological_layer'],
+                    'belief_source' => $beliefSource,
+                    'psychological_layer' => $layer,
                     'is_deduced' => $wirklichkeit['is_deduced'],
                     'dornen_vermieden' => $wirklichkeit['dornen_vermieden'] ?? [],
                     'sort_order' => $sortOrder++,

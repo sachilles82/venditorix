@@ -278,6 +278,7 @@ class BenchmarkQualityChecker
             'akademik_in_c' => 2.0,
             'c_schablonen' => 1.5,
             'forbidden_b_starters' => 2.0,
+            'dornen' => 1.5,
         ];
         foreach ($natuerlichkeitChecks as $checkName => $maxScore) {
             if (isset($policyChecks[$checkName]) && ! ($policyChecks[$checkName]['passed'] ?? true)) {
@@ -822,6 +823,45 @@ class BenchmarkQualityChecker
                     'hint' => "Ersetze die Schablone '{$found}' durch einen konkreten, alltagssprachlichen Satz ohne abstrakte Formeln.",
                     'preserve' => ['longing_hinge_c', 'single_hinge_in_c', 'mirror_token_b'],
                 ];
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check B and C blocks for Dornen (thorn words) that conflict with the belief cluster.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int, psychological_layer?: string}>  $blocks
+     * @param  array<string>  $beliefs
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkDornen(array $blocks, array $beliefs): array
+    {
+        $bcBlocks = collect($blocks)->whereIn('block_type', ['B', 'C']);
+        $violations = [];
+        $repairs = [];
+
+        foreach ($beliefs as $belief) {
+            foreach ($bcBlocks as $block) {
+                $violation = PsychologicalThornMap::findViolation($belief, $block['content']);
+                if ($violation) {
+                    $idx = $block['example_index'] ?? '?';
+                    $blockType = $block['block_type'] ?? '?';
+                    $layer = $block['psychological_layer'] ?? 'unknown';
+                    $violations[] = "Wirklichkeit {$idx}: Dorn \"{$violation->violatingWord}\" (Cluster {$violation->clusterName}) in {$blockType}-Teil";
+                    $repairs[] = [
+                        'check' => 'dornen',
+                        'example_index' => $idx,
+                        'layer' => $layer,
+                        'hint' => "Ersetze \"{$violation->violatingWord}\" — Wort gehoert zum Dorn-Cluster {$violation->clusterName} und triggert den Belief \"{$belief}\".",
+                        'preserve' => ['longing_hinge_c', 'single_hinge_in_c', 'mirror_token_b'],
+                    ];
+                }
             }
         }
 

@@ -63,10 +63,10 @@ return [
 
         // Longing/Gain Synonym-Cluster fuer C-Teil-Validierung
         'longing_clusters' => [
-            'sicherheit' => ['sicherheit', 'klarheit', 'kontrolle', 'ruhe', 'vertrauen', 'gewissheit', 'planungssicherheit'],
-            'freiheit' => ['freiheit', 'souveraenitaet', 'unabhaengigkeit', 'selbstbestimmung', 'entlastung'],
+            'sicherheit' => ['sicherheit', 'klarheit', 'kontrolle', 'ruhe', 'vertrauen', 'gewissheit'],
+            'freiheit' => ['freiheit', 'eigenstaendigkeit', 'unabhaengigkeit', 'selbstbestimmung', 'entlastung'],
             'wertschaetzung' => ['wertschaetzung', 'respekt', 'anerkennung', 'partnerschaft', 'augenhoehe'],
-            'qualitaet' => ['qualitaet', 'nachhaltigkeit', 'verbindlichkeit', 'messbarkeit', 'bestaendigkeit'],
+            'qualitaet' => ['qualitaet', 'haltbarkeit', 'verbindlichkeit', 'zuverlaessigkeit', 'bestaendigkeit'],
         ],
 
         // Premium/Hard-Mode Steuerung

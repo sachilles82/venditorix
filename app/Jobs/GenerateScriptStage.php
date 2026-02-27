@@ -39,6 +39,8 @@ class GenerateScriptStage implements ShouldQueue
 
     public function handle(ScriptOrchestratorAgent $orchestrator): void
     {
+        set_time_limit(0);
+
         $script = $this->stage->script;
         $providerService = app(AiProviderService::class);
 
@@ -372,6 +374,11 @@ class GenerateScriptStage implements ShouldQueue
             'c_schablonen' => $checker->checkCSchablonen($blocks),
             'forbidden_b_starters' => $checker->checkForbiddenBStarters($blocks),
         ];
+
+        $beliefTexts = $stage->script->beliefs->pluck('text')->all();
+        if (! empty($beliefTexts)) {
+            $checks['dornen'] = $checker->checkDornen($blocks, $beliefTexts);
+        }
 
         if ($kernel) {
             $checks['mirror_token_b'] = $checker->checkMirrorTokenInB($blocks, $kernel->mirrorTokens);
