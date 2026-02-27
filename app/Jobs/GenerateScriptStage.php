@@ -95,6 +95,8 @@ class GenerateScriptStage implements ShouldQueue
                         $this->stage->blocks()->create($blockData);
                     }
 
+                    $this->persistKernelSnapshot($result, $script);
+
                     $policyAudit = $this->validateWirklichkeiten($this->stage);
                     $this->stage->update([
                         'policy_audit' => $policyAudit,
@@ -134,8 +136,15 @@ class GenerateScriptStage implements ShouldQueue
                         $correctionFeedback .= "\n\nSPEC-KORREKTUR:\n{$specRepairs}";
                     }
 
+                    $empathyRepairs = $this->buildEmpathyRepairHints($policyAudit);
+                    if ($empathyRepairs) {
+                        $correctionFeedback .= "\n\nEMPATHY-KORREKTUR:\n{$empathyRepairs}";
+                    }
+
                     $empathyHints = $orchestrator->buildEmpathyRepairHints(
-                        isset($result['empathy_kernel']) ? EmpathyKernel::fromArray($result['empathy_kernel']) : null,
+                        $this->stage->empathy_kernel_snapshot
+                            ? EmpathyKernel::fromArray($this->stage->empathy_kernel_snapshot)
+                            : null,
                         $certification->empathyAlignment,
                     );
 
@@ -236,6 +245,10 @@ class GenerateScriptStage implements ShouldQueue
         }
 
         try {
+            $kernel = $stage->empathy_kernel_snapshot
+                ? EmpathyKernel::fromArray($stage->empathy_kernel_snapshot)
+                : null;
+
             $evaluator = new QualityEvaluatorAgent(
                 stageNumber: $stage->stage_number,
                 scenarioContext: app(ScriptOrchestratorAgent::class)->resolveAgent($script, $stage->stage_number, $stage->example_count ?? 3)->scriptContext(),
@@ -244,6 +257,7 @@ class GenerateScriptStage implements ShouldQueue
                     'block_type' => $b->block_type,
                     'content' => $b->content,
                 ])->all()]],
+                kernel: $kernel,
             );
 
             $provider = $script->ai_provider ?: config('ai.default');
@@ -373,14 +387,26 @@ class GenerateScriptStage implements ShouldQueue
             ];
         }
 
+        $meta = [
+            'spec_version' => config('venditorix.wirklichkeit_spec.version'),
+            'hard_mode' => (bool) config('venditorix.wirklichkeit_spec.hard_reject_on_spec_violation'),
+            'generated_at' => now()->toIso8601String(),
+        ];
+
+        $script = $stage->script;
+        if ($script->empathy_map_id && ! $stage->empathy_kernel_snapshot) {
+            $meta['kernel_missing'] = true;
+
+            Log::warning('Kernel guardrail: empathy_map_id set but kernel snapshot is null', [
+                'stage_id' => $stage->id,
+                'empathy_map_id' => $script->empathy_map_id,
+            ]);
+        }
+
         return [
             'checks' => $checks,
             'examples' => $perExample,
-            'meta' => [
-                'spec_version' => config('venditorix.wirklichkeit_spec.version'),
-                'hard_mode' => (bool) config('venditorix.wirklichkeit_spec.hard_reject_on_spec_violation'),
-                'generated_at' => now()->toIso8601String(),
-            ],
+            'meta' => $meta,
         ];
     }
 
@@ -409,5 +435,65 @@ class GenerateScriptStage implements ShouldQueue
     {
         return collect($audit['checks'] ?? [])
             ->contains(fn (array $result) => ! ($result['passed'] ?? true));
+    }
+
+    /**
+     * Persist empathy kernel snapshot and hash to stage — Single Source of Truth for all subsequent steps.
+     */
+    private function persistKernelSnapshot(array $result, Script $script): void
+    {
+        $kernelData = $result['empathy_kernel'] ?? null;
+        $kernelHash = $result['empathy_kernel_hash'] ?? null;
+
+        if ($kernelData !== null) {
+            $this->stage->update([
+                'empathy_kernel_snapshot' => $kernelData,
+                'empathy_kernel_hash' => $kernelHash,
+            ]);
+
+            return;
+        }
+
+        if ($script->empathy_map_id) {
+            Log::warning('Kernel missing despite empathy_map_id', [
+                'stage_id' => $this->stage->id,
+                'empathy_map_id' => $script->empathy_map_id,
+            ]);
+        }
+    }
+
+    /**
+     * Build per-example empathy repair hints from specific check failures in policy_audit.
+     *
+     * @param  array{checks: array, examples: array, meta: array}  $audit
+     */
+    private function buildEmpathyRepairHints(array $audit): string
+    {
+        $checks = $audit['checks'] ?? [];
+        $hints = [];
+
+        $mirrorCheck = $checks['mirror_token_b'] ?? null;
+        if ($mirrorCheck && ! ($mirrorCheck['passed'] ?? true)) {
+            foreach ($mirrorCheck['violations'] ?? [] as $violation) {
+                if (preg_match('/Wirklichkeit (\d+)/', $violation, $m)) {
+                    $tokens = implode(', ', $mirrorCheck['repairs'] ?? []);
+                    $hints[] = "Wirklichkeit {$m[1]} (B): nutze 1 MirrorToken in B — verfuegbar: [{$tokens}]";
+                }
+            }
+        }
+
+        $longingCheck = $checks['longing_hinge_c'] ?? null;
+        if ($longingCheck && ! ($longingCheck['passed'] ?? true)) {
+            foreach ($longingCheck['violations'] ?? [] as $violation) {
+                if (preg_match('/Wirklichkeit (\d+)/', $violation, $m)) {
+                    $type = str_contains($violation, 'Longing') ? 'Longing-Cluster' : 'Scharnier';
+                    $repairs = $longingCheck['repairs'] ?? [];
+                    $relevantRepair = collect($repairs)->first(fn (string $r) => str_contains($r, 'Wirklichkeit') ? str_contains($r, "Wirklichkeit {$m[1]}") : true) ?? '';
+                    $hints[] = "Wirklichkeit {$m[1]} (C): nutze {$type} — {$relevantRepair}";
+                }
+            }
+        }
+
+        return implode("\n", $hints);
     }
 }
