@@ -298,7 +298,7 @@ class Stage01WarmUpAgent extends StageAgent
      */
     private function blockHardConstraints(): string
     {
-        return <<<'CONSTRAINTS'
+        $constraints = <<<'CONSTRAINTS'
         ## BLOCK-HARD-CONSTRAINTS (Unverhandelbare Regeln pro Block) — PFLICHT
 
         ### A-BLOCK (Startsequenz) — HARD CONSTRAINTS:
@@ -339,6 +339,30 @@ class Stage01WarmUpAgent extends StageAgent
         - `gegenstand`: Der konkrete Gegenstand (z.B. "Monitoring-Terminal", "Beratungsordner")
         Dies dient der automatischen Klischee-Pruefung: Nur wenn der Szenen-Anker explizit dokumentiert ist, wird ein allgemeines Bild NICHT als Klischee gewertet.
         CONSTRAINTS;
+
+        $fewShotExamples = <<<'EXAMPLES'
+
+        === NEGATIVBEISPIELE (BAD → GOOD) ===
+        Diese Beispiele zeigen haeufige Fehler und wie man sie korrigiert:
+
+        BAD C: "weil echte Klarheit nur dort entsteht, wo alle Fakten offen liegen"
+        GOOD C: "weil Sie dann von Anfang an wissen, was auf Sie zukommt"
+        GRUND: "echte X entsteht" ist eine C-Schablone. Ersetze durch konkreten Nutzen.
+
+        BAD C: "denn echte Souveraenitaet entsteht nur dort, wo Transparenz herrscht"
+        GOOD C: "denn wer alle Zahlen kennt, entscheidet ruhiger"
+        GRUND: "Souveraenitaet" ist Akademik-Sprache + C-Schablone.
+
+        BAD B: "Kennen Sie das? Sie sitzen abends am Tisch und vergleichen Angebote"
+        GOOD B: "liegt das dritte Vergleichsangebot neben der Kaffeetasse — und die Zahlen widersprechen sich"
+        GRUND: "Kennen Sie das" ist verboten in B. "am Tisch" ist Klischee. B startet direkt mit Szene.
+
+        BAD B: "sitzen Sie abends am Tisch, weil die Entscheidung ansteht"
+        GOOD B: "liegt der Leasingvertrag neben dem Taschenrechner — und eine Zahl stimmt nicht"
+        GRUND: Kein Scharnier in B! "am Tisch" ist Klischee. Nutze branchenspezifische Details.
+        EXAMPLES;
+
+        return $constraints.$fewShotExamples;
     }
 
     /**
