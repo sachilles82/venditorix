@@ -215,6 +215,12 @@ class Stage01WarmUpAgent extends StageAgent
 
         {$this->antiAkademikFilterInstruction($this->script->fuchs_intensity)}
 
+        {$this->blockHardConstraints()}
+
+        {$this->selfCheckInstruction()}
+
+        {$this->repairModeInstruction()}
+
         ## Verfuegbare Bausteine
 
         ### Typ A: Startsequenzen (waehle passende aus)
@@ -284,6 +290,105 @@ class Stage01WarmUpAgent extends StageAgent
         - doubt_used: welcher Zweifel wurde adressiert
         - mirror_token_used: welches Mirror Token wurde verwendet
         TRIADE;
+    }
+
+    /**
+     * Explicit hard constraints for each block (A, B, C, D).
+     * Makes implicit rules from other instruction sections into non-negotiable guardrails.
+     */
+    private function blockHardConstraints(): string
+    {
+        return <<<'CONSTRAINTS'
+        ## BLOCK-HARD-CONSTRAINTS (Unverhandelbare Regeln pro Block) — PFLICHT
+
+        ### A-BLOCK (Startsequenz) — HARD CONSTRAINTS:
+        - MAXIMAL 1-3 Woerter, NUR ein Starter-Wort (z.B. "Vermutlich", "Wahrscheinlich", "Vielleicht").
+        - Laengere A-Bloecke (wie "Ich waere ueberhaupt nicht ueberrascht, wenn") sind erlaubt, wenn sie aus der Startsequenz-Liste stammen.
+        - Der A-Block stellt KEINE inhaltliche Aussage auf — er oeffnet nur die Tuer.
+
+        ### B-BLOCK (Wahrnehmung/Szene) — HARD CONSTRAINTS:
+        - Startet SOFORT mit Szene/Handlung. KEINE zweite Einleitung nach dem A-Block.
+        - VERBOTEN als B-Start: "Kennen Sie das", Wiederholung des A-Starters, jede Form von erneuter Eroeffnung.
+        - KEIN Scharnierwort (weil/denn/da) INNERHALB von B. Scharniere gehoeren ausschliesslich an den C-Start.
+        - Wenn EmpathyKernel vorhanden: GENAU 1 Scene Anchor passend zum Layer + 1 Mirror Token verwenden.
+        - Wenn KEIN EmpathyKernel: GENAU 1 branchenspezifisches Mikro-Detail einbauen (kein Klischee!).
+        - KLISCHEE-BLACKLIST fuer B (VERBOTEN als alleiniger Szenen-Anker):
+          "Wohnzimmer", "Vertrag auf dem Tisch", "Telefon klingelt", "E-Mail-Postfach quillt ueber",
+          "Chef ruft an", "Bildschirm leuchtet", "schlaflose Naechte".
+          → Diese Bilder sind abgenutzt. Waehle SPEZIFISCHERE Szenen-Anker aus der Branche/Rolle.
+
+        ### C-BLOCK (Volksglaubenssatz) — HARD CONSTRAINTS:
+        - MUSS mit GENAU EINEM kausalen Scharnier starten: "weil" ODER "denn" ODER "da".
+        - KEINE Doppel-Hinges: Ein C-Block darf nur EIN Scharnierwort enthalten, nicht "weil... denn..." oder "da... weil...".
+        - Alltagssprachlich formulieren. AKADEMIK-BLACKLIST fuer C-Woerter (VERBOTEN):
+          "Werthaltigkeit", "Souveraenitaet", "Implementierung", "Synergie", "Paradigma", "Kompetenz",
+          "Transformation", "Exzellenz", "Potenzial", "Nachhaltigkeit" (als Buzzword).
+        - Wenn EmpathyKernel vorhanden: Mindestens 1 Longing/Gain passend zum Layer als hoeheren Wert verankern.
+        - LONGING-EINZIGKEITS-REGEL: Die verwendeten Longing-Woerter duerfen sich ueber die 3 Wirklichkeiten NICHT wiederholen.
+          Jede Wirklichkeit muss ein ANDERES Longing ansprechen.
+
+        ### D-BLOCK (Bestaetigungstag) — HARD CONSTRAINTS:
+        - 1-4 Woerter, MUSS ueber die 3 Wirklichkeiten variieren.
+        - Verwende NICHT dreimal denselben Tag. Waehle aus: "oder?", "nicht wahr?", "stimmt's?", "sehe ich das richtig?"
+        CONSTRAINTS;
+    }
+
+    /**
+     * 7-point self-check that the model must run before outputting each Wirklichkeit.
+     */
+    private function selfCheckInstruction(): string
+    {
+        return <<<'SELFCHECK'
+        ## 7-PUNKTE-SELF-CHECK (VOR jeder Ausgabe durchgehen!) — PFLICHT
+
+        Pruefe JEDE generierte Wirklichkeit gegen diese 7 Punkte. Wenn ein Punkt NICHT erfuellt ist, ueberarbeite die Wirklichkeit BEVOR du sie ausgibst.
+
+        1. **A-LAENGE:** Hat der A-Block maximal 1-3 Woerter (oder stammt aus der Startsequenz-Liste)?
+           → NEIN? Kuerzen!
+
+        2. **B-SOFORT-START:** Startet B sofort mit einer filmabren Szene — OHNE erneute Einleitung, OHNE "Kennen Sie das", OHNE A-Starter-Wiederholung?
+           → NEIN? Ersten Satz streichen und direkt mit Szene starten!
+
+        3. **KEIN-SCHARNIER-IN-B:** Enthaelt B KEIN "weil", "denn" oder "da" als kausales Scharnier?
+           → DOCH? Scharnier nach C verschieben oder durch Komma/Pause ersetzen!
+
+        4. **C-STARTET-MIT-SCHARNIER:** Beginnt C mit GENAU EINEM "weil", "denn" oder "da"?
+           → NEIN? Scharnier am Anfang von C einfuegen!
+           → DOPPELT? Zweites Scharnier entfernen!
+
+        5. **KLISCHEE-FREI:** Verwendet B KEIN abgenutztes Klischee aus der KLISCHEE-BLACKLIST?
+           → DOCH? Durch branchenspezifisches Mikro-Detail ersetzen!
+
+        6. **LONGING-EINZIGARTIGKEIT:** Ist das Longing-Wort in C VERSCHIEDEN von den Longings in den anderen Wirklichkeiten?
+           → NEIN? Anderes Longing waehlen!
+
+        7. **D-VARIATION:** Ist der Bestaetigungstag VERSCHIEDEN von den Tags in den anderen Wirklichkeiten?
+           → NEIN? Anderen Tag waehlen!
+        SELFCHECK;
+    }
+
+    /**
+     * Repair-mode specification for the correction loop.
+     * Defines the format of repair hints the model receives during correction attempts.
+     */
+    private function repairModeInstruction(): string
+    {
+        return <<<'REPAIR'
+        ## REPAIR-MODE (Korrektur-Hinweise) — Verstaendnis-Anweisung
+
+        Wenn du eine Korrektur-Anweisung erhaeltst, folgt sie diesem Format:
+
+        ### Format der Korrektur-Hinweise:
+        - Pro Wirklichkeit erhaeltst du GEZIELTE Hinweise im Klartext.
+        - Beispiel: "Wirklichkeit 1 (B): nutze 1 MirrorToken in B — verfuegbar: [Provision, Bauchgefuehl]"
+        - Beispiel: "Wirklichkeit 2 (C): nutze Longing-Cluster — Sehnsucht 'Sicherheit' als hoeheren Wert verankern"
+
+        ### REPAIR-REGELN:
+        1. **Minimale Reparatur:** Aendere NUR die Teile, die der Hinweis benennt. Lass den Rest UNVERAENDERT.
+        2. **Preserve-Prinzip:** Wenn der Hinweis einen `preserve`-Bereich nennt (z.B. "preserve: A, D"), darfst du diese Bloecke NICHT veraendern.
+        3. **Kein Rundumschlag:** Eine Korrektur fuer Wirklichkeit 2 aendert NICHT Wirklichkeit 1 oder 3.
+        4. **Selbst-Check nach Korrektur:** Fuehre den 7-PUNKTE-SELF-CHECK erneut fuer jede korrigierte Wirklichkeit durch.
+        REPAIR;
     }
 
     private function psychologicalFoundationInstruction(): string
@@ -473,15 +578,19 @@ class Stage01WarmUpAgent extends StageAgent
     /**
      * Provide 3 branchenuebergreifende Hochkontrast-Szenarien as fallback few-shot examples.
      *
-     * Each scenario demonstrates the full Warum-Kette reasoning chain, filmbare Kamera-Regel
-     * in B-Teil, and Abstraktions-Lift with kausale Scharniere in C-Teil.
+     * Each scenario demonstrates all hard constraints:
+     * - A: Max 1-3 Woerter (or longer from Startsequenz list)
+     * - B: Sofort-Start with scene, no hinge, no klischee, no "Kennen Sie das"
+     * - C: Starts with exactly 1 hinge (weil/denn/da), no akademik words, unique longings
+     * - D: Varies across wirklichkeiten
+     * - Contrasting industries/channels across scenarios
      *
      * @return array<int, Message>
      */
     private function fallbackFewShots(): array
     {
         return [
-            // --- Scenario 1: IT / Cloud ---
+            // --- Scenario 1: IT / Cloud (POS, Skeptisch) ---
             new Message('user', "Kontext:\n".implode("\n", [
                 '- Branche: IT / Cloud-Infrastruktur',
                 '- Produkt/Dienstleistung: Managed-Cloud-Migration',
@@ -504,12 +613,12 @@ class Stage01WarmUpAgent extends StageAgent
                 '   -> KONTROLL-REFERENZ (principle): "Dienende Technik entlastet den Menschen im Alltag."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
-                'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Kontrollverlust → Verlangen nach Kontrolle und Souveraenitaet)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: KONTROLLVERLUST\n  gegenteil: Operative Souveraenitaet\n  naturgesetz_prinzip: Das Prinzip der Handlungsfaehigkeit durch Struktur\n  MANGEL in B: Sichtbarer Kontrollverlust (Logfile mit unbekannten IPs, rotes Blinken am Monitor)\n  GESETZ in C: Souveraenitaet entsteht durch Struktur\n  BRUECKE: Kontrollverlust beweist Notwendigkeit von Struktur\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: STILLSTAND\n  gegenteil: Reibungsloser Uebergang\n  naturgesetz_prinzip: Das Prinzip der Kontinuitaet durch Vorbereitung\n  MANGEL in B: Erzwungener Stillstand (Server-Luefter auf Hochtouren, Telefon klingelt pausenlos)\n  GESETZ in C: Kontinuitaet entsteht durch Vorbereitung\n  BRUECKE: Stillstand beweist Notwendigkeit von Vorbereitung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: FREMDBESTIMMUNG\n  gegenteil: Selbstbestimmte Techniknutzung\n  naturgesetz_prinzip: Das Prinzip der Entlastung durch dienende Technik\n  MANGEL in B: Technik diktiert den Takt (Dashboard voller roter Ampeln, Team wartet auf Freigabe)\n  GESETZ in C: Echte Reife zeigt sich in Entlastung\n  BRUECKE: Fremdbestimmung beweist Notwendigkeit dienender Technik\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Marktbeobachtung), Block 2 aktiv/macherhaft (eigenes Erlebnis), Block 3 warm/resonant (Werte-Verbindung durch Erickson'sche Nominalisierungen wie 'Entlastung' und 'Reife').\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
+                'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Kontrollverlust → Verlangen nach Steuerbarkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: KONTROLLVERLUST\n  gegenteil: Steuerbarkeit\n  naturgesetz_prinzip: Das Prinzip der Handlungsfaehigkeit durch Struktur\n  MANGEL in B: Sichtbarer Kontrollverlust (Logfile mit unbekannten IPs, Warnmeldungen am Monitoring-Terminal)\n  GESETZ in C: Steuerbarkeit entsteht durch Struktur\n  BRUECKE: Kontrollverlust beweist Notwendigkeit von Struktur\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: ERZWUNGENER STILLSTAND\n  gegenteil: Durchgaengigkeit\n  naturgesetz_prinzip: Das Prinzip der Durchgaengigkeit durch vorausschauende Planung\n  MANGEL in B: Schwarzer Bildschirm, Luefter-Pfeifen, Support-Hotline besetzt\n  GESETZ in C: Durchgaengigkeit entsteht durch vorausschauende Planung\n  BRUECKE: Erzwungener Stillstand beweist Notwendigkeit von Planung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: FREMDBESTIMMUNG DURCH TECHNIK\n  gegenteil: Entlastung\n  naturgesetz_prinzip: Das Prinzip der Entlastung durch dienende Technik\n  MANGEL in B: Dashboard voller roter Ampeln, Team wartet auf Freigabe\n  GESETZ in C: Echte Entlastung zeigt sich dort, wo Technik fuer Menschen arbeitet\n  BRUECKE: Fremdbestimmung beweist Notwendigkeit dienender Technik\n\n7-PUNKTE-SELF-CHECK:\n1. A-LAENGE: W1='Wahrscheinlich'(1W) ✓, W2='Vermutlich'(1W) ✓, W3='Vielleicht'(1W) ✓\n2. B-SOFORT-START: Alle B starten mit Szene ✓\n3. KEIN-SCHARNIER-IN-B: Kein weil/denn/da in B ✓\n4. C-STARTET-MIT-SCHARNIER: W1=da ✓, W2=denn ✓, W3=weil ✓\n5. KLISCHEE-FREI: Keine Klischees in B ✓\n6. LONGING-EINZIGARTIGKEIT: W1=Steuerbarkeit, W2=Durchgaengigkeit, W3=Entlastung ✓\n7. D-VARIATION: W1='oder?', W2='nicht wahr?', W3='sehe ich das richtig?' ✓\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Marktbeobachtung), Block 2 aktiv/macherhaft (eigenes Erlebnis), Block 3 warm/resonant (Werte-Verbindung).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
                 'wirklichkeiten' => [
                     [
                         'a' => 'Wahrscheinlich',
-                        'b' => 'kennt man das in der IT nur zu gut: Man oeffnet morgens das Logfile und sieht, wie IP-Adressen aus Fernost im Sekundentakt auftauchen, waehrend der Server-Luefter auf Hochtouren laeuft und am Monitor eine rote Warnung nach der anderen aufblinkt, da',
-                        'c' => 'echte Handlungsfaehigkeit erst dann entsteht, wenn klare Strukturen dafuer sorgen, dass man nicht mehr reagieren muss, sondern steuern kann',
+                        'b' => 'oeffnet man morgens das Logfile und sieht, wie IP-Adressen aus Fernost im Sekundentakt auftauchen, waehrend am Monitoring-Terminal eine rote Warnmeldung nach der anderen hochpoppt,',
+                        'c' => 'da echte Steuerbarkeit erst dann entsteht, wenn klare Strukturen dafuer sorgen, dass man nicht mehr reagieren muss, sondern lenken kann',
                         'd' => 'oder?',
                         'belief_reference' => 'Cloud-Migrationen enden im Chaos',
                         'psychological_layer' => 'environment',
@@ -518,8 +627,8 @@ class Stage01WarmUpAgent extends StageAgent
                     ],
                     [
                         'a' => 'Vermutlich',
-                        'b' => 'erinnern Sie sich noch gut an diesen Moment, als der Bildschirm schwarz wurde, die Luefter pfiffen und das Telefon pausenlos klingelte, weil nichts mehr ging, denn',
-                        'c' => 'wirkliche Kontinuitaet entsteht nur dort, wo jeder einzelne Schritt vorher durchdacht wurde, damit der Betrieb weiterlaeuft',
+                        'b' => 'erinnern Sie sich noch an diesen Moment, als der Bildschirm schwarz wurde, die Luefter pfiffen und die Support-Hotline nur noch das Besetztzeichen spielte,',
+                        'c' => 'denn wirkliche Durchgaengigkeit entsteht nur dort, wo jeder einzelne Schritt vorher durchdacht wurde, damit der Betrieb weiterlaeuft',
                         'd' => 'nicht wahr?',
                         'belief_reference' => 'Beim letzten Wechsel stand alles zwei Tage still',
                         'psychological_layer' => 'experience',
@@ -527,9 +636,9 @@ class Stage01WarmUpAgent extends StageAgent
                         'dornen_vermieden' => ['Chaos', 'Stillstand', 'Migration', 'Cloud'],
                     ],
                     [
-                        'a' => 'Ich waere ueberhaupt nicht ueberrascht, wenn',
-                        'b' => 'Sie als IT-Leiter abends manchmal vor dem Dashboard sitzen, die roten Ampeln zaehlen und sich fragen, ob die Technik gerade Ihnen dient oder ob Sie laengst der Technik dienen, weil',
-                        'c' => 'echte Reife und Entlastung sich darin zeigen, dass Systeme fuer Menschen arbeiten und nicht Menschen fuer Systeme',
+                        'a' => 'Vielleicht',
+                        'b' => 'sitzen Sie als IT-Leiter abends vor dem Deployment-Dashboard, zaehlen die offenen Incidents und fragen sich, ob die Technik gerade Ihnen dient oder ob Sie laengst der Technik dienen,',
+                        'c' => 'weil echte Entlastung sich darin zeigt, dass Systeme fuer Menschen arbeiten und nicht Menschen fuer Systeme',
                         'd' => 'sehe ich das richtig?',
                         'belief_reference' => 'Technologie soll dem Menschen dienen, nicht umgekehrt',
                         'psychological_layer' => 'values',
@@ -539,7 +648,7 @@ class Stage01WarmUpAgent extends StageAgent
                 ],
             ])),
 
-            // --- Scenario 2: Handwerk ---
+            // --- Scenario 2: Handwerk / Telefon (kontrastierend: anderer Kanal + andere Branche) ---
             new Message('user', "Kontext:\n".implode("\n", [
                 '- Branche: Handwerk / Sanierung',
                 '- Produkt/Dienstleistung: Komplettsanierung Badezimmer',
@@ -562,12 +671,12 @@ class Stage01WarmUpAgent extends StageAgent
                 '   -> KONTROLL-REFERENZ (principle): "Respekt vor dem Lebensraum des Kunden zeigt echte Wertschaetzung."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
-                'reasoning' => "BEDUERFNIS-KOMPASS: Komfort (Unzuverlaessigkeit → Verlangen nach Einfachheit und Planbarkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: UNZUVERLAESSIGKEIT\n  gegenteil: Planungssicherheit\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch messbare Meilensteine\n  MANGEL in B: Sichtbare Unzuverlaessigkeit (Plastikfolie im Wohnzimmer, Staubschicht auf dem Esstisch, Nachbar guckt ueber den Zaun)\n  GESETZ in C: Planungssicherheit entsteht durch verbindliche Meilensteine\n  BRUECKE: Unzuverlaessigkeit beweist Notwendigkeit messbarer Meilensteine\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: KONTROLLVERLUST UEBER ZEITPLAN\n  gegenteil: Termintreue\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch eingehaltene Absprachen\n  MANGEL in B: Wochen ohne Ende (Kaffeetasse neben dem Baulaerm, Kalender mit durchgestrichenen Terminen)\n  GESETZ in C: Verbindlichkeit zeigt sich in eingehaltenen Absprachen\n  BRUECKE: Terminueberschreitung beweist Notwendigkeit klarer Absprachen\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: VERLETZUNG DES PRIVATEN RAUMS\n  gegenteil: Respekt vor dem Lebensraum\n  naturgesetz_prinzip: Das Prinzip der Wertschaetzung durch Achtung des persoenlichen Raums\n  MANGEL in B: Fremde im intimsten Bereich (Schmutzige Stiefelspuren auf den Fliesen, offene Werkzeugkiste im Flur)\n  GESETZ in C: Echte Wertschaetzung zeigt sich im Respekt vor dem, was einem wichtig ist\n  BRUECKE: Missachtung des Raums beweist Notwendigkeit von Wertschaetzung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Handwerk), Block 2 aktiv/macherhaft (eigene Baustellen-Erfahrung), Block 3 warm/resonant (Rueckzugsort als Nominalisierung: 'Geborgenheit', 'Respekt').\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
+                'reasoning' => "BEDUERFNIS-KOMPASS: Komfort (Unzuverlaessigkeit → Verlangen nach Einfachheit und Planbarkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: UNZUVERLAESSIGKEIT\n  gegenteil: Planbarkeit\n  naturgesetz_prinzip: Das Prinzip der Verlassbarkeit durch verbindliche Meilensteine\n  MANGEL in B: Sichtbare Unzuverlaessigkeit (Plastikfolie ueber dem Sofa, Staubschicht auf dem Esstisch, Nachbar fragt ueber den Zaun)\n  GESETZ in C: Planbarkeit entsteht durch verbindliche Meilensteine\n  BRUECKE: Unzuverlaessigkeit beweist Notwendigkeit messbarer Meilensteine\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: KONTROLLVERLUST UEBER ZEITPLAN\n  gegenteil: Verlassbarkeit\n  naturgesetz_prinzip: Das Prinzip der Verlassbarkeit durch eingehaltene Absprachen\n  MANGEL in B: Wochen ohne Ende (Kalender mit durchgestrichenen Terminen, Kaffeetasse neben dem Baustaub)\n  GESETZ in C: Verlassbarkeit zeigt sich in eingehaltenen Absprachen\n  BRUECKE: Terminueberschreitung beweist Notwendigkeit klarer Absprachen\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: VERLETZUNG DES PRIVATEN RAUMS\n  gegenteil: Geborgenheit\n  naturgesetz_prinzip: Das Prinzip der Geborgenheit durch Achtung des persoenlichen Raums\n  MANGEL in B: Fremde im Privatbereich (Stiefelspuren auf den Fliesen, Werkzeugkiste im Flur)\n  GESETZ in C: Geborgenheit entsteht durch Respekt vor dem, was einem wichtig ist\n  BRUECKE: Missachtung des Raums beweist Notwendigkeit von Respekt\n\n7-PUNKTE-SELF-CHECK:\n1. A-LAENGE: W1='Wahrscheinlich'(1W) ✓, W2='Vermutlich'(1W) ✓, W3='Vielleicht'(1W) ✓\n2. B-SOFORT-START: Alle B starten mit Szene ✓\n3. KEIN-SCHARNIER-IN-B: Kein weil/denn/da in B ✓\n4. C-STARTET-MIT-SCHARNIER: W1=da ✓, W2=denn ✓, W3=weil ✓\n5. KLISCHEE-FREI: Keine Klischees aus Blacklist in B ✓\n6. LONGING-EINZIGARTIGKEIT: W1=Planbarkeit, W2=Verlassbarkeit, W3=Geborgenheit ✓\n7. D-VARIATION: W1='oder?', W2='stimmt\\'s?', W3='sehe ich das richtig?' ✓\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Handwerk), Block 2 aktiv/macherhaft (eigene Erfahrung), Block 3 warm/resonant (Geborgenheit, Respekt).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
                 'wirklichkeiten' => [
                     [
                         'a' => 'Wahrscheinlich',
-                        'b' => 'kennt man das im Handwerk nur zu gut: Plastikfolie ueber dem Sofa, eine feine Staubschicht auf dem Esstisch und der Nachbar, der ueber den Zaun guckt und fragt, wann es denn endlich fertig wird, da',
-                        'c' => 'echte Planungssicherheit nur dort entsteht, wo jeder Schritt vorher feststeht und man sich auf das verlassen kann, was vereinbart wurde',
+                        'b' => 'liegt gerade Plastikfolie ueber dem Sofa, eine feine Staubschicht bedeckt den Esstisch und der Nachbar guckt ueber den Zaun und fragt, wann das endlich fertig wird,',
+                        'c' => 'da echte Planbarkeit nur dort entsteht, wo jeder Schritt vorher feststeht und man sich auf das verlassen kann, was vereinbart wurde',
                         'd' => 'oder?',
                         'belief_reference' => 'Handwerker kommen nie puenktlich und der Preis explodiert',
                         'psychological_layer' => 'environment',
@@ -576,18 +685,18 @@ class Stage01WarmUpAgent extends StageAgent
                     ],
                     [
                         'a' => 'Vermutlich',
-                        'b' => 'haben Sie selbst schon erlebt, wie Sie morgens den Kalender aufschlagen, den dritten durchgestrichenen Fertigstellungstermin sehen und sich fragen, ob das jemals ein Ende nimmt, denn',
-                        'c' => 'Verbindlichkeit zeigt sich am Ende immer daran, dass Absprachen nicht nur auf dem Papier stehen, sondern tatsaechlich eingehalten werden',
-                        'd' => 'nicht wahr?',
+                        'b' => 'haben Sie selbst schon erlebt, wie Sie morgens den Kalender aufschlagen, den dritten durchgestrichenen Fertigstellungstermin sehen und sich fragen, ob das jemals ein Ende nimmt,',
+                        'c' => 'denn Verlassbarkeit zeigt sich am Ende immer daran, dass Absprachen nicht nur auf dem Papier stehen, sondern tatsaechlich eingehalten werden',
+                        'd' => "stimmt's?",
                         'belief_reference' => 'Letztes Mal war drei Wochen laenger Baustelle als geplant',
                         'psychological_layer' => 'experience',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['puenktlich', 'Preis', 'explodiert', 'Stress', 'Baustelle'],
                     ],
                     [
-                        'a' => 'Ich waere ueberhaupt nicht ueberrascht, wenn',
-                        'b' => 'Sie abends nach einem langen Tag einfach nur die Tuer hinter sich schliessen und durchatmen wollen — ohne schmutzige Stiefelspuren auf den Fliesen und ohne offene Werkzeugkiste im Flur, weil',
-                        'c' => 'echte Wertschaetzung und Geborgenheit sich darin zeigen, dass der Ort, an dem man sich erholt, mit Respekt behandelt wird',
+                        'a' => 'Vielleicht',
+                        'b' => 'wollen Sie abends nach einem langen Tag einfach nur die Tuer hinter sich schliessen und durchatmen — ohne schmutzige Stiefelspuren auf den Fliesen und ohne offene Werkzeugkiste im Flur,',
+                        'c' => 'weil echte Geborgenheit sich darin zeigt, dass der Ort, an dem man sich erholt, mit Respekt behandelt wird',
                         'd' => 'sehe ich das richtig?',
                         'belief_reference' => 'Mein Zuhause ist mein Rueckzugsort — ich will keinen Stress',
                         'psychological_layer' => 'values',
@@ -597,7 +706,7 @@ class Stage01WarmUpAgent extends StageAgent
                 ],
             ])),
 
-            // --- Scenario 3: Dienstleistung / Beratung ---
+            // --- Scenario 3: Dienstleistung / Beratung (POS, Skeptisch — kontrastiert zu Szenario 2) ---
             new Message('user', "Kontext:\n".implode("\n", [
                 '- Branche: Unternehmensberatung',
                 '- Produkt/Dienstleistung: Strategieberatung fuer Mittelstand',
@@ -620,12 +729,12 @@ class Stage01WarmUpAgent extends StageAgent
                 '   -> KONTROLL-REFERENZ (principle): "Geteilte Verantwortung traegt jede Partnerschaft."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
-                'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Schoenrednerei → Verlangen nach Verlaesslichkeit und Ehrlichkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: SCHOENREDNEREI\n  gegenteil: Transparenz\n  naturgesetz_prinzip: Das Prinzip der Klarheit durch ehrliche Kommunikation\n  MANGEL in B: Sichtbare Schoenrednerei (Dritter Termin, dieselbe PowerPoint-Folie, unbequeme Frage haengt im Raum)\n  GESETZ in C: Klarheit entsteht nur durch Ehrlichkeit\n  BRUECKE: Schoenrednerei beweist Notwendigkeit von Ehrlichkeit\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: FOLGENLOSIGKEIT\n  gegenteil: Nachhaltige Veraenderung\n  naturgesetz_prinzip: Das Prinzip der Wirksamkeit durch konsequente Umsetzung\n  MANGEL in B: Sichtbare Folgenlosigkeit (Ordner im Regal verstaubt, Empfehlungen nie umgesetzt, Team macht weiter wie vorher)\n  GESETZ in C: Wirksamkeit entsteht nur dort, wo Umsetzung begleitet wird\n  BRUECKE: Folgenlosigkeit beweist Notwendigkeit konsequenter Umsetzung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: ASYMMETRIE\n  gegenteil: Partnerschaft auf Augenhoehe\n  naturgesetz_prinzip: Das Prinzip des nachhaltigen Vertrauens durch geteilte Verantwortung\n  MANGEL in B: Sichtbare Asymmetrie (Berater redet, Geschaeftsfuehrer nickt, keiner fragt nach)\n  GESETZ in C: Nachhaltiges Vertrauen entsteht, wenn beide Seiten Verantwortung tragen\n  BRUECKE: Asymmetrie beweist Notwendigkeit geteilter Verantwortung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Beratung), Block 2 aktiv/macherhaft (eigene Beratungs-Erfahrung), Block 3 warm/resonant (Partnerschaft und Vertrauen als Nominalisierungen).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
+                'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Schoenrednerei → Verlangen nach Ehrlichkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: SCHOENREDNEREI\n  gegenteil: Klarheit\n  naturgesetz_prinzip: Das Prinzip der Klarheit durch ehrliche Kommunikation\n  MANGEL in B: Sichtbare Schoenrednerei (drittes Meeting, dieselbe PowerPoint-Folie, unbequeme Frage haengt im Raum)\n  GESETZ in C: Klarheit entsteht nur durch Ehrlichkeit\n  BRUECKE: Schoenrednerei beweist Notwendigkeit von Ehrlichkeit\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: FOLGENLOSIGKEIT\n  gegenteil: Wirksamkeit\n  naturgesetz_prinzip: Das Prinzip der Wirksamkeit durch Dranbleiben\n  MANGEL in B: Sichtbare Folgenlosigkeit (Beratungsordner verstaubt im Regal, Team macht weiter wie vorher)\n  GESETZ in C: Wirksamkeit entsteht nur dort, wo nach dem Reden auch gemacht wird\n  BRUECKE: Folgenlosigkeit beweist Notwendigkeit konsequenten Handelns\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: ASYMMETRIE\n  gegenteil: Augenhoehe\n  naturgesetz_prinzip: Das Prinzip der Augenhoehe durch geteilte Verantwortung\n  MANGEL in B: Sichtbare Asymmetrie (einer redet, einer nickt, keiner fragt nach)\n  GESETZ in C: Augenhoehe entsteht, wenn beide Seiten Verantwortung tragen\n  BRUECKE: Asymmetrie beweist Notwendigkeit geteilter Verantwortung\n\n7-PUNKTE-SELF-CHECK:\n1. A-LAENGE: W1='Wahrscheinlich'(1W) ✓, W2='Vermutlich'(1W) ✓, W3='Vielleicht'(1W) ✓\n2. B-SOFORT-START: Alle B starten mit Szene ✓\n3. KEIN-SCHARNIER-IN-B: Kein weil/denn/da in B ✓\n4. C-STARTET-MIT-SCHARNIER: W1=da ✓, W2=denn ✓, W3=weil ✓\n5. KLISCHEE-FREI: Keine Klischees in B ✓\n6. LONGING-EINZIGARTIGKEIT: W1=Klarheit, W2=Wirksamkeit, W3=Augenhoehe ✓\n7. D-VARIATION: W1='oder?', W2='nicht wahr?', W3='sehe ich das richtig?' ✓\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung), Block 2 aktiv/macherhaft (eigene Erfahrung), Block 3 warm/resonant (Augenhoehe und Vertrauen).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
                 'wirklichkeiten' => [
                     [
                         'a' => 'Wahrscheinlich',
-                        'b' => 'kennt man das in der Beratungsbranche nur zu gut: Im dritten Meeting leuchtet dieselbe PowerPoint-Folie auf, eine unbequeme Frage haengt im Raum und niemand spricht sie aus, da',
-                        'c' => 'echte Klarheit immer nur dort entsteht, wo auch die Dinge auf den Tisch kommen, die man nicht so gerne hoert',
+                        'b' => 'sitzt man im dritten Meeting, dieselbe PowerPoint-Folie leuchtet auf, eine unbequeme Frage haengt im Raum und niemand spricht sie aus,',
+                        'c' => 'da echte Klarheit immer nur dort entsteht, wo auch die Dinge auf den Tisch kommen, die man nicht so gerne hoert',
                         'd' => 'oder?',
                         'belief_reference' => 'Berater erzaehlen nur, was man hoeren will',
                         'psychological_layer' => 'environment',
@@ -634,8 +743,8 @@ class Stage01WarmUpAgent extends StageAgent
                     ],
                     [
                         'a' => 'Vermutlich',
-                        'b' => 'haben Sie auch schon erlebt, wie der Beratungsordner im Regal verstaubt, die Empfehlungen nie umgesetzt wurden und Ihr Team am naechsten Montag einfach weitermacht wie vorher, denn',
-                        'c' => 'nachhaltige Veraenderung entsteht nur dort, wo jemand auch nach dem Termin dranbleibt und gemeinsam Schritt fuer Schritt umsetzt',
+                        'b' => 'haben Sie auch schon erlebt, wie der Beratungsordner im Regal verstaubt, die Empfehlungen nie umgesetzt wurden und Ihr Team am naechsten Montag einfach weitermacht wie vorher,',
+                        'c' => 'denn echte Wirksamkeit entsteht nur dort, wo jemand auch nach dem Termin dranbleibt und gemeinsam Schritt fuer Schritt umsetzt',
                         'd' => 'nicht wahr?',
                         'belief_reference' => 'Der letzte Berater hat schoene Folien gemacht, aber nichts veraendert',
                         'psychological_layer' => 'experience',
@@ -643,9 +752,9 @@ class Stage01WarmUpAgent extends StageAgent
                         'dornen_vermieden' => ['Berater', 'hoeren will', 'Folien', 'Besserwisser'],
                     ],
                     [
-                        'a' => 'Ich waere ueberhaupt nicht ueberrascht, wenn',
-                        'b' => 'Sie als Geschaeftsfuehrer den Moment kennen, in dem der Berater redet, Sie hoeflich nicken und innerlich denken: Der versteht gar nicht, wie es hier wirklich laeuft, weil',
-                        'c' => 'nachhaltiges Vertrauen und echte Partnerschaft erst dann entstehen, wenn beide Seiten ehrlich sind und Verantwortung fuereinander uebernehmen',
+                        'a' => 'Vielleicht',
+                        'b' => 'kennen Sie als Geschaeftsfuehrer den Moment, in dem einer redet, Sie hoeflich nicken und innerlich denken: Der versteht gar nicht, wie es hier wirklich laeuft,',
+                        'c' => 'weil echte Augenhoehe und echtes Miteinander erst dann entstehen, wenn beide Seiten ehrlich sind und Verantwortung fuereinander uebernehmen',
                         'd' => 'sehe ich das richtig?',
                         'belief_reference' => 'Ich will einen Partner auf Augenhoehe, keinen Besserwisser',
                         'psychological_layer' => 'values',

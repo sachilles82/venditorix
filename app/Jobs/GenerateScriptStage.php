@@ -144,7 +144,7 @@ class GenerateScriptStage implements ShouldQueue
 
                     $empathyRepairs = $this->buildEmpathyRepairHints($policyAudit);
                     if ($empathyRepairs) {
-                        $correctionFeedback .= "\n\nEMPATHY-KORREKTUR:\n{$empathyRepairs}";
+                        $correctionFeedback .= "\n\nEMPATHY-DETAIL-KORREKTUR:\n{$empathyRepairs}";
                     }
 
                     $empathyHints = $orchestrator->buildEmpathyRepairHints(
