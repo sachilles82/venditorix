@@ -822,3 +822,32 @@ it('checkLongingAndHingeInC fails when C has no longing', function () {
     expect($result['passed'])->toBeFalse()
         ->and($result['violations'][0])->toContain('Longing');
 });
+
+// ==============================
+// Dorn-Check in B-blocks
+// ==============================
+
+it('detects thorn violation in B block not just C', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    // "verkaufen" is in VERTRAUEN cluster — if belief references trust,
+    // having "verkaufen" in B is a Dorn
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'denkt man sofort: Der will nur verkaufen', 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil Vertrauen zaehlt', 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $beliefs = ['Viele Kunden haben Angst vor Provision und versteckten Gebuehren'];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, $beliefs, $aiEvaluation);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_reason'])->toContain('Dornen-Verletzung');
+});

@@ -220,16 +220,17 @@ class BenchmarkQualityChecker
         $formeltreueCapScore = null;
         $natuerlichkeitCapScore = null;
 
-        // Check 1: Dornen-Cross-Match (only C-blocks)
-        $cBlocks = array_filter($blocks, fn (array $b) => ($b['block_type'] ?? '') === 'C');
+        // Check 1: Dornen-Cross-Match (B + C blocks)
+        $bcBlocks = array_filter($blocks, fn (array $b) => in_array($b['block_type'] ?? '', ['B', 'C']));
 
         foreach ($beliefs as $belief) {
-            foreach ($cBlocks as $block) {
+            foreach ($bcBlocks as $block) {
                 $violation = PsychologicalThornMap::findViolation($belief, $block['content']);
                 if ($violation) {
                     $violations[] = $violation;
                     $this->lowerCap($capScore, 1.5);
-                    $reasons[] = "Dornen-Verletzung: \"{$violation->violatingWord}\" (Cluster {$violation->clusterName}) in C-Teil";
+                    $blockType = $block['block_type'] ?? '?';
+                    $reasons[] = "Dornen-Verletzung: \"{$violation->violatingWord}\" (Cluster {$violation->clusterName}) in {$blockType}-Teil";
                 }
             }
         }
