@@ -81,6 +81,50 @@ return [
             'a_staffelung_required' => true,
             'd_variation_required' => true,
         ],
+
+        // Scene-Klischee-Blacklist fuer B-Teile
+        'scene_cliche_patterns' => [
+            'wohnzimmer',
+            'vertrag auf dem tisch',
+            'telefon klingelt',
+            'e-mail-postfach quillt ueber',
+            'chef ruft an',
+            'bildschirm leuchtet',
+            'schlaflose naechte',
+            'am tisch',
+            'auf dem tisch',
+            'broschuere',
+            'prospekt',
+            'kuechentisch',
+            'sofa',
+            'am schreibtisch',
+        ],
+
+        // Akademik-Blacklist fuer C-Teile
+        'akademik_blacklist' => [
+            'werthaltigkeit', 'souveraenitaet', 'implementierung', 'synergie',
+            'paradigma', 'kompetenz', 'transformation', 'exzellenz',
+            'potenzial', 'nachhaltigkeit', 'signifikant', 'manifestiert',
+            'konsolidierung', 'valorisierung', 'partizipation',
+        ],
+
+        // C-Schablonen-Patterns (Regex) — Phrasen die "fast-gut" klingen aber hohl sind
+        'c_schablonen_patterns' => [
+            'echte\s+\w+\s+(entsteht|zeigt\s+sich|beginnt|waechst)',
+            'wahre\s+\w+\s+(entsteht|zeigt\s+sich|beginnt)',
+            'bedeutet,?\s+dass',
+            'zeigt\s+sich\s+(immer\s+)?(darin|dort|dann)',
+            'nur\s+dort\s+(entsteht|beginnt|waechst)',
+        ],
+
+        // Verbotene B-Starter-Phrasen (zusaetzlich zu A-Staffelung-Overlap)
+        'forbidden_b_starters' => [
+            'kennen sie das',
+            'kennen sie diesen moment',
+            'sie kennen das',
+            'sie kennen sicher',
+            'man kennt das',
+        ],
     ],
 
 ];

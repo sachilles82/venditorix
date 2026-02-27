@@ -561,3 +561,46 @@ it('caps natuerlichkeit score when akademik_in_c fails', function () {
     expect($result['evaluation']['evaluations'][0]['scores']['natuerlichkeit'])->toBe(2.0)
         ->and($result['evaluation']['evaluations'][0]['scores']['formeltreue'])->toBe(4.0);
 });
+
+// ==============================
+// Config-sourced pattern verification
+// ==============================
+
+it('checkSceneCliche detects am_tisch from extended config list', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'sitzen Sie am Tisch und blaettern durch die Unterlagen', 'example_index' => 0, 'psychological_layer' => 'environment', 'meta' => null],
+    ];
+
+    $result = $checker->checkSceneCliche($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('am tisch');
+});
+
+it('checkSceneCliche detects auf_dem_tisch from extended config list', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'liegt das dritte Angebot auf dem Tisch', 'example_index' => 0, 'psychological_layer' => 'environment', 'meta' => null],
+    ];
+
+    $result = $checker->checkSceneCliche($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('auf dem tisch');
+});
+
+it('checkAkademikInC detects signifikant from extended config list', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil signifikant bessere Ergebnisse moeglich sind', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkAkademikInC($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('signifikant');
+});

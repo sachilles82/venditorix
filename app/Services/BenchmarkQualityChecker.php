@@ -12,6 +12,12 @@ use App\Support\ThornViolation;
 
 class BenchmarkQualityChecker
 {
+    private const HINGE_WORDS = ['weil', 'denn', 'da'];
+
+    private const HINGE_PATTERN = '/\b(weil|denn|da)\b/ui';
+
+    private const HINGE_PATTERN_START = '/^\s*(weil|denn|da)\b/ui';
+
     /** @var array<string> */
     private array $stopWords = ['der', 'die', 'das', 'ein', 'eine', 'und', 'oder', 'ist', 'sind', 'hat', 'haben', 'wird', 'werden', 'zu', 'von', 'mit', 'auf', 'in', 'an', 'für', 'nicht', 'sich', 'es', 'dass', 'auch', 'man', 'noch', 'wie', 'nur', 'aber', 'so', 'bei', 'nach', 'aus', 'wenn', 'dann', 'schon', 'sehr', 'viele', 'immer'];
 
@@ -222,7 +228,7 @@ class BenchmarkQualityChecker
                 $violation = PsychologicalThornMap::findViolation($belief, $block['content']);
                 if ($violation) {
                     $violations[] = $violation;
-                    $capScore = min($capScore ?? 1.5, 1.5);
+                    $this->lowerCap($capScore, 1.5);
                     $reasons[] = "Dornen-Verletzung: \"{$violation->violatingWord}\" (Cluster {$violation->clusterName}) in C-Teil";
                 }
             }
@@ -231,7 +237,7 @@ class BenchmarkQualityChecker
         // Check 2: Berater-Sprech (all blocks)
         $allText = implode(' ', array_column($blocks, 'content'));
         if (preg_match(FuchsVokabular::forbiddenTermsPattern(), $allText, $matches)) {
-            $capScore = min($capScore ?? 2.0, 2.0);
+            $this->lowerCap($capScore, 2.0);
             $reasons[] = "Berater-Sprech: \"{$matches[1]}\" gefunden";
         }
 
@@ -249,7 +255,7 @@ class BenchmarkQualityChecker
 
             $pattern = EbenenResonanz::forbiddenWordsPattern($layer);
             if (preg_match($pattern, $block['content'], $matches)) {
-                $capScore = min($capScore ?? 1.5, 1.5);
+                $this->lowerCap($capScore, 1.5);
                 $reasons[] = "Ebenen-Bruch: \"{$matches[0]}\" auf {$layer->label()}-Ebene verboten";
             }
         }
@@ -260,7 +266,7 @@ class BenchmarkQualityChecker
         $formeltreueChecks = ['hinge_in_b', 'single_hinge_in_c', 'c_starts_with_hinge'];
         foreach ($formeltreueChecks as $checkName) {
             if (isset($policyChecks[$checkName]) && ! ($policyChecks[$checkName]['passed'] ?? true)) {
-                $formeltreueCapScore = min($formeltreueCapScore ?? 2.0, 2.0);
+                $this->lowerCap($formeltreueCapScore, 2.0);
                 $reasons[] = "Formeltreue-Verletzung: {$checkName}";
             }
         }
@@ -272,17 +278,17 @@ class BenchmarkQualityChecker
         ];
         foreach ($natuerlichkeitChecks as $checkName => $maxScore) {
             if (isset($policyChecks[$checkName]) && ! ($policyChecks[$checkName]['passed'] ?? true)) {
-                $natuerlichkeitCapScore = min($natuerlichkeitCapScore ?? $maxScore, $maxScore);
+                $this->lowerCap($natuerlichkeitCapScore, $maxScore);
                 $reasons[] = "Natuerlichkeit-Verletzung: {$checkName}";
             }
         }
 
         // Merge dimension-specific caps into overall cap
         if ($formeltreueCapScore !== null) {
-            $capScore = min($capScore ?? $formeltreueCapScore, $formeltreueCapScore);
+            $this->lowerCap($capScore, $formeltreueCapScore);
         }
         if ($natuerlichkeitCapScore !== null) {
-            $capScore = min($capScore ?? $natuerlichkeitCapScore, $natuerlichkeitCapScore);
+            $this->lowerCap($capScore, $natuerlichkeitCapScore);
         }
 
         // Apply caps
@@ -503,8 +509,6 @@ class BenchmarkQualityChecker
     public function checkSingleHingeInC(array $blocks): array
     {
         $cBlocks = collect($blocks)->where('block_type', 'C');
-        $hingeWords = ['weil', 'denn', 'da'];
-        $hingeRegex = '/\b('.implode('|', array_map(fn (string $p) => preg_quote($p, '/'), $hingeWords)).')\b/ui';
         $violations = [];
         $repairs = [];
 
@@ -513,7 +517,7 @@ class BenchmarkQualityChecker
             $layer = $cBlock['psychological_layer'] ?? 'unknown';
             $content = $cBlock['content'];
 
-            preg_match_all($hingeRegex, $content, $matches);
+            preg_match_all(self::HINGE_PATTERN, $content, $matches);
             $count = count($matches[0] ?? []);
 
             if ($count !== 1) {
@@ -547,8 +551,6 @@ class BenchmarkQualityChecker
     public function checkHingeInB(array $blocks): array
     {
         $bBlocks = collect($blocks)->where('block_type', 'B');
-        $hingeWords = ['weil', 'denn', 'da'];
-        $hingeRegex = '/\b('.implode('|', array_map(fn (string $p) => preg_quote($p, '/'), $hingeWords)).')\b/ui';
         $violations = [];
         $repairs = [];
 
@@ -557,7 +559,7 @@ class BenchmarkQualityChecker
             $layer = $bBlock['psychological_layer'] ?? 'unknown';
             $content = $bBlock['content'];
 
-            if (preg_match($hingeRegex, $content, $matches)) {
+            if (preg_match(self::HINGE_PATTERN, $content, $matches)) {
                 $violations[] = "Wirklichkeit {$idx}: B-Teil enthaelt Scharnier-Wort '{$matches[1]}'";
                 $repairs[] = [
                     'check' => 'hinge_in_b',
@@ -585,8 +587,6 @@ class BenchmarkQualityChecker
     public function checkCStartsWithHinge(array $blocks): array
     {
         $cBlocks = collect($blocks)->where('block_type', 'C');
-        $hingeWords = ['weil', 'denn', 'da'];
-        $hingeRegex = '/^\s*('.implode('|', array_map(fn (string $p) => preg_quote($p, '/'), $hingeWords)).')\b/ui';
         $violations = [];
         $repairs = [];
 
@@ -595,7 +595,7 @@ class BenchmarkQualityChecker
             $layer = $cBlock['psychological_layer'] ?? 'unknown';
             $content = $cBlock['content'];
 
-            if (! preg_match($hingeRegex, $content)) {
+            if (! preg_match(self::HINGE_PATTERN_START, $content)) {
                 $violations[] = "Wirklichkeit {$idx}: C-Teil startet nicht mit Scharnier-Wort (weil/denn/da)";
                 $repairs[] = [
                     'check' => 'c_starts_with_hinge',
@@ -665,15 +665,11 @@ class BenchmarkQualityChecker
      */
     public function checkSceneCliche(array $blocks): array
     {
-        $clichePatterns = [
-            'wohnzimmer',
-            'vertrag auf dem tisch',
-            'telefon klingelt',
-            'e-mail-postfach quillt ueber',
-            'chef ruft an',
-            'bildschirm leuchtet',
-            'schlaflose naechte',
-        ];
+        $clichePatterns = config('venditorix.wirklichkeit_spec.scene_cliche_patterns', [
+            'wohnzimmer', 'vertrag auf dem tisch', 'telefon klingelt',
+            'e-mail-postfach quillt ueber', 'chef ruft an',
+            'bildschirm leuchtet', 'schlaflose naechte',
+        ]);
 
         $bBlocks = collect($blocks)->where('block_type', 'B');
         $violations = [];
@@ -722,11 +718,11 @@ class BenchmarkQualityChecker
      */
     public function checkAkademikInC(array $blocks): array
     {
-        $blacklist = [
+        $blacklist = config('venditorix.wirklichkeit_spec.akademik_blacklist', [
             'werthaltigkeit', 'souveraenitaet', 'implementierung', 'synergie',
             'paradigma', 'kompetenz', 'transformation', 'exzellenz',
             'potenzial', 'nachhaltigkeit',
-        ];
+        ]);
 
         $blacklistRegex = '/\b('.implode('|', array_map(fn (string $w) => preg_quote($w, '/'), $blacklist)).')\b/ui';
 
@@ -756,6 +752,11 @@ class BenchmarkQualityChecker
             'violations' => $violations,
             'repairs' => $repairs,
         ];
+    }
+
+    private function lowerCap(?float &$cap, float $max): void
+    {
+        $cap = min($cap ?? $max, $max);
     }
 
     private function containsAnyToken(string $haystack, array $tokens): bool
