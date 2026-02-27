@@ -374,7 +374,11 @@ test('agent instructions group beliefs by psychological layer with reframe logic
     $expBelief = Belief::factory()->forIndustry($industry)->create(['text' => 'Branche hat Probleme']);
     $valBelief = Belief::factory()->forProduct($product)->create([
         'text' => 'Verkaeufer wollen nur Provision',
-        'positive_reframe_logic' => 'Mein Verdienst ist die Folge Ihres Nutzens.',
+        'positive_reframe_logic' => [
+            'folk_rule' => 'Mein Verdienst ist die direkte Folge Ihres Nutzens.',
+            'principle' => 'Wirtschaftlicher Erfolg entsteht durch gegenseitigen Nutzen.',
+            'reframe_version' => 'v2',
+        ],
     ]);
 
     $script->beliefs()->attach([$envBelief->id, $expBelief->id, $valBelief->id]);
@@ -389,7 +393,7 @@ test('agent instructions group beliefs by psychological layer with reframe logic
         ->toContain('Markt ist schwierig')
         ->toContain('Branche hat Probleme')
         ->toContain('Verkaeufer wollen nur Provision')
-        ->toContain('Mein Verdienst ist die Folge Ihres Nutzens.');
+        ->toContain('Mein Verdienst ist die direkte Folge Ihres Nutzens.');
 });
 
 test('agent instructions contain NUR-directive for context', function () {

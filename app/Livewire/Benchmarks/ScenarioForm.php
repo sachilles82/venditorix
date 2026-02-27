@@ -422,11 +422,19 @@ class ScenarioForm extends Component
 
         $scope = BeliefScope::from($this->newBeliefScope);
 
+        $reframeLogic = null;
+        if ($this->newBeliefReframeLogic) {
+            $reframeLogic = [
+                'folk_rule' => $this->newBeliefReframeLogic,
+                'reframe_version' => 'v1',
+            ];
+        }
+
         $belief = Belief::create([
             'text' => $this->newBeliefText,
             'scope' => $scope,
             'psychological_layer' => self::mapScopeToLayer($scope),
-            'positive_reframe_logic' => $this->newBeliefReframeLogic ?: null,
+            'positive_reframe_logic' => $reframeLogic,
             'industry_id' => in_array($scope, [BeliefScope::Industry, BeliefScope::Product]) ? $this->industryId : null,
             'product_id' => $scope === BeliefScope::Product ? $this->productId : null,
             'user_id' => Auth::id(),
@@ -457,7 +465,7 @@ class ScenarioForm extends Component
         $agent = new ReframeLogicAgent($this->newBeliefText);
         $response = $agent->prompt($this->newBeliefText);
 
-        $this->newBeliefReframeLogic = $response['suggestion'] ?? '';
+        $this->newBeliefReframeLogic = $response['folk_rule'] ?? '';
     }
 
     private static function mapScopeToLayer(BeliefScope $scope): PsychologicalLayer

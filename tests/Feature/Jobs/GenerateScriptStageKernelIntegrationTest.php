@@ -58,10 +58,10 @@ function kernelPassingCertificationFake(): array
 function createKernelTestSetup(): array
 {
     $script = Script::factory()->withEmpathyMap()->create();
-    $belief = Belief::factory()->general()->create([
-        'text' => 'Zu teuer',
-        'positive_reframe_logic' => 'Echte Sicherheit entsteht durch Werthaltigkeit.',
-    ]);
+    $belief = Belief::factory()->general()->withReframeLogicV2(
+        principle: 'Echte Sicherheit entsteht durch Werthaltigkeit.',
+        folkRule: 'Wer billig kauft, kauft zweimal.',
+    )->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
     $stage = ScriptStage::factory()->create([
         'script_id' => $script->id,
@@ -142,10 +142,10 @@ test('policy audit does NOT contain empathy checks when no empathy map', functio
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     $script = Script::factory()->create();
-    $belief = Belief::factory()->general()->create([
-        'text' => 'Zu teuer',
-        'positive_reframe_logic' => 'Reframe vorhanden.',
-    ]);
+    $belief = Belief::factory()->general()->withReframeLogicV2(
+        principle: 'Reframe vorhanden.',
+        folkRule: 'Wer billig kauft, kauft zweimal.',
+    )->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
     $stage = ScriptStage::factory()->create([
         'script_id' => $script->id,
@@ -217,10 +217,10 @@ test('kernel_missing flag is set in policy_audit when empathy_map_id set but ker
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     $script = Script::factory()->withEmpathyMap()->create();
-    $belief = Belief::factory()->general()->create([
-        'text' => 'Zu teuer',
-        'positive_reframe_logic' => 'Reframe vorhanden.',
-    ]);
+    $belief = Belief::factory()->general()->withReframeLogicV2(
+        principle: 'Reframe vorhanden.',
+        folkRule: 'Wer billig kauft, kauft zweimal.',
+    )->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
     $stage = ScriptStage::factory()->create([
         'script_id' => $script->id,
@@ -294,10 +294,10 @@ test('correction feedback includes kernel_missing warning when empathy_map_id se
     QualityEvaluatorAgent::fake([$failingEval, kernelPassingCertificationFake()]);
 
     $script = Script::factory()->withEmpathyMap()->create();
-    $belief = Belief::factory()->general()->create([
-        'text' => 'Zu teuer',
-        'positive_reframe_logic' => 'Reframe vorhanden.',
-    ]);
+    $belief = Belief::factory()->general()->withReframeLogicV2(
+        principle: 'Reframe vorhanden.',
+        folkRule: 'Wer billig kauft, kauft zweimal.',
+    )->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
     $stage = ScriptStage::factory()->create([
         'script_id' => $script->id,
@@ -370,10 +370,10 @@ test('empathy kernel snapshot remains null when script has no empathy map', func
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     $script = Script::factory()->create();
-    $belief = Belief::factory()->general()->create([
-        'text' => 'Zu teuer',
-        'positive_reframe_logic' => 'Reframe vorhanden.',
-    ]);
+    $belief = Belief::factory()->general()->withReframeLogicV2(
+        principle: 'Reframe vorhanden.',
+        folkRule: 'Wer billig kauft, kauft zweimal.',
+    )->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
     $stage = ScriptStage::factory()->create([
         'script_id' => $script->id,
