@@ -103,7 +103,7 @@ class GenerateScriptStage implements ShouldQueue
                         'spec_version' => $policyAudit['meta']['spec_version'],
                     ]);
 
-                    $certification = $this->certifyBlocks($script, $this->stage);
+                    $certification = $this->certifyBlocks($script, $this->stage, $policyAudit);
 
                     if ($certification->passed || $correctionAttempt >= $maxCorrectionAttempts) {
                         if ($correctionAttempt >= $maxCorrectionAttempts
@@ -241,7 +241,7 @@ class GenerateScriptStage implements ShouldQueue
         throw $lastException;
     }
 
-    private function certifyBlocks(Script $script, ScriptStage $stage): CertificationResult
+    private function certifyBlocks(Script $script, ScriptStage $stage, ?array $policyAudit = null): CertificationResult
     {
         $blocks = $stage->blocks()->orderBy('sort_order')->get();
         if ($blocks->isEmpty()) {
@@ -287,6 +287,7 @@ class GenerateScriptStage implements ShouldQueue
                 $blockArrays,
                 $script->beliefs->pluck('text')->all(),
                 $result->toArray(),
+                $policyAudit,
             );
 
             $sanitizedEval = $capResult['evaluation'];
@@ -349,6 +350,7 @@ class GenerateScriptStage implements ShouldQueue
             'content' => $b->content,
             'example_index' => $b->example_index,
             'psychological_layer' => $b->psychological_layer,
+            'meta' => $b->meta,
         ])->all();
 
         $kernel = $stage->empathy_kernel_snapshot
@@ -359,6 +361,12 @@ class GenerateScriptStage implements ShouldQueue
         $checks = [
             'a_staffelung' => $checker->checkAStaffelung($blocks),
             'd_variation' => $checker->checkDVariation($blocks),
+            'single_hinge_in_c' => $checker->checkSingleHingeInC($blocks),
+            'hinge_in_b' => $checker->checkHingeInB($blocks),
+            'c_starts_with_hinge' => $checker->checkCStartsWithHinge($blocks),
+            'b_starter_overlap' => $checker->checkBStarterOverlap($blocks),
+            'scene_cliche' => $checker->checkSceneCliche($blocks),
+            'akademik_in_c' => $checker->checkAkademikInC($blocks),
         ];
 
         if ($kernel) {
@@ -380,7 +388,11 @@ class GenerateScriptStage implements ShouldQueue
                     }
                 }
                 foreach ($result['repairs'] ?? [] as $r) {
-                    if (str_contains($r, "Wirklichkeit {$idx}")) {
+                    if (is_array($r)) {
+                        if (($r['example_index'] ?? null) == $idx) {
+                            $exampleRepairs[] = $r;
+                        }
+                    } elseif (str_contains($r, "Wirklichkeit {$idx}")) {
                         $exampleRepairs[] = $r;
                     }
                 }
@@ -424,14 +436,37 @@ class GenerateScriptStage implements ShouldQueue
         $checkHints = collect($audit['checks'] ?? [])
             ->reject(fn (array $r) => $r['passed'] ?? true)
             ->filter(fn (array $r) => ! empty($r['repairs']))
-            ->map(fn (array $r, string $check) => strtoupper($check).': '.implode('; ', $r['repairs']));
+            ->map(fn (array $r, string $check) => strtoupper($check).': '.$this->formatRepairs($r['repairs']));
 
         $exampleHints = collect($audit['examples'] ?? [])
             ->reject(fn (array $r) => $r['passed'] ?? true)
             ->filter(fn (array $r) => ! empty($r['repairs']))
-            ->map(fn (array $r, int|string $idx) => "WIRKLICHKEIT {$idx}: ".implode('; ', $r['repairs']));
+            ->map(fn (array $r, int|string $idx) => "WIRKLICHKEIT {$idx}: ".$this->formatRepairs($r['repairs']));
 
         return $checkHints->merge($exampleHints)->implode("\n");
+    }
+
+    /**
+     * Format repair hints, handling both string and structured repair formats.
+     *
+     * @param  array<string|array{check: string, hint: string, preserve?: array<string>}>  $repairs
+     */
+    private function formatRepairs(array $repairs): string
+    {
+        return collect($repairs)->map(function (string|array $repair) {
+            if (is_string($repair)) {
+                return $repair;
+            }
+
+            $hint = $repair['hint'] ?? '';
+            $preserve = $repair['preserve'] ?? [];
+
+            if (! empty($preserve)) {
+                $hint .= ' (preserve: '.implode(', ', $preserve).')';
+            }
+
+            return $hint;
+        })->implode('; ');
     }
 
     /**
@@ -471,8 +506,7 @@ class GenerateScriptStage implements ShouldQueue
     /**
      * Build per-example empathy repair hints from specific check failures in policy_audit.
      *
-     * Currently handles mirror_token_b and longing_hinge_c checks.
-     * TODO: SceneAnchorCheck repair hints will be added when Sektion 5 implements the scene_anchor check infrastructure.
+     * Handles mirror_token_b, longing_hinge_c, and structured repair hints from new checks.
      *
      * @param  array{checks: array, examples: array, meta: array}  $audit
      */
@@ -499,6 +533,18 @@ class GenerateScriptStage implements ShouldQueue
                     $repairs = $longingCheck['repairs'] ?? [];
                     $relevantRepair = collect($repairs)->first(fn (string $r) => str_contains($r, 'Wirklichkeit') ? str_contains($r, "Wirklichkeit {$m[1]}") : true) ?? '';
                     $hints[] = "Wirklichkeit {$m[1]} (C): nutze {$type} — {$relevantRepair}";
+                }
+            }
+        }
+
+        $structuredChecks = ['scene_cliche', 'hinge_in_b', 'single_hinge_in_c', 'c_starts_with_hinge', 'b_starter_overlap', 'akademik_in_c'];
+        foreach ($structuredChecks as $checkName) {
+            $check = $checks[$checkName] ?? null;
+            if ($check && ! ($check['passed'] ?? true)) {
+                foreach ($check['repairs'] ?? [] as $repair) {
+                    if (is_array($repair)) {
+                        $hints[] = "Wirklichkeit {$repair['example_index']}: {$repair['hint']}";
+                    }
                 }
             }
         }

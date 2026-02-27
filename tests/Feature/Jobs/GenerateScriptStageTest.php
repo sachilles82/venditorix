@@ -12,9 +12,9 @@ use App\Models\ScriptStage;
 function wirklichkeitenFake(string $reasoning = 'Test reasoning'): array
 {
     return ['reasoning' => $reasoning, 'wirklichkeiten' => [
-        ['a' => 'Vermutlich', 'b' => 'haben Sie erlebt', 'c' => 'dass Anbieter nur an Provision denken', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
-        ['a' => 'Eventuell', 'b' => 'kennen Sie das Gefuehl', 'c' => 'dass echte Beratung zaehlt', 'd' => 'nicht wahr?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
-        ['a' => 'Vielleicht', 'b' => 'legen Sie Wert darauf', 'c' => 'dass Vertrauen entsteht', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'values', 'is_deduced' => true],
+        ['a' => 'Vermutlich', 'b' => 'haben Sie erlebt', 'c' => 'weil Anbieter nur an Provision denken', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
+        ['a' => 'Eventuell', 'b' => 'kennen Sie das Gefuehl', 'c' => 'denn echte Beratung zaehlt', 'd' => 'nicht wahr?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
+        ['a' => 'Vielleicht', 'b' => 'legen Sie Wert darauf', 'c' => 'da Vertrauen entsteht', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'values', 'is_deduced' => true],
     ]];
 }
 

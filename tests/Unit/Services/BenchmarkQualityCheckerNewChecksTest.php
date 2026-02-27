@@ -1,0 +1,563 @@
+<?php
+
+use App\Services\BenchmarkQualityChecker;
+
+uses(Tests\TestCase::class);
+
+// ==============================
+// checkSingleHingeInC
+// ==============================
+
+it('passes single_hinge_in_c when C has exactly one hinge', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil echte Klarheit nur dort entsteht, wo man hinschaut', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkSingleHingeInC($blocks);
+
+    expect($result['passed'])->toBeTrue()
+        ->and($result['violations'])->toBeEmpty();
+});
+
+it('fails single_hinge_in_c when C has zero hinges', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'echte Klarheit entsteht nur dort, wo man hinschaut', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkSingleHingeInC($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'])->toHaveCount(1)
+        ->and($result['violations'][0])->toContain('keines')
+        ->and($result['repairs'][0])->toBeArray()
+        ->and($result['repairs'][0]['check'])->toBe('single_hinge_in_c');
+});
+
+it('fails single_hinge_in_c when C has two hinges', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil echte Klarheit entsteht, denn man muss hinschauen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkSingleHingeInC($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'])->toHaveCount(1)
+        ->and($result['violations'][0])->toContain('2 Stueck');
+});
+
+// ==============================
+// checkHingeInB
+// ==============================
+
+it('passes hinge_in_b when B has no hinge words', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero und schauen auf die Zahlen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil echte Klarheit zaehlt', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkHingeInB($blocks);
+
+    expect($result['passed'])->toBeTrue()
+        ->and($result['violations'])->toBeEmpty();
+});
+
+it('fails hinge_in_b when B contains weil', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero, weil die Zahlen nicht stimmen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil echte Klarheit zaehlt', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'D', 'content' => 'oder?', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkHingeInB($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'])->toHaveCount(1)
+        ->and($result['violations'][0])->toContain('weil')
+        ->and($result['repairs'][0]['check'])->toBe('hinge_in_b')
+        ->and($result['repairs'][0]['preserve'])->toContain('mirror_token_b');
+});
+
+it('fails hinge_in_b when B contains da', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'schauen Sie auf den Bildschirm, da die Meldung blinkt', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkHingeInB($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'])->toHaveCount(1);
+});
+
+// ==============================
+// checkCStartsWithHinge
+// ==============================
+
+it('passes c_starts_with_hinge when C starts with weil', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil echte Klarheit zaehlt', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkCStartsWithHinge($blocks);
+
+    expect($result['passed'])->toBeTrue();
+});
+
+it('passes c_starts_with_hinge when C starts with denn', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'denn echte Partnerschaft braucht Vertrauen', 'example_index' => 0, 'psychological_layer' => 'experience'],
+    ];
+
+    $result = $checker->checkCStartsWithHinge($blocks);
+
+    expect($result['passed'])->toBeTrue();
+});
+
+it('fails c_starts_with_hinge when C starts without hinge', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'echte Klarheit entsteht nur dort', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkCStartsWithHinge($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['repairs'][0]['check'])->toBe('c_starts_with_hinge');
+});
+
+// ==============================
+// checkBStarterOverlap
+// ==============================
+
+it('passes b_starter_overlap when B does not start with A-Starter', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero und schauen auf die Zahlen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkBStarterOverlap($blocks);
+
+    expect($result['passed'])->toBeTrue();
+});
+
+it('fails b_starter_overlap when B starts with vermutlich', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'Vermutlich kennen Sie das Gefuehl', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkBStarterOverlap($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('vermutlich')
+        ->and($result['repairs'][0]['check'])->toBe('b_starter_overlap');
+});
+
+it('fails b_starter_overlap when B starts with wahrscheinlich', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'wahrscheinlich haben Sie schon erlebt', 'example_index' => 0, 'psychological_layer' => 'experience'],
+    ];
+
+    $result = $checker->checkBStarterOverlap($blocks);
+
+    expect($result['passed'])->toBeFalse();
+});
+
+// ==============================
+// checkSceneCliche
+// ==============================
+
+it('passes scene_cliche when B has no cliche', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'oeffnet man morgens das Logfile und sieht rote Warnmeldungen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkSceneCliche($blocks);
+
+    expect($result['passed'])->toBeTrue();
+});
+
+it('fails scene_cliche when B contains Wohnzimmer without anchor', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Wohnzimmer und schauen auf den Vertrag', 'example_index' => 0, 'psychological_layer' => 'environment', 'meta' => null],
+    ];
+
+    $result = $checker->checkSceneCliche($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('wohnzimmer')
+        ->and($result['repairs'][0]['check'])->toBe('scene_cliche');
+});
+
+it('passes scene_cliche when B contains Wohnzimmer with matching anchor', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        [
+            'block_type' => 'B',
+            'content' => 'sitzen Sie im Wohnzimmer und der Nachbar fragt',
+            'example_index' => 0,
+            'psychological_layer' => 'environment',
+            'meta' => [
+                'used_scene_anchor' => [
+                    'layer' => 'environment',
+                    'ort' => 'Wohnzimmer',
+                    'handlung' => 'Nachbar fragt',
+                    'gegenstand' => 'Plastikfolie',
+                ],
+            ],
+        ],
+    ];
+
+    $result = $checker->checkSceneCliche($blocks);
+
+    expect($result['passed'])->toBeTrue();
+});
+
+it('fails scene_cliche when B contains cliche but anchor does not match', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        [
+            'block_type' => 'B',
+            'content' => 'das Telefon klingelt und Sie greifen zum Hoerer',
+            'example_index' => 0,
+            'psychological_layer' => 'environment',
+            'meta' => [
+                'used_scene_anchor' => [
+                    'layer' => 'environment',
+                    'ort' => 'Buero',
+                    'handlung' => 'Hoerer greifen',
+                    'gegenstand' => 'Schreibtisch',
+                ],
+            ],
+        ],
+    ];
+
+    $result = $checker->checkSceneCliche($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('telefon klingelt');
+});
+
+it('fails scene_cliche when B has cliche and no meta at all', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'schlaflose Naechte quaelen Sie', 'example_index' => 0, 'psychological_layer' => 'values'],
+    ];
+
+    $result = $checker->checkSceneCliche($blocks);
+
+    expect($result['passed'])->toBeFalse();
+});
+
+// ==============================
+// checkAkademikInC
+// ==============================
+
+it('passes akademik_in_c when C has no akademik words', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil echte Klarheit nur dort entsteht, wo man hinschaut', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkAkademikInC($blocks);
+
+    expect($result['passed'])->toBeTrue();
+});
+
+it('fails akademik_in_c when C contains Synergie', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil echte Synergie der Schluessel zum Erfolg ist', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkAkademikInC($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('synergie')
+        ->and($result['repairs'][0]['check'])->toBe('akademik_in_c');
+});
+
+it('fails akademik_in_c when C contains Nachhaltigkeit', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil Nachhaltigkeit immer mehr zaehlt', 'example_index' => 0, 'psychological_layer' => 'values'],
+    ];
+
+    $result = $checker->checkAkademikInC($blocks);
+
+    expect($result['passed'])->toBeFalse();
+});
+
+it('fails akademik_in_c when C contains Werthaltigkeit', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'C', 'content' => 'weil Werthaltigkeit das Fundament ist', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkAkademikInC($blocks);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('werthaltigkeit');
+});
+
+// ==============================
+// enforceHardCaps with policy_audit
+// ==============================
+
+it('enforces hard cap from policy_audit hinge_in_b failure', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'weil Klarheit zaehlt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $policyAudit = [
+        'checks' => [
+            'hinge_in_b' => ['passed' => false, 'violations' => ['test'], 'repairs' => []],
+        ],
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, ['Belief'], $aiEvaluation, $policyAudit);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_max_score'])->toBe(2.0)
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBe(2.0);
+});
+
+it('enforces hard cap from policy_audit scene_cliche at 2.5', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'weil Klarheit zaehlt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.0, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $policyAudit = [
+        'checks' => [
+            'scene_cliche' => ['passed' => false, 'violations' => ['test'], 'repairs' => []],
+        ],
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, ['Belief'], $aiEvaluation, $policyAudit);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_max_score'])->toBe(2.5)
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBe(2.5);
+});
+
+it('applies lowest cap when multiple policy_audit checks fail', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'weil Klarheit zaehlt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $policyAudit = [
+        'checks' => [
+            'scene_cliche' => ['passed' => false, 'violations' => ['cliche'], 'repairs' => []],
+            'akademik_in_c' => ['passed' => false, 'violations' => ['akademik'], 'repairs' => []],
+            'hinge_in_b' => ['passed' => false, 'violations' => ['hinge'], 'repairs' => []],
+        ],
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, ['Belief'], $aiEvaluation, $policyAudit);
+
+    expect($result['hard_cap_applied'])->toBeTrue()
+        ->and($result['hard_cap_max_score'])->toBe(2.0);
+});
+
+it('does not apply policy_audit caps when all checks pass', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'weil Klarheit zaehlt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $policyAudit = [
+        'checks' => [
+            'hinge_in_b' => ['passed' => true, 'violations' => [], 'repairs' => []],
+            'single_hinge_in_c' => ['passed' => true, 'violations' => [], 'repairs' => []],
+        ],
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, ['Belief'], $aiEvaluation, $policyAudit);
+
+    expect($result['hard_cap_applied'])->toBeFalse()
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBe(4.5);
+});
+
+it('works without policy_audit (backward compatible)', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'weil Klarheit zaehlt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => []]],
+        'recommends_certification' => true,
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, ['Belief'], $aiEvaluation);
+
+    expect($result['hard_cap_applied'])->toBeFalse()
+        ->and($result['evaluation']['evaluations'][0]['overall'])->toBe(4.5);
+});
+
+// ==============================
+// Repair hint structure
+// ==============================
+
+it('produces structured repair hints with preserve arrays', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero, weil die Zahlen stimmen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $result = $checker->checkHingeInB($blocks);
+
+    expect($result['repairs'])->toHaveCount(1)
+        ->and($result['repairs'][0])->toHaveKeys(['check', 'example_index', 'layer', 'hint', 'preserve'])
+        ->and($result['repairs'][0]['check'])->toBe('hinge_in_b')
+        ->and($result['repairs'][0]['example_index'])->toBe(0)
+        ->and($result['repairs'][0]['layer'])->toBe('environment')
+        ->and($result['repairs'][0]['hint'])->toBeString()
+        ->and($result['repairs'][0]['preserve'])->toBeArray()
+        ->and($result['repairs'][0]['preserve'])->not->toBeEmpty();
+});
+
+// ==============================
+// enforceHardCaps caps formeltreue and natuerlichkeit scores
+// ==============================
+
+it('caps formeltreue score when hinge_in_b fails', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'weil Klarheit zaehlt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => ['formeltreue' => 4.0, 'natuerlichkeit' => 4.0]]],
+        'recommends_certification' => true,
+    ];
+
+    $policyAudit = [
+        'checks' => [
+            'hinge_in_b' => ['passed' => false, 'violations' => ['test'], 'repairs' => []],
+        ],
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, ['Belief'], $aiEvaluation, $policyAudit);
+
+    expect($result['evaluation']['evaluations'][0]['scores']['formeltreue'])->toBe(2.0)
+        ->and($result['evaluation']['evaluations'][0]['scores']['natuerlichkeit'])->toBe(4.0);
+});
+
+it('caps natuerlichkeit score when akademik_in_c fails', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'A', 'content' => 'Vermutlich'],
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero'],
+        ['block_type' => 'C', 'content' => 'weil Klarheit zaehlt'],
+        ['block_type' => 'D', 'content' => 'oder?'],
+    ];
+
+    $aiEvaluation = [
+        'evaluations' => [['overall' => 4.5, 'scores' => ['formeltreue' => 4.0, 'natuerlichkeit' => 4.0]]],
+        'recommends_certification' => true,
+    ];
+
+    $policyAudit = [
+        'checks' => [
+            'akademik_in_c' => ['passed' => false, 'violations' => ['test'], 'repairs' => []],
+        ],
+    ];
+
+    $result = $checker->enforceHardCaps($blocks, ['Belief'], $aiEvaluation, $policyAudit);
+
+    expect($result['evaluation']['evaluations'][0]['scores']['natuerlichkeit'])->toBe(2.0)
+        ->and($result['evaluation']['evaluations'][0]['scores']['formeltreue'])->toBe(4.0);
+});

@@ -25,6 +25,7 @@ class StageBlock extends Model
         'fuchs_ritterschlag',
         'sort_order',
         'example_index',
+        'meta',
         'is_user_edited',
     ];
 
@@ -36,6 +37,7 @@ class StageBlock extends Model
             'is_resonance_certified' => 'boolean',
             'detected_vague_terms' => 'array',
             'embedding' => 'array',
+            'meta' => 'array',
         ];
     }
 

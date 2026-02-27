@@ -35,10 +35,10 @@ it('creates a generation log entry on successful generation', function () {
         ->andReturn([
             'reasoning' => 'Test reasoning',
             'blocks' => [
-                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Test A', 'sort_order' => 0],
-                ['block_type' => 'B', 'label' => 'Wahrnehmungsbruecke', 'content' => 'Test B', 'sort_order' => 1],
-                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'Test C', 'sort_order' => 2],
-                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'Test D', 'sort_order' => 3],
+                ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Vermutlich', 'sort_order' => 0],
+                ['block_type' => 'B', 'label' => 'Wahrnehmungsbruecke', 'content' => 'haben Sie erlebt', 'sort_order' => 1],
+                ['block_type' => 'C', 'label' => 'Volksglaubenssatz', 'content' => 'weil echte Beratung zaehlt', 'sort_order' => 2],
+                ['block_type' => 'D', 'label' => 'Bestaetigungstag', 'content' => 'oder?', 'sort_order' => 3],
             ],
             'usage' => $mockUsage,
             'meta' => $mockMeta,

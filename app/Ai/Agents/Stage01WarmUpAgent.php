@@ -330,6 +330,14 @@ class Stage01WarmUpAgent extends StageAgent
         ### D-BLOCK (Bestaetigungstag) — HARD CONSTRAINTS:
         - 1-4 Woerter, MUSS ueber die 3 Wirklichkeiten variieren.
         - Verwende NICHT dreimal denselben Tag. Waehle aus: "oder?", "nicht wahr?", "stimmt's?", "sehe ich das richtig?"
+
+        ### SZENEN-ANKER (used_scene_anchor) — PFLICHT pro Wirklichkeit:
+        Dokumentiere fuer jede Wirklichkeit den konkreten Szenen-Anker im B-Teil:
+        - `layer`: Die psychologische Ebene (environment/experience/values)
+        - `ort`: Der konkrete Ort der Szene (z.B. "Serverraum", "Kueche", "Meetingraum")
+        - `handlung`: Die konkrete Handlung (z.B. "Logfile oeffnen", "Kalender aufschlagen")
+        - `gegenstand`: Der konkrete Gegenstand (z.B. "Monitoring-Terminal", "Beratungsordner")
+        Dies dient der automatischen Klischee-Pruefung: Nur wenn der Szenen-Anker explizit dokumentiert ist, wird ein allgemeines Bild NICHT als Klischee gewertet.
         CONSTRAINTS;
     }
 
@@ -624,6 +632,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'environment',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['Chaos', 'Stillstand', 'Migration', 'Cloud'],
+                        'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Serverraum', 'handlung' => 'Logfile oeffnen', 'gegenstand' => 'Monitoring-Terminal'],
                     ],
                     [
                         'a' => 'Vermutlich',
@@ -634,6 +643,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'experience',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['Chaos', 'Stillstand', 'Migration', 'Cloud'],
+                        'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Buero', 'handlung' => 'Bildschirm wird schwarz', 'gegenstand' => 'Support-Hotline'],
                     ],
                     [
                         'a' => 'Vielleicht',
@@ -644,6 +654,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'values',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['Chaos', 'Stillstand', 'Migration', 'Cloud'],
+                        'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Buero', 'handlung' => 'Incidents zaehlen', 'gegenstand' => 'Deployment-Dashboard'],
                     ],
                 ],
             ])),
@@ -682,6 +693,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'environment',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['puenktlich', 'Preis', 'explodiert', 'Stress', 'Baustelle'],
+                        'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Wohnzimmer', 'handlung' => 'Nachbar fragt', 'gegenstand' => 'Plastikfolie'],
                     ],
                     [
                         'a' => 'Vermutlich',
@@ -692,6 +704,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'experience',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['puenktlich', 'Preis', 'explodiert', 'Stress', 'Baustelle'],
+                        'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Kueche', 'handlung' => 'Kalender aufschlagen', 'gegenstand' => 'Fertigstellungstermin'],
                     ],
                     [
                         'a' => 'Vielleicht',
@@ -702,6 +715,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'values',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['puenktlich', 'Preis', 'explodiert', 'Stress', 'Baustelle'],
+                        'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Flur', 'handlung' => 'Tuer schliessen', 'gegenstand' => 'Stiefelspuren'],
                     ],
                 ],
             ])),
@@ -740,6 +754,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'environment',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['Berater', 'hoeren will', 'Folien', 'Besserwisser'],
+                        'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Meetingraum', 'handlung' => 'PowerPoint-Folie anschauen', 'gegenstand' => 'PowerPoint-Folie'],
                     ],
                     [
                         'a' => 'Vermutlich',
@@ -750,6 +765,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'experience',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['Berater', 'hoeren will', 'Folien', 'Besserwisser'],
+                        'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Buero', 'handlung' => 'Beratungsordner verstaubt', 'gegenstand' => 'Beratungsordner'],
                     ],
                     [
                         'a' => 'Vielleicht',
@@ -760,6 +776,7 @@ class Stage01WarmUpAgent extends StageAgent
                         'psychological_layer' => 'values',
                         'is_deduced' => false,
                         'dornen_vermieden' => ['Berater', 'hoeren will', 'Folien', 'Besserwisser'],
+                        'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Besprechungsraum', 'handlung' => 'hoeflich nicken', 'gegenstand' => 'Praesentationsfolie'],
                     ],
                 ],
             ])),
@@ -796,6 +813,12 @@ class Stage01WarmUpAgent extends StageAgent
                         'doubt_used' => $schema->string()->required(),
                         'mirror_token_used' => $schema->string()->required(),
                     ])->nullable(),
+                    'used_scene_anchor' => $schema->object([
+                        'layer' => $schema->string()->enum(['environment', 'experience', 'values'])->required(),
+                        'ort' => $schema->string()->description('Konkreter Ort der Szene (z.B. "Buero", "Serverraum", "Baustelle")')->required(),
+                        'handlung' => $schema->string()->description('Konkrete Handlung in der Szene (z.B. "Logfile oeffnen", "Kalender aufschlagen")')->required(),
+                        'gegenstand' => $schema->string()->description('Konkreter Gegenstand in der Szene (z.B. "Monitoring-Terminal", "Beratungsordner")')->required(),
+                    ])->nullable(),
                 ])->withoutAdditionalProperties()
             )->min($this->exampleCount)->max($this->exampleCount)->required(),
         ];
@@ -825,8 +848,10 @@ class Stage01WarmUpAgent extends StageAgent
         $sortOrder = 0;
 
         foreach ($response['wirklichkeiten'] as $exampleIndex => $wirklichkeit) {
+            $sceneAnchor = $wirklichkeit['used_scene_anchor'] ?? null;
+
             foreach ($labels as $key => $label) {
-                $blocks[] = [
+                $blockData = [
                     'block_type' => strtoupper($key),
                     'label' => $label,
                     'content' => $wirklichkeit[$key],
@@ -837,6 +862,12 @@ class Stage01WarmUpAgent extends StageAgent
                     'sort_order' => $sortOrder++,
                     'example_index' => $exampleIndex,
                 ];
+
+                if ($sceneAnchor && $key === 'b') {
+                    $blockData['meta'] = ['used_scene_anchor' => $sceneAnchor];
+                }
+
+                $blocks[] = $blockData;
             }
         }
 

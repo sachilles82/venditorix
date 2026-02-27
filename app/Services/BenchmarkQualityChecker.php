@@ -203,13 +203,16 @@ class BenchmarkQualityChecker
      *
      * @param  array<int, array{block_type: string, content: string, psychological_layer?: string}>  $blocks
      * @param  array<string>  $beliefs
+     * @param  array{checks?: array}|null  $policyAudit  Policy audit from validateWirklichkeiten (single source of truth for new checks)
      * @return array{hard_cap_applied: bool, hard_cap_reason: ?string, hard_cap_max_score: ?float, thorn_violations: array<ThornViolation>, evaluation: array}
      */
-    public function enforceHardCaps(array $blocks, array $beliefs, array $aiEvaluation): array
+    public function enforceHardCaps(array $blocks, array $beliefs, array $aiEvaluation, ?array $policyAudit = null): array
     {
         $violations = [];
         $capScore = null;
         $reasons = [];
+        $formeltreueCapScore = null;
+        $natuerlichkeitCapScore = null;
 
         // Check 1: Dornen-Cross-Match (only C-blocks)
         $cBlocks = array_filter($blocks, fn (array $b) => ($b['block_type'] ?? '') === 'C');
@@ -251,6 +254,37 @@ class BenchmarkQualityChecker
             }
         }
 
+        // Check 4: Policy-audit-based hard caps (single source of truth)
+        $policyChecks = $policyAudit['checks'] ?? [];
+
+        $formeltreueChecks = ['hinge_in_b', 'single_hinge_in_c', 'c_starts_with_hinge'];
+        foreach ($formeltreueChecks as $checkName) {
+            if (isset($policyChecks[$checkName]) && ! ($policyChecks[$checkName]['passed'] ?? true)) {
+                $formeltreueCapScore = min($formeltreueCapScore ?? 2.0, 2.0);
+                $reasons[] = "Formeltreue-Verletzung: {$checkName}";
+            }
+        }
+
+        $natuerlichkeitChecks = [
+            'b_starter_overlap' => 2.0,
+            'scene_cliche' => 2.5,
+            'akademik_in_c' => 2.0,
+        ];
+        foreach ($natuerlichkeitChecks as $checkName => $maxScore) {
+            if (isset($policyChecks[$checkName]) && ! ($policyChecks[$checkName]['passed'] ?? true)) {
+                $natuerlichkeitCapScore = min($natuerlichkeitCapScore ?? $maxScore, $maxScore);
+                $reasons[] = "Natuerlichkeit-Verletzung: {$checkName}";
+            }
+        }
+
+        // Merge dimension-specific caps into overall cap
+        if ($formeltreueCapScore !== null) {
+            $capScore = min($capScore ?? $formeltreueCapScore, $formeltreueCapScore);
+        }
+        if ($natuerlichkeitCapScore !== null) {
+            $capScore = min($capScore ?? $natuerlichkeitCapScore, $natuerlichkeitCapScore);
+        }
+
         // Apply caps
         $evaluation = $aiEvaluation;
         $hardCapApplied = $capScore !== null;
@@ -258,6 +292,13 @@ class BenchmarkQualityChecker
         if ($hardCapApplied) {
             foreach ($evaluation['evaluations'] as &$eval) {
                 $eval['overall'] = min($eval['overall'], $capScore);
+
+                if ($formeltreueCapScore !== null && isset($eval['scores']['formeltreue'])) {
+                    $eval['scores']['formeltreue'] = min($eval['scores']['formeltreue'], $formeltreueCapScore);
+                }
+                if ($natuerlichkeitCapScore !== null && isset($eval['scores']['natuerlichkeit'])) {
+                    $eval['scores']['natuerlichkeit'] = min($eval['scores']['natuerlichkeit'], $natuerlichkeitCapScore);
+                }
             }
             unset($eval);
 
@@ -443,6 +484,270 @@ class BenchmarkQualityChecker
                 $longingList = implode(', ', array_slice($longings, 0, 5));
                 $violations[] = "Wirklichkeit {$idx}: Kein Longing/Gain-Anker im C-Teil";
                 $repairs[] = "Verankere ein Longing: {$longingList}";
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check that each C block contains exactly one causal hinge word.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkSingleHingeInC(array $blocks): array
+    {
+        $cBlocks = collect($blocks)->where('block_type', 'C');
+        $hingeWords = ['weil', 'denn', 'da'];
+        $hingeRegex = '/\b('.implode('|', array_map(fn (string $p) => preg_quote($p, '/'), $hingeWords)).')\b/ui';
+        $violations = [];
+        $repairs = [];
+
+        foreach ($cBlocks as $cBlock) {
+            $idx = $cBlock['example_index'] ?? '?';
+            $layer = $cBlock['psychological_layer'] ?? 'unknown';
+            $content = $cBlock['content'];
+
+            preg_match_all($hingeRegex, $content, $matches);
+            $count = count($matches[0] ?? []);
+
+            if ($count !== 1) {
+                $found = $count === 0 ? 'keines' : "{$count} Stueck";
+                $violations[] = "Wirklichkeit {$idx}: C-Teil enthaelt {$found} Scharnier-Wort (erwartet: genau 1)";
+                $repairs[] = [
+                    'check' => 'single_hinge_in_c',
+                    'example_index' => $idx,
+                    'layer' => $layer,
+                    'hint' => $count === 0
+                        ? 'Fuege genau ein Scharnier-Wort (weil/denn/da) am Anfang von C ein.'
+                        : 'Entferne ueberzaehlige Scharnier-Woerter aus C. Behalte nur das erste.',
+                    'preserve' => ['a_staffelung', 'mirror_token_b', 'd_variation'],
+                ];
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check that B blocks do NOT contain causal hinge words (weil/denn/da).
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkHingeInB(array $blocks): array
+    {
+        $bBlocks = collect($blocks)->where('block_type', 'B');
+        $hingeWords = ['weil', 'denn', 'da'];
+        $hingeRegex = '/\b('.implode('|', array_map(fn (string $p) => preg_quote($p, '/'), $hingeWords)).')\b/ui';
+        $violations = [];
+        $repairs = [];
+
+        foreach ($bBlocks as $bBlock) {
+            $idx = $bBlock['example_index'] ?? '?';
+            $layer = $bBlock['psychological_layer'] ?? 'unknown';
+            $content = $bBlock['content'];
+
+            if (preg_match($hingeRegex, $content, $matches)) {
+                $violations[] = "Wirklichkeit {$idx}: B-Teil enthaelt Scharnier-Wort '{$matches[1]}'";
+                $repairs[] = [
+                    'check' => 'hinge_in_b',
+                    'example_index' => $idx,
+                    'layer' => $layer,
+                    'hint' => "Entferne '{$matches[1]}' aus B. C beginnt stattdessen mit '{$matches[1]}'.",
+                    'preserve' => ['mirror_token_b', 'no_hinge_in_b', 'layer_dramaturgie'],
+                ];
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check that each C block starts with a causal hinge word.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkCStartsWithHinge(array $blocks): array
+    {
+        $cBlocks = collect($blocks)->where('block_type', 'C');
+        $hingeWords = ['weil', 'denn', 'da'];
+        $hingeRegex = '/^\s*('.implode('|', array_map(fn (string $p) => preg_quote($p, '/'), $hingeWords)).')\b/ui';
+        $violations = [];
+        $repairs = [];
+
+        foreach ($cBlocks as $cBlock) {
+            $idx = $cBlock['example_index'] ?? '?';
+            $layer = $cBlock['psychological_layer'] ?? 'unknown';
+            $content = $cBlock['content'];
+
+            if (! preg_match($hingeRegex, $content)) {
+                $violations[] = "Wirklichkeit {$idx}: C-Teil startet nicht mit Scharnier-Wort (weil/denn/da)";
+                $repairs[] = [
+                    'check' => 'c_starts_with_hinge',
+                    'example_index' => $idx,
+                    'layer' => $layer,
+                    'hint' => "Setze 'weil', 'denn' oder 'da' an den Anfang von C.",
+                    'preserve' => ['mirror_token_b', 'a_staffelung', 'layer_dramaturgie'],
+                ];
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check that B blocks do NOT start with an A-Starter word.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkBStarterOverlap(array $blocks): array
+    {
+        $aStarterSets = config('venditorix.wirklichkeit_spec.a_staffelung', []);
+        $allStarters = collect($aStarterSets)->flatten()->map(fn (string $s) => mb_strtolower($s))->all();
+
+        $bBlocks = collect($blocks)->where('block_type', 'B');
+        $violations = [];
+        $repairs = [];
+
+        foreach ($bBlocks as $bBlock) {
+            $idx = $bBlock['example_index'] ?? '?';
+            $layer = $bBlock['psychological_layer'] ?? 'unknown';
+            $contentLower = mb_strtolower(trim($bBlock['content']));
+
+            foreach ($allStarters as $starter) {
+                if (str_starts_with($contentLower, $starter)) {
+                    $violations[] = "Wirklichkeit {$idx}: B-Teil startet mit A-Starter-Wort '{$starter}'";
+                    $repairs[] = [
+                        'check' => 'b_starter_overlap',
+                        'example_index' => $idx,
+                        'layer' => $layer,
+                        'hint' => "Entferne '{$starter}' am B-Anfang. B muss sofort mit einer Szene starten.",
+                        'preserve' => ['a_staffelung', 'mirror_token_b', 'layer_dramaturgie'],
+                    ];
+
+                    break;
+                }
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check B blocks for cliche patterns. Cliche is only allowed if used_scene_anchor explicitly contains it.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int, meta?: array|null}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkSceneCliche(array $blocks): array
+    {
+        $clichePatterns = [
+            'wohnzimmer',
+            'vertrag auf dem tisch',
+            'telefon klingelt',
+            'e-mail-postfach quillt ueber',
+            'chef ruft an',
+            'bildschirm leuchtet',
+            'schlaflose naechte',
+        ];
+
+        $bBlocks = collect($blocks)->where('block_type', 'B');
+        $violations = [];
+        $repairs = [];
+
+        foreach ($bBlocks as $bBlock) {
+            $idx = $bBlock['example_index'] ?? '?';
+            $layer = $bBlock['psychological_layer'] ?? 'unknown';
+            $contentLower = mb_strtolower($bBlock['content']);
+
+            $sceneAnchor = $bBlock['meta']['used_scene_anchor'] ?? null;
+            $anchorValues = $sceneAnchor
+                ? implode(' ', array_map(fn (mixed $v) => mb_strtolower((string) $v), array_values($sceneAnchor)))
+                : '';
+
+            foreach ($clichePatterns as $cliche) {
+                if (str_contains($contentLower, $cliche)) {
+                    if ($sceneAnchor && str_contains($anchorValues, $cliche)) {
+                        continue;
+                    }
+
+                    $violations[] = "Wirklichkeit {$idx}: B-Teil enthaelt Klischee '{$cliche}'";
+                    $repairs[] = [
+                        'check' => 'scene_cliche',
+                        'example_index' => $idx,
+                        'layer' => $layer,
+                        'hint' => "Ersetze '{$cliche}' durch ein branchenspezifisches Mikro-Detail.",
+                        'preserve' => ['mirror_token_b', 'a_staffelung', 'layer_dramaturgie'],
+                    ];
+                }
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check C blocks for akademik-blacklist words.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<array{check: string, example_index: int|string, layer: string, hint: string, preserve: array<string>}>}
+     */
+    public function checkAkademikInC(array $blocks): array
+    {
+        $blacklist = [
+            'werthaltigkeit', 'souveraenitaet', 'implementierung', 'synergie',
+            'paradigma', 'kompetenz', 'transformation', 'exzellenz',
+            'potenzial', 'nachhaltigkeit',
+        ];
+
+        $blacklistRegex = '/\b('.implode('|', array_map(fn (string $w) => preg_quote($w, '/'), $blacklist)).')\b/ui';
+
+        $cBlocks = collect($blocks)->where('block_type', 'C');
+        $violations = [];
+        $repairs = [];
+
+        foreach ($cBlocks as $cBlock) {
+            $idx = $cBlock['example_index'] ?? '?';
+            $layer = $cBlock['psychological_layer'] ?? 'unknown';
+
+            if (preg_match($blacklistRegex, $cBlock['content'], $matches)) {
+                $found = mb_strtolower($matches[1]);
+                $violations[] = "Wirklichkeit {$idx}: C-Teil enthaelt Akademik-Wort '{$found}'";
+                $repairs[] = [
+                    'check' => 'akademik_in_c',
+                    'example_index' => $idx,
+                    'layer' => $layer,
+                    'hint' => "Ersetze '{$found}' durch ein alltagssprachliches Synonym.",
+                    'preserve' => ['longing_hinge_c', 'mirror_token_b', 'layer_dramaturgie'],
+                ];
             }
         }
 
