@@ -8,7 +8,7 @@ use Laravel\Ai\Messages\MessageRole;
 
 uses(Tests\TestCase::class, RefreshDatabase::class);
 
-test('reframe few-shots contain no tag questions in suggestion', function () {
+test('reframe few-shots contain no tag questions in principle or folk_rule', function () {
     $agent = new ReframeLogicAgent('Test belief', CustomerNeed::Sicherheit);
     $messages = iterator_to_array($agent->messages());
 
@@ -16,11 +16,13 @@ test('reframe few-shots contain no tag questions in suggestion', function () {
 
     foreach ($assistantMessages as $msg) {
         $data = json_decode($msg->content, true);
-        if (isset($data['suggestion'])) {
-            expect($data['suggestion'])->not->toContain('oder?');
-            expect($data['suggestion'])->not->toContain('nicht wahr?');
-            expect($data['suggestion'])->not->toContain('stimmts?');
-            expect($data['suggestion'])->not->toContain("stimmt's?");
+        foreach (['principle', 'folk_rule'] as $field) {
+            if (isset($data[$field])) {
+                expect($data[$field])->not->toContain('oder?');
+                expect($data[$field])->not->toContain('nicht wahr?');
+                expect($data[$field])->not->toContain('stimmts?');
+                expect($data[$field])->not->toContain("stimmt's?");
+            }
         }
     }
 });
@@ -63,4 +65,27 @@ test('reframe few-shots contain no MBA terminology', function () {
             expect($content)->not->toContain($term);
         }
     }
+});
+
+test('stage01 few-shot user contexts use folk_rule and principle format', function () {
+    $script = \App\Models\Script::factory()->make(['id' => 1]);
+    $script->setRelation('beliefs', collect());
+    $script->setRelation('industry', \App\Models\Industry::factory()->make());
+    $script->setRelation('product', \App\Models\Product::factory()->make());
+    $script->setRelation('targetAudience', \App\Models\TargetAudience::factory()->make());
+
+    $agent = new \App\Ai\Agents\Stage01WarmUpAgent($script);
+    $messages = iterator_to_array($agent->messages());
+
+    $userMessages = array_filter($messages, fn ($m) => $m->role === \Laravel\Ai\Messages\MessageRole::User);
+
+    $hasNewFormat = false;
+    foreach ($userMessages as $msg) {
+        if (str_contains($msg->content, 'RICHTUNGS-IMPULS (folk_rule)')) {
+            $hasNewFormat = true;
+            expect($msg->content)->toContain('KONTROLL-REFERENZ (principle)');
+        }
+    }
+
+    expect($hasNewFormat)->toBeTrue();
 });

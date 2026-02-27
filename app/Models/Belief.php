@@ -30,7 +30,36 @@ class Belief extends Model
         return [
             'scope' => BeliefScope::class,
             'psychological_layer' => PsychologicalLayer::class,
+            'positive_reframe_logic' => 'array',
         ];
+    }
+
+    /**
+     * Check if this belief needs re-enrichment (reframe_version < v2).
+     */
+    public function needsReframeEnrichment(): bool
+    {
+        if (empty($this->positive_reframe_logic)) {
+            return true;
+        }
+
+        return ($this->positive_reframe_logic['reframe_version'] ?? null) !== 'v2';
+    }
+
+    /**
+     * Get the folk_rule from the reframe logic, if available.
+     */
+    public function reframeFolkRule(): ?string
+    {
+        return $this->positive_reframe_logic['folk_rule'] ?? null;
+    }
+
+    /**
+     * Get the principle from the reframe logic, if available.
+     */
+    public function reframePrinciple(): ?string
+    {
+        return $this->positive_reframe_logic['principle'] ?? null;
     }
 
     public function industry(): BelongsTo

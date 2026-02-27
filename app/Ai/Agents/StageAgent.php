@@ -454,7 +454,16 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
             $line .= "\n   DORNEN-BLACKLIST (diese Woerter NIEMALS im B- oder C-Teil verwenden!): [{$dornenList}]";
 
             if ($belief->positive_reframe_logic) {
-                $line .= "\n   -> RICHTUNGS-IMPULS (Kompass fuer Teil C, nicht woertlich uebernehmen): \"{$belief->positive_reframe_logic}\"";
+                $reframe = $belief->positive_reframe_logic;
+                $folkRule = $reframe['folk_rule'] ?? $reframe['suggestion'] ?? null;
+                $principle = $reframe['principle'] ?? null;
+
+                if ($folkRule) {
+                    $line .= "\n   -> RICHTUNGS-IMPULS (folk_rule — Kompass fuer Teil C, nicht woertlich uebernehmen): \"{$folkRule}\"";
+                }
+                if ($principle) {
+                    $line .= "\n   -> KONTROLL-REFERENZ (principle — Self-Check: Passt mein C-Teil zu diesem Prinzip?): \"{$principle}\"";
+                }
             }
 
             return $line;

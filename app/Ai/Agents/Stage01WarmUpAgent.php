@@ -115,7 +115,10 @@ class Stage01WarmUpAgent extends StageAgent
 
         1. **DORNEN-BLACKLIST (REITER-REGEL):** Du darfst die konkreten Problem-Woerter aus dem urspruenglichen Belief (z.B. "teuer", "Kosten", "schlecht", "oberflaechlich", "Geld", "Provision") NIEMALS im C-Teil wiederholen.
         2. **ABSTRAKTIONS-LIFT:** Steige immer eine logische Ebene hoeher. Sprich statt ueber "Kosten" ueber "Werthaltigkeit", statt ueber "Druck" ueber "Entscheidungssicherheit".
-        3. **NUTZE DIE REFRAME-LOGIK ALS KOMPASS, NICHT ALS VORLAGE:** Wenn eine Reframe-Logik zum Belief geliefert wird, gibt sie die RICHTUNG vor — kopiere sie NIEMALS woertlich! Verwandle sie in ein allgemeingueltiges "Naturgesetz des Marktes", das jeder Mensch sofort unterschreiben wuerde. Ignoriere den negativen Originaltext weitestgehend.
+        3. **NUTZE DIE REFRAME-LOGIK ALS KOMPASS, NICHT ALS VORLAGE:**
+           Wenn eine Reframe-Logik zum Belief geliefert wird, enthaelt sie zwei Teile:
+           - **folk_rule** = RICHTUNGS-IMPULS fuer den C-Teil. Gibt die Richtung vor — kopiere sie NIEMALS woertlich! Verwandle sie in ein allgemeingueltiges "Naturgesetz des Marktes", das jeder Mensch sofort unterschreiben wuerde.
+           - **principle** = KONTROLL-REFERENZ (Self-Check). Pruefe nach dem Schreiben: Passt mein C-Teil zur Richtung des Prinzips? Wenn nein → umformulieren.
         SCHLECHT (1:1 Kopie): "eine nachhaltige Beratungspartnerschaft darauf basiert, dass der langfristige Erfolg..."
         GUT (Naturgesetz): "echte Partnerschaften nur dann entstehen, wenn beide Seiten gewinnen"
 
@@ -149,7 +152,7 @@ class Stage01WarmUpAgent extends StageAgent
         Bevor du die Wirklichkeiten generierst, schreibe im Feld "reasoning" deinen genauen Plan:
         1. BEDUERFNIS-KOMPASS: Welches der 5 Grundbeduerfnisse (Profit, Sicherheit, Komfort, Ansehen, Freude) steckt hinter diesem Belief? Dies steuert die Richtung des C-Teils.
         2. Welche Dornen-Woerter des Beliefs setze ich auf die Blacklist?
-        3. Was ist die hoehere Wahrheit (Reframe-Logik) fuer den C-Teil? Wie formuliere ich sie als allgemeingueltiges Naturgesetz -- gefiltert durch das erkannte Grundbeduerfnis (NICHT woertlich kopieren)?
+        3. Was ist die hoehere Wahrheit (Reframe-Logik) fuer den C-Teil? Nutze die folk_rule als Richtungs-Impuls und das principle als Self-Check. Formuliere ein allgemeingueltiges Naturgesetz -- gefiltert durch das erkannte Grundbeduerfnis (NICHT woertlich kopieren)?
            WARUM-KETTE: belief_kern → gegenteil → naturgesetz_prinzip (Erst DENKEN, dann SCHREIBEN)
         4. Welches konkrete Szenario (Teil B) mit konkretem Ort, Handlung oder Gegenstand baue ich auf, das genau zu der Altersgruppe ({$ageGroup}) und Rolle ({$roleName}) passt? (Kamera-Regel: Nur filmbare Szenen!)
         5. GEDANKENLESEN-CHECK: Wuerde der Kunde bei dieser Formulierung innerlich nicken und denken "Woher weiss der das?"? Wenn nein → umformulieren! Eine Binsenweisheit, der niemand widerspricht, reicht NICHT — der Kunde muss sich ERKANNT fuehlen.
@@ -489,13 +492,16 @@ class Stage01WarmUpAgent extends StageAgent
                 '',
                 'Beliefs:',
                 'Umwelt: "Cloud-Migrationen enden im Chaos"',
-                'Reframe-Logik: "Strukturierte Uebergaenge schaffen operative Souveraenitaet statt Abhaengigkeit."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer den Umzug nicht plant, steht nachher im Regen."',
+                '   -> KONTROLL-REFERENZ (principle): "Strukturierte Uebergaenge sichern den laufenden Betrieb."',
                 '',
                 'Erfahrung: "Beim letzten Wechsel stand alles zwei Tage still"',
-                'Reframe-Logik: "Wer den Uebergang plant, gewinnt Handlungsfaehigkeit statt Stillstand."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn beim Wechsel der Laden stillsteht, hat keiner vorher nachgedacht."',
+                '   -> KONTROLL-REFERENZ (principle): "Geplante Uebergaenge halten den Betrieb am Laufen."',
                 '',
                 'Werte: "Technologie soll dem Menschen dienen, nicht umgekehrt"',
-                'Reframe-Logik: "Echte digitale Reife zeigt sich daran, dass Technik Menschen entlastet."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Gute Technik nimmt dir Arbeit ab, schlechte macht dir welche."',
+                '   -> KONTROLL-REFERENZ (principle): "Dienende Technik entlastet den Menschen im Alltag."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
                 'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Kontrollverlust → Verlangen nach Kontrolle und Souveraenitaet)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: KONTROLLVERLUST\n  gegenteil: Operative Souveraenitaet\n  naturgesetz_prinzip: Das Prinzip der Handlungsfaehigkeit durch Struktur\n  MANGEL in B: Sichtbarer Kontrollverlust (Logfile mit unbekannten IPs, rotes Blinken am Monitor)\n  GESETZ in C: Souveraenitaet entsteht durch Struktur\n  BRUECKE: Kontrollverlust beweist Notwendigkeit von Struktur\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: STILLSTAND\n  gegenteil: Reibungsloser Uebergang\n  naturgesetz_prinzip: Das Prinzip der Kontinuitaet durch Vorbereitung\n  MANGEL in B: Erzwungener Stillstand (Server-Luefter auf Hochtouren, Telefon klingelt pausenlos)\n  GESETZ in C: Kontinuitaet entsteht durch Vorbereitung\n  BRUECKE: Stillstand beweist Notwendigkeit von Vorbereitung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: FREMDBESTIMMUNG\n  gegenteil: Selbstbestimmte Techniknutzung\n  naturgesetz_prinzip: Das Prinzip der Entlastung durch dienende Technik\n  MANGEL in B: Technik diktiert den Takt (Dashboard voller roter Ampeln, Team wartet auf Freigabe)\n  GESETZ in C: Echte Reife zeigt sich in Entlastung\n  BRUECKE: Fremdbestimmung beweist Notwendigkeit dienender Technik\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Marktbeobachtung), Block 2 aktiv/macherhaft (eigenes Erlebnis), Block 3 warm/resonant (Werte-Verbindung durch Erickson'sche Nominalisierungen wie 'Entlastung' und 'Reife').\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
@@ -544,13 +550,16 @@ class Stage01WarmUpAgent extends StageAgent
                 '',
                 'Beliefs:',
                 'Umwelt: "Handwerker kommen nie puenktlich und der Preis explodiert"',
-                'Reframe-Logik: "Planungssicherheit entsteht durch verbindliche Zusagen mit messbaren Meilensteinen."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer vorher sagt, was es kostet und wann es fertig ist, dem glaubt man auch."',
+                '   -> KONTROLL-REFERENZ (principle): "Verbindliche Zusagen schaffen Vertrauen in den Zeitplan."',
                 '',
                 'Erfahrung: "Letztes Mal war drei Wochen laenger Baustelle als geplant"',
-                'Reframe-Logik: "Verbindlichkeit zeigt sich darin, dass Absprachen eingehalten werden."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer sich an Absprachen haelt, braucht keine Ausreden."',
+                '   -> KONTROLL-REFERENZ (principle): "Eingehaltene Absprachen beweisen Zuverlaessigkeit."',
                 '',
                 'Werte: "Mein Zuhause ist mein Rueckzugsort — ich will keinen Stress"',
-                'Reframe-Logik: "Echte Wertschaetzung des Zuhauses zeigt sich im Respekt vor dem Lebensraum des Kunden."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer ins fremde Wohnzimmer kommt, zieht die Schuhe aus."',
+                '   -> KONTROLL-REFERENZ (principle): "Respekt vor dem Lebensraum des Kunden zeigt echte Wertschaetzung."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
                 'reasoning' => "BEDUERFNIS-KOMPASS: Komfort (Unzuverlaessigkeit → Verlangen nach Einfachheit und Planbarkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: UNZUVERLAESSIGKEIT\n  gegenteil: Planungssicherheit\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch messbare Meilensteine\n  MANGEL in B: Sichtbare Unzuverlaessigkeit (Plastikfolie im Wohnzimmer, Staubschicht auf dem Esstisch, Nachbar guckt ueber den Zaun)\n  GESETZ in C: Planungssicherheit entsteht durch verbindliche Meilensteine\n  BRUECKE: Unzuverlaessigkeit beweist Notwendigkeit messbarer Meilensteine\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: KONTROLLVERLUST UEBER ZEITPLAN\n  gegenteil: Termintreue\n  naturgesetz_prinzip: Das Prinzip der Verbindlichkeit durch eingehaltene Absprachen\n  MANGEL in B: Wochen ohne Ende (Kaffeetasse neben dem Baulaerm, Kalender mit durchgestrichenen Terminen)\n  GESETZ in C: Verbindlichkeit zeigt sich in eingehaltenen Absprachen\n  BRUECKE: Terminueberschreitung beweist Notwendigkeit klarer Absprachen\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: VERLETZUNG DES PRIVATEN RAUMS\n  gegenteil: Respekt vor dem Lebensraum\n  naturgesetz_prinzip: Das Prinzip der Wertschaetzung durch Achtung des persoenlichen Raums\n  MANGEL in B: Fremde im intimsten Bereich (Schmutzige Stiefelspuren auf den Fliesen, offene Werkzeugkiste im Flur)\n  GESETZ in C: Echte Wertschaetzung zeigt sich im Respekt vor dem, was einem wichtig ist\n  BRUECKE: Missachtung des Raums beweist Notwendigkeit von Wertschaetzung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Handwerk), Block 2 aktiv/macherhaft (eigene Baustellen-Erfahrung), Block 3 warm/resonant (Rueckzugsort als Nominalisierung: 'Geborgenheit', 'Respekt').\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
@@ -599,13 +608,16 @@ class Stage01WarmUpAgent extends StageAgent
                 '',
                 'Beliefs:',
                 'Umwelt: "Berater erzaehlen nur, was man hoeren will"',
-                'Reframe-Logik: "Transparenz bedeutet, auch unangenehme Wahrheiten auszusprechen."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer nur Honig ums Maul schmiert, dem traut man nicht ueber den Weg."',
+                '   -> KONTROLL-REFERENZ (principle): "Ehrliche Kommunikation schafft belastbare Beziehungen."',
                 '',
                 'Erfahrung: "Der letzte Berater hat schoene Folien gemacht, aber nichts veraendert"',
-                'Reframe-Logik: "Nachhaltige Veraenderung entsteht durch konsequente Umsetzungsbegleitung."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Reden ist Silber, Umsetzen ist Gold."',
+                '   -> KONTROLL-REFERENZ (principle): "Begleitete Umsetzung bringt messbare Veraenderung."',
                 '',
                 'Werte: "Ich will einen Partner auf Augenhoehe, keinen Besserwisser"',
-                'Reframe-Logik: "Echte Partnerschaft entsteht, wenn beide Seiten ehrlich sind und Verantwortung teilen."',
+                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer nur redet und nie zuhoert, ist kein Partner."',
+                '   -> KONTROLL-REFERENZ (principle): "Geteilte Verantwortung traegt jede Partnerschaft."',
             ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
             new Message('assistant', json_encode([
                 'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Schoenrednerei → Verlangen nach Verlaesslichkeit und Ehrlichkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: SCHOENREDNEREI\n  gegenteil: Transparenz\n  naturgesetz_prinzip: Das Prinzip der Klarheit durch ehrliche Kommunikation\n  MANGEL in B: Sichtbare Schoenrednerei (Dritter Termin, dieselbe PowerPoint-Folie, unbequeme Frage haengt im Raum)\n  GESETZ in C: Klarheit entsteht nur durch Ehrlichkeit\n  BRUECKE: Schoenrednerei beweist Notwendigkeit von Ehrlichkeit\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: FOLGENLOSIGKEIT\n  gegenteil: Nachhaltige Veraenderung\n  naturgesetz_prinzip: Das Prinzip der Wirksamkeit durch konsequente Umsetzung\n  MANGEL in B: Sichtbare Folgenlosigkeit (Ordner im Regal verstaubt, Empfehlungen nie umgesetzt, Team macht weiter wie vorher)\n  GESETZ in C: Wirksamkeit entsteht nur dort, wo Umsetzung begleitet wird\n  BRUECKE: Folgenlosigkeit beweist Notwendigkeit konsequenter Umsetzung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: ASYMMETRIE\n  gegenteil: Partnerschaft auf Augenhoehe\n  naturgesetz_prinzip: Das Prinzip des nachhaltigen Vertrauens durch geteilte Verantwortung\n  MANGEL in B: Sichtbare Asymmetrie (Berater redet, Geschaeftsfuehrer nickt, keiner fragt nach)\n  GESETZ in C: Nachhaltiges Vertrauen entsteht, wenn beide Seiten Verantwortung tragen\n  BRUECKE: Asymmetrie beweist Notwendigkeit geteilter Verantwortung\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Beratung), Block 2 aktiv/macherhaft (eigene Beratungs-Erfahrung), Block 3 warm/resonant (Partnerschaft und Vertrauen als Nominalisierungen).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",

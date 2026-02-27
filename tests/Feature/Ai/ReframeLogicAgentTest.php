@@ -47,17 +47,29 @@ it('includes dreifach-zustimmungstest', function () {
         ->toContain('UNBETEILIGTER');
 });
 
-it('includes erickson nominalisierungen', function () {
+it('includes principle and folk_rule constraints', function () {
     $agent = new ReframeLogicAgent('Test belief');
 
     $instructions = $agent->instructions();
 
     expect($instructions)
-        ->toContain('Erickson')
-        ->toContain('Nominalisierung')
-        ->toContain('Handlungsfaehigkeit')
-        ->toContain('Souveraenitaet')
-        ->toContain('Werthaltigkeit');
+        ->toContain('principle')
+        ->toContain('folk_rule')
+        ->toContain('Stammtisch-Deutsch')
+        ->toContain('Max 16 Woerter')
+        ->toContain('Max 20 Woerter')
+        ->toContain('Hinge-Wort')
+        ->toContain('AKADEMIK-BLACKLIST')
+        ->toContain('No-Overlap-Regel')
+        ->toContain('C-Schablonen');
+});
+
+it('does not reference suggestion in instructions', function () {
+    $agent = new ReframeLogicAgent('Test belief');
+
+    $instructions = $agent->instructions();
+
+    expect($instructions)->not->toContain('suggestion');
 });
 
 it('includes the belief text in messages', function () {
@@ -70,7 +82,7 @@ it('includes the belief text in messages', function () {
         ->and($messages[6]->content)->toContain($beliefText);
 });
 
-it('includes three few-shot examples with warum-kette', function () {
+it('includes three few-shot examples with principle and folk_rule', function () {
     $agent = new ReframeLogicAgent('Test belief');
 
     $messages = iterator_to_array($agent->messages());
@@ -84,26 +96,26 @@ it('includes three few-shot examples with warum-kette', function () {
         ->toHaveKey('belief_kern')
         ->toHaveKey('gegenteil')
         ->toHaveKey('naturgesetz_prinzip')
-        ->toHaveKey('suggestion');
+        ->toHaveKey('principle')
+        ->toHaveKey('folk_rule')
+        ->not->toHaveKey('suggestion');
 
     // Example 2: Prozess-Ebene
     $example2 = json_decode($messages[3]->content, true);
     expect($example2)
-        ->toHaveKey('belief_kern')
-        ->toHaveKey('gegenteil')
-        ->toHaveKey('naturgesetz_prinzip')
-        ->toHaveKey('suggestion');
+        ->toHaveKey('principle')
+        ->toHaveKey('folk_rule')
+        ->not->toHaveKey('suggestion');
 
     // Example 3: Identitaets-Ebene
     $example3 = json_decode($messages[5]->content, true);
     expect($example3)
-        ->toHaveKey('belief_kern')
-        ->toHaveKey('gegenteil')
-        ->toHaveKey('naturgesetz_prinzip')
-        ->toHaveKey('suggestion');
+        ->toHaveKey('principle')
+        ->toHaveKey('folk_rule')
+        ->not->toHaveKey('suggestion');
 });
 
-it('has structured output schema with all four fields', function () {
+it('has structured output schema with principle and folk_rule instead of suggestion', function () {
     $agent = new ReframeLogicAgent('Test belief');
 
     $schema = $agent->schema(new \Illuminate\JsonSchema\JsonSchemaTypeFactory);
@@ -112,7 +124,9 @@ it('has structured output schema with all four fields', function () {
         ->toHaveKey('belief_kern')
         ->toHaveKey('gegenteil')
         ->toHaveKey('naturgesetz_prinzip')
-        ->toHaveKey('suggestion');
+        ->toHaveKey('principle')
+        ->toHaveKey('folk_rule')
+        ->not->toHaveKey('suggestion');
 });
 
 it('accepts optional customer need parameter', function () {
@@ -142,4 +156,42 @@ it('does not include beduerfnis filter when need is null', function () {
     $instructions = $agent->instructions();
 
     expect($instructions)->not->toContain('BEDUERFNIS-FILTER');
+});
+
+it('few-shot folk_rules contain no hinge words', function () {
+    $agent = new ReframeLogicAgent('Test belief');
+    $messages = iterator_to_array($agent->messages());
+
+    $hingeWords = ['weil', 'denn', 'da ', 'deshalb', 'daher', 'sodass', 'damit'];
+
+    $assistantMessages = array_filter($messages, fn ($m) => $m->role === \Laravel\Ai\Messages\MessageRole::Assistant);
+
+    foreach ($assistantMessages as $msg) {
+        $data = json_decode($msg->content, true);
+        if (isset($data['folk_rule'])) {
+            foreach ($hingeWords as $hinge) {
+                $pattern = '/\b'.preg_quote(trim($hinge), '/').'\b/iu';
+                expect(preg_match($pattern, $data['folk_rule']))->toBe(0, "folk_rule contains hinge word: {$hinge}");
+            }
+        }
+    }
+});
+
+it('few-shot principles contain no hinge words', function () {
+    $agent = new ReframeLogicAgent('Test belief');
+    $messages = iterator_to_array($agent->messages());
+
+    $hingeWords = ['weil', 'denn', 'deshalb', 'daher', 'sodass', 'damit'];
+
+    $assistantMessages = array_filter($messages, fn ($m) => $m->role === \Laravel\Ai\Messages\MessageRole::Assistant);
+
+    foreach ($assistantMessages as $msg) {
+        $data = json_decode($msg->content, true);
+        if (isset($data['principle'])) {
+            foreach ($hingeWords as $hinge) {
+                $pattern = '/\b'.preg_quote(trim($hinge), '/').'\b/iu';
+                expect(preg_match($pattern, $data['principle']))->toBe(0, "principle contains hinge word: {$hinge}");
+            }
+        }
+    }
 });

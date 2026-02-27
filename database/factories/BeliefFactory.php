@@ -71,9 +71,27 @@ class BeliefFactory extends Factory
         return $this->state(fn () => ['psychological_layer' => PsychologicalLayer::Values]);
     }
 
-    public function withReframeLogic(string $logic): static
+    /**
+     * @param  array{principle?: string, folk_rule?: string, suggestion?: string, reframe_version?: string}|string  $logic
+     */
+    public function withReframeLogic(array|string $logic): static
     {
+        if (is_string($logic)) {
+            $logic = ['suggestion' => $logic, 'reframe_version' => 'v1'];
+        }
+
         return $this->state(fn () => ['positive_reframe_logic' => $logic]);
+    }
+
+    public function withReframeLogicV2(string $principle = 'Dauerhafte Beziehungen leben von gegenseitigem Nutzen.', string $folkRule = 'Wo nur einer verdient, kauft bald keiner mehr.'): static
+    {
+        return $this->state(fn () => [
+            'positive_reframe_logic' => [
+                'principle' => $principle,
+                'folk_rule' => $folkRule,
+                'reframe_version' => 'v2',
+            ],
+        ]);
     }
 
     public function forUser(User $user): static

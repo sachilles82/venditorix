@@ -145,7 +145,9 @@ class ScriptOrchestratorAgent
     }
 
     /**
-     * Prüft, ob Beliefs noch keine Reframe-Logik haben und generiert diese.
+     * Enrich beliefs with reframe logic (v2: principle + folk_rule).
+     *
+     * Re-enriches when reframe_version < v2 (auto-upgrade from v1).
      */
     private function enrichBeliefsWithReframeLogic(Script $script, string $provider, string $model): void
     {
@@ -153,7 +155,7 @@ class ScriptOrchestratorAgent
         $need = $script->customer_need;
 
         foreach ($selectedBeliefs as $belief) {
-            if (empty($belief->positive_reframe_logic)) {
+            if ($belief->needsReframeEnrichment()) {
                 $reframeAgent = new ReframeLogicAgent($belief->text, $need);
 
                 $response = $reframeAgent->prompt(
@@ -162,9 +164,12 @@ class ScriptOrchestratorAgent
                     model: $model,
                 );
 
-                // Direkt speichern! Spart künftig Tokens, Latenz und Geld.
                 $belief->update([
-                    'positive_reframe_logic' => $response['suggestion'],
+                    'positive_reframe_logic' => [
+                        'principle' => $response['principle'],
+                        'folk_rule' => $response['folk_rule'],
+                        'reframe_version' => 'v2',
+                    ],
                 ]);
             }
         }

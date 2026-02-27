@@ -34,8 +34,8 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
             Das erkannte Grundbeduerfnis des Kunden ist: **{$this->need->label()}**
             {$this->need->promptHint()}
 
-            Filtere das naturgesetz_prinzip und die suggestion durch dieses Beduerfnis:
-            Die Warum-Kette wird: belief_kern → gegenteil → [{$this->need->label()}-Filter] → naturgesetz_prinzip → suggestion.
+            Filtere das naturgesetz_prinzip, das principle und die folk_rule durch dieses Beduerfnis:
+            Die Warum-Kette wird: belief_kern → gegenteil → [{$this->need->label()}-Filter] → naturgesetz_prinzip → principle + folk_rule.
             NEED;
         }
 
@@ -54,7 +54,7 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
 
         ## Warum-Kette (3 Pflicht-Schritte)
 
-        Du MUSST diese 3 Schritte in den entsprechenden Schema-Feldern durchlaufen, BEVOR du die suggestion formulierst:
+        Du MUSST diese 3 Schritte in den entsprechenden Schema-Feldern durchlaufen, BEVOR du principle und folk_rule formulierst:
 
         1. **BELIEF benennen** (→ belief_kern): Benenne den Kern-Schmerz des Beliefs in 1-3 Woertern (z.B. "EIGENNUTZ", "KONTROLLVERLUST", "SELBSTBILD / KOMPLEXITAET").
         2. **GEGENTEIL definieren** (→ gegenteil): Formuliere das Gegenteil als ZUSTAND, nicht als Werbeversprechen (z.B. "Beidseitiger wirtschaftlicher Mehrwert", nicht "Wir bieten fairen Preis").
@@ -62,25 +62,30 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
 
         ## Dreifach-Zustimmungstest
 
-        Pruefe deine suggestion mit diesem Test: "Wuerde ein WETTBEWERBER, ein KUNDE und ein UNBETEILIGTER diesem Satz gleichermassen zustimmen?"
+        Pruefe dein principle mit diesem Test: "Wuerde ein WETTBEWERBER, ein KUNDE und ein UNBETEILIGTER diesem Satz gleichermassen zustimmen?"
         Wenn NEIN → du bist im Werbe-Modus. Gehe zurueck zu Schritt 3 der Warum-Kette.
 
-        ## Erickson'sche Nominalisierungen
+        ## Zwei Ausgaben: principle + folk_rule
 
-        **VERBOTEN in der suggestion:**
-        - Konkrete Zahlen, Features, Produktnamen
-        - "Wir"-Bezug oder Anbieter-Referenz
-        - Pitch-Sprache, Werbeversprechen, Superlative
+        Du erzeugst ZWEI separate Saetze aus der Warum-Kette:
 
-        **GEFORDERT — "Leere Gefaesse" verwenden:**
-        Nutze abstrakte Nominalisierungen, die der Kunde mit eigener Bedeutung fuellt:
-        Handlungsfaehigkeit, Souveraenitaet, Planungssicherheit, Klarheit, Werthaltigkeit, Transparenz, Nachhaltiger Nutzen.
+        ### principle (Wert-Lift als Zustand)
+        - Beschreibt den abstrahierten Wert als allgemeingueltigen Zustand.
+        - Max 16 Woerter, genau 1 Verb, wenig Nominalisierungen.
+        - KEIN Hinge-Wort (weil, denn, da, deshalb, daher, sodass, damit).
+        - KEINE C-Schablonen: VERBOTEN sind Phrasen wie "echte X entsteht", "bedeutet, dass", "zeigt sich darin".
+        - Dient als Kontroll-Referenz (Self-Check): Passt der C-Teil der Wirklichkeit zur Richtung dieses Prinzips?
 
-        **Mapping (Konkretes → Nominalisierung):**
-        - Geld → Werthaltigkeit
-        - Zeit → Klarheit
-        - Vertrauen → Transparenz
-        - Qualitaet → Nachhaltiger Nutzen
+        ### folk_rule (Stammtisch-Deutsch)
+        - Alltagssprachlich, wie ein Sprichwort oder ein Satz am Stammtisch.
+        - Max 20 Woerter.
+        - KEIN Hinge-Wort (weil, denn, da, deshalb, daher, sodass, damit).
+        - KEINE Woerter aus der AKADEMIK-BLACKLIST: Werthaltigkeit, Souveraenitaet, Handlungsfaehigkeit,
+          Planungssicherheit, Nachhaltigkeit, Transparenz, Resilienz, Synergie, Effizienz, Paradigma,
+          Kompetenz, Potenzial, Implementierung, Evaluierung, Mehrwert, operativ, strategisch, signifikant.
+        - KEINE C-Schablonen: VERBOTEN sind Phrasen wie "echte X entsteht", "bedeutet, dass", "zeigt sich darin".
+        - Max 3 Inhaltswoerter duerfen mit dem principle uebereinstimmen (No-Overlap-Regel).
+        - Dient als Richtungs-Impuls fuer den C-Teil der Wirklichkeit (nicht woertlich uebernehmen).
 
         ## VERBOTE (Die Dornen-Vermeidung)
 
@@ -92,15 +97,15 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
 
         ## Tag-Question-Verbot
 
-        Die suggestion ist ein Kompass-Satz, KEIN fertiger Gespraechsbaustein.
-        Bestaetigungstags (oder?, nicht wahr?, stimmts?) gehoeren in den D-Teil und
-        sind in der suggestion VERBOTEN.
+        principle und folk_rule sind Kompass-Saetze, KEINE fertigen Gespraechsbausteine.
+        Bestaetigungstags (oder?, nicht wahr?, stimmts?) sind in beiden VERBOTEN.
 
         ## Output-Format
 
-        Ein praegnanter Satz in suggestion (max. 30 Woerter), der als logisches Fundament fuer den C-Teil (Volksglaubenssatz) im Yes-Set dient.
-        Die Felder belief_kern, gegenteil und naturgesetz_prinzip sind Pflicht-Denkschritte.
         Antworte ausschliesslich im strukturierten JSON-Format.
+        Die Felder belief_kern, gegenteil und naturgesetz_prinzip sind Pflicht-Denkschritte.
+        principle: Ein praegnanter Zustandssatz (max 16 Woerter).
+        folk_rule: Ein Stammtisch-Satz (max 20 Woerter), der als Richtungs-Impuls fuer den C-Teil im Yes-Set dient.
         INSTRUCTIONS;
     }
 
@@ -113,7 +118,8 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
                 'belief_kern' => 'EIGENNUTZ',
                 'gegenteil' => 'Beidseitiger wirtschaftlicher Nutzen',
                 'naturgesetz_prinzip' => 'Das Gesetz der fairen Zusammenarbeit',
-                'suggestion' => '...denn am Ende basiert jede dauerhafte Geschaeftsbeziehung auf dem Grundsatz, dass beide Seiten etwas davon haben.',
+                'principle' => 'Dauerhafte Geschaeftsbeziehungen leben von gegenseitigem Nutzen.',
+                'folk_rule' => 'Wo nur einer verdient, kauft bald keiner mehr.',
             ])),
 
             // Beispiel 2: Prozess-Ebene (Zeit/Chaos)
@@ -122,7 +128,8 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
                 'belief_kern' => 'KONTROLLVERLUST',
                 'gegenteil' => 'Arbeitsfaehigkeit und Sicherheit im Alltag',
                 'naturgesetz_prinzip' => 'Das Prinzip, dass gute Werkzeuge den Alltag leichter machen',
-                'suggestion' => '...weil echte Arbeitsfaehigkeit bedeutet, dass ein neues Werkzeug den Tagesablauf zu keinem Zeitpunkt lahmlegt.',
+                'principle' => 'Ein gutes Werkzeug fuegt sich in den Alltag ein.',
+                'folk_rule' => 'Wenn das neue Ding den Laden lahmlegt, taugt es nichts.',
             ])),
 
             // Beispiel 3: Identitaets-Ebene (Faehigkeit/Werte)
@@ -131,7 +138,8 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
                 'belief_kern' => 'SELBSTBILD / KOMPLEXITAET',
                 'gegenteil' => 'Durchblick und Beherrschbarkeit',
                 'naturgesetz_prinzip' => 'Das Gesetz der Reduktion auf das Wesentliche',
-                'suggestion' => '...denn gute Technik sich anfuehlt wie ein Werkzeug, das man nach fuenf Minuten bedienen kann, ohne die Anleitung zu lesen.',
+                'principle' => 'Gute Technik braucht keine Anleitung.',
+                'folk_rule' => 'Was man nach fuenf Minuten bedienen kann, ist gut gemacht.',
             ])),
 
             new Message('user', "Belief: \"{$this->beliefText}\""),
@@ -144,7 +152,8 @@ class ReframeLogicAgent implements Agent, Conversational, HasStructuredOutput
             'belief_kern' => $schema->string()->required(),
             'gegenteil' => $schema->string()->required(),
             'naturgesetz_prinzip' => $schema->string()->required(),
-            'suggestion' => $schema->string()->required(),
+            'principle' => $schema->string()->required(),
+            'folk_rule' => $schema->string()->required(),
         ];
     }
 }

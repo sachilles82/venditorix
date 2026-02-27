@@ -33,7 +33,7 @@ test('orchestrator generate returns blocks array', function () {
         'industry_id' => $industry->id,
         'product_id' => $product->id,
     ]);
-    $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $belief = Belief::factory()->general()->withReframeLogicV2()->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
 
     Stage01WarmUpAgent::fake([
@@ -62,7 +62,7 @@ test('orchestrator generate returns reasoning and blocks', function () {
         'industry_id' => $industry->id,
         'product_id' => $product->id,
     ]);
-    $belief = Belief::factory()->general()->create(['text' => 'Zu teuer']);
+    $belief = Belief::factory()->general()->withReframeLogicV2()->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
 
     Stage01WarmUpAgent::fake([
@@ -126,7 +126,8 @@ test('orchestrator passes customer need to reframe logic agent', function () {
             'belief_kern' => 'KOSTEN',
             'gegenteil' => 'Werthaltigkeit',
             'naturgesetz_prinzip' => 'Sicherheitsprinzip',
-            'suggestion' => 'Echte Sicherheit entsteht durch Werthaltigkeit.',
+            'principle' => 'Langfristige Sicherheit entsteht durch faire Gegenleistung.',
+            'folk_rule' => 'Billig kauft man zweimal.',
         ],
     ]);
 
