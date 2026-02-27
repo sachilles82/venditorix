@@ -206,39 +206,169 @@
             </div>
         </flux:card>
 
-        {{-- Section 8: Glaubenssaetze / Beliefs --}}
+        {{-- Section 8: Glaubenssaetze / Beliefs — Layer-Slots --}}
         <flux:card>
             <div class="flex items-center gap-3">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">8</span>
                 <flux:heading size="lg">{{ __('Glaubenssaetze') }}</flux:heading>
             </div>
-            <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie typische Bedenken und Vorurteile aus, die Ihre Kunden haben.') }}</flux:text>
+            <flux:text class="mt-1 pl-10">{{ __('Waehlen Sie pro psychologischer Ebene ein Bedenken aus, das Ihre Kunden typischerweise haben.') }}</flux:text>
+
+            @if($this->coveredLayerCount < 3)
+                <div class="mt-3 pl-10">
+                    <flux:callout icon="exclamation-triangle" class="!border-amber-200 !bg-amber-50/50 dark:!border-amber-800/50 dark:!bg-amber-950/20">
+                        <flux:callout.text>{{ __(':count von 3 Ebenen abgedeckt. Fehlende Ebenen werden von der KI deduziert.', ['count' => $this->coveredLayerCount]) }}</flux:callout.text>
+                    </flux:callout>
+                </div>
+            @endif
 
             <div class="mt-4 space-y-5 pl-10">
-                <x-belief-chips
-                    :beliefs="$this->generalBeliefs"
-                    :selected-belief-ids="$selectedBeliefIds"
-                    scope="general"
-                    :label="__('Allgemeine Verkaufer-Vorbehalte')"
-                />
+                @foreach(\App\Enums\PsychologicalLayer::cases() as $layer)
+                    @php
+                        $layerValue = $layer->value;
+                        $layerBeliefs = $this->beliefsByLayer[$layerValue] ?? collect();
+                        $selectedBelief = $this->selectedBeliefPerLayer[$layerValue] ?? null;
+                        $suggestion = $empathySuggestions[$layerValue] ?? null;
+                        $isConfirmed = $confirmedSuggestions[$layerValue] ?? false;
+                        $scopeForLayer = match($layerValue) {
+                            'environment' => 'general',
+                            'experience' => 'industry',
+                            'values' => 'product',
+                        };
+                        $layerLabels = [
+                            'environment' => __('Umwelt-Ebene'),
+                            'experience' => __('Erfahrungs-Ebene'),
+                            'values' => __('Werte-Ebene'),
+                        ];
+                        $layerDescriptions = [
+                            'environment' => __('Was der Markt dem Kunden zeigt — Leichtes Ja'),
+                            'experience' => __('Was der Kunde selbst erlebt — Tieferes Ja'),
+                            'values' => __('Was dem Kunden wichtig ist — Verbindendes Ja'),
+                        ];
+                    @endphp
 
-                @if($industryId)
-                    <x-belief-chips
-                        :beliefs="$this->industryBeliefs"
-                        :selected-belief-ids="$selectedBeliefIds"
-                        scope="industry"
-                        :label="__('Branchenspezifisch') . ': ' . $this->industries->firstWhere('id', $industryId)?->name"
-                    />
-                @endif
+                    <div wire:key="layer-slot-{{ $layerValue }}" class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base">{{ $layer->icon() }}</span>
+                            <flux:heading size="sm">{{ $layerLabels[$layerValue] }}</flux:heading>
+                            @if($selectedBelief || $isConfirmed)
+                                <flux:badge color="green" size="sm">{{ __('Abgedeckt') }}</flux:badge>
+                            @else
+                                <flux:badge color="zinc" size="sm">{{ __('Offen') }}</flux:badge>
+                            @endif
+                        </div>
+                        <flux:text class="mt-1 text-xs">{{ $layerDescriptions[$layerValue] }}</flux:text>
 
-                @if($productId)
-                    <x-belief-chips
-                        :beliefs="$this->productBeliefs"
-                        :selected-belief-ids="$selectedBeliefIds"
-                        scope="product"
-                        :label="__('Produktspezifisch') . ': ' . $this->products->firstWhere('id', $productId)?->name"
-                    />
-                @endif
+                        {{-- Currently selected belief --}}
+                        @if($selectedBelief)
+                            <div class="mt-3 flex items-center gap-2 rounded-md bg-zinc-900/5 px-3 py-2 dark:bg-zinc-100/5">
+                                <flux:icon.check-circle class="size-4 shrink-0 text-green-600 dark:text-green-400" />
+                                <flux:text class="flex-1 text-sm font-medium">{{ $selectedBelief->text }}</flux:text>
+                                <flux:badge size="sm">{{ $selectedBelief->scope->label() }}</flux:badge>
+                            </div>
+                        @elseif($isConfirmed && $suggestion)
+                            <div class="mt-3 flex items-center gap-2 rounded-md bg-amber-50 px-3 py-2 dark:bg-amber-950/20">
+                                <flux:icon.light-bulb class="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                                <flux:text class="flex-1 text-sm font-medium">{{ $suggestion }}</flux:text>
+                                <flux:badge color="amber" size="sm">{{ __('Empathy') }}</flux:badge>
+                                <flux:button
+                                    type="button"
+                                    wire:click="dismissSuggestion('{{ $layerValue }}')"
+                                    variant="ghost"
+                                    size="xs"
+                                    icon="x-mark"
+                                />
+                            </div>
+                        @endif
+
+                        {{-- Empathy suggestion (not yet confirmed) --}}
+                        @if(!$selectedBelief && !$isConfirmed && $suggestion)
+                            <div class="mt-3 rounded-md border border-dashed border-amber-300 bg-amber-50/50 p-3 dark:border-amber-700 dark:bg-amber-950/10">
+                                <flux:text class="text-sm">{{ __('Vorschlag aus EmpathyMap:') }}</flux:text>
+                                <flux:text class="mt-1 text-sm font-medium italic">{{ $suggestion }}</flux:text>
+                                <div class="mt-2 flex gap-2">
+                                    <flux:button
+                                        type="button"
+                                        wire:click="confirmSuggestion('{{ $layerValue }}')"
+                                        variant="primary"
+                                        size="xs"
+                                        icon="check"
+                                    >
+                                        {{ __('Uebernehmen') }}
+                                    </flux:button>
+                                    <flux:button
+                                        type="button"
+                                        wire:click="dismissSuggestion('{{ $layerValue }}')"
+                                        variant="ghost"
+                                        size="xs"
+                                        icon="x-mark"
+                                    >
+                                        {{ __('Verwerfen') }}
+                                    </flux:button>
+                                </div>
+                            </div>
+                        @endif
+
+                        {{-- Suggest from EmpathyMap button --}}
+                        @if(!$selectedBelief && !$isConfirmed && !$suggestion && $empathyMapId)
+                            <div class="mt-3">
+                                <flux:button
+                                    type="button"
+                                    wire:click="suggestFromEmpathy('{{ $layerValue }}')"
+                                    wire:loading.attr="disabled"
+                                    variant="ghost"
+                                    size="sm"
+                                    icon="light-bulb"
+                                >
+                                    <span wire:loading.remove wire:target="suggestFromEmpathy('{{ $layerValue }}')">{{ __('Vorschlag aus EmpathyMap') }}</span>
+                                    <span wire:loading wire:target="suggestFromEmpathy('{{ $layerValue }}')">{{ __('Wird geladen...') }}</span>
+                                </flux:button>
+                            </div>
+                        @endif
+
+                        {{-- Available beliefs for this layer --}}
+                        @if($layerBeliefs->isNotEmpty())
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                @foreach($layerBeliefs as $belief)
+                                    <button
+                                        type="button"
+                                        wire:click="toggleBelief({{ $belief->id }})"
+                                        wire:key="belief-chip-{{ $belief->id }}"
+                                        @class([
+                                            'inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-150 cursor-pointer',
+                                            'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' => $selectedBelief?->id === $belief->id,
+                                            'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700' => $selectedBelief?->id !== $belief->id,
+                                        ])
+                                    >
+                                        <span class="mr-1 text-xs opacity-70">{{ $belief->scope->label() }}</span>{{ $belief->text }}
+                                    </button>
+                                @endforeach
+
+                                <button
+                                    type="button"
+                                    wire:click="$set('newBeliefScope', '{{ $scopeForLayer }}')"
+                                    x-on:click="$flux.modal('create-belief').show()"
+                                    class="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-600 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:text-zinc-300"
+                                >
+                                    <flux:icon.plus class="size-3.5" />
+                                    {{ __('Eigenen hinzufuegen') }}
+                                </button>
+                            </div>
+                        @else
+                            <div class="mt-3">
+                                <button
+                                    type="button"
+                                    wire:click="$set('newBeliefScope', '{{ $scopeForLayer }}')"
+                                    x-on:click="$flux.modal('create-belief').show()"
+                                    class="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-sm text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:border-zinc-600 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:text-zinc-300"
+                                >
+                                    <flux:icon.plus class="size-3.5" />
+                                    {{ __('Glaubenssatz hinzufuegen') }}
+                                </button>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
 
                 <flux:error name="selectedBeliefIds" />
             </div>

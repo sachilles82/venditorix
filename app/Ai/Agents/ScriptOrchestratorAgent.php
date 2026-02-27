@@ -50,13 +50,32 @@ class ScriptOrchestratorAgent
             $this->rankBeliefs($selectedBeliefs, $kernel);
         }
 
-        $selectionMeta = collect($selectedBeliefs)->map(fn ($belief, $layer) => [
-            'belief_id' => $belief->id,
-            'belief_text' => $belief->text,
-            'scope' => $belief->scope->value,
-            'layer' => $layer,
-            'selection_reason' => 'scope_priority',
-        ])->values()->all();
+        $beliefSourceMeta = $script->belief_source_meta ?? [];
+
+        $selectionMeta = collect($selectedBeliefs)->map(function ($belief, $layer) use ($beliefSourceMeta) {
+            $source = $this->resolveBeliefSource($layer, $belief->id, $beliefSourceMeta);
+
+            return [
+                'belief_id' => $belief->id,
+                'belief_text' => $belief->text,
+                'scope' => $belief->scope->value,
+                'layer' => $layer,
+                'belief_source' => $source,
+                'selection_reason' => 'scope_priority',
+            ];
+        })->values()->all();
+
+        $unselectedLayers = $this->identifyUnselectedLayers($selectedBeliefs, $beliefSourceMeta);
+        foreach ($unselectedLayers as $layerEntry) {
+            $selectionMeta[] = [
+                'belief_id' => null,
+                'belief_text' => $layerEntry['text'] ?? null,
+                'scope' => null,
+                'layer' => $layerEntry['layer'],
+                'belief_source' => $layerEntry['source'],
+                'selection_reason' => $layerEntry['source'] === 'empathy_suggestion' ? 'empathy_map' : 'no_belief_available',
+            ];
+        }
 
         $agent = $this->resolveAgent($script, $stageNumber, $exampleCount, $kernel);
 
@@ -74,9 +93,11 @@ class ScriptOrchestratorAgent
 
         $transformed = $agent->transformResponse($response->toArray());
 
+        $blocks = $this->attachBeliefSourceToBlocks($transformed['blocks'], $selectionMeta);
+
         return [
             'reasoning' => $transformed['reasoning'],
-            'blocks' => $transformed['blocks'],
+            'blocks' => $blocks,
             'usage' => $response->usage,
             'meta' => $response->meta,
             'empathy_kernel' => $kernel?->toArray(),
@@ -188,7 +209,6 @@ class ScriptOrchestratorAgent
         foreach (PsychologicalLayer::cases() as $layer) {
             $layerBeliefs = $beliefs->where('psychological_layer', $layer);
 
-            // Priority: product-specific > industry-specific > general
             $best = $layerBeliefs->sortBy(function ($belief) {
                 return match ($belief->scope->value) {
                     'product' => 0,
@@ -203,5 +223,84 @@ class ScriptOrchestratorAgent
         }
 
         return $selected;
+    }
+
+    /**
+     * Resolve the belief_source for a layer based on user selection metadata.
+     *
+     * Priority: user_confirmed > empathy_suggestion > deduced
+     */
+    private function resolveBeliefSource(string $layerValue, int $beliefId, array $beliefSourceMeta): string
+    {
+        $layerMeta = $beliefSourceMeta[$layerValue] ?? null;
+
+        if (! $layerMeta) {
+            return 'user_confirmed';
+        }
+
+        return $layerMeta['source'] ?? 'user_confirmed';
+    }
+
+    /**
+     * Identify layers without a selected library belief, classifying them as empathy_suggestion or deduced.
+     *
+     * @return array<int, array{layer: string, source: string, text: string|null}>
+     */
+    private function identifyUnselectedLayers(array $selectedBeliefs, array $beliefSourceMeta): array
+    {
+        $entries = [];
+
+        foreach (PsychologicalLayer::cases() as $layer) {
+            $layerValue = $layer->value;
+
+            if (isset($selectedBeliefs[$layerValue])) {
+                continue;
+            }
+
+            $layerMeta = $beliefSourceMeta[$layerValue] ?? null;
+
+            if ($layerMeta && ($layerMeta['source'] ?? '') === 'empathy_suggestion') {
+                $entries[] = [
+                    'layer' => $layerValue,
+                    'source' => 'empathy_suggestion',
+                    'text' => $layerMeta['text'] ?? null,
+                ];
+            } else {
+                $entries[] = [
+                    'layer' => $layerValue,
+                    'source' => 'deduced',
+                    'text' => null,
+                ];
+            }
+        }
+
+        return $entries;
+    }
+
+    /**
+     * Attach belief_source to each block's meta based on its psychological_layer.
+     *
+     * @param  array<int, array>  $blocks
+     * @param  array<int, array{layer: string, belief_source: string}>  $selectionMeta
+     * @return array<int, array>
+     */
+    private function attachBeliefSourceToBlocks(array $blocks, array $selectionMeta): array
+    {
+        $sourceByLayer = collect($selectionMeta)->keyBy('layer')->map(fn ($m) => $m['belief_source'])->all();
+
+        return array_map(function (array $block) use ($sourceByLayer) {
+            $layer = $block['psychological_layer'] ?? null;
+            $source = $sourceByLayer[$layer] ?? 'deduced';
+
+            $meta = $block['meta'] ?? [];
+            $meta['belief_source'] = $source;
+            $block['meta'] = $meta;
+
+            if ($source === 'deduced') {
+                $block['is_deduced'] = true;
+            }
+
+            return $block;
+        }, $blocks);
     }
 }

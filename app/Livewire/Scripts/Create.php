@@ -18,6 +18,7 @@ use App\Models\Industry;
 use App\Models\Product;
 use App\Models\TargetAudience;
 use App\Services\AiProviderService;
+use App\Services\EmpathyBeliefSuggester;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -63,6 +64,28 @@ class Create extends Component
 
     /** @var array<int, int> */
     public array $selectedBeliefIds = [];
+
+    /**
+     * Empathy-suggested belief texts per layer (not yet Library beliefs).
+     *
+     * @var array<string, string|null>
+     */
+    public array $empathySuggestions = [
+        'environment' => null,
+        'experience' => null,
+        'values' => null,
+    ];
+
+    /**
+     * Tracks which empathy suggestions the user has confirmed.
+     *
+     * @var array<string, bool>
+     */
+    public array $confirmedSuggestions = [
+        'environment' => false,
+        'experience' => false,
+        'values' => false,
+    ];
 
     public string $newBeliefText = '';
 
@@ -197,6 +220,65 @@ class Create extends Component
             ->get();
     }
 
+    /**
+     * Get beliefs grouped by psychological layer for the layer-slot UI.
+     *
+     * @return array<string, Collection<int, Belief>>
+     */
+    #[Computed]
+    public function beliefsByLayer(): array
+    {
+        $allBeliefs = collect()
+            ->merge($this->generalBeliefs)
+            ->merge($this->industryBeliefs)
+            ->merge($this->productBeliefs);
+
+        return [
+            PsychologicalLayer::Environment->value => $allBeliefs->where('psychological_layer', PsychologicalLayer::Environment)->values(),
+            PsychologicalLayer::Experience->value => $allBeliefs->where('psychological_layer', PsychologicalLayer::Experience)->values(),
+            PsychologicalLayer::Values->value => $allBeliefs->where('psychological_layer', PsychologicalLayer::Values)->values(),
+        ];
+    }
+
+    /**
+     * Get the selected belief for a specific layer (if any).
+     *
+     * @return array<string, Belief|null>
+     */
+    #[Computed]
+    public function selectedBeliefPerLayer(): array
+    {
+        $selectedBeliefs = Belief::whereIn('id', $this->selectedBeliefIds)->get();
+
+        $result = [];
+        foreach (PsychologicalLayer::cases() as $layer) {
+            $result[$layer->value] = $selectedBeliefs
+                ->where('psychological_layer', $layer)
+                ->first();
+        }
+
+        return $result;
+    }
+
+    /**
+     * Count how many layers are covered (have a selected belief or confirmed suggestion).
+     */
+    #[Computed]
+    public function coveredLayerCount(): int
+    {
+        $count = 0;
+        foreach (PsychologicalLayer::cases() as $layer) {
+            $hasSelected = ($this->selectedBeliefPerLayer[$layer->value] ?? null) !== null;
+            $hasConfirmed = $this->confirmedSuggestions[$layer->value] ?? false;
+
+            if ($hasSelected || $hasConfirmed) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
     public function updatedIndustryId(): void
     {
         $this->productId = null;
@@ -214,6 +296,9 @@ class Create extends Component
 
         unset($this->industryBeliefs);
         unset($this->productBeliefs);
+        unset($this->beliefsByLayer);
+        unset($this->selectedBeliefPerLayer);
+        unset($this->coveredLayerCount);
     }
 
     public function updatedSpeechCategory(): void
@@ -231,18 +316,110 @@ class Create extends Component
         ));
 
         unset($this->productBeliefs);
+        unset($this->beliefsByLayer);
+        unset($this->selectedBeliefPerLayer);
+        unset($this->coveredLayerCount);
+    }
+
+    public function updatedEmpathyMapId(): void
+    {
+        $this->empathySuggestions = [
+            'environment' => null,
+            'experience' => null,
+            'values' => null,
+        ];
+        $this->confirmedSuggestions = [
+            'environment' => false,
+            'experience' => false,
+            'values' => false,
+        ];
     }
 
     public function toggleBelief(int $id): void
     {
+        $belief = Belief::find($id);
+
+        if (! $belief) {
+            return;
+        }
+
+        $layer = $belief->psychological_layer->value;
+
         if (in_array($id, $this->selectedBeliefIds)) {
             $this->selectedBeliefIds = array_values(array_filter(
                 $this->selectedBeliefIds,
                 fn (int $beliefId) => $beliefId !== $id,
             ));
         } else {
+            $this->selectedBeliefIds = array_values(array_filter(
+                $this->selectedBeliefIds,
+                function (int $existingId) use ($layer) {
+                    $existing = Belief::find($existingId);
+
+                    return $existing && $existing->psychological_layer->value !== $layer;
+                },
+            ));
             $this->selectedBeliefIds[] = $id;
+
+            $this->confirmedSuggestions[$layer] = false;
         }
+
+        unset($this->selectedBeliefPerLayer);
+        unset($this->coveredLayerCount);
+    }
+
+    /**
+     * Generate empathy-based belief suggestion for a specific layer.
+     */
+    public function suggestFromEmpathy(string $layerValue): void
+    {
+        if (! $this->empathyMapId) {
+            return;
+        }
+
+        $map = EmpathyMap::find($this->empathyMapId);
+        if (! $map) {
+            return;
+        }
+
+        $suggester = app(EmpathyBeliefSuggester::class);
+        $suggestions = $suggester->suggest($map);
+
+        $this->empathySuggestions[$layerValue] = $suggestions[$layerValue] ?? null;
+    }
+
+    /**
+     * Confirm (accept) an empathy suggestion for a layer.
+     */
+    public function confirmSuggestion(string $layerValue): void
+    {
+        if (empty($this->empathySuggestions[$layerValue])) {
+            return;
+        }
+
+        $this->confirmedSuggestions[$layerValue] = true;
+
+        $layer = PsychologicalLayer::from($layerValue);
+        $this->selectedBeliefIds = array_values(array_filter(
+            $this->selectedBeliefIds,
+            function (int $existingId) use ($layer) {
+                $existing = Belief::find($existingId);
+
+                return $existing && $existing->psychological_layer !== $layer;
+            },
+        ));
+
+        unset($this->selectedBeliefPerLayer);
+        unset($this->coveredLayerCount);
+    }
+
+    /**
+     * Dismiss an empathy suggestion for a layer.
+     */
+    public function dismissSuggestion(string $layerValue): void
+    {
+        $this->empathySuggestions[$layerValue] = null;
+        $this->confirmedSuggestions[$layerValue] = false;
     }
 
     public function createBelief(): void
@@ -271,7 +448,18 @@ class Create extends Component
             'user_id' => Auth::id(),
         ]);
 
+        $layer = $belief->psychological_layer->value;
+        $this->selectedBeliefIds = array_values(array_filter(
+            $this->selectedBeliefIds,
+            function (int $existingId) use ($layer) {
+                $existing = Belief::find($existingId);
+
+                return $existing && $existing->psychological_layer->value !== $layer;
+            },
+        ));
         $this->selectedBeliefIds[] = $belief->id;
+        $this->confirmedSuggestions[$layer] = false;
+
         $this->newBeliefText = '';
         $this->newBeliefScope = 'general';
         $this->newBeliefReframeLogic = '';
@@ -283,6 +471,10 @@ class Create extends Component
         } else {
             unset($this->productBeliefs);
         }
+
+        unset($this->beliefsByLayer);
+        unset($this->selectedBeliefPerLayer);
+        unset($this->coveredLayerCount);
 
         $this->modal('create-belief')->close();
     }
@@ -401,6 +593,8 @@ class Create extends Component
             'aiModel' => ['nullable', 'string'],
         ]);
 
+        $beliefSourceMeta = $this->buildBeliefSourceMeta();
+
         $script = Auth::user()->scripts()->create([
             'name' => $validated['name'],
             'speech_type' => $validated['speechType'],
@@ -415,6 +609,7 @@ class Create extends Component
             'empathy_map_id' => $validated['empathyMapId'] ?? null,
             'ai_provider' => $this->aiProvider ?: config('ai.default'),
             'ai_model' => $this->aiModel,
+            'belief_source_meta' => $beliefSourceMeta,
         ]);
 
         $script->beliefs()->sync($validated['selectedBeliefIds']);
@@ -429,6 +624,40 @@ class Create extends Component
         GenerateScriptStage::dispatch($stage);
 
         $this->redirect(route('scripts.show', $script), navigate: true);
+    }
+
+    /**
+     * Build belief_source metadata for each layer.
+     *
+     * @return array<string, array{source: string, text?: string}>
+     */
+    private function buildBeliefSourceMeta(): array
+    {
+        $meta = [];
+
+        foreach (PsychologicalLayer::cases() as $layer) {
+            $layerValue = $layer->value;
+            $selectedBelief = $this->selectedBeliefPerLayer[$layerValue] ?? null;
+            $hasConfirmedSuggestion = $this->confirmedSuggestions[$layerValue] ?? false;
+
+            if ($selectedBelief) {
+                $meta[$layerValue] = [
+                    'source' => 'user_confirmed',
+                    'belief_id' => $selectedBelief->id,
+                ];
+            } elseif ($hasConfirmedSuggestion && ! empty($this->empathySuggestions[$layerValue])) {
+                $meta[$layerValue] = [
+                    'source' => 'empathy_suggestion',
+                    'text' => $this->empathySuggestions[$layerValue],
+                ];
+            } else {
+                $meta[$layerValue] = [
+                    'source' => 'deduced',
+                ];
+            }
+        }
+
+        return $meta;
     }
 
     public function render(): View

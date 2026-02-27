@@ -35,6 +35,7 @@ class Script extends Model
         'status',
         'ai_provider',
         'ai_model',
+        'belief_source_meta',
     ];
 
     protected function casts(): array
@@ -46,6 +47,7 @@ class Script extends Model
             'customer_mood' => CustomerMood::class,
             'sales_tone' => SalesTone::class,
             'customer_need' => CustomerNeed::class,
+            'belief_source_meta' => 'array',
         ];
     }
 
