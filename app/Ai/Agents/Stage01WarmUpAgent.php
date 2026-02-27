@@ -58,12 +58,12 @@ class Stage01WarmUpAgent extends StageAgent
 
         SCHLECHT (Zu kurze Wahrnehmungsbruecke in Teil B):
         Output: "Vielleicht haben Sie auch schon bemerkt, dass [C-Teil]..."
-        → FEHLER: Keine Szene aufgebaut. Teil B muss den Kunden in eine emotionale oder nachfuehlbare Erfahrung hineinziehen.
+        → FEHLER: Keine Szene aufgebaut. Teil B muss den Kunden in eine nachfuehlbare Erfahrung hineinziehen.
 
         SCHLECHT (Kein logisches Reframing / Loest Angst aus):
         Belief: "Nebenkosten explodieren nach dem Kauf."
         Output: "...dass nach dem Kauf oft die Kosten steigen, oder?"
-        → FEHLER: Verursacht Angst. Ein Fuchs wuerde ueber "Planungssicherheit durch absolute Kostentransparenz" sprechen.
+        → FEHLER: Verursacht Angst. Ein Fuchs spricht stattdessen ueber Ruhe im Kopf und klare Zahlen von Anfang an.
         NEG;
 
         $rhythmMap = $this->script->sales_tone->rhythmMap();
@@ -114,13 +114,13 @@ class Stage01WarmUpAgent extends StageAgent
         ## DER FUCHS-FILTER (Ueberlebenswichtige Regeln!)
 
         1. **DORNEN-BLACKLIST (REITER-REGEL):** Du darfst die konkreten Problem-Woerter aus dem urspruenglichen Belief (z.B. "teuer", "Kosten", "schlecht", "oberflaechlich", "Geld", "Provision") NIEMALS im C-Teil wiederholen.
-        2. **ABSTRAKTIONS-LIFT:** Steige immer eine logische Ebene hoeher. Sprich statt ueber "Kosten" ueber "Werthaltigkeit", statt ueber "Druck" ueber "Entscheidungssicherheit".
+        2. **ABSTRAKTIONS-LIFT:** Steige eine logische Ebene hoeher. Sprich statt ueber "Kosten" ueber "gutes Gefuehl beim Geldausgeben", statt ueber "Druck" ueber "Ruhe im Kopf".
         3. **NUTZE DIE REFRAME-LOGIK ALS KOMPASS, NICHT ALS VORLAGE:**
            Wenn eine Reframe-Logik zum Belief geliefert wird, enthaelt sie zwei Teile:
-           - **folk_rule** = RICHTUNGS-IMPULS fuer den C-Teil. Gibt die Richtung vor — kopiere sie NIEMALS woertlich! Verwandle sie in ein allgemeingueltiges "Naturgesetz des Marktes", das jeder Mensch sofort unterschreiben wuerde.
+           - **folk_rule** = RICHTUNGS-IMPULS fuer den C-Teil. Gibt die Richtung vor — kopiere sie NIEMALS woertlich! Verwandle sie in einen Satz, den man am Stammtisch sagen wuerde.
            - **principle** = KONTROLL-REFERENZ (Self-Check). Pruefe nach dem Schreiben: Passt mein C-Teil zur Richtung des Prinzips? Wenn nein → umformulieren.
         SCHLECHT (1:1 Kopie): "eine nachhaltige Beratungspartnerschaft darauf basiert, dass der langfristige Erfolg..."
-        GUT (Naturgesetz): "echte Partnerschaften nur dann entstehen, wenn beide Seiten gewinnen"
+        GUT (Stammtisch): "man lieber mit jemandem zusammenarbeitet, der zuhoert, als mit jemandem, der immer schon alles weiss"
 
         {$negativbeispiele}
 
@@ -167,10 +167,10 @@ class Stage01WarmUpAgent extends StageAgent
         Belief: "Man weiss nie, ob man dem Berater wirklich vertrauen kann"
 
         → Grundbeduerfnis = Sicherheit:
-          C-Teil: "...weil echtes Vertrauen nur dort waechst, wo man sich von Anfang an aufeinander verlassen kann"
+          C-Teil: "...weil man sich erst dann wirklich auf jemanden verlaesst, wenn er von Anfang an Wort haelt"
 
         → Grundbeduerfnis = Komfort:
-          C-Teil: "...weil echte Leichtigkeit erst dort beginnt, wo man sich um Vertrauen keine Gedanken mehr machen muss"
+          C-Teil: "...weil man sich am wohlsten fuehlt, wenn man sich gar keine Gedanken mehr ums Vertrauen machen muss"
 
         Gleicher Belief, andere Richtung. Der Beduerfnis-Kompass bestimmt, welche Facette der C-Teil beleuchtet.
 
@@ -340,29 +340,94 @@ class Stage01WarmUpAgent extends StageAgent
         Dies dient der automatischen Klischee-Pruefung: Nur wenn der Szenen-Anker explizit dokumentiert ist, wird ein allgemeines Bild NICHT als Klischee gewertet.
         CONSTRAINTS;
 
+        $formOnly = <<<'FORMONLY'
+
+        BEISPIELE SIND NUR FORM. Kopiere keine Orte/Gegenstaende/Branchenwoerter. Nutze Szene-Anker + Mirror Tokens aus dem aktuellen EmpathyKernel.
+        FORMONLY;
+
         $fewShotExamples = <<<'EXAMPLES'
 
+        === PREMIUM-BEISPIELE (SO soll es klingen!) ===
+
+        1) A: Vermutlich
+           B: haben Sie gerade ein paar Angebote offen, vielleicht sogar mit Notizen am Rand, und merken dieses kleine Fragezeichen im Bauch
+           C: weil man erst dann wirklich Ruhe im Kopf hat, wenn man weiss, woran man ist
+           D: nicht wahr?
+
+        2) A: Unter Umstaenden
+           B: haben Sie schon mit zwei, drei Anbietern telefoniert und danach im Posteingang nach der versprochenen Offerte gesucht
+           C: weil man ungern Zeit verliert, wenn am Ende doch wieder nachgefasst werden muss
+           D: oder?
+
+        3) A: Vielleicht
+           B: hat Ihnen jemand schon nach fuenf Minuten ein Angebot geschickt, obwohl noch nicht mal alle Punkte geklaert waren
+           C: weil man sich dann schnell fragt, ob jemand wirklich verstanden hat, was einem wichtig ist
+           D: stimmt's?
+
+        4) A: Moeglicherweise
+           B: sitzen Sie abends kurz am Laptop und klicken sich durch Vergleichsseiten, bis alles gleich klingt
+           C: weil man sich am Ende einfach sicher fuehlen will, ohne staendig zu raten
+           D: nicht wahr?
+
+        5) A: Wahrscheinlich
+           B: haben Sie beim Lesen der Bedingungen irgendwo angehalten und gedacht: Moment, was heisst das konkret fuer mich?
+           C: weil man lieber einmal sauber prueft, als spaeter eine boese Ueberraschung zu erleben
+           D: oder?
+
+        6) A: Eventuell
+           B: haben Sie schon erlebt, dass nach dem Abschluss ploetzlich niemand mehr erreichbar ist und man zweimal nachhaken muss
+           C: weil man sich auf einen Partner erst dann verlaesst, wenn er auch nach dem Ja noch greifbar bleibt
+           D: nicht wahr?
+
+        7) A: Vermutlich
+           B: schauen Sie auf die Zahl unten rechts und rechnen kurz im Kopf: Was bekomme ich dafuer wirklich?
+           C: weil man sein Geld lieber fuer etwas ausgibt, das sich im Alltag bezahlt macht
+           D: stimmt's?
+
+        8) A: Vielleicht
+           B: haben Sie erst dann ein gutes Gefuehl, wenn Sie entweder selbst testen konnten oder jemand aus Ihrem Umfeld ehrlich gesagt hat: Passt.
+           C: weil man sich erst dann sicher fuehlt, wenn etwas wirklich funktioniert
+           D: oder?
+
+        9) A: Wahrscheinlich
+           B: wuenschen Sie sich insgeheim ein Angebot, bei dem Sie nicht lange gruebeln muessen, sondern einfach nicken koennen
+           C: weil man dann merkt: passt — ohne Bauchweh
+           D: nicht wahr?
+
+        10) A: Unter Umstaenden
+            B: denken Sie bei der Entscheidung auch daran, wie viel Aerger man sich sparen kann, wenn von Anfang an alles stimmt
+            C: weil man lieber einmal richtig waehlt, als spaeter nachbessern zu muessen
+            D: oder?
+
+        11) A: Moeglicherweise
+            B: bleiben Sie lieber beim Bekannten, obwohl es nicht ganz passt, einfach aus dem Gedanken heraus: lieber nichts riskieren
+            C: weil man bei solchen Entscheidungen oft zuerst Sicherheit sucht, bevor man etwas Neues wagt
+            D: nicht wahr?
+
+        12) A: Vielleicht
+            B: hat Sie schon mal etwas eiskalt erwischt, als im Kleingedruckten ploetzlich ein Punkt ganz anders wirkte, als er vorher klang
+            C: weil man solche Ueberraschungen am liebsten von vornherein ausschliesst
+            D: stimmt's?
+
         === NEGATIVBEISPIELE (BAD → GOOD) ===
-        Diese Beispiele zeigen haeufige Fehler und wie man sie korrigiert:
 
-        BAD C: "weil echte Klarheit nur dort entsteht, wo alle Fakten offen liegen"
-        GOOD C: "weil Sie dann von Anfang an wissen, was auf Sie zukommt"
-        GRUND: "echte X entsteht" ist eine C-Schablone. Ersetze durch konkreten Nutzen.
+        A) Fehler: Hinge in B
+        BAD  B: "haben Sie schon Angebote gesehen, die gut klangen, weil man Ihnen vieles verspricht"
+        GOOD B: "haben Sie schon Angebote gesehen, die gut klangen, und trotzdem blieb dieses kleine Fragezeichen"
+        GRUND: "weil" ist verboten in B. Scharnier gehoert an den C-Start.
 
-        BAD C: "denn echte Souveraenitaet entsteht nur dort, wo Transparenz herrscht"
-        GOOD C: "denn wer alle Zahlen kennt, entscheidet ruhiger"
-        GRUND: "Souveraenitaet" ist Akademik-Sprache + C-Schablone.
+        B) Fehler: C-Schablone
+        BAD  C: "weil echte Sicherheit dort entsteht, wo Vereinbarungen eingehalten werden"
+        GOOD C: "weil man sich erst dann sicher fuehlt, wenn Abmachungen auch wirklich halten"
+        GRUND: "echte X entsteht dort, wo" ist eine hohle Schablone. Nutze Alltagssprache.
 
-        BAD B: "Kennen Sie das? Sie sitzen abends am Tisch und vergleichen Angebote"
-        GOOD B: "liegt das dritte Vergleichsangebot neben der Kaffeetasse — und die Zahlen widersprechen sich"
-        GRUND: "Kennen Sie das" ist verboten in B. "am Tisch" ist Klischee. B startet direkt mit Szene.
-
-        BAD B: "sitzen Sie abends am Tisch, weil die Entscheidung ansteht"
-        GOOD B: "liegt der Leasingvertrag neben dem Taschenrechner — und eine Zahl stimmt nicht"
-        GRUND: Kein Scharnier in B! "am Tisch" ist Klischee. Nutze branchenspezifische Details.
+        C) Fehler: Akademik-Sprache
+        BAD  C: "weil Transparenz und Werthaltigkeit die Grundlage einer guten Entscheidung sind"
+        GOOD C: "weil man wissen will, was man bekommt — ohne schoenes Gerede"
+        GRUND: "Transparenz/Werthaltigkeit" sind Berater-Woerter. Nutze Kundensprache.
         EXAMPLES;
 
-        return $constraints.$fewShotExamples;
+        return $constraints.$formOnly.$fewShotExamples;
     }
 
     /**
@@ -421,6 +486,81 @@ class Stage01WarmUpAgent extends StageAgent
         3. **Kein Rundumschlag:** Eine Korrektur fuer Wirklichkeit 2 aendert NICHT Wirklichkeit 1 oder 3.
         4. **Selbst-Check nach Korrektur:** Fuehre den 7-PUNKTE-SELF-CHECK erneut fuer jede korrigierte Wirklichkeit durch.
         REPAIR;
+    }
+
+    /**
+     * Stage01-specific camera rule: relaxed for warm-up phase.
+     * Allows mental verbs (merken, fragen, erleben, spueren, denken) in B
+     * and requires only 1 micro-detail instead of strict ORT+HANDLUNG+GEGENSTAND.
+     */
+    protected function cameraRuleInstruction(): string
+    {
+        return <<<'RULE'
+        ## MIKRO-DETAIL-REGEL fuer Teil B (Wahrnehmungsbruecke) — PFLICHT
+
+        Teil B soll den Kunden in eine NACHFUEHLBARE ERFAHRUNG hineinziehen.
+        Das gelingt am besten durch eine Mischung aus:
+        - **Psychologischem Trigger** (merken, fragen, spueren, erleben, denken) — erlaubt und erwuenscht!
+        - **Mindestens 1 konkretes Mikro-Detail** (ein Gegenstand, eine Handlung, ein Ort, eine Zahl)
+
+        ### ERLAUBTE Formulierungen im B-Teil:
+        "haben Sie auch schon erlebt, dass...", "haben Sie sich gefragt, ob...",
+        "merken Sie dieses kleine Fragezeichen...", "denken Sie manchmal..."
+        → Diese psychologischen Trigger sind in Stage01 ERWUENSCHT!
+
+        ### PFLICHT im B-Teil:
+        Neben dem psychologischen Trigger MUSS mindestens 1 konkretes Detail vorkommen:
+        - Ein Gegenstand: "Angebote mit Notizen am Rand", "die Zahl unten rechts", "der Kalender"
+        - Eine Handlung: "rechnen kurz im Kopf", "klicken sich durch Vergleichsseiten"
+        - Ein Ort: "im Posteingang", "am Laptop", "im Autohaus"
+
+        EIN Detail genuegt — kein Pflicht-Tripel aus ORT+HANDLUNG+GEGENSTAND.
+
+        ### VERBOTEN im B-Teil:
+        - Reine Abstraktionen OHNE jedes Detail: "haben Sie Probleme mit der Situation" → ZU VAGE
+        - Kausale Scharnier-Woerter: "weil", "denn" → gehoeren an den C-Start!
+
+        ### SELBST-CHECK:
+        "Kann der Kunde sich in dieser Erfahrung wiederfinden? Taucht mindestens 1 konkretes Detail auf?"
+        - JA → B ist lebendig genug. BEHALTEN.
+        - NEIN → Fuege 1 Mikro-Detail hinzu!
+
+        GUT: "haben Sie gerade ein paar Angebote offen, vielleicht sogar mit Notizen am Rand, und merken dieses kleine Fragezeichen im Bauch"
+        → Psychologischer Trigger + Mikro-Detail (Angebote mit Notizen). STARK!
+
+        GUT: "haben Sie beim Lesen der Bedingungen irgendwo angehalten und gedacht: Moment, was heisst das konkret fuer mich?"
+        → Psychologischer Trigger + Mikro-Detail (Bedingungen lesen, anhalten). STARK!
+
+        SCHLECHT: "haben Sie auch schon bemerkt, dass es schwierig ist"
+        → Nur Abstraktion, kein Detail. ZU VAGE. Fuege 1 Mikro-Detail hinzu!
+        RULE;
+    }
+
+    /**
+     * Stage01-specific intensity: no nominalization requirements, no camera strictness enforcement.
+     * Stage01 warm-up phase uses Alltagssprache exclusively.
+     */
+    protected function intensityInstruction(): string
+    {
+        $level = $this->script->fuchs_intensity ?? 3;
+        $profile = \App\Support\FuchsIntensitaet::forLevel($level);
+
+        return <<<RULE
+        ## FUCHS-INTENSITAET — Stage01 Warm-up (Level {$level}/5: {$profile->label})
+
+        ### VERDICHTUNGS-STUFE:
+        {$profile->promptDirective}
+
+        ### STAGE01-REGEL:
+        In der Aufwaermphase (Stage01) gilt: NUR Alltagssprache.
+        Verwende KEINE Erickson'schen Nominalisierungen oder abstrakte Werte-Begriffe im C-Teil.
+        Der C-Teil soll klingen wie etwas, das man am Stammtisch sagen wuerde.
+
+        Statt "Werthaltigkeit" → "wenn sich das Geld auch lohnt"
+        Statt "Planungssicherheit" → "wenn man weiss, was auf einen zukommt"
+        Statt "Transparenz" → "wenn man sieht, was Sache ist"
+        Statt "Souveraenitaet" → "wenn man sich sicher fuehlt"
+        RULE;
     }
 
     private function psychologicalFoundationInstruction(): string
@@ -565,7 +705,14 @@ class Stage01WarmUpAgent extends StageAgent
             ])->all();
         }
 
-        return $this->fallbackFewShots();
+        $formOnlyInstruction = new Message('user', implode("\n", [
+            'WICHTIG — NUR FORM: Die folgenden Beispiele dienen ausschliesslich als Form-Vorlage (A/B/C/D-Syntax).',
+            'Kopiere KEINE Orte, Gegenstaende oder Branchenwoerter aus den Beispielen.',
+            'Nutze stattdessen die Szene-Anker und Mirror Tokens aus dem aktuellen EmpathyKernel und Kontext.',
+        ]));
+        $formOnlyResponse = new Message('assistant', 'Verstanden. Ich verwende die Beispiele nur als Strukturvorlage und leite alle Inhalte aus dem aktuellen Kontext ab.');
+
+        return [$formOnlyInstruction, $formOnlyResponse, ...$this->fallbackFewShots()];
     }
 
     /**
@@ -608,202 +755,472 @@ class Stage01WarmUpAgent extends StageAgent
     }
 
     /**
-     * Provide 3 branchenuebergreifende Hochkontrast-Szenarien as fallback few-shot examples.
+     * Complete pool of 6 industry-specific few-shot scenario pairs.
      *
-     * Each scenario demonstrates all hard constraints:
-     * - A: Max 1-3 Woerter (or longer from Startsequenz list)
-     * - B: Sofort-Start with scene, no hinge, no klischee, no "Kennen Sie das"
-     * - C: Starts with exactly 1 hinge (weil/denn/da), no akademik words, unique longings
-     * - D: Varies across wirklichkeiten
-     * - Contrasting industries/channels across scenarios
+     * Each scenario demonstrates all hard constraints (A/B/C/D blocks).
+     * Scenarios are tagged with a category for industry-aware selection.
+     *
+     * @return array<int, array{category: string, user: Message, assistant: Message}>
+     */
+    private function fallbackFewShotsPool(): array
+    {
+        return [
+            // --- Scenario 1: Automobil / Neuwagen — PREMIUM ---
+            [
+                'category' => 'automobil',
+                'user' => new Message('user', "Kontext:\n".implode("\n", [
+                    '- Branche: Automobil / Neuwagen',
+                    '- Produkt/Dienstleistung: Neuwagen + Finanzierung',
+                    '- Gespraechstyp: Verkaufsleitfaden POS',
+                    '- Anrede: Sie (formell)',
+                    '- Emotionaler Zustand: Skeptisch',
+                    '- Zielgruppe: Privatkunde, 30-55 Jahre',
+                    '',
+                    'Beliefs:',
+                    'Umwelt: "Bei grossen Anschaffungen klingt vieles gut, aber am Ende will man keinen Fehler machen"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wer sich blenden laesst, zahlt spaeter doppelt."',
+                    '   -> KONTROLL-REFERENZ (principle): "Gute Entscheidungen entstehen aus klaren Fakten, nicht aus Stimmung."',
+                    '',
+                    'Erfahrung: "Im Autohaus fragt man sich oft, ob die Empfehlung wirklich passt"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Was keiner begruenden kann, taugt als Empfehlung wenig."',
+                    '   -> KONTROLL-REFERENZ (principle): "Vertrauen kommt durch nachvollziehbare Gruende."',
+                    '',
+                    'Werte: "Aufpreis nur dann, wenn man ihn im Alltag wirklich nutzt"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Nur was man nutzt, ist den Aufpreis wert."',
+                    '   -> KONTROLL-REFERENZ (principle): "Mehr lohnt sich nur, wenn es das Leben leichter macht."',
+                ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
+                'assistant' => new Message('assistant', json_encode([
+                    'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit.\nDornen vermeiden: (Fehler, blenden, passt nicht, Aufpreis).\nSelf-Check: B ohne Hinge; C startet mit genau 1 Hinge; keine Schablonen; D variiert.",
+                    'wirklichkeiten' => [
+                        [
+                            'a' => 'Vermutlich',
+                            'b' => 'steht man im Ausstellungsraum, das Preisschild haengt am Rueckspiegel und im Kopf bleibt ein kleines Fragezeichen,',
+                            'c' => 'weil man erst dann ruhig wird, wenn man weiss, dass am Ende wirklich alles passt',
+                            'd' => 'oder?',
+                            'belief_reference' => 'Bei grossen Anschaffungen klingt vieles gut, aber am Ende will man keinen Fehler machen',
+                            'psychological_layer' => 'environment',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Fehler', 'blenden', 'ueber den Tisch', 'Angst'],
+                            'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Autohaus-Ausstellung', 'handlung' => 'Preisschild lesen', 'gegenstand' => 'Preisschild am Rueckspiegel'],
+                        ],
+                        [
+                            'a' => 'Wahrscheinlich',
+                            'b' => 'blaettern Sie durch zwei Angebotsblaetter, tippen kurz eine Zahl in den Taschenrechner und merken, dass etwas nicht sauber erklaert ist,',
+                            'c' => 'denn Vertrauen kommt oft erst dann, wenn man versteht, warum genau diese Empfehlung Sinn macht',
+                            'd' => 'nicht wahr?',
+                            'belief_reference' => 'Im Autohaus fragt man sich oft, ob die Empfehlung wirklich passt',
+                            'psychological_layer' => 'experience',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['passt nicht', 'Marge', 'Trick', 'Manipulation'],
+                            'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Beratungstisch im Autohaus', 'handlung' => 'Angebotsblaetter vergleichen', 'gegenstand' => 'Taschenrechner'],
+                        ],
+                        [
+                            'a' => 'Vielleicht',
+                            'b' => 'sehen Sie im Konfigurator die Extras aufpoppen und fragen sich leise, ob Sie das spaeter wirklich brauchen,',
+                            'c' => 'weil ein Aufpreis sich nur gut anfuehlt, wenn er einem im Alltag wirklich hilft',
+                            'd' => "stimmt's?",
+                            'belief_reference' => 'Aufpreis nur dann, wenn man ihn im Alltag wirklich nutzt',
+                            'psychological_layer' => 'values',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Abzocke', 'Geld verschwendet', 'reinlegen', 'teuer'],
+                            'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Konfigurator-Station im Autohaus', 'handlung' => 'Extras auswaehlen', 'gegenstand' => 'Tablet mit Konfigurator'],
+                        ],
+                    ],
+                ])),
+            ],
+
+            // --- Scenario 2: Automobil / Neuwagen — VERSION 2.0 ---
+            [
+                'category' => 'automobil',
+                'user' => new Message('user', "Kontext:\n".implode("\n", [
+                    '- Branche: Automobil / Neuwagen',
+                    '- Produkt/Dienstleistung: Neuwagen-Angebot + Leasing',
+                    '- Gespraechstyp: Verkaufsleitfaden Telefon',
+                    '- Anrede: Sie (formell)',
+                    '- Emotionaler Zustand: Skeptisch',
+                    '- Zielgruppe: Privatkunde, 30-55 Jahre',
+                    '',
+                    'Beliefs:',
+                    'Umwelt: "Erst wirkt alles stimmig, spaeter merkt man die Haken"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn etwas zu glatt klingt, lohnt der zweite Blick."',
+                    '   -> KONTROLL-REFERENZ (principle): "Sicherheit entsteht, wenn Unklares geklaert ist."',
+                    '',
+                    'Erfahrung: "Empfehlungen wirken oft wie Verkaufslogik statt wie Hilfe"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wer nur redet, ohne zu erklaeren, macht misstrauisch."',
+                    '   -> KONTROLL-REFERENZ (principle): "Gute Gruende senken Zweifel."',
+                    '',
+                    'Werte: "Nicht fuer Extras zahlen, die nur auf dem Papier gut sind"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Papier kann viel versprechen, Alltag muss liefern."',
+                    '   -> KONTROLL-REFERENZ (principle): "Mehrwert zaehlt erst, wenn man ihn nutzt."',
+                ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
+                'assistant' => new Message('assistant', json_encode([
+                    'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit.\nDornen vermeiden: (Haken, Verkaufslogik, Papier).\nSelf-Check: B ohne Hinge; C startet mit genau 1 Hinge; keine Schablonen; D variiert.",
+                    'wirklichkeiten' => [
+                        [
+                            'a' => 'Vermutlich',
+                            'b' => 'sieht man in Angeboten erst alles sauber aus, und beim zweiten Lesen faellt eine kleine Fussnote auf, die vorher niemand erwaehnt hat,',
+                            'c' => 'weil man innerlich erst dann Ruhe hat, wenn nichts mehr offen bleibt',
+                            'd' => 'oder?',
+                            'belief_reference' => 'Erst wirkt alles stimmig, spaeter merkt man die Haken',
+                            'psychological_layer' => 'environment',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Haken', 'Trick', 'Falle', 'ueberraschen'],
+                            'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Zuhause am Laptop', 'handlung' => 'Fussnote im Angebot lesen', 'gegenstand' => 'Angebots-PDF'],
+                        ],
+                        [
+                            'a' => 'Wahrscheinlich',
+                            'b' => 'hoeren Sie am Telefon eine Empfehlung, notieren sich zwei Punkte und merken, dass Ihnen ein klarer Grund fehlt,',
+                            'c' => 'denn man vertraut eher, wenn Antworten kurz und nachvollziehbar sind',
+                            'd' => 'nicht wahr?',
+                            'belief_reference' => 'Empfehlungen wirken oft wie Verkaufslogik statt wie Hilfe',
+                            'psychological_layer' => 'experience',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Verkaufslogik', 'Push', 'Druck', 'Manipulation'],
+                            'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Telefonat unterwegs', 'handlung' => 'Stichpunkte notieren', 'gegenstand' => 'Notiz-App'],
+                        ],
+                        [
+                            'a' => 'Vielleicht',
+                            'b' => 'scrollen Sie durch die Optionsliste und bleiben bei einem Posten haengen, bei dem Sie sich fragen, ob Sie das je brauchen,',
+                            'c' => 'weil man ungern mehr zahlt, wenn es im echten Leben nichts bringt',
+                            'd' => "stimmt's?",
+                            'belief_reference' => 'Nicht fuer Extras zahlen, die nur auf dem Papier gut sind',
+                            'psychological_layer' => 'values',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Papier', 'Blendwerk', 'Abzocke', 'teuer'],
+                            'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Zuhause', 'handlung' => 'Optionsliste durchscrollen', 'gegenstand' => 'Leasing-Konfigurator'],
+                        ],
+                    ],
+                ])),
+            ],
+
+            // --- Scenario 3: Automobil / Neuwagen — VERSION 3.0 ELITE ---
+            [
+                'category' => 'automobil',
+                'user' => new Message('user', "Kontext:\n".implode("\n", [
+                    '- Branche: Automobil / Neuwagen',
+                    '- Produkt/Dienstleistung: Neuwagen + Ausstattung',
+                    '- Gespraechstyp: Verkaufsleitfaden POS',
+                    '- Anrede: Sie (formell)',
+                    '- Emotionaler Zustand: Skeptisch',
+                    '- Zielgruppe: Privatkunde, 30-55 Jahre',
+                    '',
+                    'Beliefs:',
+                    'Umwelt: "Man legt sich erst fest, wenn es sich innerlich sauber anfuehlt"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wer ein ungutes Gefuehl hat, sollte nochmal hinschauen."',
+                    '   -> KONTROLL-REFERENZ (principle): "Entscheidungen halten besser, wenn Zweifel ernst genommen werden."',
+                    '',
+                    'Erfahrung: "Eine Empfehlung braucht eine Begruendung, sonst bleibt Misstrauen"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Ohne Gruende bleibt alles nur Gerede."',
+                    '   -> KONTROLL-REFERENZ (principle): "Begruendung schafft Orientierung."',
+                    '',
+                    'Werte: "Nur bezahlen, was den Alltag spuerbar leichter macht"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn man es nicht merkt, lohnt es sich nicht."',
+                    '   -> KONTROLL-REFERENZ (principle): "Nutzen zeigt sich im Gebrauch."',
+                ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
+                'assistant' => new Message('assistant', json_encode([
+                    'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit.\nDornen vermeiden: (Misstrauen, ungutes Gefuehl, lohnt nicht).\nSelf-Check: B ohne Hinge; C startet mit genau 1 Hinge; keine Schablonen; D variiert.",
+                    'wirklichkeiten' => [
+                        [
+                            'a' => 'Vermutlich',
+                            'b' => 'steht man vor dem Wagen, streicht kurz ueber den Tuerrand und merkt, dass innerlich noch nicht alles rund ist,',
+                            'c' => 'weil man sich erst festlegt, wenn der letzte Rest Zweifel weg ist',
+                            'd' => 'oder?',
+                            'belief_reference' => 'Man legt sich erst fest, wenn es sich innerlich sauber anfuehlt',
+                            'psychological_layer' => 'environment',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Misstrauen', 'Angst', 'ueber den Tisch', 'Fehlkauf'],
+                            'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Autohaus-Ausstellung', 'handlung' => 'Material anfassen', 'gegenstand' => 'Tuerrand'],
+                        ],
+                        [
+                            'a' => 'Wahrscheinlich',
+                            'b' => 'hoeren Sie einen Vorschlag, schauen kurz auf die Preisliste und brauchen eine einfache Begruendung, die fuer Sie stimmt,',
+                            'c' => 'denn kleine, klare Antworten machen es leichter, sich zu orientieren',
+                            'd' => 'nicht wahr?',
+                            'belief_reference' => 'Eine Empfehlung braucht eine Begruendung, sonst bleibt Misstrauen',
+                            'psychological_layer' => 'experience',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Misstrauen', 'Gerede', 'Trick', 'Push'],
+                            'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Beratungsecke im Autohaus', 'handlung' => 'Preisliste querlesen', 'gegenstand' => 'Preisliste'],
+                        ],
+                        [
+                            'a' => 'Vielleicht',
+                            'b' => 'sehen Sie einen Aufpreis, halten kurz inne und fragen sich, ob Sie das spaeter wirklich merken,',
+                            'c' => 'weil man nur fuer das bezahlt, was den Alltag wirklich leichter macht',
+                            'd' => "stimmt's?",
+                            'belief_reference' => 'Nur bezahlen, was den Alltag spuerbar leichter macht',
+                            'psychological_layer' => 'values',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['lohnt nicht', 'Abzocke', 'teuer', 'rausgeschmissen'],
+                            'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Konfigurator-Station im Autohaus', 'handlung' => 'Aufpreis pruefen', 'gegenstand' => 'Ausstattungsliste'],
+                        ],
+                    ],
+                ])),
+            ],
+
+            // --- Scenario 4: IT/Cloud SaaS (B2B) ---
+            [
+                'category' => 'it_cloud',
+                'user' => new Message('user', "Kontext:\n".implode("\n", [
+                    '- Branche: IT / Cloud SaaS',
+                    '- Produkt/Dienstleistung: CRM / Projektmanagement SaaS',
+                    '- Gespraechstyp: Demo-Call / B2B',
+                    '- Anrede: Sie (formell)',
+                    '- Emotionaler Zustand: Ueberfordert',
+                    '- Zielgruppe: Teamlead / Einkauf / Entscheider',
+                    '',
+                    'Beliefs:',
+                    'Umwelt: "Viele Tools sehen gleich aus, am Ende will man keinen Fehlgriff"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn alles gut klingt, zaehlt, was im Alltag haelt."',
+                    '   -> KONTROLL-REFERENZ (principle): "Sicherheit kommt, wenn es im eigenen Ablauf passt."',
+                    '',
+                    'Erfahrung: "Versprechen sind schnell gemacht, im Rollout merkt man die Luecken"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Was nicht kurz gezeigt werden kann, klappt spaeter oft auch nicht."',
+                    '   -> KONTROLL-REFERENZ (principle): "Ein gutes System erklaert sich im Tun."',
+                    '',
+                    'Werte: "Zeit sparen, nicht noch ein Tool pflegen muessen"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn es mehr Arbeit macht, ist es keine Hilfe."',
+                    '   -> KONTROLL-REFERENZ (principle): "Es muss einfacher werden, nicht voller."',
+                ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
+                'assistant' => new Message('assistant', json_encode([
+                    'reasoning' => "BEDUERFNIS-KOMPASS: Entlastung.\nSelf-Check: B ohne Hinge; C startet mit genau 1 Hinge; keine Schablonen; D variiert.",
+                    'wirklichkeiten' => [
+                        [
+                            'a' => 'Vermutlich',
+                            'b' => 'haben Sie drei Tabs offen, daneben eine Liste mit Anforderungen, und am Ende soll es einfach passen,',
+                            'c' => 'weil man sich erst festlegt, wenn es im eigenen Alltag sauber laeuft',
+                            'd' => 'nicht wahr?',
+                            'belief_reference' => 'Viele Tools sehen gleich aus, am Ende will man keinen Fehlgriff',
+                            'psychological_layer' => 'environment',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Fehlgriff', 'ueberfordert', 'Chaos', 'Risiko'],
+                            'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Schreibtisch', 'handlung' => 'Tabs vergleichen', 'gegenstand' => 'Anforderungsliste'],
+                        ],
+                        [
+                            'a' => 'Wahrscheinlich',
+                            'b' => 'sehen Sie in der Demo einen Klickpfad, und gleichzeitig denkt man an die ersten Nutzerfragen aus dem Team,',
+                            'c' => 'weil man spaeter keine Loesung will, die nur mit Nacharbeit funktioniert',
+                            'd' => 'oder?',
+                            'belief_reference' => 'Versprechen sind schnell gemacht, im Rollout merkt man die Luecken',
+                            'psychological_layer' => 'experience',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Versprechen', 'Trick', 'Enttaeuschung', 'Luecken'],
+                            'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Demo-Call', 'handlung' => 'Klickpfad verfolgen', 'gegenstand' => 'Bildschirmfreigabe'],
+                        ],
+                        [
+                            'a' => 'Vielleicht',
+                            'b' => 'schauen Sie auf die Aufgabenliste Ihres Teams und fragen sich, ob ein neues Tool wirklich etwas abnimmt,',
+                            'c' => 'weil Hilfe sich erst dann gut anfuehlt, wenn sie Arbeit weg nimmt',
+                            'd' => "stimmt's?",
+                            'belief_reference' => 'Zeit sparen, nicht noch ein Tool pflegen muessen',
+                            'psychological_layer' => 'values',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Mehrarbeit', 'Pflegeaufwand', 'Ueberlastung', 'Hektik'],
+                            'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Arbeitsplatz', 'handlung' => 'Aufgabenliste ansehen', 'gegenstand' => 'Team-Board'],
+                        ],
+                    ],
+                ])),
+            ],
+
+            // --- Scenario 5: Bau/Handwerk (B2C) ---
+            [
+                'category' => 'handwerk',
+                'user' => new Message('user', "Kontext:\n".implode("\n", [
+                    '- Branche: Bau / Handwerk',
+                    '- Produkt/Dienstleistung: Komplettsanierung (Bad/Kueche/Wohnung)',
+                    '- Gespraechstyp: Beratung vor Ort / B2C',
+                    '- Anrede: Sie (formell)',
+                    '- Emotionaler Zustand: Skeptisch',
+                    '- Zielgruppe: Privatkunde',
+                    '',
+                    'Beliefs:',
+                    'Umwelt: "Termine sind schnell gesagt, aber man wartet dann doch"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn es nicht eingehalten wird, wird es spaeter meist nicht besser."',
+                    '   -> KONTROLL-REFERENZ (principle): "Verlass zeigt sich in kleinen Zusagen."',
+                    '',
+                    'Erfahrung: "Preise wirken oft nachtraeglich aufblaehbar"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn etwas schwammig ist, wird es spaeter teuer."',
+                    '   -> KONTROLL-REFERENZ (principle): "Man will vorher wissen, was auf einen zukommt."',
+                    '',
+                    'Werte: "Rahmen halten, keine Dauerbaustelle"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Lieber einmal richtig planen als dreimal nachbessern."',
+                    '   -> KONTROLL-REFERENZ (principle): "Man will wieder Ruhe zu Hause."',
+                ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
+                'assistant' => new Message('assistant', json_encode([
+                    'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit.\nSelf-Check: B ohne Hinge; C startet mit genau 1 Hinge; keine Schablonen; D variiert.",
+                    'wirklichkeiten' => [
+                        [
+                            'a' => 'Vermutlich',
+                            'b' => 'steht ein Termin auf dem Kalender, und man schaut morgens trotzdem aufs Handy, ob jemand wirklich kommt,',
+                            'c' => 'weil man erst dann entspannt, wenn Zusagen auch eingehalten werden',
+                            'd' => 'nicht wahr?',
+                            'belief_reference' => 'Termine sind schnell gesagt, aber man wartet dann doch',
+                            'psychological_layer' => 'environment',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['unzuverlaessig', 'warten', 'Ausrede', 'chaotisch'],
+                            'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Zuhause', 'handlung' => 'Kalender checken', 'gegenstand' => 'Handy mit Termin'],
+                        ],
+                        [
+                            'a' => 'Wahrscheinlich',
+                            'b' => 'liegt das Angebot auf dem Tisch, und bei zwei Positionen schreibt man sich ein Fragezeichen an den Rand,',
+                            'c' => 'weil man ungern unterschreibt, wenn man nicht weiss, was am Ende wirklich drin ist',
+                            'd' => 'oder?',
+                            'belief_reference' => 'Preise wirken oft nachtraeglich aufblaehbar',
+                            'psychological_layer' => 'experience',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Abzocke', 'Nachtrag', 'Ueberraschung', 'Trick'],
+                            'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Kuechentisch', 'handlung' => 'Positionen markieren', 'gegenstand' => 'Angebotspapier'],
+                        ],
+                        [
+                            'a' => 'Vielleicht',
+                            'b' => 'schaut man abends in die Wohnung und denkt an die Wochen, in denen alles herumsteht und nichts richtig fertig ist,',
+                            'c' => 'weil man am Ende einfach wieder normal leben will, ohne dass alles ewig dauert',
+                            'd' => "stimmt's?",
+                            'belief_reference' => 'Rahmen halten, keine Dauerbaustelle',
+                            'psychological_layer' => 'values',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Dauerbaustelle', 'AErger', 'Streit', 'Chaos'],
+                            'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Wohnung', 'handlung' => 'Abends durchgehen', 'gegenstand' => 'abgedeckte Moebel'],
+                        ],
+                    ],
+                ])),
+            ],
+
+            // --- Scenario 6: Broker-Software (B2B, reguliert) ---
+            [
+                'category' => 'broker',
+                'user' => new Message('user', "Kontext:\n".implode("\n", [
+                    '- Branche: Finance / Broker',
+                    '- Produkt/Dienstleistung: Broker-Software (Order-Management, Reporting, Compliance)',
+                    '- Gespraechstyp: Erstgespraech / B2B',
+                    '- Anrede: Sie (formell)',
+                    '- Emotionaler Zustand: Unter Druck',
+                    '- Zielgruppe: Broker-Owner / COO / Compliance / Ops',
+                    '',
+                    'Beliefs:',
+                    'Umwelt: "Regeln sind hart, Fehler sind teuer"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Ein kleiner Fehler kann grossen Aerger machen."',
+                    '   -> KONTROLL-REFERENZ (principle): "Man braucht Sicherheit im Ablauf."',
+                    '',
+                    'Erfahrung: "Integration klingt oft leicht, wird dann zaeher als gedacht"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn Schnittstellen heikel sind, kostet es Zeit."',
+                    '   -> KONTROLL-REFERENZ (principle): "Man will schnell sehen, ob es wirklich passt."',
+                    '',
+                    'Werte: "Nachvollziehbar arbeiten, ohne dauernd nachkorrigieren"',
+                    '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn man dauernd korrigiert, ist es keine Entlastung."',
+                    '   -> KONTROLL-REFERENZ (principle): "Es muss im Betrieb ruhig laufen."',
+                ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
+                'assistant' => new Message('assistant', json_encode([
+                    'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit.\nSelf-Check: B ohne Hinge; C startet mit genau 1 Hinge; keine Schablonen; D variiert.",
+                    'wirklichkeiten' => [
+                        [
+                            'a' => 'Vermutlich',
+                            'b' => 'liegt ein Report vor Ihnen, und bei einer Zahl schaut man zweimal hin, bevor man sie weitergibt,',
+                            'c' => 'weil man in solchen Ablaufen lieber sicher ist, als spaeter etwas gerade ziehen zu muessen',
+                            'd' => 'nicht wahr?',
+                            'belief_reference' => 'Regeln sind hart, Fehler sind teuer',
+                            'psychological_layer' => 'environment',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Fehler', 'Strafe', 'Panik', 'Schuld'],
+                            'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Office', 'handlung' => 'Report pruefen', 'gegenstand' => 'Report-PDF'],
+                        ],
+                        [
+                            'a' => 'Wahrscheinlich',
+                            'b' => 'sehen Sie eine Schnittstellenliste, und im Kopf laufen schon die Schritte durch, was beim Umstellen wirklich anfassen werden muss,',
+                            'c' => 'weil man keine Umstellung will, die im Betrieb laenger zieht als geplant',
+                            'd' => 'oder?',
+                            'belief_reference' => 'Integration klingt oft leicht, wird dann zaeher als gedacht',
+                            'psychological_layer' => 'experience',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Chaos', 'Dauerproblem', 'Blockade', 'Frust'],
+                            'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Projekt-Call', 'handlung' => 'Schnittstellen durchgehen', 'gegenstand' => 'Schnittstellenliste'],
+                        ],
+                        [
+                            'a' => 'Vielleicht',
+                            'b' => 'denken Sie an den Alltag nach dem Go-live und daran, ob das Team dann wirklich weniger nacharbeiten muss,',
+                            'c' => 'weil man am Ende etwas braucht, das laeuft, ohne dass man dauernd nachfasst',
+                            'd' => "stimmt's?",
+                            'belief_reference' => 'Nachvollziehbar arbeiten, ohne dauernd nachkorrigieren',
+                            'psychological_layer' => 'values',
+                            'is_deduced' => false,
+                            'dornen_vermieden' => ['Kontrollverlust', 'Mehrarbeit', 'Stress', 'Druck'],
+                            'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Betrieb', 'handlung' => 'Nacharbeit vermeiden', 'gegenstand' => 'Task-Liste'],
+                        ],
+                    ],
+                ])),
+            ],
+        ];
+    }
+
+    /**
+     * Select 2 industry-aware few-shot scenario pairs from the pool.
+     *
+     * Selection logic:
+     * 1. Match industry name against category keywords to find a same-industry scenario.
+     * 2. Pick a cross-industry scenario from a different category for contrast.
+     * 3. Use crc32() on the industry name for deterministic, stable ordering.
      *
      * @return array<int, Message>
      */
     private function fallbackFewShots(): array
     {
+        $pool = $this->fallbackFewShotsPool();
+
+        $categoryKeywords = [
+            'automobil' => ['automobil', 'neuwagen', 'autohaus', 'kfz', 'fahrzeug', 'auto'],
+            'it_cloud' => ['it', 'cloud', 'saas', 'software', 'crm', 'digital'],
+            'handwerk' => ['bau', 'handwerk', 'sanierung', 'renovierung', 'montage'],
+            'broker' => ['broker', 'finance', 'finanz', 'bank', 'versicherung', 'compliance'],
+        ];
+
+        $industryName = mb_strtolower($this->script->industry->name ?? '');
+        $hash = crc32($this->script->industry->name ?? '');
+
+        // Find matching category by keyword search
+        $matchedCategory = null;
+        foreach ($categoryKeywords as $category => $keywords) {
+            foreach ($keywords as $keyword) {
+                if (str_contains($industryName, $keyword)) {
+                    $matchedCategory = $category;
+                    break 2;
+                }
+            }
+        }
+
+        // Partition pool into matched and other scenarios
+        $matched = [];
+        $others = [];
+        foreach ($pool as $scenario) {
+            if ($matchedCategory !== null && $scenario['category'] === $matchedCategory) {
+                $matched[] = $scenario;
+            } else {
+                $others[] = $scenario;
+            }
+        }
+
+        // Pick same-industry scenario (deterministic via crc32)
+        if (count($matched) > 0) {
+            $sameIndustry = $matched[abs($hash) % count($matched)];
+        } else {
+            // No keyword match — pick first from pool deterministically
+            $sameIndustry = $pool[abs($hash) % count($pool)];
+            // Build others excluding the picked scenario's category
+            $others = array_values(array_filter($pool, fn (array $s): bool => $s['category'] !== $sameIndustry['category']));
+        }
+
+        // Pick cross-industry scenario (different category, deterministic)
+        if (count($others) === 0) {
+            // Fallback: all scenarios are same category — pick a different index
+            $crossIndex = abs($hash + 1) % count($pool);
+            $crossIndustry = $pool[$crossIndex];
+        } else {
+            $crossIndustry = $others[abs($hash) % count($others)];
+        }
+
         return [
-            // --- Scenario 1: IT / Cloud (POS, Skeptisch) ---
-            new Message('user', "Kontext:\n".implode("\n", [
-                '- Branche: IT / Cloud-Infrastruktur',
-                '- Produkt/Dienstleistung: Managed-Cloud-Migration',
-                '- Gespraechstyp: Verkaufsleitfaden POS',
-                '- Anrede: Sie (formell)',
-                '- Emotionaler Zustand: Skeptisch',
-                '- Zielgruppe: IT-Leiter, 35-50 Jahre',
-                '',
-                'Beliefs:',
-                'Umwelt: "Cloud-Migrationen enden im Chaos"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer den Umzug nicht plant, steht nachher im Regen."',
-                '   -> KONTROLL-REFERENZ (principle): "Strukturierte Uebergaenge sichern den laufenden Betrieb."',
-                '',
-                'Erfahrung: "Beim letzten Wechsel stand alles zwei Tage still"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Wenn beim Wechsel der Laden stillsteht, hat keiner vorher nachgedacht."',
-                '   -> KONTROLL-REFERENZ (principle): "Geplante Uebergaenge halten den Betrieb am Laufen."',
-                '',
-                'Werte: "Technologie soll dem Menschen dienen, nicht umgekehrt"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Gute Technik nimmt dir Arbeit ab, schlechte macht dir welche."',
-                '   -> KONTROLL-REFERENZ (principle): "Dienende Technik entlastet den Menschen im Alltag."',
-            ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
-            new Message('assistant', json_encode([
-                'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Kontrollverlust → Verlangen nach Steuerbarkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: KONTROLLVERLUST\n  gegenteil: Steuerbarkeit\n  naturgesetz_prinzip: Das Prinzip der Handlungsfaehigkeit durch Struktur\n  MANGEL in B: Sichtbarer Kontrollverlust (Logfile mit unbekannten IPs, Warnmeldungen am Monitoring-Terminal)\n  GESETZ in C: Steuerbarkeit entsteht durch Struktur\n  BRUECKE: Kontrollverlust beweist Notwendigkeit von Struktur\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: ERZWUNGENER STILLSTAND\n  gegenteil: Durchgaengigkeit\n  naturgesetz_prinzip: Das Prinzip der Durchgaengigkeit durch vorausschauende Planung\n  MANGEL in B: Schwarzer Bildschirm, Luefter-Pfeifen, Support-Hotline besetzt\n  GESETZ in C: Durchgaengigkeit entsteht durch vorausschauende Planung\n  BRUECKE: Erzwungener Stillstand beweist Notwendigkeit von Planung\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: FREMDBESTIMMUNG DURCH TECHNIK\n  gegenteil: Entlastung\n  naturgesetz_prinzip: Das Prinzip der Entlastung durch dienende Technik\n  MANGEL in B: Dashboard voller roter Ampeln, Team wartet auf Freigabe\n  GESETZ in C: Echte Entlastung zeigt sich dort, wo Technik fuer Menschen arbeitet\n  BRUECKE: Fremdbestimmung beweist Notwendigkeit dienender Technik\n\n7-PUNKTE-SELF-CHECK:\n1. A-LAENGE: W1='Wahrscheinlich'(1W) ✓, W2='Vermutlich'(1W) ✓, W3='Vielleicht'(1W) ✓\n2. B-SOFORT-START: Alle B starten mit Szene ✓\n3. KEIN-SCHARNIER-IN-B: Kein weil/denn/da in B ✓\n4. C-STARTET-MIT-SCHARNIER: W1=da ✓, W2=denn ✓, W3=weil ✓\n5. KLISCHEE-FREI: Keine Klischees in B ✓\n6. LONGING-EINZIGARTIGKEIT: W1=Steuerbarkeit, W2=Durchgaengigkeit, W3=Entlastung ✓\n7. D-VARIATION: W1='oder?', W2='nicht wahr?', W3='sehe ich das richtig?' ✓\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Marktbeobachtung), Block 2 aktiv/macherhaft (eigenes Erlebnis), Block 3 warm/resonant (Werte-Verbindung).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
-                'wirklichkeiten' => [
-                    [
-                        'a' => 'Wahrscheinlich',
-                        'b' => 'oeffnet man morgens das Logfile und sieht, wie IP-Adressen aus Fernost im Sekundentakt auftauchen, waehrend am Monitoring-Terminal eine rote Warnmeldung nach der anderen hochpoppt,',
-                        'c' => 'da echte Steuerbarkeit erst dann entsteht, wenn klare Strukturen dafuer sorgen, dass man nicht mehr reagieren muss, sondern lenken kann',
-                        'd' => 'oder?',
-                        'belief_reference' => 'Cloud-Migrationen enden im Chaos',
-                        'psychological_layer' => 'environment',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['Chaos', 'Stillstand', 'Migration', 'Cloud'],
-                        'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Serverraum', 'handlung' => 'Logfile oeffnen', 'gegenstand' => 'Monitoring-Terminal'],
-                    ],
-                    [
-                        'a' => 'Vermutlich',
-                        'b' => 'erinnern Sie sich noch an diesen Moment, als der Bildschirm schwarz wurde, die Luefter pfiffen und die Support-Hotline nur noch das Besetztzeichen spielte,',
-                        'c' => 'denn wirkliche Durchgaengigkeit entsteht nur dort, wo jeder einzelne Schritt vorher durchdacht wurde, damit der Betrieb weiterlaeuft',
-                        'd' => 'nicht wahr?',
-                        'belief_reference' => 'Beim letzten Wechsel stand alles zwei Tage still',
-                        'psychological_layer' => 'experience',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['Chaos', 'Stillstand', 'Migration', 'Cloud'],
-                        'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Buero', 'handlung' => 'Bildschirm wird schwarz', 'gegenstand' => 'Support-Hotline'],
-                    ],
-                    [
-                        'a' => 'Vielleicht',
-                        'b' => 'sitzen Sie als IT-Leiter abends vor dem Deployment-Dashboard, zaehlen die offenen Incidents und fragen sich, ob die Technik gerade Ihnen dient oder ob Sie laengst der Technik dienen,',
-                        'c' => 'weil echte Entlastung sich darin zeigt, dass Systeme fuer Menschen arbeiten und nicht Menschen fuer Systeme',
-                        'd' => 'sehe ich das richtig?',
-                        'belief_reference' => 'Technologie soll dem Menschen dienen, nicht umgekehrt',
-                        'psychological_layer' => 'values',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['Chaos', 'Stillstand', 'Migration', 'Cloud'],
-                        'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Buero', 'handlung' => 'Incidents zaehlen', 'gegenstand' => 'Deployment-Dashboard'],
-                    ],
-                ],
-            ])),
-
-            // --- Scenario 2: Handwerk / Telefon (kontrastierend: anderer Kanal + andere Branche) ---
-            new Message('user', "Kontext:\n".implode("\n", [
-                '- Branche: Handwerk / Sanierung',
-                '- Produkt/Dienstleistung: Komplettsanierung Badezimmer',
-                '- Gespraechstyp: Verkaufsleitfaden Telefon',
-                '- Anrede: Sie (formell)',
-                '- Emotionaler Zustand: Genervt',
-                '- Zielgruppe: Eigenheimbesitzer, 40-60 Jahre',
-                '',
-                'Beliefs:',
-                'Umwelt: "Handwerker kommen nie puenktlich und der Preis explodiert"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer vorher sagt, was es kostet und wann es fertig ist, dem glaubt man auch."',
-                '   -> KONTROLL-REFERENZ (principle): "Verbindliche Zusagen schaffen Vertrauen in den Zeitplan."',
-                '',
-                'Erfahrung: "Letztes Mal war drei Wochen laenger Baustelle als geplant"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer sich an Absprachen haelt, braucht keine Ausreden."',
-                '   -> KONTROLL-REFERENZ (principle): "Eingehaltene Absprachen beweisen Zuverlaessigkeit."',
-                '',
-                'Werte: "Mein Zuhause ist mein Rueckzugsort — ich will keinen Stress"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer ins fremde Wohnzimmer kommt, zieht die Schuhe aus."',
-                '   -> KONTROLL-REFERENZ (principle): "Respekt vor dem Lebensraum des Kunden zeigt echte Wertschaetzung."',
-            ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
-            new Message('assistant', json_encode([
-                'reasoning' => "BEDUERFNIS-KOMPASS: Komfort (Unzuverlaessigkeit → Verlangen nach Einfachheit und Planbarkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: UNZUVERLAESSIGKEIT\n  gegenteil: Planbarkeit\n  naturgesetz_prinzip: Das Prinzip der Verlassbarkeit durch verbindliche Meilensteine\n  MANGEL in B: Sichtbare Unzuverlaessigkeit (Plastikfolie ueber dem Sofa, Staubschicht auf dem Esstisch, Nachbar fragt ueber den Zaun)\n  GESETZ in C: Planbarkeit entsteht durch verbindliche Meilensteine\n  BRUECKE: Unzuverlaessigkeit beweist Notwendigkeit messbarer Meilensteine\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: KONTROLLVERLUST UEBER ZEITPLAN\n  gegenteil: Verlassbarkeit\n  naturgesetz_prinzip: Das Prinzip der Verlassbarkeit durch eingehaltene Absprachen\n  MANGEL in B: Wochen ohne Ende (Kalender mit durchgestrichenen Terminen, Kaffeetasse neben dem Baustaub)\n  GESETZ in C: Verlassbarkeit zeigt sich in eingehaltenen Absprachen\n  BRUECKE: Terminueberschreitung beweist Notwendigkeit klarer Absprachen\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: VERLETZUNG DES PRIVATEN RAUMS\n  gegenteil: Geborgenheit\n  naturgesetz_prinzip: Das Prinzip der Geborgenheit durch Achtung des persoenlichen Raums\n  MANGEL in B: Fremde im Privatbereich (Stiefelspuren auf den Fliesen, Werkzeugkiste im Flur)\n  GESETZ in C: Geborgenheit entsteht durch Respekt vor dem, was einem wichtig ist\n  BRUECKE: Missachtung des Raums beweist Notwendigkeit von Respekt\n\n7-PUNKTE-SELF-CHECK:\n1. A-LAENGE: W1='Wahrscheinlich'(1W) ✓, W2='Vermutlich'(1W) ✓, W3='Vielleicht'(1W) ✓\n2. B-SOFORT-START: Alle B starten mit Szene ✓\n3. KEIN-SCHARNIER-IN-B: Kein weil/denn/da in B ✓\n4. C-STARTET-MIT-SCHARNIER: W1=da ✓, W2=denn ✓, W3=weil ✓\n5. KLISCHEE-FREI: Keine Klischees aus Blacklist in B ✓\n6. LONGING-EINZIGARTIGKEIT: W1=Planbarkeit, W2=Verlassbarkeit, W3=Geborgenheit ✓\n7. D-VARIATION: W1='oder?', W2='stimmt\\'s?', W3='sehe ich das richtig?' ✓\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung Handwerk), Block 2 aktiv/macherhaft (eigene Erfahrung), Block 3 warm/resonant (Geborgenheit, Respekt).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
-                'wirklichkeiten' => [
-                    [
-                        'a' => 'Wahrscheinlich',
-                        'b' => 'liegt gerade Plastikfolie ueber dem Sofa, eine feine Staubschicht bedeckt den Esstisch und der Nachbar guckt ueber den Zaun und fragt, wann das endlich fertig wird,',
-                        'c' => 'da echte Planbarkeit nur dort entsteht, wo jeder Schritt vorher feststeht und man sich auf das verlassen kann, was vereinbart wurde',
-                        'd' => 'oder?',
-                        'belief_reference' => 'Handwerker kommen nie puenktlich und der Preis explodiert',
-                        'psychological_layer' => 'environment',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['puenktlich', 'Preis', 'explodiert', 'Stress', 'Baustelle'],
-                        'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Wohnzimmer', 'handlung' => 'Nachbar fragt', 'gegenstand' => 'Plastikfolie'],
-                    ],
-                    [
-                        'a' => 'Vermutlich',
-                        'b' => 'haben Sie selbst schon erlebt, wie Sie morgens den Kalender aufschlagen, den dritten durchgestrichenen Fertigstellungstermin sehen und sich fragen, ob das jemals ein Ende nimmt,',
-                        'c' => 'denn Verlassbarkeit zeigt sich am Ende immer daran, dass Absprachen nicht nur auf dem Papier stehen, sondern tatsaechlich eingehalten werden',
-                        'd' => "stimmt's?",
-                        'belief_reference' => 'Letztes Mal war drei Wochen laenger Baustelle als geplant',
-                        'psychological_layer' => 'experience',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['puenktlich', 'Preis', 'explodiert', 'Stress', 'Baustelle'],
-                        'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Kueche', 'handlung' => 'Kalender aufschlagen', 'gegenstand' => 'Fertigstellungstermin'],
-                    ],
-                    [
-                        'a' => 'Vielleicht',
-                        'b' => 'wollen Sie abends nach einem langen Tag einfach nur die Tuer hinter sich schliessen und durchatmen — ohne schmutzige Stiefelspuren auf den Fliesen und ohne offene Werkzeugkiste im Flur,',
-                        'c' => 'weil echte Geborgenheit sich darin zeigt, dass der Ort, an dem man sich erholt, mit Respekt behandelt wird',
-                        'd' => 'sehe ich das richtig?',
-                        'belief_reference' => 'Mein Zuhause ist mein Rueckzugsort — ich will keinen Stress',
-                        'psychological_layer' => 'values',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['puenktlich', 'Preis', 'explodiert', 'Stress', 'Baustelle'],
-                        'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Flur', 'handlung' => 'Tuer schliessen', 'gegenstand' => 'Stiefelspuren'],
-                    ],
-                ],
-            ])),
-
-            // --- Scenario 3: Dienstleistung / Beratung (POS, Skeptisch — kontrastiert zu Szenario 2) ---
-            new Message('user', "Kontext:\n".implode("\n", [
-                '- Branche: Unternehmensberatung',
-                '- Produkt/Dienstleistung: Strategieberatung fuer Mittelstand',
-                '- Gespraechstyp: Verkaufsleitfaden POS',
-                '- Anrede: Sie (formell)',
-                '- Emotionaler Zustand: Skeptisch',
-                '- Zielgruppe: Geschaeftsfuehrer, 40-55 Jahre',
-                '',
-                'Beliefs:',
-                'Umwelt: "Berater erzaehlen nur, was man hoeren will"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer nur Honig ums Maul schmiert, dem traut man nicht ueber den Weg."',
-                '   -> KONTROLL-REFERENZ (principle): "Ehrliche Kommunikation schafft belastbare Beziehungen."',
-                '',
-                'Erfahrung: "Der letzte Berater hat schoene Folien gemacht, aber nichts veraendert"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Reden ist Silber, Umsetzen ist Gold."',
-                '   -> KONTROLL-REFERENZ (principle): "Begleitete Umsetzung bringt messbare Veraenderung."',
-                '',
-                'Werte: "Ich will einen Partner auf Augenhoehe, keinen Besserwisser"',
-                '   -> RICHTUNGS-IMPULS (folk_rule): "Wer nur redet und nie zuhoert, ist kein Partner."',
-                '   -> KONTROLL-REFERENZ (principle): "Geteilte Verantwortung traegt jede Partnerschaft."',
-            ])."\n\nGeneriere 3 unbestreitbare Wirklichkeiten."),
-            new Message('assistant', json_encode([
-                'reasoning' => "BEDUERFNIS-KOMPASS: Sicherheit (Schoenrednerei → Verlangen nach Ehrlichkeit)\n\nWARUM-KETTE Wirklichkeit 1 (Umwelt):\n  belief_kern: SCHOENREDNEREI\n  gegenteil: Klarheit\n  naturgesetz_prinzip: Das Prinzip der Klarheit durch ehrliche Kommunikation\n  MANGEL in B: Sichtbare Schoenrednerei (drittes Meeting, dieselbe PowerPoint-Folie, unbequeme Frage haengt im Raum)\n  GESETZ in C: Klarheit entsteht nur durch Ehrlichkeit\n  BRUECKE: Schoenrednerei beweist Notwendigkeit von Ehrlichkeit\n\nWARUM-KETTE Wirklichkeit 2 (Erfahrung):\n  belief_kern: FOLGENLOSIGKEIT\n  gegenteil: Wirksamkeit\n  naturgesetz_prinzip: Das Prinzip der Wirksamkeit durch Dranbleiben\n  MANGEL in B: Sichtbare Folgenlosigkeit (Beratungsordner verstaubt im Regal, Team macht weiter wie vorher)\n  GESETZ in C: Wirksamkeit entsteht nur dort, wo nach dem Reden auch gemacht wird\n  BRUECKE: Folgenlosigkeit beweist Notwendigkeit konsequenten Handelns\n\nWARUM-KETTE Wirklichkeit 3 (Werte):\n  belief_kern: ASYMMETRIE\n  gegenteil: Augenhoehe\n  naturgesetz_prinzip: Das Prinzip der Augenhoehe durch geteilte Verantwortung\n  MANGEL in B: Sichtbare Asymmetrie (einer redet, einer nickt, keiner fragt nach)\n  GESETZ in C: Augenhoehe entsteht, wenn beide Seiten Verantwortung tragen\n  BRUECKE: Asymmetrie beweist Notwendigkeit geteilter Verantwortung\n\n7-PUNKTE-SELF-CHECK:\n1. A-LAENGE: W1='Wahrscheinlich'(1W) ✓, W2='Vermutlich'(1W) ✓, W3='Vielleicht'(1W) ✓\n2. B-SOFORT-START: Alle B starten mit Szene ✓\n3. KEIN-SCHARNIER-IN-B: Kein weil/denn/da in B ✓\n4. C-STARTET-MIT-SCHARNIER: W1=da ✓, W2=denn ✓, W3=weil ✓\n5. KLISCHEE-FREI: Keine Klischees in B ✓\n6. LONGING-EINZIGARTIGKEIT: W1=Klarheit, W2=Wirksamkeit, W3=Augenhoehe ✓\n7. D-VARIATION: W1='oder?', W2='nicht wahr?', W3='sehe ich das richtig?' ✓\n\nEBENEN-KALIBRIERUNG: Block 1 kuehl/distanziert (Branchenbeobachtung), Block 2 aktiv/macherhaft (eigene Erfahrung), Block 3 warm/resonant (Augenhoehe und Vertrauen).\n\nSICHERHEITS-GRADIENT-CHECK: Block 1 = \"man\"/Branche ✓, Block 2 = \"Sie\" Uebergang ✓, Block 3 = direkte Ansprache ✓\n\nGEDANKENLESEN-CHECK: Wuerde der Kunde innerlich nicken? ✓",
-                'wirklichkeiten' => [
-                    [
-                        'a' => 'Wahrscheinlich',
-                        'b' => 'sitzt man im dritten Meeting, dieselbe PowerPoint-Folie leuchtet auf, eine unbequeme Frage haengt im Raum und niemand spricht sie aus,',
-                        'c' => 'da echte Klarheit immer nur dort entsteht, wo auch die Dinge auf den Tisch kommen, die man nicht so gerne hoert',
-                        'd' => 'oder?',
-                        'belief_reference' => 'Berater erzaehlen nur, was man hoeren will',
-                        'psychological_layer' => 'environment',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['Berater', 'hoeren will', 'Folien', 'Besserwisser'],
-                        'used_scene_anchor' => ['layer' => 'environment', 'ort' => 'Meetingraum', 'handlung' => 'PowerPoint-Folie anschauen', 'gegenstand' => 'PowerPoint-Folie'],
-                    ],
-                    [
-                        'a' => 'Vermutlich',
-                        'b' => 'haben Sie auch schon erlebt, wie der Beratungsordner im Regal verstaubt, die Empfehlungen nie umgesetzt wurden und Ihr Team am naechsten Montag einfach weitermacht wie vorher,',
-                        'c' => 'denn echte Wirksamkeit entsteht nur dort, wo jemand auch nach dem Termin dranbleibt und gemeinsam Schritt fuer Schritt umsetzt',
-                        'd' => 'nicht wahr?',
-                        'belief_reference' => 'Der letzte Berater hat schoene Folien gemacht, aber nichts veraendert',
-                        'psychological_layer' => 'experience',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['Berater', 'hoeren will', 'Folien', 'Besserwisser'],
-                        'used_scene_anchor' => ['layer' => 'experience', 'ort' => 'Buero', 'handlung' => 'Beratungsordner verstaubt', 'gegenstand' => 'Beratungsordner'],
-                    ],
-                    [
-                        'a' => 'Vielleicht',
-                        'b' => 'kennen Sie als Geschaeftsfuehrer den Moment, in dem einer redet, Sie hoeflich nicken und innerlich denken: Der versteht gar nicht, wie es hier wirklich laeuft,',
-                        'c' => 'weil echte Augenhoehe und echtes Miteinander erst dann entstehen, wenn beide Seiten ehrlich sind und Verantwortung fuereinander uebernehmen',
-                        'd' => 'sehe ich das richtig?',
-                        'belief_reference' => 'Ich will einen Partner auf Augenhoehe, keinen Besserwisser',
-                        'psychological_layer' => 'values',
-                        'is_deduced' => false,
-                        'dornen_vermieden' => ['Berater', 'hoeren will', 'Folien', 'Besserwisser'],
-                        'used_scene_anchor' => ['layer' => 'values', 'ort' => 'Besprechungsraum', 'handlung' => 'hoeflich nicken', 'gegenstand' => 'Praesentationsfolie'],
-                    ],
-                ],
-            ])),
+            $sameIndustry['user'],
+            $sameIndustry['assistant'],
+            $crossIndustry['user'],
+            $crossIndustry['assistant'],
         ];
     }
 

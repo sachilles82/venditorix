@@ -146,27 +146,28 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         5. **Bedingte Formulierungen:** "wenn Sie sich fuer X entscheiden", "mit dem richtigen Partner"
 
         ### PFLICHT-QUALITAET des C-Teils:
-        Der Satz muss auf einer HOEHEREN logischen Ebene operieren als der Belief.
-        - Belief spricht ueber GELD → C spricht ueber WERTHALTIGKEIT oder FAIRNESS
-        - Belief spricht ueber ZEIT → C spricht ueber KLARHEIT oder PLANUNGSSICHERHEIT
-        - Belief spricht ueber VERTRAUEN → C spricht ueber TRANSPARENZ oder PARTNERSCHAFT
-        - Belief spricht ueber QUALITAET → C spricht ueber NACHHALTIGER NUTZEN oder MESSBARKEIT
+        Der Satz muss auf einer HOEHEREN logischen Ebene operieren als der Belief — aber in ALLTAGSSPRACHE.
+        - Belief spricht ueber GELD → C spricht ueber "gutes Gefuehl beim Geldausgeben", "lohnt sich im Alltag"
+        - Belief spricht ueber ZEIT → C spricht ueber "Ruhe im Kopf", "nicht staendig nachfragen muessen"
+        - Belief spricht ueber VERTRAUEN → C spricht ueber "sich aufeinander verlassen koennen", "Wort halten"
+        - Belief spricht ueber QUALITAET → C spricht ueber "funktioniert einfach", "macht was es soll"
 
         ### SELBST-CHECK fuer den C-Teil:
-        "Klingt dieser Satz wie etwas, das in einem Philosophie-Buch stehen koennte — oder wie etwas
-        aus einer Werbebroschuere? Philosophie = RICHTIG. Werbebroschuere = FALSCH."
+        "Klingt dieser Satz wie etwas, das man am Stammtisch oder in der Werkstatt sagen wuerde?"
+        - JA → Einfach genug. RICHTIG.
+        - NEIN → Klingt nach Unternehmensberatung. VEREINFACHEN!
 
         SCHLECHT: "dass ein guter Berater Ihnen dabei hilft, die richtige Entscheidung zu treffen"
         → PITCH! Klingt nach Werbung fuer den Berater.
 
-        GUT: "dass klare Entscheidungen nur dort entstehen, wo alle Fakten offen auf dem Tisch liegen"
-        → NATURGESETZ! Ein Taxifahrer wuerde nicken.
+        GUT: "dass man sich bei grossen Entscheidungen am wohlsten fuehlt, wenn man alle Fakten kennt"
+        → STAMMTISCH! So redet man wirklich.
 
         SCHLECHT: "dass professionelle Begleitung den Unterschied macht"
         → PITCH! "professionelle Begleitung" = verkleidetes Verkaufsargument.
 
         GUT: "dass man die wirklich wichtigen Entscheidungen im Leben am liebsten trifft, wenn man sich rundum informiert fuehlt"
-        → NATURGESETZ! Gilt fuer jeden Menschen, in jeder Situation.
+        → STAMMTISCH! Gilt fuer jeden Menschen, in jeder Situation.
         RULE;
     }
 
@@ -197,7 +198,7 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
 
         PFLICHT: Teil C beginnt IMMER mit oder enthaelt ein kausales Scharnier-Wort.
         SCHLECHT: B endet. C beginnt neu als eigener Gedanke.
-        GUT: "...und dabei im Hinterkopf gerechnet haben, weil echte Planungssicherheit..."
+        GUT: "...und dabei im Hinterkopf gerechnet haben, weil man sich erst gut fuehlt, wenn man von Anfang an weiss, was auf einen zukommt"
 
         ### DER BRUECKEN-TEST:
         Lies B und C zusammen und pruefe: "Beweist die Szene in B, dass das Gesetz in C wahr sein MUSS?"
@@ -207,16 +208,16 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         ### MANGEL-GESETZ-PAARE (Beispiele):
 
         Belief: "IT-Projekte werden immer teurer"
-        MANGEL: Fehlende Kostentransparenz
+        MANGEL: Fehlende Kostenkontrolle
         B: "...auf eine Schlussrechnung starren, auf der Positionen auftauchen, die im ersten Angebot nirgends standen..."
-        C: "...weil echte Planungssicherheit nur dort entsteht, wo von Anfang an jeder Euro seinen festen Platz hat"
-        BRUECKE: Die unerwarteten Positionen (B) beweisen das Fehlen der Planungssicherheit (C). ✓
+        C: "...da man sich erst dann gut fuehlt, wenn man von Anfang an weiss, was auf einen zukommt"
+        BRUECKE: Die unerwarteten Positionen (B) beweisen, dass man ohne klare Ansage nur raten kann (C). ✓
 
         Belief: "Berater erzaehlen nur, was man hoeren will"
         MANGEL: Fehlende Ehrlichkeit
         B: "...in einem Beratungsgespraech sitzen und merken, dass Ihnen zum dritten Mal dieselbe Folie mit denselben Zahlen gezeigt wird, ohne dass jemand die unbequeme Frage anspricht..."
-        C: "...denn nachhaltiges Vertrauen nur dort waechst, wo auch die unbequemen Fakten ihren Platz am Tisch haben"
-        BRUECKE: Die vermiedene unbequeme Frage (B) beweist die Notwendigkeit von Fakten-Transparenz (C). ✓
+        C: "...denn man vertraut jemandem erst dann, wenn er auch die Dinge anspricht, die man nicht so gerne hoert"
+        BRUECKE: Die vermiedene unbequeme Frage (B) beweist, dass Vertrauen nur durch Ehrlichkeit entsteht (C). ✓
 
         ### ANTI-PATTERN: Entkoppelte B-C-Paare
         SCHLECHT:

@@ -35,11 +35,11 @@ enum CustomerNeed: string
     public function promptHint(): string
     {
         return match ($this) {
-            self::Profit => 'Der Kunde denkt in ROI, Ersparnis, Gewinn. Der C-Teil sollte Werthaltigkeit, Rendite oder wirtschaftlichen Mehrwert als Naturgesetz formulieren.',
-            self::Sicherheit => 'Der Kunde sucht Absicherung, Verlaesslichkeit, Kontrolle. Der C-Teil sollte Planungssicherheit, Vertrauen oder Stabilitaet als Naturgesetz formulieren.',
-            self::Komfort => 'Der Kunde will Einfachheit, Entlastung, weniger Komplexitaet. Der C-Teil sollte Leichtigkeit, Klarheit oder Reduktion auf das Wesentliche als Naturgesetz formulieren.',
-            self::Ansehen => 'Der Kunde achtet auf Status, Reputation, Anerkennung. Der C-Teil sollte Souveraenitaet, Vorreiterschaft oder Handlungsfaehigkeit als Naturgesetz formulieren.',
-            self::Freude => 'Der Kunde sucht ein gutes Gefuehl, Begeisterung, emotionale Resonanz. Der C-Teil sollte Lebensqualitaet, Erfuellung oder innere Stimmigkeit als Naturgesetz formulieren.',
+            self::Profit => 'Der C-Teil soll in Richtung "rechnet sich" / "lohnt sich unterm Strich" / "Aufpreis zahlt sich aus" zeigen. Keine Akademik — sprich wie ein Kunde, der sein Geld zusammenhaelt.',
+            self::Sicherheit => 'Der C-Teil soll in Richtung "ruhig im Kopf" / "keine boesen Ueberraschungen" / "weiss woran man ist" zeigen. Keine Akademik — sprich wie jemand, der nachts gut schlafen will.',
+            self::Komfort => 'Der C-Teil soll in Richtung "laeuft einfach" / "weniger Aufwand" / "muss man sich nicht drum kuemmern" zeigen. Keine Akademik — sprich wie jemand, der es bequem haben will.',
+            self::Ansehen => 'Der C-Teil soll in Richtung "kann man herzeigen" / "steckt was dahinter" / "gut dastehen" zeigen. Keine Akademik — sprich wie jemand, der stolz sein will.',
+            self::Freude => 'Der C-Teil soll in Richtung "macht einfach Spass" / "freut man sich drauf" / "gutes Gefuehl dabei" zeigen. Keine Akademik — sprich wie jemand, der sich freuen will.',
         };
     }
 }

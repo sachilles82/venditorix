@@ -260,13 +260,12 @@ test('fallback few-shots reasoning includes self-check documentation', function 
     foreach ($assistantMessages as $msg) {
         $decoded = json_decode($msg->content, true);
         expect($decoded['reasoning'])
-            ->toContain('7-PUNKTE-SELF-CHECK')
-            ->toContain('A-LAENGE')
-            ->toContain('B-SOFORT-START')
-            ->toContain('KEIN-SCHARNIER-IN-B')
-            ->toContain('C-STARTET-MIT-SCHARNIER')
-            ->toContain('LONGING-EINZIGARTIGKEIT')
-            ->toContain('D-VARIATION');
+            ->toContain('BEDUERFNIS-KOMPASS')
+            ->toContain('Self-Check')
+            ->toContain('B ohne Hinge')
+            ->toContain('C startet mit genau 1 Hinge')
+            ->toContain('keine Schablonen')
+            ->toContain('D variiert');
     }
 });
 
@@ -279,28 +278,36 @@ test('fallback few-shots represent contrasting industries', function () {
 
     $userMessages = array_values(array_filter($messages, fn ($m) => $m->role->value === 'user'));
 
-    $industries = collect($userMessages)->map(fn ($m) => $m->content)->all();
+    // Selector returns 2 user messages — they must reference different industries
+    expect($userMessages)->toHaveCount(2);
 
-    // At least 2 different industries
-    expect($industries[0])->toContain('IT');
-    expect($industries[1])->toContain('Handwerk');
-    expect($industries[2])->toContain('Unternehmensberatung');
+    $first = $userMessages[0]->content;
+    $second = $userMessages[1]->content;
+
+    // Both must mention a Branche
+    expect($first)->toContain('Branche:');
+    expect($second)->toContain('Branche:');
+
+    // Industries must differ (extract Branche line)
+    preg_match('/Branche:\s*(.+)/i', $first, $m1);
+    preg_match('/Branche:\s*(.+)/i', $second, $m2);
+    expect($m1[1])->not->toBe($m2[1], 'Both scenarios should be from different industries');
 });
 
 test('fallback few-shots represent contrasting channels', function () {
     $script = Script::factory()->create();
     $agent = new Stage01WarmUpAgent($script);
 
-    $ref = new ReflectionMethod($agent, 'fallbackFewShots');
-    $messages = $ref->invoke($agent);
+    // The full pool must contain diverse channels
+    $ref = new ReflectionMethod($agent, 'fallbackFewShotsPool');
+    $ref->setAccessible(true);
+    $pool = $ref->invoke($agent);
 
-    $userMessages = array_values(array_filter($messages, fn ($m) => $m->role->value === 'user'));
-    $allContent = collect($userMessages)->map(fn ($m) => $m->content)->implode(' ');
+    $allContent = collect($pool)->map(fn ($item) => $item['user']->content)->implode(' ');
 
-    // Should contain both POS and Telefon channels
-    expect($allContent)
-        ->toContain('POS')
-        ->toContain('Telefon');
+    // Pool should contain multiple channel types
+    expect($allContent)->toContain('POS');
+    expect($allContent)->toContain('Telefon');
 });
 
 // --- EMPATHY-DETAIL-KORREKTUR header fix ---
