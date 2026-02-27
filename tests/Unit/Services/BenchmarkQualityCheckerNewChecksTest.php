@@ -782,3 +782,43 @@ it('fails forbidden_b_starters when B contains sie_kennen_das', function () {
 
     expect($result['passed'])->toBeFalse();
 });
+
+// ==============================
+// checkLongingInC (refactored from checkLongingAndHingeInC)
+// ==============================
+
+it('checkLongingAndHingeInC checks longing only in C content, not B+C combined', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    // C has longing "klarheit" but hinge is only in B (not C)
+    // Old behavior: PASS (because B+C combined has hinge)
+    // New behavior: Should still PASS for longing check (hinge is handled by separate checks)
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'sitzen Sie im Buero weil die Zahlen stimmen', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'Klarheit entsteht nur wenn man hinschaut', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $longings = ['klarheit', 'sicherheit'];
+
+    $result = $checker->checkLongingAndHingeInC($blocks, $longings);
+
+    // Should pass: longing "klarheit" IS in C
+    // Hinge check is now irrelevant here (handled by single_hinge_in_c, c_starts_with_hinge)
+    expect($result['passed'])->toBeTrue();
+});
+
+it('checkLongingAndHingeInC fails when C has no longing', function () {
+    $checker = new BenchmarkQualityChecker;
+
+    $blocks = [
+        ['block_type' => 'B', 'content' => 'oeffnen Sie das Logfile', 'example_index' => 0, 'psychological_layer' => 'environment'],
+        ['block_type' => 'C', 'content' => 'weil man dann weiss wo es hakt', 'example_index' => 0, 'psychological_layer' => 'environment'],
+    ];
+
+    $longings = ['klarheit', 'sicherheit'];
+
+    $result = $checker->checkLongingAndHingeInC($blocks, $longings);
+
+    expect($result['passed'])->toBeFalse()
+        ->and($result['violations'][0])->toContain('Longing');
+});

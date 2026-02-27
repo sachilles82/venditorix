@@ -439,7 +439,9 @@ class BenchmarkQualityChecker
     }
 
     /**
-     * Check C blocks contain longing/gain reference AND a causal hinge.
+     * Check C blocks contain longing/gain reference.
+     * NOTE: Hinge checking is handled exclusively by checkSingleHingeInC(),
+     * checkCStartsWithHinge(), and checkHingeInB(). This method only checks longing.
      *
      * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
      * @param  array<string>  $longings
@@ -448,8 +450,6 @@ class BenchmarkQualityChecker
     public function checkLongingAndHingeInC(array $blocks, array $longings): array
     {
         $cBlocks = collect($blocks)->where('block_type', 'C');
-        $bBlocks = collect($blocks)->where('block_type', 'B');
-        $hingePatterns = config('venditorix.wirklichkeit_spec.hinge_patterns', ['weil', 'denn', 'da']);
         $longingClusters = config('venditorix.wirklichkeit_spec.longing_clusters', []);
         $violations = [];
         $repairs = [];
@@ -467,27 +467,11 @@ class BenchmarkQualityChecker
             ->values()
             ->all();
 
-        // Pre-build combined hinge regex
-        $hingeRegex = '/\b('.implode('|', array_map(
-            fn (string $p) => preg_quote($p, '/'),
-            $hingePatterns
-        )).')\b/ui';
-
         foreach ($cBlocks as $cBlock) {
             $idx = $cBlock['example_index'] ?? '?';
             $cContent = mb_strtolower($cBlock['content']);
 
-            // Check hinge in B→C transition
-            $bContent = $bBlocks->firstWhere('example_index', $cBlock['example_index'] ?? null);
-            $combinedText = ($bContent['content'] ?? '').' '.$cContent;
-
-            if (! preg_match($hingeRegex, $combinedText)) {
-                $hingeList = implode(', ', $hingePatterns);
-                $violations[] = "Wirklichkeit {$idx}: Kein kausales Scharnier im B→C-Uebergang";
-                $repairs[] = "Verwende ein Scharnier-Wort: {$hingeList}";
-            }
-
-            // Check longing
+            // Check longing only (no hinge — that's handled by dedicated checks)
             if (! $this->containsAnyToken($cContent, $expandedLongings)) {
                 $longingList = implode(', ', array_slice($longings, 0, 5));
                 $violations[] = "Wirklichkeit {$idx}: Kein Longing/Gain-Anker im C-Teil";
