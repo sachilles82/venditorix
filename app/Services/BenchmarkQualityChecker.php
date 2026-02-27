@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Formality;
 use App\Enums\PsychologicalLayer;
+use App\Support\DramaturgieProfile;
 use App\Support\EbenenResonanz;
 use App\Support\FuchsVokabular;
 use App\Support\PsychologicalThornMap;
@@ -270,5 +271,192 @@ class BenchmarkQualityChecker
             'thorn_violations' => $violations,
             'evaluation' => $evaluation,
         ];
+    }
+
+    /**
+     * Check A-Teil intensity descends across wirklichkeiten (hoch → mittel → niedrig).
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int, psychological_layer?: string}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<string>}
+     */
+    public function checkAStaffelung(array $blocks): array
+    {
+        $aBlocks = collect($blocks)->where('block_type', 'A')->sortBy('example_index')->values();
+        $sets = config('venditorix.wirklichkeit_spec.a_staffelung', []);
+        $violations = [];
+        $repairs = [];
+
+        foreach ($aBlocks as $block) {
+            $idx = $block['example_index'] ?? '?';
+            $layer = $block['psychological_layer'] ?? null;
+            $psychLayer = $layer ? PsychologicalLayer::tryFrom($layer) : null;
+
+            if (! $psychLayer) {
+                continue;
+            }
+
+            $profile = DramaturgieProfile::forLayer($psychLayer);
+            $expectedLevel = $profile->aIntensitaet;
+            $content = mb_strtolower($block['content']);
+
+            if (! $this->containsAnyToken($content, $sets[$expectedLevel] ?? [])) {
+                $violations[] = "Wirklichkeit {$idx} ({$layer}): A-Teil erwartet Intensitaet '{$expectedLevel}', kein passendes Synonym gefunden";
+                $suggestedStarters = implode(', ', array_map(fn (string $s) => '"'.ucfirst($s).'"', $sets[$expectedLevel] ?? []));
+                $repairs[] = "Wirklichkeit {$idx}: Verwende A-Starter aus Set {$expectedLevel}: {$suggestedStarters}";
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check D-Teil varies across wirklichkeiten (not all the same tag).
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int, psychological_layer?: string}>  $blocks
+     * @return array{passed: bool, violations: array<string>, repairs: array<string>}
+     */
+    public function checkDVariation(array $blocks): array
+    {
+        $configTags = config('venditorix.wirklichkeit_spec.d_variation', []);
+        $groups = collect($blocks)->groupBy('example_index');
+        $violations = [];
+        $repairs = [];
+        $dContents = [];
+
+        foreach ($groups as $idx => $group) {
+            $dBlock = $group->firstWhere('block_type', 'D');
+            if (! $dBlock) {
+                continue;
+            }
+
+            $content = mb_strtolower(trim($dBlock['content']));
+            $dContents[] = $content;
+
+            // Layer-conformity check
+            $layer = $group->first()['psychological_layer'] ?? null;
+            if ($layer && isset($configTags[$layer]) && ! $this->containsAnyToken($content, $configTags[$layer])) {
+                $expected = implode(', ', $configTags[$layer]);
+                $violations[] = "Wirklichkeit {$idx}: D-Tag gehoert nicht zum Layer '{$layer}' — erwartet: {$expected}";
+                $repairs[] = "Wirklichkeit {$idx}: Verwende D-Tag aus Layer {$layer}: {$expected}";
+            }
+        }
+
+        // Uniqueness check
+        if (count(array_unique($dContents)) < min(2, count($dContents))) {
+            $allTags = collect($configTags)->flatten()->unique()->implode(', ');
+            array_unshift($violations, 'Alle D-Teile verwenden denselben Tag — Variation fehlt');
+            array_unshift($repairs, "Variiere D-Tags, z.B.: {$allTags}");
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    /**
+     * Check B blocks contain at least one mirror token (case-insensitive substring match).
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @param  array<string>  $mirrorTokens
+     * @return array{passed: bool, violations: array<string>, repairs: array<string>}
+     */
+    public function checkMirrorTokenInB(array $blocks, array $mirrorTokens): array
+    {
+        if (empty($mirrorTokens)) {
+            return ['passed' => true, 'violations' => [], 'repairs' => []];
+        }
+
+        $bBlocks = collect($blocks)->where('block_type', 'B');
+        $violations = [];
+
+        foreach ($bBlocks as $block) {
+            if (! $this->containsAnyToken(mb_strtolower($block['content']), $mirrorTokens)) {
+                $idx = $block['example_index'] ?? '?';
+                $violations[] = "Wirklichkeit {$idx}: Kein Mirror Token im B-Teil gefunden";
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => empty($violations) ? [] : $mirrorTokens,
+        ];
+    }
+
+    /**
+     * Check C blocks contain longing/gain reference AND a causal hinge.
+     *
+     * @param  array<int, array{block_type: string, content: string, example_index?: int}>  $blocks
+     * @param  array<string>  $longings
+     * @return array{passed: bool, violations: array<string>, repairs: array<string>}
+     */
+    public function checkLongingAndHingeInC(array $blocks, array $longings): array
+    {
+        $cBlocks = collect($blocks)->where('block_type', 'C');
+        $bBlocks = collect($blocks)->where('block_type', 'B');
+        $hingePatterns = config('venditorix.wirklichkeit_spec.hinge_patterns', ['weil', 'denn', 'da']);
+        $longingClusters = config('venditorix.wirklichkeit_spec.longing_clusters', []);
+        $violations = [];
+        $repairs = [];
+
+        // Build expanded longing set from clusters
+        $normalizedLongings = collect($longings)->map(fn (string $l) => mb_strtolower($l));
+        $expandedLongings = collect($longingClusters)
+            ->filter(fn (array $terms) => $normalizedLongings->intersect(
+                collect($terms)->map(fn (string $t) => mb_strtolower($t))
+            )->isNotEmpty())
+            ->flatten()
+            ->merge($longings)
+            ->map(fn (string $l) => mb_strtolower($l))
+            ->unique()
+            ->values()
+            ->all();
+
+        // Pre-build combined hinge regex
+        $hingeRegex = '/\b('.implode('|', array_map(
+            fn (string $p) => preg_quote($p, '/'),
+            $hingePatterns
+        )).')\b/ui';
+
+        foreach ($cBlocks as $cBlock) {
+            $idx = $cBlock['example_index'] ?? '?';
+            $cContent = mb_strtolower($cBlock['content']);
+
+            // Check hinge in B→C transition
+            $bContent = $bBlocks->firstWhere('example_index', $cBlock['example_index'] ?? null);
+            $combinedText = ($bContent['content'] ?? '').' '.$cContent;
+
+            if (! preg_match($hingeRegex, $combinedText)) {
+                $hingeList = implode(', ', $hingePatterns);
+                $violations[] = "Wirklichkeit {$idx}: Kein kausales Scharnier im B→C-Uebergang";
+                $repairs[] = "Verwende ein Scharnier-Wort: {$hingeList}";
+            }
+
+            // Check longing
+            if (! $this->containsAnyToken($cContent, $expandedLongings)) {
+                $longingList = implode(', ', array_slice($longings, 0, 5));
+                $violations[] = "Wirklichkeit {$idx}: Kein Longing/Gain-Anker im C-Teil";
+                $repairs[] = "Verankere ein Longing: {$longingList}";
+            }
+        }
+
+        return [
+            'passed' => empty($violations),
+            'violations' => $violations,
+            'repairs' => $repairs,
+        ];
+    }
+
+    private function containsAnyToken(string $haystack, array $tokens): bool
+    {
+        return collect($tokens)->contains(
+            fn (string $token) => str_contains($haystack, mb_strtolower($token))
+        );
     }
 }

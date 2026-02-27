@@ -6,6 +6,7 @@ use App\Ai\Support\EmpathyKernel;
 use App\Enums\PsychologicalLayer;
 use App\Models\Script;
 use App\Models\StageLibraryExample;
+use App\Support\DramaturgieProfile;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
 use Laravel\Ai\Attributes\Temperature;
@@ -140,6 +141,8 @@ class Stage01WarmUpAgent extends StageAgent
         Die Reihenfolge ist FEST — von aussen (Umwelt) nach innen (Werte).
 
         {$this->psychologicalLayerInstruction()}
+
+        {$this->dramaturgieStaffelungInstruction()}
 
         ## Denkschritt vor der Generierung (PFLICHT)
 
@@ -677,6 +680,11 @@ class Stage01WarmUpAgent extends StageAgent
         ];
     }
 
+    private function dramaturgieStaffelungInstruction(): string
+    {
+        return DramaturgieProfile::allLayersPrompt();
+    }
+
     /**
      * Convert structured wirklichkeiten response to flat blocks format for downstream compatibility.
      *
@@ -695,7 +703,7 @@ class Stage01WarmUpAgent extends StageAgent
         $blocks = [];
         $sortOrder = 0;
 
-        foreach ($response['wirklichkeiten'] as $wirklichkeit) {
+        foreach ($response['wirklichkeiten'] as $exampleIndex => $wirklichkeit) {
             foreach ($labels as $key => $label) {
                 $blocks[] = [
                     'block_type' => strtoupper($key),
@@ -706,6 +714,7 @@ class Stage01WarmUpAgent extends StageAgent
                     'is_deduced' => $wirklichkeit['is_deduced'],
                     'dornen_vermieden' => $wirklichkeit['dornen_vermieden'] ?? [],
                     'sort_order' => $sortOrder++,
+                    'example_index' => $exampleIndex,
                 ];
             }
         }

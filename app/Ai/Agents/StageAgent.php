@@ -5,6 +5,7 @@ namespace App\Ai\Agents;
 use App\Ai\Support\EmpathyKernel;
 use App\Enums\PsychologicalLayer;
 use App\Models\Script;
+use App\Support\DramaturgieProfile;
 use App\Support\EbenenResonanz;
 use App\Support\FuchsIntensitaet;
 use App\Support\FuchsVokabular;
@@ -371,7 +372,15 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
      */
     protected function empathyZoneDesignPrinzip(): string
     {
-        return <<<'RULE'
+        $layerBFokus = collect(PsychologicalLayer::cases())
+            ->map(function (PsychologicalLayer $layer) {
+                $profile = DramaturgieProfile::forLayer($layer);
+
+                return "        - {$layer->label()} (Wirklichkeit {$profile->position}): {$profile->bFokus}";
+            })
+            ->implode("\n");
+
+        return <<<RULE
         ## DESIGNPRINZIP: B-Zone vs. C-Zone
 
         B = GEDANKENLESEN-ZONE (maximal kundenspezifisch)
@@ -379,6 +388,9 @@ abstract class StageAgent implements Agent, Conversational, HasStructuredOutput
         - Nutze Mirror Tokens (Originalsprache des Kunden) woertlich
         - Zeige das SYMPTOM des Fears/Pain als filmbare Szene
         - Je praeziser die Szene, desto staerker der "Woher weiss der das?"-Effekt
+
+        ### B-FOKUS PRO LAYER (was das Gedankenlesen pro Ebene zeigen muss):
+        {$layerBFokus}
 
         C = PACING-ZONE (maximal allgemein)
         - Der Volksglaubenssatz im C-Teil muss universell sein

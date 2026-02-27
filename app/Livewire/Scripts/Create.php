@@ -13,6 +13,7 @@ use App\Enums\SpeechType;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
 use App\Models\Belief;
+use App\Models\EmpathyMap;
 use App\Models\Industry;
 use App\Models\Product;
 use App\Models\TargetAudience;
@@ -70,6 +71,8 @@ class Create extends Component
     public string $newBeliefReframeLogic = '';
 
     public int $exampleCount = 3;
+
+    public ?int $empathyMapId = null;
 
     public ?string $aiProvider = null;
 
@@ -150,6 +153,13 @@ class Create extends Component
     public function targetAudiences(): Collection
     {
         return TargetAudience::availableFor(Auth::user())->orderBy('name')->get();
+    }
+
+    /** @return Collection<int, EmpathyMap> */
+    #[Computed]
+    public function empathyMaps(): Collection
+    {
+        return EmpathyMap::forUser(Auth::id())->orderBy('name')->get();
     }
 
     /** @return Collection<int, Belief> */
@@ -378,6 +388,7 @@ class Create extends Component
             'selectedBeliefIds' => ['required', 'array', 'min:1'],
             'selectedBeliefIds.*' => ['integer', 'exists:beliefs,id'],
             'exampleCount' => ['required', 'integer', 'min:2', 'max:4'],
+            'empathyMapId' => ['nullable', 'integer', 'exists:empathy_maps,id'],
             'aiProvider' => ['nullable', 'string'],
             'aiModel' => ['nullable', 'string'],
         ]);
@@ -393,6 +404,7 @@ class Create extends Component
             'product_id' => $validated['productId'],
             'target_audience_id' => $validated['targetAudienceId'],
             'status' => ScriptStatus::Generating,
+            'empathy_map_id' => $validated['empathyMapId'] ?? null,
             'ai_provider' => $this->aiProvider ?: config('ai.default'),
             'ai_model' => $this->aiModel,
         ]);

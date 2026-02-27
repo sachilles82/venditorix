@@ -30,7 +30,7 @@ class ScriptOrchestratorAgent
     }
 
     /**
-     * @return array{reasoning: string, blocks: array<int, array{block_type: string, label: string, content: string, sort_order: int}>, usage: \Laravel\Ai\Responses\Data\Usage, meta: \Laravel\Ai\Responses\Data\Meta, empathy_kernel: array|null, empathy_kernel_hash: string|null}
+     * @return array{reasoning: string, blocks: array<int, array{block_type: string, label: string, content: string, sort_order: int}>, usage: \Laravel\Ai\Responses\Data\Usage, meta: \Laravel\Ai\Responses\Data\Meta, empathy_kernel: array|null, empathy_kernel_hash: string|null, selection_meta: array}
      */
     public function generate(Script $script, int $stageNumber, int $exampleCount = 3, ?string $correctionFeedback = null): array
     {
@@ -44,9 +44,19 @@ class ScriptOrchestratorAgent
 
         $kernel = $this->buildEmpathyKernel($script);
 
+        $selectedBeliefs = $this->selectBeliefs($script);
+
         if ($kernel) {
-            $this->rankBeliefs($this->selectBeliefs($script), $kernel);
+            $this->rankBeliefs($selectedBeliefs, $kernel);
         }
+
+        $selectionMeta = collect($selectedBeliefs)->map(fn ($belief, $layer) => [
+            'belief_id' => $belief->id,
+            'belief_text' => $belief->text,
+            'scope' => $belief->scope->value,
+            'layer' => $layer,
+            'selection_reason' => 'scope_priority',
+        ])->values()->all();
 
         $agent = $this->resolveAgent($script, $stageNumber, $exampleCount, $kernel);
 
@@ -71,6 +81,7 @@ class ScriptOrchestratorAgent
             'meta' => $response->meta,
             'empathy_kernel' => $kernel?->toArray(),
             'empathy_kernel_hash' => $kernel?->hash(),
+            'selection_meta' => $selectionMeta,
         ];
     }
 
@@ -123,17 +134,14 @@ class ScriptOrchestratorAgent
      * Scores become relevant when multiple candidates per layer exist (Phase 2).
      *
      * @param  array<string, \App\Models\Belief>  $selectedBeliefs
-     * @return array<string, \App\Models\Belief>
      */
-    private function rankBeliefs(array $selectedBeliefs, ?EmpathyKernel $kernel): array
+    private function rankBeliefs(array $selectedBeliefs, EmpathyKernel $kernel): void
     {
-        if (! $kernel || empty($selectedBeliefs)) {
-            return $selectedBeliefs;
+        if (empty($selectedBeliefs)) {
+            return;
         }
 
         $this->resonanceScorer->scoreAndRank(collect($selectedBeliefs), $kernel);
-
-        return $selectedBeliefs;
     }
 
     /**

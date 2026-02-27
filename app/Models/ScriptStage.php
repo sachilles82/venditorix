@@ -28,6 +28,10 @@ class ScriptStage extends Model
         'total_cost',
         'empathy_kernel_snapshot',
         'empathy_kernel_hash',
+        'policy_audit',
+        'spec_version',
+        'selection_meta',
+        'error_message',
     ];
 
     protected function casts(): array
@@ -38,6 +42,8 @@ class ScriptStage extends Model
             'completion_tokens' => 'integer',
             'total_cost' => 'decimal:6',
             'empathy_kernel_snapshot' => 'array',
+            'policy_audit' => 'array',
+            'selection_meta' => 'array',
         ];
     }
 

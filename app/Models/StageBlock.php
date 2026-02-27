@@ -24,6 +24,7 @@ class StageBlock extends Model
         'detected_vague_terms',
         'fuchs_ritterschlag',
         'sort_order',
+        'example_index',
         'is_user_edited',
     ];
 

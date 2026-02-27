@@ -35,6 +35,12 @@
                         <flux:text class="text-sm">{{ $script->sales_tone->label() }}</flux:text>
                     </div>
                 @endif
+                @if($script->empathy_map_id)
+                    <div class="flex items-center gap-1.5">
+                        <flux:icon.heart variant="micro" class="size-3.5 text-amber-500" />
+                        <flux:badge color="amber" size="sm">{{ __('Empathy Premium') }}</flux:badge>
+                    </div>
+                @endif
             </div>
         </div>
         <flux:button variant="ghost" :href="route('scripts.edit', $script)" wire:navigate icon="pencil-square" class="shrink-0">

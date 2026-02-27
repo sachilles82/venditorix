@@ -22,6 +22,17 @@ class GenerateScriptStage implements ShouldQueue
 {
     use Queueable;
 
+    /**
+     * The number of seconds the job can run before timing out.
+     * Allows for up to 3 correction attempts with AI calls (generation + evaluation each).
+     */
+    public int $timeout = 300;
+
+    /**
+     * The number of times the job may be attempted.
+     */
+    public int $tries = 3;
+
     public function __construct(
         public ScriptStage $stage,
     ) {}
@@ -84,9 +95,25 @@ class GenerateScriptStage implements ShouldQueue
                         $this->stage->blocks()->create($blockData);
                     }
 
+                    $policyAudit = $this->validateWirklichkeiten($this->stage);
+                    $this->stage->update([
+                        'policy_audit' => $policyAudit,
+                        'spec_version' => $policyAudit['meta']['spec_version'],
+                    ]);
+
                     $certification = $this->certifyBlocks($script, $this->stage);
 
                     if ($certification->passed || $correctionAttempt >= $maxCorrectionAttempts) {
+                        if ($correctionAttempt >= $maxCorrectionAttempts
+                            && config('venditorix.wirklichkeit_spec.hard_reject_on_spec_violation')
+                            && $this->hasHardSpecViolations($policyAudit)) {
+                            $errorMessage = 'Spec violations remain after max correction attempts';
+                            $this->stage->update([
+                                'status' => StageStatus::Failed,
+                                'error_message' => $errorMessage,
+                            ]);
+                            throw new \RuntimeException($errorMessage);
+                        }
                         break;
                     }
 
@@ -100,6 +127,12 @@ class GenerateScriptStage implements ShouldQueue
                     }
 
                     $correctionFeedback .= 'Bitte halte dich strikt an das Pitch-Verbot in Stufe 1 und generiere Teil C neu als reinen Truism.';
+
+                    // Spec-specific repair hints for next correction attempt
+                    $specRepairs = $this->buildSpecRepairHints($policyAudit);
+                    if ($specRepairs) {
+                        $correctionFeedback .= "\n\nSPEC-KORREKTUR:\n{$specRepairs}";
+                    }
 
                     $empathyHints = $orchestrator->buildEmpathyRepairHints(
                         isset($result['empathy_kernel']) ? EmpathyKernel::fromArray($result['empathy_kernel']) : null,
@@ -144,6 +177,7 @@ class GenerateScriptStage implements ShouldQueue
                     'prompt_tokens' => $usage->promptTokens,
                     'completion_tokens' => $usage->completionTokens,
                     'total_cost' => $cost,
+                    'selection_meta' => $result['selection_meta'] ?? null,
                 ]);
 
                 GenerationLog::create([
@@ -280,5 +314,100 @@ class GenerateScriptStage implements ShouldQueue
                 passed: true, score: 0, critique: '', isCertified: false,
             );
         }
+    }
+
+    /**
+     * Run wirklichkeit-specific validators and build policy_audit structure.
+     *
+     * @return array{checks: array, examples: array, meta: array}
+     */
+    private function validateWirklichkeiten(ScriptStage $stage): array
+    {
+        $checker = app(BenchmarkQualityChecker::class);
+        $blocks = $stage->blocks()->orderBy('sort_order')->get()->map(fn ($b) => [
+            'block_type' => $b->block_type,
+            'content' => $b->content,
+            'example_index' => $b->example_index,
+            'psychological_layer' => $b->psychological_layer,
+        ])->all();
+
+        $kernel = $stage->empathy_kernel_snapshot
+            ? EmpathyKernel::fromArray($stage->empathy_kernel_snapshot)
+            : null;
+
+        // Per-check audit
+        $checks = [
+            'a_staffelung' => $checker->checkAStaffelung($blocks),
+            'd_variation' => $checker->checkDVariation($blocks),
+        ];
+
+        if ($kernel) {
+            $checks['mirror_token_b'] = $checker->checkMirrorTokenInB($blocks, $kernel->mirrorTokens);
+            $checks['longing_hinge_c'] = $checker->checkLongingAndHingeInC($blocks, $kernel->longings);
+        }
+
+        $perExample = [];
+        $exampleIndices = collect($blocks)->pluck('example_index')->unique()->sort()->values();
+
+        foreach ($exampleIndices as $idx) {
+            $exampleViolations = [];
+            $exampleRepairs = [];
+
+            foreach ($checks as $checkName => $result) {
+                foreach ($result['violations'] ?? [] as $v) {
+                    if (str_contains($v, "Wirklichkeit {$idx}")) {
+                        $exampleViolations[] = "{$checkName}: {$v}";
+                    }
+                }
+                foreach ($result['repairs'] ?? [] as $r) {
+                    if (str_contains($r, "Wirklichkeit {$idx}")) {
+                        $exampleRepairs[] = $r;
+                    }
+                }
+            }
+
+            $perExample[$idx] = [
+                'passed' => empty($exampleViolations),
+                'violations' => $exampleViolations,
+                'repairs' => $exampleRepairs,
+            ];
+        }
+
+        return [
+            'checks' => $checks,
+            'examples' => $perExample,
+            'meta' => [
+                'spec_version' => config('venditorix.wirklichkeit_spec.version'),
+                'hard_mode' => (bool) config('venditorix.wirklichkeit_spec.hard_reject_on_spec_violation'),
+                'generated_at' => now()->toIso8601String(),
+            ],
+        ];
+    }
+
+    /**
+     * Build targeted repair hints from policy audit for correction feedback.
+     */
+    private function buildSpecRepairHints(array $audit): string
+    {
+        $checkHints = collect($audit['checks'] ?? [])
+            ->reject(fn (array $r) => $r['passed'] ?? true)
+            ->filter(fn (array $r) => ! empty($r['repairs']))
+            ->map(fn (array $r, string $check) => strtoupper($check).': '.implode('; ', $r['repairs']));
+
+        $exampleHints = collect($audit['examples'] ?? [])
+            ->reject(fn (array $r) => $r['passed'] ?? true)
+            ->filter(fn (array $r) => ! empty($r['repairs']))
+            ->map(fn (array $r, int|string $idx) => "WIRKLICHKEIT {$idx}: ".implode('; ', $r['repairs']));
+
+        return $checkHints->merge($exampleHints)->implode("\n");
+    }
+
+    /**
+     * Check if any hard spec violations remain in the audit.
+     */
+    private function hasHardSpecViolations(array $audit): bool
+    {
+        return collect($audit['checks'] ?? [])
+            ->contains(fn (array $result) => ! ($result['passed'] ?? true));
     }
 }
