@@ -8,6 +8,7 @@ use App\Enums\Formality;
 use App\Enums\SalesTone;
 use App\Enums\ScriptStatus;
 use App\Enums\SpeechType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +37,7 @@ class Script extends Model
         'ai_provider',
         'ai_model',
         'belief_source_meta',
+        'is_benchmark',
     ];
 
     protected function casts(): array
@@ -48,6 +50,7 @@ class Script extends Model
             'sales_tone' => SalesTone::class,
             'customer_need' => CustomerNeed::class,
             'belief_source_meta' => 'array',
+            'is_benchmark' => 'boolean',
         ];
     }
 
@@ -84,5 +87,11 @@ class Script extends Model
     public function stages(): HasMany
     {
         return $this->hasMany(ScriptStage::class)->orderBy('stage_number');
+    }
+
+    /** @param  Builder<Script>  $query */
+    public function scopeNotBenchmark(Builder $query): void
+    {
+        $query->where('is_benchmark', false);
     }
 }

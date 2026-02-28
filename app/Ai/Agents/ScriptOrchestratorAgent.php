@@ -53,7 +53,7 @@ class ScriptOrchestratorAgent
         $beliefSourceMeta = $script->belief_source_meta ?? [];
 
         $selectionMeta = collect($selectedBeliefs)->map(function ($belief, $layer) use ($beliefSourceMeta) {
-            $source = $this->resolveBeliefSource($layer, $belief->id, $beliefSourceMeta);
+            $source = $this->resolveBeliefSource($layer, $beliefSourceMeta);
 
             return [
                 'belief_id' => $belief->id,
@@ -230,7 +230,7 @@ class ScriptOrchestratorAgent
      *
      * Priority: user_confirmed > empathy_suggestion > deduced
      */
-    private function resolveBeliefSource(string $layerValue, int $beliefId, array $beliefSourceMeta): string
+    private function resolveBeliefSource(string $layerValue, array $beliefSourceMeta): string
     {
         $layerMeta = $beliefSourceMeta[$layerValue] ?? null;
 

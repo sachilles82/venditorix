@@ -257,6 +257,18 @@
             </div>
         </flux:fieldset>
 
+        {{-- Fuchs-Intensitaet --}}
+        <flux:fieldset>
+            <flux:legend>{{ __('Fuchs-Intensitaet') }}</flux:legend>
+            <flux:text class="mb-3">{{ __('Psychologische Verdichtung der generierten Texte.') }}</flux:text>
+
+            <flux:select wire:model="fuchsIntensity" :label="__('Intensitaetsstufe')">
+                @foreach(\App\Support\FuchsIntensitaet::labels() as $level => $label)
+                    <flux:select.option :value="$level">Level {{ $level }}: {{ $label }}</flux:select.option>
+                @endforeach
+            </flux:select>
+        </flux:fieldset>
+
         {{-- Generierungseinstellungen --}}
         <flux:fieldset>
             <flux:legend>{{ __('Generierungseinstellungen') }}</flux:legend>

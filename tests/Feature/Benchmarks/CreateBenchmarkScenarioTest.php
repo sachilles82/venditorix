@@ -80,6 +80,7 @@ test('saveScenario in create mode creates a new scenario with beliefs', function
         ->set('selectedBeliefIds', [$this->generalBelief->id, $this->industryBelief->id])
         ->set('exampleCount', 3)
         ->set('exampleSize', 'mittel')
+        ->set('fuchsIntensity', 4)
         ->set('empathyMapId', $this->empathyMap->id)
         ->call('saveScenario');
 
@@ -91,6 +92,7 @@ test('saveScenario in create mode creates a new scenario with beliefs', function
         ->and($scenario->speech_type)->toBe(SpeechType::VerkaufsleitfadenPos)
         ->and($scenario->formality)->toBe(Formality::Sie)
         ->and($scenario->customer_mood)->toBe(CustomerMood::Skeptisch)
+        ->and($scenario->fuchs_intensity)->toBe(4)
         ->and($scenario->is_seeded)->toBeFalse()
         ->and($scenario->beliefs)->toHaveCount(2);
 });

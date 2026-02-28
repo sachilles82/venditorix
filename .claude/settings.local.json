@@ -18,7 +18,15 @@
       "Bash(powershell.exe:*)",
       "mcp__laravel-boost__tinker",
       "mcp__laravel-boost__database-query",
-      "Bash(C:Userskinaf.configherdbinphp.bat artisan test --compact --filter=Stage01WarmUpAgentTest)"
+      "Bash(C:Userskinaf.configherdbinphp.bat artisan test --compact --filter=Stage01WarmUpAgentTest)",
+      "Bash(/c/Users/kinaf/AppData/Local/Programs/Herd/php84.bat artisan make:test --pest --unit Ai/Agents/Stage01WarmUpAgentPromptGuardrailTest --no-interaction)",
+      "Bash(/c/Users/kinaf/.config/herd/bin/php.bat artisan make:test --pest --unit Ai/Agents/Stage01WarmUpAgentPromptGuardrailTest --no-interaction)",
+      "Bash(/c/Users/kinaf/.config/herd/bin/php.bat artisan test --compact --filter=Stage01WarmUpAgentPromptGuardrail)",
+      "Bash(/c/Users/kinaf/.config/herd/bin/php.bat artisan queue:work --verbose)",
+      "Bash(/c/Users/kinaf/.config/herd/bin/php.bat artisan queue:monitor database:default)",
+      "mcp__laravel-boost__read-log-entries",
+      "mcp__laravel-boost__browser-logs",
+      "Bash(/c/Users/kinaf/.config/herd/bin/php.bat artisan queue:work --timeout=300 --verbose)"
     ]
   },
   "enableAllProjectMcpServers": true,

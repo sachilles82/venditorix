@@ -11,6 +11,7 @@ use App\Models\BenchmarkRun;
 use App\Models\BenchmarkScenario;
 use App\Services\AiProviderService;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -236,6 +237,8 @@ class Show extends Component
     {
         $lines = [];
         $lines[] = "# Benchmark-Ergebnis: {$result->modelLabel()}";
+        $lines[] = "- **Provider:** {$result->providerLabel()}";
+        $lines[] = "- **Model:** {$result->ai_model}";
         $lines[] = '';
 
         // Scenario section
@@ -245,12 +248,16 @@ class Show extends Component
             $lines[] = "- **Produkt:** {$scenario->product->name}";
         }
         if ($scenario->targetAudience) {
-            $lines[] = "- **Zielgruppe:** {$scenario->targetAudience->name}";
+            $lines[] = "- **Zielgruppe:** {$scenario->targetAudience->name} ({$scenario->targetAudience->role->label()}, {$scenario->targetAudience->age_group->value})";
         }
         $lines[] = "- **Formalität:** {$scenario->formality->label()}";
         $lines[] = "- **Kundenstimmung:** {$scenario->customer_mood->label()}";
         $lines[] = "- **Verkaufston:** {$scenario->sales_tone->label()}";
         $lines[] = "- **Sprechtyp:** {$scenario->speech_type->label()}";
+        $lines[] = "- **Fuchs-Intensität:** {$scenario->fuchs_intensity}/5";
+        if ($scenario->customer_need) {
+            $lines[] = "- **Kundenbedürfnis:** {$scenario->customer_need->label()}";
+        }
         $lines[] = "- **Beispielgröße:** {$result->example_size->label()}";
         $lines[] = "- **Beispielanzahl:** {$scenario->example_count}";
 
@@ -260,8 +267,22 @@ class Show extends Component
             $lines[] = '### Glaubenssätze';
             foreach ($scenario->beliefs as $i => $belief) {
                 $layer = $belief->psychological_layer?->label() ?? 'Unbekannt';
+                $reframe = $belief->positive_reframe_logic['folk_rule'] ?? null;
                 $lines[] = ($i + 1).". [{$layer}] \"{$belief->text}\"";
+                if ($reframe) {
+                    $lines[] = "   - Reframe: \"{$reframe}\"";
+                }
             }
+        }
+
+        // Empathy Kernel
+        $kernel = $scenario->empathy_kernel_fixture;
+        if ($kernel) {
+            $lines[] = '';
+            $lines[] = '## Empathy Kernel';
+            $lines[] = '```json';
+            $lines[] = json_encode($kernel, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            $lines[] = '```';
         }
 
         // Generated Wirklichkeiten
@@ -350,8 +371,10 @@ class Show extends Component
         $scenario = BenchmarkScenario::with(['beliefs', 'industry', 'product', 'targetAudience'])
             ->findOrFail($this->benchmarkRun->benchmark_scenario_id);
 
+        $userId = Auth::id();
+
         foreach ($pendingResults as $result) {
-            RunBenchmarkModel::dispatch($result, $scenario);
+            RunBenchmarkModel::dispatch($result, $scenario, $userId);
         }
     }
 

@@ -17,14 +17,14 @@ class Index extends Component
     #[Computed]
     public function scripts(): Collection
     {
-        return Auth::user()->scripts()->with(['industry', 'product', 'targetAudience', 'stages'])->latest()->get();
+        return Auth::user()->scripts()->notBenchmark()->with(['industry', 'product', 'targetAudience', 'stages'])->latest()->get();
     }
 
     #[Computed]
     public function totalCost(): float
     {
         return (float) ScriptStage::query()
-            ->whereHas('script', fn ($q) => $q->where('user_id', Auth::id()))
+            ->whereHas('script', fn ($q) => $q->where('user_id', Auth::id())->where('is_benchmark', false))
             ->sum('total_cost');
     }
 
@@ -36,7 +36,7 @@ class Index extends Component
     private function loadCostPerModel(): void
     {
         $this->costPerModel = ScriptStage::query()
-            ->whereHas('script', fn ($q) => $q->where('user_id', Auth::id()))
+            ->whereHas('script', fn ($q) => $q->where('user_id', Auth::id())->where('is_benchmark', false))
             ->where('total_cost', '>', 0)
             ->selectRaw('ai_provider, ai_model, SUM(total_cost) as cost')
             ->groupBy('ai_provider', 'ai_model')

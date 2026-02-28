@@ -16,6 +16,7 @@ class BenchmarkResult extends Model
 
     protected $fillable = [
         'benchmark_run_id',
+        'script_id',
         'ai_provider',
         'ai_model',
         'example_size',
@@ -54,6 +55,11 @@ class BenchmarkResult extends Model
     public function run(): BelongsTo
     {
         return $this->belongsTo(BenchmarkRun::class, 'benchmark_run_id');
+    }
+
+    public function script(): BelongsTo
+    {
+        return $this->belongsTo(Script::class);
     }
 
     public function evaluations(): HasMany

@@ -112,6 +112,26 @@ class EmpathyMap extends Model
         return array_slice($this->$field ?? [], 0, $count);
     }
 
+    /**
+     * @return array{created_at: string, input: array<string, mixed>, generated: ?array<string, mixed>, ai_analysis: ?array<string, mixed>, ai_analysis_meta: ?array<string, mixed>}
+     */
+    public function toExportArray(): array
+    {
+        return [
+            'created_at' => $this->created_at->toIso8601String(),
+            'input' => $this->only([
+                'name', 'persona_name', 'age_range', 'product', 'market',
+                'buying_stage', 'data_sources', 'trust', 'price_focus',
+                'risk_aversion', 'advice_need', 'sees', 'hears', 'says_does',
+                'thinks_feels', 'pains', 'gains', 'barriers', 'decision_criteria',
+                'custom_notes',
+            ]),
+            'generated' => $this->generated_summary ? json_decode($this->generated_summary, true) : null,
+            'ai_analysis' => $this->ai_analysis,
+            'ai_analysis_meta' => $this->ai_analysis_meta,
+        ];
+    }
+
     public static function scoreLabel(int $value): string
     {
         return match (true) {

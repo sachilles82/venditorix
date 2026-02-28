@@ -77,6 +77,27 @@
                                     <flux:button size="sm" variant="ghost" :href="route('empathy-maps.edit', $map)" wire:navigate icon="pencil-square">
                                         {{ __('Bearbeiten') }}
                                     </flux:button>
+                                    <flux:button
+                                        size="sm"
+                                        variant="ghost"
+                                        icon="clipboard-document"
+                                        x-data="{ copied: false }"
+                                        x-on:click="
+                                            const text = JSON.stringify(@js($map->toExportArray()), null, 2);
+                                            const ta = document.createElement('textarea');
+                                            ta.value = text;
+                                            ta.style.position = 'fixed';
+                                            ta.style.left = '-9999px';
+                                            document.body.appendChild(ta);
+                                            ta.select();
+                                            document.execCommand('copy');
+                                            document.body.removeChild(ta);
+                                            copied = true;
+                                            setTimeout(() => copied = false, 2000);
+                                        "
+                                    >
+                                        <span x-text="copied ? '{{ __('Kopiert!') }}' : '{{ __('JSON') }}'"></span>
+                                    </flux:button>
                                     <flux:spacer />
                                     <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $map->id }})" wire:confirm="{{ __('Diese Empathy Map wirklich löschen?') }}" />
                                 </div>
@@ -127,6 +148,27 @@
                                 <div class="mt-4 flex gap-2">
                                     <flux:button size="sm" variant="primary" :href="route('empathy-maps.create', ['template' => $template->id])" wire:navigate icon="plus">
                                         {{ __('Map erstellen') }}
+                                    </flux:button>
+                                    <flux:button
+                                        size="sm"
+                                        variant="ghost"
+                                        icon="clipboard-document"
+                                        x-data="{ copied: false }"
+                                        x-on:click="
+                                            const text = JSON.stringify(@js($template->toExportArray()), null, 2);
+                                            const ta = document.createElement('textarea');
+                                            ta.value = text;
+                                            ta.style.position = 'fixed';
+                                            ta.style.left = '-9999px';
+                                            document.body.appendChild(ta);
+                                            ta.select();
+                                            document.execCommand('copy');
+                                            document.body.removeChild(ta);
+                                            copied = true;
+                                            setTimeout(() => copied = false, 2000);
+                                        "
+                                    >
+                                        <span x-text="copied ? '{{ __('Kopiert!') }}' : '{{ __('JSON') }}'"></span>
                                     </flux:button>
                                     @if($template->user_id === auth()->id())
                                         <flux:spacer />

@@ -40,19 +40,7 @@ class Show extends Component
 
     public function exportJson(): StreamedResponse
     {
-        $data = [
-            'created_at' => $this->empathyMap->created_at->toIso8601String(),
-            'input' => $this->empathyMap->only([
-                'name', 'persona_name', 'age_range', 'product', 'market',
-                'buying_stage', 'data_sources', 'trust', 'price_focus',
-                'risk_aversion', 'advice_need', 'sees', 'hears', 'says_does',
-                'thinks_feels', 'pains', 'gains', 'barriers', 'decision_criteria',
-                'custom_notes',
-            ]),
-            'generated' => $this->summary,
-            'ai_analysis' => $this->empathyMap->ai_analysis,
-            'ai_analysis_meta' => $this->empathyMap->ai_analysis_meta,
-        ];
+        $data = $this->empathyMap->toExportArray();
 
         $filename = str($this->empathyMap->persona_name)
             ->slug()

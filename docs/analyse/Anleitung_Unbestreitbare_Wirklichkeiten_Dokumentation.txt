@@ -1,0 +1,435 @@
+Unten ist die **Dokumentationsversion** als präzises Mapping-Dokument: **welcher Input fließt in welches Output-Feld**, mit **Prioritäten**, **Fallbacks**, **Regeln**, **Validierung** und **Beispiel-Transformationen**.
+
+Ich orientiere mich dabei an eurer Stage01-Theorie (Aufwärmphase, A+B+C+D, Vertrauen als Ziel)  und an eurem Stage01-Quality-Upgrade-Design (Sprachvertrag/Guardrails, Kernel-Rolle, Determinismus). 
+
+---
+
+# Stage01 Wirklichkeiten – Input→Output Mapping (Dokumentation)
+
+## 1) Scope und Ziel
+
+**Stage01** erzeugt **3 unbestreitbare Wirklichkeiten** als Warm-up-Rampe:
+
+1. **Environment** (breit, zustimmbar, innere Sicherheit)
+2. **Experience** (branchennah, Misstrauen ohne Angriff)
+3. **Values** (kaufnah, Alltags-Messlatte: lohnt/entspannt/ohne Nacharbeit)
+
+Zweck: **Vertrauen und Weltmodell-Schnittmenge**, nicht Argumentation. 
+
+---
+
+## 2) Datenquellen (Inputs)
+
+### 2.1 Script/Szenario-Kontext (Form-Layer)
+
+**Quelle:** Script/Scenario
+**Beispiele:** `industry, product, audience, channel, formality, customer_mood, customer_need, sales_tone`
+
+**Rolle:** Steuert **WIE** es klingt (Tempo, Direktheit, Höflichkeit), nicht das Weltmodell.
+
+---
+
+### 2.2 EmpathyMap (Weltmodell-Rohstoff)
+
+**Quelle:** EmpathyMap Model
+**Typische Felder:** sieht / hört / sagt&tut / denkt&fühlt / pains / gains / barriers / decision criteria / Trust/Risk/Advice / BuyingStage
+
+**Rolle:** Liefert **WAS** der Kunde erlebt/denkt/fürchtet/will.
+
+---
+
+### 2.3 EmpathyKernel (komprimierter Arbeitsinput)
+
+**Quelle:** EmpathyKernelBuilder (aus EmpathyMap)
+**Soll-Inhalt:**
+
+* **Mirror Tokens**: Originalsprache/typische Formulierungen
+* **Fears/Doubts**: zentrale Unsicherheiten
+* **Longings/Gains**: was beruhigt/lockt wirklich
+* **Scene Anchors**: konkrete Szene-Triplets je Layer (Ort/Handlung/Gegenstand)
+* optional: **Dornliste** (Triggerwörter vermeiden)
+
+**Rolle:** Macht Stage01 “treffsicher”, vor allem in **B** und **C**. 
+
+---
+
+### 2.4 Beliefs (3 Slots / dramaturgische Treppe)
+
+**Quelle:** Distiller/SelectionMeta
+Slots:
+
+* `environment_belief`
+* `experience_belief`
+* `values_belief`
+
+**Rolle:** “Themen-Kern” je Wirklichkeit (woraus C sein Volksgesetz baut).
+
+---
+
+### 2.5 Spec/Guardrails (Determinismus)
+
+**Quelle:** config `venditorix.wirklichkeit_spec.*` (Soll-Single-Source) 
+Beispiel-Keys:
+
+* `hinge_words` (weil/denn/da)
+* `c_schablonen_patterns` (Regex-Schablonen)
+* `akademik_blacklist`
+* `scene_cliche_patterns`
+* `dornen_patterns`
+* `a_starter_pattern`, `d_variation` etc.
+
+**Rolle:** Erzwingt Premium-Sprachvertrag via Checker/HardCaps.
+
+---
+
+## 3) Output-Schema (pro Wirklichkeit)
+
+Pro Wirklichkeit:
+
+* `a`, `b`, `c`, `d` (ABCD)
+* `belief_reference`
+* `psychological_layer`
+* optional: `is_deduced`, `used_scene_anchor`, `dornen_vermieden`
+* (im Block-System zusätzlich: `example_index` pro ABCD-Block)
+
+---
+
+# 4) Mapping pro Output-Feld (präzise Regeln)
+
+## 4.1 `psychological_layer`
+
+**Input-Priorität:**
+
+1. Dramaturgieprofile / Stage01-Fixreihenfolge
+2. Belief-Slot Verfügbarkeit
+
+**Mapping:**
+
+* Wirklichkeit #1 → `environment`
+* Wirklichkeit #2 → `experience`
+* Wirklichkeit #3 → `values`
+
+**Fallback:**
+
+* Wenn ein Slot fehlt: ersetze **nur** diesen Slot (z.B. deduced), Reihenfolge bleibt.
+
+---
+
+## 4.2 `belief_reference`
+
+**Input-Priorität:**
+
+1. ausgewählter Slot-Belief Text (user_confirmed > empathy_suggestion > deduced)
+
+**Mapping:**
+
+* `belief_reference` = **exakter Slot-Text** (keine Umformulierung)
+
+**Fallback:**
+
+* deduced: `belief_reference` trotzdem setzen + `is_deduced=true`.
+
+---
+
+## 4.3 `a` (Starter)
+
+**Input-Priorität:**
+
+1. formality + tone (nur Stil)
+2. mood (nur Stil)
+
+**Mapping-Regeln (hard):**
+
+* A ist **1–3 Wörter**, bevorzugt **1 Wort**
+* A ∈ {Vermutlich, Wahrscheinlich, Vielleicht, Möglicherweise, Unter Umständen, Eventuell}
+
+**Beispiele:**
+
+* skeptisch: „Wahrscheinlich“
+* überfordert: „Vermutlich“
+* genervt: „Vielleicht“ (kurz, knapp)
+
+---
+
+## 4.4 `b` (Wahrnehmungsbrücke)
+
+**Ziel:** Gedankenlesen-Zone + 1 Mikrodetail + keine Kausal-Scharnierwörter.
+
+### Inputs
+
+**Input-Priorität (Layer-lokal):**
+
+1. EmpathyKernel.scene_anchor[layer]
+2. EmpathyKernel.mirror_tokens (1 Token)
+3. EmpathyKernel.fear/doubt (als innere Regung, nicht als Behauptung)
+4. Kontext: channel/industry (um Szene plausibel zu machen)
+5. Mood (Tempo & Direktheit)
+
+### B-Kompositionsformel
+
+**B = Trigger + Mikrodetail + innere Regung** (endet meist mit Komma)
+
+* **Trigger**: erleben/merken/fragen/schauen/rechnen/überlegen (erlaubt)
+* **Mikrodetail**: ein Gegenstand, Handlung, Ort, Zahl
+* **Regung**: „kleines Fragezeichen“, „zweimal hinschauen“, „kurz rechnen“
+
+### Hard-Constraints
+
+* **B enthält kein** `weil` oder `denn` (und idealerweise kein standalone `da`)
+* B enthält **mindestens 1** Mikrodetail
+* B enthält **keine Dornen-Behauptung** (“die wollen nur…”). Erlaubt ist: „man fragt sich, ob…“
+
+### Mood-Modulation (nur Form)
+
+* **genervt/unter Druck:** B kürzer, direkter, weniger Setup
+* **überfordert:** B beruhigend, ordnend, nicht mehr Optionen hinzufügen
+* **neugierig:** B leicht, offen (“mal kurz schauen”)
+
+### Beispiel-Transformation (Broker / Experience)
+
+**Inputs:**
+
+* Anchor: Schnittstellenliste / Projektcall / Schritte durchgehen
+* Doubt: Umstellung zieht sich
+  **B:**
+
+> „sehen Sie eine Schnittstellenliste, und im Kopf laufen schon die Schritte durch, was beim Umstellen wirklich anfassen werden muss,“
+
+---
+
+## 4.5 `c` (Volksglaubenssatz mit Hinge)
+
+**Ziel:** Alltags-Gesetz + Longing-Anker + keine Schablonen/Akademik.
+
+### Inputs
+
+**Input-Priorität (Layer-lokal):**
+
+1. EmpathyKernel.longing[layer] (unique)
+2. CustomerNeed (nur Richtung der Longing-Wörter)
+3. ReframeLogic.folk_rule (nur als Kompass, niemals kopieren) 
+4. Spec-Blacklist: schablonen + akademik
+
+### C-Kompositionsformel
+
+**C = Hinge + Volksgesetz (1 Satz)**
+
+* Startet mit **genau einem** Hinge: `weil|denn|da`
+* Danach **kein weiteres** `weil|denn|da`
+* Sprache: Stammtisch/Werkstatt (“ohne Bauchweh”, “ohne Nacharbeit”, “damit’s läuft”)
+
+### Need-Mapping (präzise Longing-Anker)
+
+**CustomerNeed → erlaubte C-Phrasen (Beispiele):**
+
+* **Sicherheit:** „wenn man weiss, woran man ist“ / „ohne Überraschungen“ / „ruhig im Kopf“
+* **Profit:** „wenn es sich unterm Strich lohnt“ / „wenn’s sich rechnet“ / „wenn man nicht draufzahlt“
+* **Komfort:** „wenn es einfach läuft“ / „wenn man weniger Aufwand hat“ / „wenn’s Arbeit abnimmt“
+* **Ansehen:** „wenn man gut dasteht“ / „wenn man sich nicht blamiert“ / „wenn es nach aussen stimmt“
+* **Freude:** „wenn man sich darauf freut“ / „wenn es sich gut anfühlt“ / „wenn es Spass macht“
+
+> Wichtig: Need darf **nie** Akademik-Wörter einführen (Transparenz, Werthaltigkeit, Planungssicherheit, …).
+
+### Hard-Constraints
+
+* `c_starts_with_hinge` = true
+* `single_hinge_in_c` = true
+* `c_schablonen_patterns` darf **nicht** matchen
+* `akademik_blacklist` darf **nicht** vorkommen
+
+### Beispiel-Transformation (Handwerk / Values)
+
+**Inputs:**
+
+* Longing: „wieder normal leben, keine Dauerbaustelle“
+  **C:**
+
+> „weil man am Ende einfach wieder normal leben will, ohne dass alles ewig dauert“
+
+---
+
+## 4.6 `d` (Tag/Bestätigung)
+
+### Inputs
+
+1. formality + tone
+2. d_variation config
+
+### Mapping
+
+* Kurz, weich: „oder?“, „nicht wahr?“, „stimmt’s?“, „sehe ich das richtig?“
+* Variation über die drei Wirklichkeiten (nicht 3× identisch)
+
+---
+
+## 4.7 `used_scene_anchor` (Meta)
+
+### Inputs
+
+1. Kernel anchor je Layer
+2. Channel plausibilisiert (POS/Telefon/Demo)
+
+### Mapping
+
+* `used_scene_anchor.layer` = psychological_layer
+* `ort/handlung/gegenstand` aus Kernel übernehmen (oder minimal plausibel deducen)
+
+### Zweck
+
+* Fairness bei Klischee-Checks (B darf Standard-Szenen nutzen, wenn Anchor es begründet).
+
+---
+
+## 4.8 `dornen_vermieden` (Meta)
+
+### Inputs
+
+1. dornen_patterns
+2. belief_reference (enthält oft Dornen-Wörter)
+
+### Mapping
+
+* Liste von 3–6 Wörtern/Claims, die nahe liegen, aber vermieden werden
+  Beispiel: bei skeptischem Kunden statt „Abzocke“ → „man fragt sich, ob…“.
+
+---
+
+## 4.9 `is_deduced` + belief_source (Traceability)
+
+### Inputs
+
+SelectionMeta `belief_source`
+
+### Mapping
+
+* `is_deduced=true` wenn belief_source == deduced
+* belief_source im meta persistieren (oder eigenes Feld)
+
+---
+
+# 5) Kompositionsablauf (Deterministisch + Repair-fähig)
+
+## Schrittfolge für jede Wirklichkeit
+
+1. Layer bestimmen (environment/experience/values)
+2. belief_reference ziehen
+3. Anchor/Mirror/Longing/Fear aus Kernel ziehen
+4. A setzen (Starter)
+5. B bauen (Trigger + Mikrodetail, ohne hinge)
+6. C bauen (hinge-start, 1 hinge total, no schablonen, no akademik)
+7. D setzen (Variation)
+8. Meta setzen (used_scene_anchor, dornen_vermieden, is_deduced)
+
+## Validierung (Checker)
+
+* hinge_in_b
+* c_starts_with_hinge
+* single_hinge_in_c
+* c_schablonen
+* akademik_in_c
+* (optional) scene_cliche (anchor-fair)
+* dornen in B **und** C (wichtig!)
+
+Bei Fail: Repair-Hints müssen **nicht widersprüchlich** sein (kein “B→C hinge” mehr, wenn B hinge verbietet). 
+
+---
+
+# 6) FallbackFewShots (Teacher-Signal-Design)
+
+## Ziel
+
+Fallback-Few-Shots sollen **Form** lehren, nicht Branchen-Nomen.
+
+## Pool-Design
+
+* mindestens 6 Szenario-Paare (diverse Branchen/Channels/Moods)
+* alle 100% spec-konform (wie echte Outputs)
+
+## Auswahl-Strategie (Generalisation)
+
+* Pick **1 matching** (industry/audience/channel)
+* * **1 cross-industry** (bewusst anders)
+* deterministisch (stabil in Tests)
+
+## Prompt-Warnung (Form-Only)
+
+Direkt vor Few-Shots:
+
+> „Beispiele sind nur Form. Keine Orte/Gegenstände/Branchenwörter kopieren. Nutze Szene-Anker & Mirror-Tokens aus dem aktuellen Kernel.“
+
+## Guardrail-Tests
+
+* prüfen den **Pool**, nicht nur die Auswahl
+* prüfen: hinge_in_b, c_starts_with_hinge, single_hinge_in_c, c_schablonen, akademik_in_c
+
+---
+
+# 7) Referenz-Tabellen (präzise Mappings)
+
+## 7.1 Mood → Rhythmus & Reibung (Form-Layer)
+
+* **Skeptisch:** B=M, C=M (nüchtern), D weich; Fokus doubts/barriers
+* **Genervt:** B=S, C=S, D kurz; Fokus pains/time
+* **Neugierig:** B=M, C=M; Fokus gains/exploration
+* **Gleichgültig:** alles S; Fokus “abhaken ohne Aufwand”
+* **Überfordert:** B=M beruhigend, C=S; Fokus Ordnung/Reduktion
+* **Unter Druck:** B=S pragmatisch, C=M; Fokus “passt sofort”
+* **Aufgeschlossen:** M/M/M kooperativ; Fokus criteria + gains
+
+## 7.2 Channel → Scene Anchor Stil
+
+* **POS:** physische Details ok (Preisschild, Vertrag, Tablet)
+* **Telefon:** Details: Notizen, E-Mail, Stichpunkte, “am Handy”
+* **Demo/Call:** Screen share, Tabs, Klickpfad, Tasks, Schnittstellenliste
+
+---
+
+# 8) Minimalbeispiele (Mapping in Aktion)
+
+## Beispiel 1 (Environment, Sicherheit)
+
+**Input:**
+
+* Belief: “Bei grossen Anschaffungen klingt vieles gut…”
+* Need: Sicherheit
+* Anchor: “Angebot mit Notizen am Rand”
+  **Output:**
+* A: Vermutlich
+* B: “haben Sie gerade ein paar Angebote offen, vielleicht sogar mit Notizen am Rand, und merken dieses kleine Fragezeichen…”
+* C: “weil man erst dann wirklich Ruhe im Kopf hat, wenn man weiss, woran man ist”
+* D: nicht wahr?
+
+## Beispiel 2 (Values, Komfort)
+
+**Input:**
+
+* Need: Komfort
+* Longing: “weniger Aufwand”
+  **C-Output Varianten:**
+* “weil es leichter wird, wenn man nicht dauernd nachfassen muss”
+* “denn am Ende will man, dass es einfach läuft” (Achtung: dann kein weiteres hinge im Satz!)
+
+---
+
+# 9) Do/Don’t (Kurz, aber verbindlich)
+
+**DO**
+
+* B: Trigger + Mikrodetail + Regung
+* C: 1 hinge, alltagssprachlich, longing-basiert
+* W1→W2→W3: breit → branchennah → kaufnah
+
+**DON’T**
+
+* “echte X entsteht dort, wo …” (C-Schablone)
+* Akademik-Wörter (Transparenz/Werthaltigkeit/Planungssicherheit/…)
+* Hinge in B
+* Dornen als Behauptung (“die wollen nur…”)
+
+---
+
+Wenn du möchtest, mache ich als nächsten Schritt eine **“Spec-Card” (1 Seite)** zum Ausdrucken fürs Team:
+
+* oben ABCD-Regeln,
+* rechts Mood/Need-Mappings,
+* unten Repair-Prioritäten (was zuerst gefixt wird).

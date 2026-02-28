@@ -33,8 +33,10 @@ class BenchmarkScenario extends Model
         'speech_type',
         'example_count',
         'example_size',
+        'fuchs_intensity',
         'is_seeded',
         'empathy_kernel_fixture',
+        'belief_source_meta',
     ];
 
     protected function casts(): array
@@ -47,8 +49,10 @@ class BenchmarkScenario extends Model
             'speech_type' => SpeechType::class,
             'example_size' => ExampleSize::class,
             'example_count' => 'integer',
+            'fuchs_intensity' => 'integer',
             'is_seeded' => 'boolean',
             'empathy_kernel_fixture' => 'array',
+            'belief_source_meta' => 'array',
         ];
     }
 

@@ -1,0 +1,68 @@
+## Set A: 3 Wirklichkeiten (Full-Sentence, ohne ABCD-Split)
+
+1. **Allgemein**
+
+* „Vermutlich haben Sie auch schon erlebt, dass bei größeren Anschaffungen viel versprochen wird, man aber erst später merkt, ob am Ende wirklich alles hält, nicht wahr?“
+
+2. **Branche**
+
+* „Wahrscheinlich haben Sie auch schon das Gefühl gehabt, dass Autohändler nicht immer das Modell empfehlen, das für den Kunden am besten passt, sondern oft eher das, was für sie selbst am interessantesten ist, oder?“
+
+3. **Produkt**
+
+* „Vielleicht haben Sie sich auch schon Gedanken gemacht, ob man für Sonderausstattungen beim Kauf schnell viel Geld bezahlt, diese beim Wiederverkauf aber längst nicht mehr in gleichem Maß zurückbekommt, stimmt’s?“
+
+---
+
+## Set B: 3 Wirklichkeiten (ABCD markiert, empathiebasiert + dramaturgisch)
+
+### 1) Allgemeine Wirklichkeit – Schutz vor Fehlentscheidung
+
+* **A** Vermutlich
+* **B** haben Sie auch schon erlebt, dass bei größeren Anschaffungen vieles sehr überzeugend klingt,
+* **C** man aber am Ende vor allem die Sicherheit braucht, keinen Fehlentscheid zu treffen,
+* **D** nicht wahr?
+
+### 2) Branchenspezifische Wirklichkeit – Misstrauen gegenüber Beratung
+
+* **A** Wahrscheinlich
+* **B** haben Sie sich auch schon gefragt, ob Ihnen im Autohaus wirklich das Modell empfohlen wird, das am besten zu Ihnen passt,
+* **C** oder eher das, das für den Händler selbst am interessantesten ist,
+* **D** oder?
+
+### 3) Produktspezifische Wirklichkeit – wirtschaftlicher Schmerzpunkt
+
+* **A** Vielleicht
+* **B** haben Sie auch schon daran gedacht, dass Sonderausstattungen beim Kauf schnell attraktiv wirken,
+* **C** sich aber später nur dann gut anfühlen, wenn ihr Nutzen im Alltag wirklich größer ist als das Geld, das man dafür bezahlt,
+* **D** stimmt’s?
+
+---
+
+## Set C: Premium-Version (Full-Sentence)
+
+1. „Vermutlich haben Sie auch schon erlebt, dass bei größeren Anschaffungen vieles zuerst sehr überzeugend klingt, man sich am Ende aber vor allem sicher sein möchte, keinen Fehlentscheid zu treffen, nicht wahr?“
+
+2. „Wahrscheinlich haben Sie sich auch schon gefragt, ob einem im Autohaus immer wirklich das Modell empfohlen wird, das am besten zu einem passt, oder manchmal eher das, das für den Verkäufer besonders interessant ist, oder?“
+
+3. „Vielleicht haben Sie auch schon daran gedacht, dass Sonderausstattungen beim Kauf schnell attraktiv wirken, sich später aber nur dann gut anfühlen, wenn ihr Nutzen im Alltag den Aufpreis auch wirklich wert ist, stimmt’s?“
+
+---
+
+## Set D: Version 2.0 Premium (Full-Sentence)
+
+1. „Vermutlich haben Sie auch schon erlebt, dass bei größeren Anschaffungen vieles im ersten Moment stimmig klingt, man innerlich aber erst dann wirklich ruhig wird, wenn man spürt, dass man keinen Fehlentscheid trifft, nicht wahr?“
+
+2. „Wahrscheinlich haben Sie sich auch schon gefragt, ob man im Autohaus wirklich das empfohlen bekommt, was langfristig am besten zu einem passt, oder ob manches eben doch eher aus Verkäufersicht besonders gut aussieht, oder?“
+
+3. „Vielleicht haben Sie auch schon daran gedacht, dass Sonderausstattungen beim Kauf schnell gut klingen, sich später aber nur dann richtig lohnen, wenn man im Alltag wirklich etwas davon hat und nicht einfach nur mehr bezahlt hat, stimmt’s?“
+
+---
+
+## Set E: Version 3.0 Elite (Full-Sentence)
+
+1. „Vermutlich haben Sie auch schon erlebt, dass bei grösseren Anschaffungen vieles zunächst vernünftig wirkt, man sich aber erst dann wirklich wohlfühlt, wenn innerlich kein Zweifel mehr bleibt, nicht wahr?“
+
+2. „Wahrscheinlich haben Sie sich auch schon gefragt, ob im Autohaus immer das empfohlen wird, was für den Kunden auf Dauer wirklich stimmig ist, oder ob manches aus Verkäufersicht einfach schneller naheliegt, oder?“
+
+3. „Vielleicht haben Sie auch schon daran gedacht, dass Zusatzausstattung beim Kauf schnell reizvoll wirkt, sich am Ende aber nur dann richtig gut anfühlt, wenn sie im Alltag wirklich etwas erleichtert und nicht bloss mehr kostet, stimmt’s?“

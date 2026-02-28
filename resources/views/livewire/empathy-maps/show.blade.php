@@ -8,6 +8,25 @@
             <flux:button :href="route('empathy-maps.edit', $empathyMap)" wire:navigate icon="pencil-square">
                 {{ __('Bearbeiten') }}
             </flux:button>
+            <flux:button
+                x-data="{ copied: false }"
+                x-on:click="
+                    const text = JSON.stringify(@js($empathyMap->toExportArray()), null, 2);
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    copied = true;
+                    setTimeout(() => copied = false, 2000);
+                "
+                icon="clipboard-document"
+            >
+                <span x-text="copied ? '{{ __('Kopiert!') }}' : '{{ __('JSON kopieren') }}'"></span>
+            </flux:button>
             <flux:button wire:click="exportJson" icon="arrow-down-tray">
                 {{ __('JSON Export') }}
             </flux:button>

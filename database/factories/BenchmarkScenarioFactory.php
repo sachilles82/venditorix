@@ -31,6 +31,7 @@ class BenchmarkScenarioFactory extends Factory
             'speech_type' => SpeechType::VerkaufsleitfadenPos,
             'example_count' => 3,
             'example_size' => ExampleSize::Mittel,
+            'fuchs_intensity' => 3,
             'empathy_map_id' => null,
             'is_seeded' => false,
         ];

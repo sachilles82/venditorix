@@ -662,17 +662,49 @@
                                         @endif
                                     </div>
                                     @if($result->status === \App\Enums\BenchmarkResultStatus::Completed)
-                                        <div class="mt-1.5 flex items-center justify-center gap-0.5">
-                                            @for($star = 1; $star <= 5; $star++)
-                                                <flux:icon.star
-                                                    variant="solid"
-                                                    @class([
-                                                        'size-3.5',
-                                                        'text-amber-400' => ($result->quality_score ?? 0) >= $star,
-                                                        'text-zinc-300 dark:text-zinc-600' => ($result->quality_score ?? 0) < $star,
-                                                    ])
+                                        <div class="mt-1.5 flex items-center justify-center gap-1.5">
+                                            <div class="flex items-center gap-0.5">
+                                                @for($star = 1; $star <= 5; $star++)
+                                                    <flux:icon.star
+                                                        variant="solid"
+                                                        @class([
+                                                            'size-3.5',
+                                                            'text-amber-400' => ($result->quality_score ?? 0) >= $star,
+                                                            'text-zinc-300 dark:text-zinc-600' => ($result->quality_score ?? 0) < $star,
+                                                        ])
+                                                    />
+                                                @endfor
+                                            </div>
+                                            <div
+                                                x-data="{ copied: false }"
+                                                x-on:copy-to-clipboard.window="
+                                                    if ($event.detail.resultId === {{ $result->id }}) {
+                                                        const text = $event.detail.text;
+                                                        const done = () => { copied = true; setTimeout(() => copied = false, 2000) };
+                                                        if (navigator.clipboard && window.isSecureContext) {
+                                                            navigator.clipboard.writeText(text).then(done);
+                                                        } else {
+                                                            const ta = Object.assign(document.createElement('textarea'), { value: text });
+                                                            ta.style.cssText = 'position:fixed;opacity:0';
+                                                            document.body.appendChild(ta);
+                                                            ta.select();
+                                                            document.execCommand('copy');
+                                                            ta.remove();
+                                                            done();
+                                                        }
+                                                    }
+                                                "
+                                            >
+                                                <flux:button
+                                                    size="xs"
+                                                    variant="subtle"
+                                                    wire:click="copyResultText({{ $result->id }}, true)"
+                                                    x-show="!copied"
+                                                    icon="clipboard-document"
+                                                    x-bind:title="'{{ __('Ergebnis kopieren') }}'"
                                                 />
-                                            @endfor
+                                                <flux:icon.check x-show="copied" x-cloak class="size-4 text-green-500" />
+                                            </div>
                                         </div>
                                     @elseif($result->status !== \App\Enums\BenchmarkResultStatus::Failed && $result->status !== \App\Enums\BenchmarkResultStatus::Error)
                                         <div class="mt-1.5 flex items-center justify-center gap-0.5">

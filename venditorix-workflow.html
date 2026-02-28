@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venditorix Wirklichkeiten — Generation Workflow</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f172a;--card:#1e293b;--accent:#f59e0b;--blue:#3b82f6;--green:#22c55e;
+  --red:#ef4444;--purple:#a855f7;--pink:#ec4899;--cyan:#06b6d4;--orange:#f97316;
+  --text:#f8fafc;--dim:#94a3b8;--muted:#64748b;--border:#334155;--success:#166534;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:1.5rem;line-height:1.5}
+.mx{max-width:52rem;margin:0 auto}
+.center{text-align:center}
+h1{font-size:1.8rem;font-weight:900;color:var(--accent)}
+h2{font-size:1.1rem;font-weight:600;margin-top:.25rem}
+.sub{font-size:.875rem;color:var(--dim);margin-top:.5rem}
+
+/* Overview */
+.overview{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem;align-items:center;padding:1rem 0}
+.node{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .65rem;border-radius:.5rem;font-size:.75rem;font-weight:600}
+.arrow{color:var(--muted);font-size:.75rem}
+
+/* Actions bar */
+.actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;gap:.5rem}
+
+/* Copy button */
+.copy-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .65rem;border-radius:.5rem;font-size:.75rem;font-weight:500;border:1px solid;cursor:pointer;transition:all .2s;background:transparent;flex-shrink:0}
+.copy-btn:hover{filter:brightness(1.2)}
+.copy-btn.copied{background:var(--success)!important;color:var(--green)!important;border-color:rgba(34,197,94,.3)!important}
+.copy-btn svg{width:12px;height:12px;flex-shrink:0}
+
+/* Expand btn */
+.expand-btn{font-size:.75rem;padding:.35rem .75rem;border-radius:.5rem;border:1px solid var(--border);background:var(--card);color:var(--dim);cursor:pointer}
+
+/* Phase card */
+.phase{border-radius:.75rem;border:1px solid var(--border);transition:all .3s;margin:0}
+.phase.open{background:var(--card)}
+.phase-head{padding:1rem;display:flex;align-items:center;gap:.75rem;cursor:pointer;user-select:none}
+.phase-icon{font-size:1.5rem;flex-shrink:0}
+.phase-info{flex:1;min-width:0}
+.phase-title{font-weight:700;font-size:1rem}
+.phase-badge{font-size:.7rem;padding:.1rem .5rem;border-radius:9999px;display:inline-block;margin-left:.5rem}
+.phase-desc{font-size:.85rem;color:var(--dim);margin-top:.15rem}
+.phase-arrow{font-size:1rem;color:var(--muted);transition:transform .3s;flex-shrink:0}
+.phase.open .phase-arrow{transform:rotate(90deg)}
+
+/* Phase body */
+.phase-body{padding:0 1rem 1rem}
+.section-label{font-size:.85rem;font-weight:600;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.section-label .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.section-items{margin-left:1rem;margin-bottom:1rem}
+.section-items .line{font-size:.85rem;font-family:'SF Mono',Monaco,Consolas,monospace;color:var(--dim);line-height:1.6}
+.section-items .line.indent{margin-left:1rem}
+.section-items .line.spacer{height:.5rem}
+.section-items .line.highlight{color:var(--accent)}
+.section-items .line.flow{color:inherit}
+
+/* Flow connector */
+.connector{display:flex;justify-content:center;padding:.2rem 0}
+.connector-inner{display:flex;flex-direction:column;align-items:center}
+.connector-line{width:2px;height:16px}
+.connector-arrow{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent}
+
+/* Cross-system sections */
+.cross-title{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:1.5rem;margin-bottom:.75rem}
+
+/* Empathy steps */
+.emp-step{display:flex;gap:.75rem;align-items:flex-start;margin-bottom:.75rem}
+.emp-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;margin-top:2px}
+.emp-label{font-size:.85rem;font-weight:600}
+.emp-detail{font-size:.75rem;font-family:monospace;color:var(--dim);margin-top:2px}
+
+/* Config */
+.config-body{padding:0 1rem 1rem;font-size:.75rem;font-family:monospace;color:var(--dim)}
+.config-body .hl{color:var(--cyan)}
+.config-body .key{color:var(--accent)}
+.config-body .ind{margin-left:1rem}
+.config-body .sp{height:.5rem}
+
+/* Legend */
+.legend{margin-top:2rem;padding:1rem;border-radius:.75rem;border:1px solid var(--border);background:var(--card)}
+.legend h4{font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.5rem}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .5rem;font-size:.75rem;font-family:monospace;color:var(--dim)}
+@media(max-width:640px){.legend-grid{grid-template-columns:1fr}}
+.legend-grid .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="mx">
+  <div class="center" style="margin-bottom:1.5rem">
+    <h1>Venditorix Wirklichkeiten</h1>
+    <h2>Generation Workflow</h2>
+    <p class="sub">Kompletter Ablauf von der Formular-Eingabe bis zum fertigen Script mit A+B+C+D Syntax-Formel</p>
+  </div>
+  <div class="overview" id="overview"></div>
+  <div class="actions">
+    <button class="copy-btn" id="copyAll" style="border-color:rgba(245,158,11,.3);color:#f59e0b" onclick="copyAll()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Alles kopieren
+    </button>
+    <button class="expand-btn" id="expandBtn" onclick="toggleExpandAll()">Alle aufklappen</button>
+  </div>
+  <div id="phases"></div>
+  <div class="cross-title">Querschnitts-Systeme</div>
+  <div id="crossSystems"></div>
+  <div class="legend">
+    <h4>Beteiligte Dateien</h4>
+    <div class="legend-grid">
+      <div><span class="dot" style="background:#3b82f6"></span>Livewire/Scripts/Create.php</div>
+      <div><span class="dot" style="background:#f97316"></span>Jobs/GenerateScriptStage.php</div>
+      <div><span class="dot" style="background:#a855f7"></span>Agents/ScriptOrchestratorAgent.php</div>
+      <div><span class="dot" style="background:#f59e0b"></span>Agents/Stage01WarmUpAgent.php</div>
+      <div><span class="dot" style="background:#f59e0b"></span>Agents/StageAgent.php (Base)</div>
+      <div><span class="dot" style="background:#22c55e"></span>Agents/QualityEvaluatorAgent.php</div>
+      <div><span class="dot" style="background:#06b6d4"></span>Services/BenchmarkQualityChecker.php</div>
+      <div><span class="dot" style="background:#06b6d4"></span>Support/DramaturgieProfile.php</div>
+      <div><span class="dot" style="background:#ec4899"></span>Ai/Support/EmpathyKernel.php</div>
+      <div><span class="dot" style="background:#22c55e"></span>Ai/Support/CertificationResult.php</div>
+      <div><span class="dot" style="background:#06b6d4"></span>config/venditorix.php</div>
+      <div><span class="dot" style="background:#64748b"></span>Models: Script, ScriptStage, StageBlock</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+const PHASES=[
+{id:"form",title:"1. User Form",subtitle:"Livewire/Scripts/Create.php",icon:"\u{1F4DD}",color:"#3b82f6",
+description:"Der User fuellt das Formular aus und klickt 'Script generieren'",
+details:[
+{label:"Eingabefelder",items:["name \u2014 Scriptname","speechCategory \u2014 'telefon' oder 'pos'","speechType \u2014 Leitfaden-Typ (Enum)","industryId \u2014 Branche (z.B. Versicherung)","productId \u2014 Produkt (z.B. Lebensversicherung)","targetAudienceId \u2014 Zielgruppe (z.B. Geschaeftsfuehrer)","formality \u2014 Sie/Du","customerMood \u2014 skeptisch/genervt/neutral/...","salesTone \u2014 analytisch/direkt/empathisch/ausgewogen","fuchsIntensity \u2014 Level 1-5","selectedBeliefIds \u2014 Gewaehlte Glaubenssaetze","exampleCount \u2014 2-4 Wirklichkeiten","empathyMapId \u2014 Optional: Empathy Map","aiProvider/aiModel \u2014 z.B. DeepSeek/deepseek-chat"]},
+{label:"generate() Methode",items:["1. Validiert alle Felder inkl. empathyMapId","2. Erstellt Script-Model mit allen Parametern","3. Verknuepft Beliefs via Pivot-Tabelle script_belief","4. Erstellt ScriptStage (stage_number=1, status=Generating)","5. Dispatcht GenerateScriptStage Job in Queue","6. Redirect zu /scripts/{id} (Show-Page)"]}
+]},
+{id:"job",title:"2. Queue Job",subtitle:"Jobs/GenerateScriptStage.php",icon:"\u26A1",color:"#f97316",
+description:"Async Job mit Provider-Failover und Korrektur-Schleifen (timeout=300s, tries=3)",
+details:[
+{label:"Provider Failover Chain",items:["1. Primary Provider (z.B. DeepSeek) + Model","2. Failover-Chain aus AiProviderService laden","3. Jeden Provider nacheinander versuchen","4. Bei Fehler: Log + naechster Provider"]},
+{label:"Korrektur-Schleife (max 2 Korrekturen)",items:["Attempt 0: Erste Generation","\u2192 Blocks speichern","\u2192 validateWirklichkeiten() \u2192 policy_audit","\u2192 certifyBlocks() \u2192 CertificationResult","\u2192 Score >= 4.0? \u2192 WEITER","\u2192 Score < 4.0? \u2192 Korrektur-Feedback bauen:","  \u2022 Kritik vom Evaluator","  \u2022 HARD-CAP Grund (falls vorhanden)","  \u2022 Spec-Repair-Hints aus policy_audit","  \u2022 Empathy-Repair-Hints (falls Kernel)","Attempt 1-2: Wiederholung mit Feedback"]},
+{label:"Erfolg \u2192 Speichern",items:["stage.generated_text = alle Blocks zusammen","stage.reasoning = AI Reasoning Chain","stage.policy_audit = Validierungs-Ergebnis","stage.spec_version = Config-Version","stage.selection_meta = Belief-Auswahl-Trace","stage.prompt_tokens / completion_tokens / total_cost","GenerationLog erstellen (Analytics)","Script.status = Complete falls alle Stages fertig"]}
+]},
+{id:"orchestrator",title:"3. Script Orchestrator",subtitle:"Agents/ScriptOrchestratorAgent.php",icon:"\u{1F3AF}",color:"#a855f7",
+description:"Zentrale Koordination: Belief-Selektion, Empathy-Kernel, Agent-Dispatch",
+details:[
+{label:"generate() \u2014 Hauptablauf",items:["1. enrichBeliefsWithReframeLogic()","   \u2192 ReframeLogicAgent generiert positive Umformulierung","   \u2192 Wird direkt auf Belief-Model persistiert (Cache)","2. buildEmpathyKernel()","   \u2192 EmpathyKernelBuilder aus EmpathyMap","   \u2192 Fears, Longings, Doubts, MirrorTokens, SceneAnchors","3. selectBeliefs()","   \u2192 1 Belief pro psychologischer Ebene","   \u2192 Prioritaet: Product > Industry > General Scope","4. rankBeliefs() via BeliefResonanceScorer","5. Erstellt selection_meta (Trace-Protokoll)","6. resolveAgent() \u2192 Stage01WarmUpAgent","7. agent->prompt() mit Provider/Model","8. transformResponse() \u2192 Blocks-Array"]},
+{label:"selectBeliefs() \u2014 Selektionslogik",items:["Gruppiert script.beliefs nach psychological_layer","Pro Layer (environment/experience/values):","  \u2192 Nimmt Belief mit hoechstem Scope-Rang","  \u2192 product > industry > general","Ergebnis: Max 3 Beliefs (1 pro Ebene)"]},
+{label:"buildEmpathyRepairHints()",items:["Falls Kernel vorhanden UND alignment < 3:","\u2192 'Verwende Mirror-Tokens im B-Teil'","\u2192 'Verankere Sehnsuchts-Werte im C-Teil'","\u2192 'Zeige Angst als Symptom, nicht Ursache'"]}
+]},
+{id:"stageagent",title:"4. Stage 01 WarmUp Agent",subtitle:"Agents/Stage01WarmUpAgent.php",icon:"\u{1F98A}",color:"#f59e0b",
+description:"Generiert 3 'Unbestreitbare Wirklichkeiten' mit A+B+C+D Formel (Temp=0.65, Timeout=120s)",
+details:[
+{label:"instructions() \u2014 Mega-Prompt Aufbau",items:["FUNDAMENT: Psychologische Basis (Realitaets-Synchronisation)","ROLLE: Venditorix Strategie-Fuchs","PFLICHTEN: Exakt N Wirklichkeiten, ABCD-Formel","FUCHS-FILTER:","  \u2022 DORNEN-BLACKLIST: Nie negative Woerter in C wiederholen","  \u2022 ABSTRAKTIONS-LIFT: Auf hoehere Logik-Ebene heben","  \u2022 REFRAME-LOGIK: Richtung, nicht Vorlage","NEGATIVBEISPIELE: Haeufige Fehler zeigen","FUCHS-INTENSITAET: Psychologische Dichte (Level 1-5)","MOOD-AMPLIFICATION: Satzlaenge, Fuellwoerter, Fokus","GROESSEN-VORGABEN: Rhythmus pro Ebene","DRAMATURGISCHE STAFFELUNG: 3 Eskalationsstufen"]},
+{label:"Denkschritt (Reasoning 1-8)",items:["1. Need-Kompass identifizieren","2. Dornen-Blacklist extrahieren","3. Reframe-Logik als Prinzip verstehen","4. Szenen-Szenario pro Zielgruppe","5. Gedankenlesen-Check ('Woher weiss der das?')","6. Bruecken-Logik (MANGEL \u2192 GESETZ)","7. Sicherheits-Gradient (man\u2192Sie Uebergang)","8. Ebenen-Kalibrierung & Kontrast-Proof"]},
+{label:"Syntax-Formel A+B+C+D",items:["A = Weiche Hypothese ('Viele Menschen...')","  \u2192 40+ Varianten, tone-gefiltert nach Intensitaet","B = Narrative Szene (sensorische Anker)","  \u2192 KAMERA-REGEL: Muss filmbar sein!","  \u2192 Verbotene Verben: bemerken, spueren, fuehlen","  \u2192 Empathy: Fear-Symptom + Mirror-Token hier","C = Universeller Truismus (Volksglaubenssatz)","  \u2192 ABSTRAKTIONS-LIFT: 3.-Person-Test","  \u2192 LOGIK-BRUECKE: weil/denn/da PFLICHT","  \u2192 Empathy: Longing/Sehnsucht hier verankern","  \u2192 ANTI-AKADEMIK: Stammtisch-Formel","D = Bestaetigungstag ('...oder?', '...nicht wahr?')","  \u2192 Layer-spezifische Tags"]},
+{label:"DramaturgieProfile (3 Ebenen)",items:["UMWELT (Wirklichkeit 1):","  A=hoch, Funktion=innere Schutzlogik","  B-Fokus: aeussere Beobachtung","  C=breiter Konsens, D=leichtes Ja","  Kernel: fears, thinks_feels","","ERFAHRUNG (Wirklichkeit 2):","  A=mittel, Funktion=Branchenmisstrauen","  B-Fokus: persoenliches Erleben","  C=Volksglaubenssatz, D=tieferes Ja","  Kernel: doubts, hears","","WERTE (Wirklichkeit 3):","  A=niedrig, Funktion=Kaufzweifel","  B-Fokus: Werte-Resonanz","  C=wirtschaftlicher Pr\u00FCfmassstab, D=verbindendes Ja","  Kernel: decisionCriteria, says_does"]},
+{label:"schema() \u2014 Output-Struktur",items:["reasoning: Denkschritt-Dokumentation","wirklichkeiten[]: Array (exakt exampleCount)","  \u2192 a, b, c, d: Block-Inhalte","  \u2192 belief_reference: Original-Belief","  \u2192 psychological_layer: environment/experience/values","  \u2192 is_deduced: Boolean (inferiert?)","  \u2192 dornen_vermieden: Vermiedene Woerter","  \u2192 empathy_triade: fear/longing/doubt/mirror used"]}
+]},
+{id:"validate",title:"5. Spec-Validierung",subtitle:"validateWirklichkeiten() \u2192 policy_audit",icon:"\u{1F4CB}",color:"#06b6d4",
+description:"Deterministische PHP-Validierung der generierten Blocks gegen Wirklichkeit-Spec",
+details:[
+{label:"4 Spec-Checks (BenchmarkQualityChecker)",items:["CHECK 1: A-Staffelung","  \u2192 A-Teil Intensitaet muss absteigen: hoch\u2192mittel\u2192niedrig","  \u2192 Prueft gegen venditorix.wirklichkeit_spec.a_staffelung","  \u2192 Violations + Repair-Vorschlaege pro Wirklichkeit","","CHECK 2: D-Variation","  \u2192 D-Tags muessen variieren ueber Wirklichkeiten","  \u2192 Layer-Konformitaet + Einzigartigkeit","  \u2192 Prueft gegen venditorix.wirklichkeit_spec.d_variation","","CHECK 3: Mirror-Token in B (nur mit Kernel)","  \u2192 Mind. 1 Mirror-Token pro B-Block","  \u2192 Case-insensitive Substring-Match","  \u2192 Listet fehlende Tokens auf","","CHECK 4: Longing+Hinge in C (nur mit Kernel)","  \u2192 B\u2192C muss kausales Scharnier haben (weil/denn/da)","  \u2192 C muss Sehnsucht/Gain-Referenz enthalten","  \u2192 Expandiert via longing_clusters Config"]},
+{label:"policy_audit Struktur",items:["checks: { a_staffelung, d_variation, mirror_token_b, longing_hinge_c }","  \u2192 Jeder Check: { passed, violations[], repairs[] }","examples: { [idx]: { passed, violations[], repairs[] } }","  \u2192 Per-Wirklichkeit Zusammenfassung","meta: { spec_version, hard_mode, generated_at }"]}
+]},
+{id:"certify",title:"6. Quality Certification",subtitle:"QualityEvaluatorAgent + BenchmarkQualityChecker",icon:"\u{1F3C5}",color:"#22c55e",
+description:"2-Phasen Zertifizierung: AI-Evaluation (Temp=0.2) + deterministischer PHP-Sanitizer",
+details:[
+{label:"Phase 1: QualityEvaluatorAgent (AI)",items:["9-10 Bewertungskriterien (je 1-5):","  1. gedankenlesen_effekt \u2014 'Woher weiss der das?'","  2. belief_stimmigkeit \u2014 Kern des Beliefs ohne Dornen","  3. natuerlichkeit \u2014 Fliessendes Deutsch vs. KI-Sprech","  4. zielgruppen_passung \u2014 Alter/Rolle-passend","  5. dramaturgie \u2014 Fesselnde Eskalation","  6. formeltreue \u2014 Exakt A+B+C+D + Scharnier","  7. kybernetische_reihenfolge \u2014 Umwelt\u2192Erfahrung\u2192Werte","  8. reframe_qualitaet \u2014 Abstraktions-Lift gelungen","  9. ebenen_kalibrierung \u2014 Distinkte Toene pro Ebene","  10. [Optional] empathy_alignment \u2014 Kernel-Integration"]},
+{label:"FUCHS-REJECT K.O.-Kriterien",items:["1. Dornen-Verletzung: C wiederholt Schmerzwoerter \u2192 Cap 1.5","2. Szenario-Verweigerung: B ohne filmbare Szene \u2192 Cap 1.5","3. Angst-Trigger: Block provoziert Ablehnung","4. Struktur-Bruch: Falsche Block-Reihenfolge","5. Scharnier-Bruch: Kein weil/denn/da \u2192 Cap 2.0","6. Berater-Sprech: Akademische Begriffe \u2192 Cap 2.0","7. Ebenen-Bruch: Gefaelle invertiert \u2192 Cap 1.5","8. Sicherheits-Gradient: Block1='Sie'/Block3='man' \u2192 Penalty","9. [Optional] Mirror-Token fehlt \u2192 Cap 2.0","10. [Optional] Longing-Vakuum \u2192 Cap 2.0"]},
+{label:"Phase 2: BenchmarkQualityChecker (PHP)",items:["enforceHardCaps() \u2014 Ueberschreibt AI-Scores:","","HARD-CAP 1: Dornen-Cross-Match","  \u2192 PsychologicalThornMap findet Verletzungen in C-Blocks","  \u2192 Score gedeckelt auf 1.5","","HARD-CAP 2: Berater-Sprech","  \u2192 FuchsVokabular Blacklist-Pattern","  \u2192 Score gedeckelt auf 2.0","","HARD-CAP 3: Ebenen-Bruch","  \u2192 EbenenResonanz verbotene Woerter pro Layer","  \u2192 Score gedeckelt auf 1.5","","\u2192 recommends_certification = false bei jedem Cap"]},
+{label:"Zertifizierungs-Schwelle",items:["overall_score >= 4.5","UND syntax_valid = true","UND kein Einzel-Score < 4.0","\u2192 recommends_certification: true","\u2192 fuchs_ritterschlag: Zertifizierungs-Summary"]}
+]},
+{id:"correction",title:"7. Korrektur-Schleife",subtitle:"Feedback \u2192 Re-Generation \u2192 Re-Validation",icon:"\u{1F504}",color:"#ef4444",
+description:"Falls Score < 4.0: Gezieltes Feedback an den Agent, bis zu 2x Korrektur",
+details:[
+{label:"Korrektur-Feedback Aufbau",items:["TEIL 1: Kritik vom Evaluator","  'Dein letzter Entwurf wurde abgelehnt.'","  'Grund: {certification.critique}'","","TEIL 2: Hard-Cap Grund (falls vorhanden)","  'HARD-CAP GRUND: {reason}'","  'Verwende KEINE Woerter aus dem Schmerz-Cluster!'","","TEIL 3: Spec-Repair-Hints (aus policy_audit)","  'A_STAFFELUNG: Wirklichkeit 1 braucht hohe Intensitaet'","  'D_VARIATION: Tags muessen variieren'","  'WIRKLICHKEIT 2: Mirror-Token fehlt in B'","","TEIL 4: Empathy-Repair-Hints (falls Kernel)","  'Verwende Mirror-Tokens im B-Teil'","  'Verankere Sehnsucht im C-Teil'","  'Zeige Angst als Symptom'"]},
+{label:"Ablauf pro Korrektur-Versuch",items:["1. Bisherige Blocks loeschen","2. orchestrator.generate() MIT correctionFeedback","3. Neue Blocks speichern","4. validateWirklichkeiten() erneut","5. certifyBlocks() erneut","6. Score >= 4.0 \u2192 FERTIG","7. Score < 4.0 UND Attempt < 2 \u2192 Nochmal korrigieren","8. Score < 4.0 UND Attempt = 2 \u2192 Akzeptieren ODER","   hard_reject_on_spec_violation? \u2192 Status=Failed"]}
+]},
+{id:"output",title:"8. Finales Ergebnis",subtitle:"ScriptStage + StageBlocks + GenerationLog",icon:"\u2705",color:"#22c55e",
+description:"Gespeicherte Blocks mit Audit-Trail und Kosten-Tracking",
+details:[
+{label:"ScriptStage (gespeichert)",items:["status: Generated / Failed","generated_text: Alle Blocks konkateniert","reasoning: AI Denkschritt-Protokoll","policy_audit: { checks, examples, meta }","spec_version: z.B. '1.0.0'","selection_meta: Belief-Auswahl-Entscheidungen","ai_provider / ai_model: Tatsaechlich verwendet","prompt_tokens / completion_tokens / total_cost","empathy_kernel_snapshot: Serialisierter Kernel","empathy_kernel_hash: SHA-256 Version"]},
+{label:"StageBlocks (3 Wirklichkeiten x 4 = 12 Blocks)",items:["Pro Wirklichkeit (example_index 0-2):","  Block A: Startsequenz (weiche Hypothese)","  Block B: Wahrnehmung (narrative Szene)","  Block C: Volksglaubenssatz (universeller Truismus)","  Block D: Bestaetigungstag (Zustimmungs-Trigger)","","Jeder Block hat:","  psychological_layer: environment/experience/values","  belief_reference: Original-Glaubenssatz","  is_resonance_certified: Zertifiziert?","  fuchs_ritterschlag: Zertifizierungs-Text","  detected_vague_terms: Abstrakte Begriffe"]},
+{label:"Script Status-Update",items:["Alle Stages Generated? \u2192 Script.status = Complete","Nicht alle fertig? \u2192 Script.status = Draft","Alle Provider gescheitert? \u2192 Script.status = Error"]}
+]}
+];
+
+const EMPATHY={title:"Empathy-Kernel Integration (Premium)",icon:"\u{1F49C}",color:"#ec4899",steps:[
+{label:"EmpathyMap \u2192 EmpathyKernel",detail:"EmpathyKernelBuilder extrahiert aus der Empathy Map: fears, longings, doubts, mirrorTokens, sceneAnchors, decisionCriteria, throughline"},
+{label:"Kernel \u2192 Stage Agent",detail:"empathyKernelContext() rendert Kernel als strukturierten Prompt-Abschnitt mit allen Feldern"},
+{label:"empathyZoneDesignPrinzip()",detail:"B-Zone: Gedankenlesen (Fear-Symptom + Mirror-Token) | C-Zone: Pacing (Longing + Truismus). Layer-spezifischer B-Fokus aus DramaturgieProfile."},
+{label:"Kernel \u2192 Spec-Validierung",detail:"checkMirrorTokenInB(): Mind. 1 Token pro B-Block | checkLongingAndHingeInC(): Scharnier + Sehnsucht in C"},
+{label:"Kernel \u2192 Hard-Rejects",detail:"#9 Mirror-Token-Verweigerung \u2192 Cap 2.0 | #10 Longing-Vakuum \u2192 Cap 2.0 (nur wenn evaluator.empathy_rejects_hard=true)"}
+]};
+
+const CONFIG_TEXT=`version: '1.0.0'
+hard_reject_on_spec_violation: true/false
+
+a_staffelung:
+  hoch: ['Viele Menschen...', 'Es gibt Momente...', ...]
+  mittel: ['Wer schon mal...', 'Kennen Sie das...', ...]
+  niedrig: ['Am Ende des Tages...', 'Im Grunde...', ...]
+
+d_variation:
+  environment: ['...oder?', '...nicht wahr?']
+  experience: ['...kennen Sie das?', '...stimmt das?']
+  values: ['...sehen Sie das auch so?', '...oder wie sehen Sie das?']
+
+hinge_patterns: ['weil', 'denn', 'da', 'schliesslich']
+
+longing_clusters:
+  sicherheit: ['Sicherheit', 'Schutz', 'Absicherung', ...]
+  freiheit: ['Freiheit', 'Unabhaengigkeit', ...]
+
+thresholds:
+  mirror_token_min: 1, longing_min: 1
+  hinge_required: true, a_staffelung_required: true`;
+
+// ========== HELPERS ==========
+const HIGHLIGHT_WORDS=["CHECK","HARD-CAP","TEIL","FUNDAMENT","ROLLE","PFLICHTEN","FUCHS","UMWELT","ERFAHRUNG","WERTE"];
+let allExpanded=false;
+
+function phaseToText(p){
+  let l=["=".repeat(60),`${p.icon}  ${p.title}`,`    Datei: ${p.subtitle}`,`    ${p.description}`,"=".repeat(60),""];
+  for(const s of p.details){l.push(`  --- ${s.label} ---`);for(const i of s.items)l.push(i===""?"":("  "+i));l.push("")}
+  return l.join("\n");
+}
+function empathyToText(){
+  let l=["=".repeat(60),`${EMPATHY.icon}  ${EMPATHY.title}`,"=".repeat(60),""];
+  EMPATHY.steps.forEach((s,i)=>{l.push(`  ${i+1}. ${s.label}`);l.push(`     ${s.detail}`);l.push("")});
+  return l.join("\n");
+}
+function allText(){
+  let s=["VENDITORIX WIRKLICHKEITEN \u2014 GENERATION WORKFLOW","Kompletter Ablauf von der Formular-Eingabe bis zum fertigen Script mit A+B+C+D Syntax-Formel","",
+  "Uebersicht: User Form \u2192 Queue Job \u2192 Orchestrator \u2192 Stage Agent \u2192 Spec-Validierung \u2192 Certification \u2192 Korrektur-Schleife \u2192 Ergebnis",""];
+  PHASES.forEach(p=>s.push(phaseToText(p)));
+  s.push("\n--- QUERSCHNITTS-SYSTEME ---\n");
+  s.push(empathyToText());
+  s.push("=".repeat(60)+"\nConfig: venditorix.wirklichkeit_spec\n"+"=".repeat(60)+"\n\n"+CONFIG_TEXT);
+  return s.join("\n");
+}
+
+function doCopy(text,btn){
+  const ta=document.createElement("textarea");
+  ta.value=text;ta.style.cssText="position:fixed;left:-9999px;top:-9999px;opacity:0";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  let ok=false;
+  try{ok=document.execCommand("copy")}catch(e){}
+  document.body.removeChild(ta);
+  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(text).then(()=>flash(btn)).catch(()=>{}); return}
+  if(ok)flash(btn);
+}
+function flash(btn){
+  btn.classList.add("copied");
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><polyline points="20 6 9 17 4 12"/></svg> Kopiert!';
+  setTimeout(()=>{
+    btn.classList.remove("copied");
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> '+btn.dataset.label;
+  },2000);
+}
+
+function copyAll(){doCopy(allText(),document.getElementById("copyAll"))}
+function copyPhase(id){const p=PHASES.find(x=>x.id===id);doCopy(phaseToText(p),document.querySelector(`[data-copy="${id}"]`))}
+function copyCross(type){
+  if(type==="empathy")doCopy(empathyToText(),document.querySelector('[data-copy="empathy"]'));
+  else doCopy("=".repeat(60)+"\nConfig: venditorix.wirklichkeit_spec\n"+"=".repeat(60)+"\n\n"+CONFIG_TEXT,document.querySelector('[data-copy="config"]'));
+}
+
+function togglePhase(id){
+  const el=document.getElementById("phase-"+id);
+  el.classList.toggle("open");
+  const body=el.querySelector(".phase-body");
+  body.style.display=body.style.display==="none"?"block":"none";
+}
+function toggleExpandAll(){
+  allExpanded=!allExpanded;
+  document.getElementById("expandBtn").textContent=allExpanded?"Alle zuklappen":"Alle aufklappen";
+  PHASES.forEach(p=>{
+    const el=document.getElementById("phase-"+p.id);
+    const body=el.querySelector(".phase-body");
+    if(allExpanded){el.classList.add("open");body.style.display="block"}
+    else{el.classList.remove("open");body.style.display="none"}
+  });
+  ["empathy","config"].forEach(id=>{
+    const el=document.getElementById("cross-"+id);
+    const body=el.querySelector(".phase-body");
+    if(allExpanded){el.classList.add("open");body.style.display="block"}
+    else{el.classList.remove("open");body.style.display="none"}
+  });
+}
+
+function makeCopyBtn(dataId,label,color){
+  return `<button class="copy-btn" data-copy="${dataId}" data-label="${label}" style="border-color:${color}44;color:${color}" onclick="event.stopPropagation();${dataId.includes('phase')?`copyPhase('${dataId.replace('phase-','')}')`:`copyCross('${dataId}')`}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>${label}</button>`;
+}
+
+// ========== RENDER ==========
+// Overview
+const OV=[{l:"User Form",c:"#3b82f6"},{l:"Queue Job",c:"#f97316"},{l:"Orchestrator",c:"#a855f7"},{l:"Stage Agent",c:"#f59e0b"},{l:"Spec-Valid.",c:"#06b6d4"},{l:"Certification",c:"#22c55e"},{l:"Korrektur?",c:"#ef4444"},{l:"Ergebnis",c:"#22c55e"}];
+document.getElementById("overview").innerHTML=OV.map((n,i)=>
+  `<span class="node" style="background:${n.c}22;color:${n.c};border:1px solid ${n.c}44">${n.l}</span>${i<OV.length-1?'<span class="arrow">\u2192</span>':''}`
+).join("");
+
+// Global copy btn data-label
+document.getElementById("copyAll").dataset.label="Alles kopieren";
+
+// Phases
+document.getElementById("phases").innerHTML=PHASES.map((p,i)=>{
+  let bodyHTML="";
+  for(const s of p.details){
+    bodyHTML+=`<div class="section-label" style="color:${p.color}"><span class="dot" style="background:${p.color}"></span>${s.label}</div><div class="section-items">`;
+    for(const item of s.items){
+      if(item===""){bodyHTML+=`<div class="line spacer"></div>`;continue}
+      let cls="line";
+      if(item.startsWith("  "))cls+=" indent";
+      if(item.startsWith("\u2192"))cls+=" flow";
+      if(HIGHLIGHT_WORDS.some(w=>item.includes(w)))cls+=" highlight";
+      bodyHTML+=`<div class="${cls}" ${item.startsWith("\u2192")?`style="color:${p.color}"`:""}>` +
+        item.replace(/</g,"&lt;").replace(/>/g,"&gt;") + `</div>`;
+    }
+    bodyHTML+=`</div>`;
+  }
+  const connector=i<PHASES.length-1?`<div class="connector"><div class="connector-inner"><div class="connector-line" style="background:${PHASES[i+1].color}"></div><div class="connector-arrow" style="border-top:6px solid ${PHASES[i+1].color}"></div></div></div>`:"";
+  return `<div class="phase" id="phase-${p.id}">
+    <div class="phase-head" onclick="togglePhase('${p.id}')">
+      <span class="phase-icon">${p.icon}</span>
+      <div class="phase-info">
+        <div><span class="phase-title" style="color:${p.color}">${p.title}</span><span class="phase-badge" style="background:${p.color}22;color:${p.color}">${p.subtitle}</span></div>
+        <div class="phase-desc">${p.description}</div>
+      </div>
+      <button class="copy-btn" data-copy="${p.id}" data-label="Kopieren" style="border-color:${p.color}44;color:${p.color}" onclick="event.stopPropagation();copyPhase('${p.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopieren</button>
+      <span class="phase-arrow">\u25B6</span>
+    </div>
+    <div class="phase-body" style="display:none">${bodyHTML}</div>
+  </div>${connector}`;
+}).join("");
+
+// Cross systems
+document.getElementById("crossSystems").innerHTML=`
+<div class="phase" id="cross-empathy">
+  <div class="phase-head" onclick="document.getElementById('cross-empathy').classList.toggle('open');const b=this.nextElementSibling;b.style.display=b.style.display==='none'?'block':'none'">
+    <span class="phase-icon">${EMPATHY.icon}</span>
+    <div class="phase-info">
+      <div><span class="phase-title" style="color:${EMPATHY.color}">${EMPATHY.title}</span></div>
+      <div class="phase-desc">Optionaler Empathy-Kernel reichert Generation mit psychologischen Daten an</div>
+    </div>
+    <button class="copy-btn" data-copy="empathy" data-label="Kopieren" style="border-color:${EMPATHY.color}44;color:${EMPATHY.color}" onclick="event.stopPropagation();copyCross('empathy')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopieren</button>
+    <span class="phase-arrow">\u25B6</span>
+  </div>
+  <div class="phase-body" style="display:none">
+    ${EMPATHY.steps.map((s,i)=>`<div class="emp-step"><div class="emp-num" style="background:${EMPATHY.color}33;color:${EMPATHY.color}">${i+1}</div><div><div class="emp-label" style="color:${EMPATHY.color}">${s.label}</div><div class="emp-detail">${s.detail}</div></div></div>`).join("")}
+  </div>
+</div>
+<div class="phase" id="cross-config" style="margin-top:.75rem">
+  <div class="phase-head" onclick="document.getElementById('cross-config').classList.toggle('open');const b=this.nextElementSibling;b.style.display=b.style.display==='none'?'block':'none'">
+    <span class="phase-icon">\u2699\uFE0F</span>
+    <div class="phase-info">
+      <div><span class="phase-title" style="color:#06b6d4">Config: venditorix.wirklichkeit_spec</span></div>
+      <div class="phase-desc">Zentrale Konfiguration fuer Validierung, Schwellwerte und Spec-Version</div>
+    </div>
+    <button class="copy-btn" data-copy="config" data-label="Kopieren" style="border-color:#06b6d444;color:#06b6d4" onclick="event.stopPropagation();copyCross('config')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopieren</button>
+    <span class="phase-arrow">\u25B6</span>
+  </div>
+  <div class="phase-body" style="display:none">
+    <pre class="config-body" style="white-space:pre-wrap;margin:0;padding:0 1rem 1rem">${CONFIG_TEXT}</pre>
+  </div>
+</div>`;
+</script>
+</body>
+</html>

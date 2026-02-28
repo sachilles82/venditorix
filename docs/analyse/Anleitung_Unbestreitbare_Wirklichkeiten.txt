@@ -1,0 +1,334 @@
+Alles klar – ich erkläre dir **genau** (und sehr detailliert) wie ich diese Few-Shot-Beispiele *systematisch* generiere: **welche Inputs** es gibt, **wann** welcher Input genutzt wird, **wie** er in A/B/C/D übersetzt wird und **wie** ich jedes Beispiel gegen eure Spec/Checker “härte”.
+
+Ich beschreibe das so, wie du es im Projekt brauchst: **EmpathyMap → Kernel → Stage01-Wirklichkeiten** – und zusätzlich, wie ich daraus **Fallback-Few-Shots** baue (die ja bewusst “Form-Teacher” sind).
+
+---
+
+# 0) Zieldefinition (was muss am Ende herauskommen?)
+
+Für Stage01 braucht ihr **3 Wirklichkeiten**, die:
+
+1. **dramaturgisch** aufbauen (breit → branchennah → kaufnah)
+2. **ABCD-Spec** erfüllen:
+
+   * **A**: nur Starter (1–3 Wörter)
+   * **B**: Wahrnehmungsbrücke + **mind. 1 Mikrodetail**, **ohne** Hinge-Wörter
+   * **C**: startet mit **genau 1** Hinge (`weil|denn|da`), danach **kein weiteres** Hinge; alltagssprachlich; **keine Schablonen**; **keine Akademik**
+   * **D**: kurzer Tag (oder?/nicht wahr?/stimmt’s?)
+3. aus dem **Weltmodell des Kunden** kommen (Empathy-Kernel), nicht aus Produktfeatures
+4. **Dornen vermeiden** (nicht triggern, nicht angreifen)
+
+---
+
+# 1) Alle Inputs (was steht dir im System zur Verfügung?)
+
+## 1.1 Script/Szenario-Inputs (Kontext)
+
+Das ist typischerweise:
+
+* industry / product / audience / channel (POS/Telefon/Demo)
+* formality (Sie/Du)
+* customer_mood (skeptisch/genervt/…)
+* customer_need (Sicherheit/Profit/Komfort/…)
+* sales_tone (ruhig/direkt/…)
+  Diese Inputs steuern **Form & Ton**, nicht das Weltmodell.
+
+## 1.2 EmpathyMap (Rohmaterial für das Weltmodell)
+
+Hier stecken:
+
+* sieht / hört / sagt&tut / denkt&fühlt
+* pains / gains
+* barriers, decision criteria
+* trust, risk_aversion, advice_need
+* buying stage
+  Das ist der “psychologische Rohstoff”.
+
+## 1.3 EmpathyKernel (komprimierte Arbeitsform)
+
+Euer Builder destilliert aus der Map:
+
+* **Mirror Tokens** (Originalsprache)
+* **Fears/Doubts** (wovor Angst?)
+* **Longings/Gains** (was will er wirklich?)
+* **Scene Anchors** (Orte/Handlungen/Gegenstände als Triplets)
+* optional: “Dornenliste” / Triggerwörter, die man vermeiden soll
+
+> **Wichtig:** Kernel ist der Input, der Stage01 *wirklich* präzise macht.
+
+## 1.4 Beliefs (3 Ebenen / Slots)
+
+Ihr habt (oder wollt) pro Beispiel:
+
+* **Environment** (Umwelt/Markt/Wahrnehmung)
+* **Experience** (Erfahrung mit Branche/Anbieter)
+* **Values** (höherer Wert / innere Messlatte)
+
+Diese 3 Ebenen geben die Dramaturgie vor: **breit → branchennah → kaufnah**.
+
+## 1.5 Guardrails / Config (Spec)
+
+* hinge_words
+* c_schablonen_patterns
+* akademik_blacklist
+* scene_cliche_patterns
+* dornen patterns
+  Diese Regeln definieren “Premium-Korridor”.
+
+---
+
+# 2) Der Generierungsprozess (Step-by-step, wie ein Beispiel entsteht)
+
+Ich beschreibe zuerst den **Algorithmus für EINE Wirklichkeit**, danach wie die **3er-Kette** entsteht.
+
+---
+
+## Step 1 — Entscheide, welche Wirklichkeit (Layer) gerade gebaut wird
+
+**Input:** Dramaturgieprofil + “3 Ebenen”
+**Output:** `psychological_layer` ∈ {environment, experience, values} + belief_reference
+
+**Regel:**
+
+1. Wirklichkeit #1 = Environment (breit, risikoarm, “innere Vorsicht”)
+2. Wirklichkeit #2 = Experience (branchennah, Misstrauen ohne Angriff)
+3. Wirklichkeit #3 = Values (kaufnah, Messlatte: “lohnt sich im Alltag / kein Ärger”)
+
+---
+
+## Step 2 — Ziehe aus dem Kernel den passenden “Kern”
+
+**Input:** EmpathyKernel + Layer
+**Output:** 4 Bausteine für genau diese Wirklichkeit:
+
+1. **Mirror Token** (Originalphrase, wenn vorhanden)
+2. **Longing** (wonach sehnt sich der Kunde hier?)
+3. **Fear/Doubt** (was blockiert ihn hier?)
+4. **Scene Anchor** (Ort/Handlung/Gegenstand – mindestens ein Mikrodetail)
+
+**Beispiel (Broker-Software / Experience-Layer):**
+
+* Mirror Token: “Integration zieht sich immer”
+* Fear: “Go-live wird zäh”
+* Longing: “schnell sehen ob’s passt”
+* Anchor: “Schnittstellenliste / Projektcall / Schritte durchgehen”
+
+---
+
+## Step 3 — Baue A (Starter)
+
+**Input:** Mood/Formality
+**Output:** A = 1 Wort (oder 2–3 max), z.B.
+
+* Vermutlich / Wahrscheinlich / Vielleicht / Unter Umständen / Möglicherweise / Eventuell
+
+**Regel:** A ist **nie** ein Satz, nie lang, nie argumentativ.
+
+---
+
+## Step 4 — Baue B (Wahrnehmungsbrücke)
+
+**Input:** Scene Anchor + MirrorToken + Mood
+**Output:** B = ein Satzteil, der **den Kunden “reinzieht”**.
+
+### 4.1 B-Template (das ich benutze)
+
+B hat fast immer diese Struktur:
+
+> **Trigger (psychologisch)** + **Mikrodetail (beobachtbar)** + **innere Regung**
+> … und endet mit Komma, weil C weiterführt.
+
+**Beispielstruktur:**
+
+* “sehen Sie …” / “liegen …” / “stehen …” / “blättern …” (oder mentale Verben wie “fragen sich/merken”)
+* ein Gegenstand: “Angebotsblatt”, “Report”, “Preisschild”, “Notizen am Rand”
+* eine kleine Regung: “kleines Fragezeichen”, “zweimal hinschauen”, “kurz rechnen”
+
+### 4.2 B-Hard Rules (immer)
+
+* **Kein** `weil/denn/da` in B
+* Mindestens **1 Mikrodetail**
+* Keine Dornen-Wörter (keine Angriffe, keine Trigger wie “Abzocke” als Behauptung)
+* Kein Schablonen-Setup (“man kennt das doch…”) als leeres Füllwort
+
+**Warum:** B ist die “Gedankenlesen-Zone”. Wenn B generisch ist, wirkt alles didaktisch.
+
+---
+
+## Step 5 — Baue C (Volksglaubenssatz, mit Hinge)
+
+**Input:** Longing + Need + “folk_rule” Richtung (falls vorhanden)
+**Output:** C = “weil/denn/da …” in Werkstatt-Deutsch.
+
+### 5.1 C-Template
+
+Ich benutze zwei Arten:
+
+**Typ 1 (Ruhe/Klarheit):**
+
+> “weil man erst dann …, wenn …”
+
+**Typ 2 (Pragmatik/Nutzen):**
+
+> “denn am Ende …” / “weil am Ende …”
+
+### 5.2 C-Hard Rules
+
+* C startet mit genau einem Hinge: `weil|denn|da`
+* danach **kein weiteres** Hinge-Wort im Satz
+* **keine** C-Schablonen (nicht “echte X entsteht dort, wo…”)
+* **keine** Akademik-Wörter
+* klingt wie Kundensprache (“ohne Bauchweh”, “ohne Nacharbeit”, “damit’s läuft”)
+
+### 5.3 Need-Einfluss (wie Need hineinfliesst)
+
+Need beeinflusst **nur** die Longing-Richtung:
+
+* **Sicherheit:** “ruhig”, “wissen woran man ist”, “keine Überraschung”
+* **Profit:** “rechnet sich”, “lohnt sich”, “unterm Strich”
+* **Komfort:** “läuft einfach”, “nimmt Arbeit ab”, “ohne Aufwand”
+* etc.
+
+> Need darf **nie** Wörter wie “Transparenz/Werthaltigkeit/Planungssicherheit” erzwingen – das ist Akademik.
+
+---
+
+## Step 6 — Baue D (Tag/Bestätigung)
+
+**Input:** Formally + Variation
+**Output:** D = kurze Bestätigungsfrage
+
+Regeln:
+
+* Variation: oder? / nicht wahr? / stimmt’s? / sehe ich das richtig?
+* kein aggressives “oder etwa nicht?”.
+
+---
+
+## Step 7 — Meta-Felder setzen (für Audit / Fairness)
+
+**Input:** was du gerade verwendet hast
+**Output:**
+
+* belief_reference
+* psychological_layer
+* is_deduced
+* used_scene_anchor
+* dornen_vermieden
+
+Das ist wichtig, damit die Checker fair prüfen können (z.B. Klischee-Fairness über used_scene_anchor).
+
+---
+
+## Step 8 — Validierungs-Loop (gegen eure Checker)
+
+Jetzt kommt der Teil, den ihr deterministisch macht:
+
+Ich prüfe (gedanklich, ihr später per Checker):
+
+1. `hinge_in_b` → wenn ja: Hinge aus B entfernen, B neu formulieren
+2. `c_starts_with_hinge` → wenn nein: C umstellen, Hinge an den Anfang
+3. `single_hinge_in_c` → wenn C nochmal “weil/denn/da” enthält: ersetzen (z.B. “wenn”, “sobald”)
+4. `c_schablonen` → wenn Pattern trifft: C komplett neu (Werkstatt-Deutsch)
+5. `akademik_in_c` → ersetzen durch Alltag (z.B. “klar” → “man sieht was Sache ist”)
+6. dornen check → Dornen ersetzen durch neutrale Formulierungen (“man fragt sich” statt “die ziehen ab”)
+
+Erst wenn alles grün ist, gilt die Wirklichkeit als “Few-Shot-tauglich”.
+
+---
+
+# 3) Wie ich daraus die 3er-Kette baue (W1→W2→W3)
+
+Jetzt die **Sequenzlogik**:
+
+## Step 9 — W1: breit, niedriges Risiko
+
+* Thema: “Fehlentscheidung vermeiden / Ruhe im Kopf”
+* keine Branchenanklage
+* leicht zustimmbar
+
+## Step 10 — W2: branchennah, ohne Angriff
+
+* Thema: “Empfehlung nachvollziehen / prüfen”
+* Formulierungen wie: “man fragt sich, ob…”
+* keine Dornen (“Verkäufer wollen nur…”)
+
+## Step 11 — W3: kaufnah, Messlatte/Alltag
+
+* Thema: “Aufpreis nur wenn spürbar / nach Go-live weniger Nacharbeit”
+* konkrete Alltagsszene
+* stärkerer Nutzenanker
+
+So entsteht die Dramaturgie:
+**Selbstschutz → Misstrauen (sanft) → Prüfmaßstab**
+
+---
+
+# 4) Wie ich die `fallbackFewShots()` konkret generiere (die JSON Message Pairs)
+
+Das ist fast identisch – aber mit einem Unterschied:
+
+## Step 12 — Fallback-Few-Shots sind “Lehrer”
+
+Sie dürfen nicht zu speziell sein, sonst imprintet das Modell.
+
+Darum mache ich bei fallbackFewShots:
+
+1. **Verschiedene Branchen** (damit die Form generalisiert)
+2. **“Form-only” Warnung** im Prompt (damit keine Nomen kopiert werden)
+3. **Reasoning kurz** halten (sonst lehrt man Meta-Patterns)
+
+---
+
+# 5) Beispiel: Ein kompletter Walkthrough (Broker-Software, Experience-Wirklichkeit)
+
+### Inputs
+
+* Mood: Unter Druck
+* Need: Sicherheit
+* Layer: Experience
+* Kernel-Anchor: “Schnittstellenliste / Projektcall / Schritte durchgehen”
+* Fear: “Integration zieht sich”
+* Longing: “es muss passen ohne Nacharbeit”
+
+### Output-Konstruktion
+
+1. **A:** Wahrscheinlich
+2. **B:** “sehen Sie eine Schnittstellenliste, und im Kopf laufen schon die Schritte durch, was beim Umstellen wirklich anfassen werden muss,”
+
+   * Mikrodetail: Schnittstellenliste
+   * mentale Verben sind erlaubt
+   * kein weil/denn/da
+3. **C:** “weil man keine Umstellung will, die im Betrieb länger zieht als geplant”
+
+   * startet mit “weil”
+   * keine weiteren hinge
+   * Werkstatt-Deutsch
+4. **D:** oder?
+
+Dann Checks:
+
+* hinge_in_b: ok
+* c_starts_with_hinge: ok
+* single_hinge_in_c: ok
+* c_schablonen: ok
+* akademik: ok
+
+---
+
+# 6) Warum die alten “echte X entsteht dort, wo…” Beispiele so toxisch sind
+
+Weil das eine **extrem starke LLM-Schablone** ist:
+
+* klingt “klug”
+* ist leicht zu produzieren
+* passt überall
+  → Modelle fallen bei Temperatur >0.3 sofort darauf zurück, wenn sie es irgendwo als GOOD gesehen haben (und Conversational Few-Shots sind der stärkste Teacher).
+
+Darum war Claude’s Hinweis so wichtig: **fallbackFewShots zuerst**.
+
+---
+
+# 7) Wenn du willst: Ich gebe dir eine “Input→Output Map” pro Feld (1 Seite)
+
+Sag mir nur kurz: willst du die Erklärung eher als **Dokumentations-Text** (für dein repo docs/) oder als **Checkliste** (für Implementation + Tests)?

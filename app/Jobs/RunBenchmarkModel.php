@@ -2,14 +2,13 @@
 
 namespace App\Jobs;
 
-use App\Ai\Agents\ScriptOrchestratorAgent;
-use App\Ai\Support\EmpathyKernel;
 use App\Enums\BenchmarkResultStatus;
 use App\Enums\BenchmarkRunStatus;
+use App\Enums\ScriptStatus;
+use App\Enums\StageStatus;
 use App\Models\BenchmarkResult;
 use App\Models\BenchmarkScenario;
 use App\Models\Script;
-use App\Services\AiProviderService;
 use App\Services\BenchmarkQualityChecker;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -19,67 +18,58 @@ class RunBenchmarkModel implements ShouldQueue
 {
     use Queueable;
 
-    public int $timeout = 180;
+    /**
+     * Correction loop (up to 3 AI calls) + quality evaluation can take 3-5 minutes.
+     */
+    public int $timeout = 600;
 
-    public int $tries = 1;
+    /**
+     * Allow a retry in case the process is killed by an external timeout
+     * (e.g. queue:listen process timeout).
+     */
+    public int $tries = 2;
 
     public function __construct(
         public BenchmarkResult $result,
         public BenchmarkScenario $scenario,
+        public int $userId,
     ) {
         $this->onQueue('benchmark');
     }
 
     public function handle(): void
     {
-        $orchestrator = app(ScriptOrchestratorAgent::class);
+        set_time_limit(0);
 
-        $this->result->update(['status' => BenchmarkResultStatus::Running]);
+        $this->result->update([
+            'status' => BenchmarkResultStatus::Running,
+            'started_at' => now(),
+        ]);
         $this->result->run->update(['status' => BenchmarkRunStatus::Running]);
 
         try {
-            $script = $this->buildTemporaryScript();
-
-            $kernel = $this->scenario->empathy_kernel_fixture
-                ? EmpathyKernel::fromArray($this->scenario->empathy_kernel_fixture)
-                : null;
-
-            $agent = $orchestrator->resolveAgent(
-                $script,
-                1,
-                $this->scenario->example_count,
-                $kernel,
-            );
-
-            $this->result->update(['started_at' => now()]);
-
             $start = microtime(true);
 
-            $response = $agent->prompt(
-                'Generiere die Bausteine fuer Stufe 1 basierend auf dem Kontext im System-Prompt.',
-                provider: $this->result->ai_provider,
-                model: $this->result->ai_model,
-            );
+            $script = $this->createBenchmarkScript();
+            $script->beliefs()->sync($this->scenario->beliefs->pluck('id'));
 
+            $stage = $script->stages()->create([
+                'stage_number' => 1,
+                'name' => 'Aufwärmphase und Vertrauensaufbau',
+                'status' => StageStatus::Generating,
+                'example_count' => $this->scenario->example_count,
+            ]);
+
+            GenerateScriptStage::dispatchSync($stage);
+
+            $stage->refresh();
             $durationMs = max(1, (int) ((microtime(true) - $start) * 1000));
 
-            $usage = $response->usage;
-
-            $providerService = app(AiProviderService::class);
-            $cost = $providerService->calculateCost(
-                $this->result->ai_provider,
-                $this->result->ai_model,
-                $usage->promptTokens,
-                $usage->completionTokens,
-            );
-
-            $transformed = $agent->transformResponse($response->toArray());
-
-            $blocks = collect($transformed['blocks'])->map(fn (array $b) => [
-                'block_type' => $b['block_type'],
-                'label' => $b['label'],
-                'content' => $b['content'],
-                'belief_reference' => $b['belief_reference'] ?? null,
+            $blocks = $stage->blocks()->orderBy('sort_order')->get()->map(fn ($b) => [
+                'block_type' => $b->block_type,
+                'label' => $b->label ?? $b->block_type,
+                'content' => $b->content,
+                'belief_reference' => $b->belief_reference ?? null,
             ])->all();
 
             $checker = new BenchmarkQualityChecker;
@@ -92,11 +82,11 @@ class RunBenchmarkModel implements ShouldQueue
 
             $this->result->update([
                 'status' => BenchmarkResultStatus::Completed,
-                'prompt_tokens' => $usage->promptTokens,
-                'completion_tokens' => $usage->completionTokens,
-                'total_cost' => $cost,
+                'script_id' => $script->id,
+                'prompt_tokens' => $stage->prompt_tokens ?? 0,
+                'completion_tokens' => $stage->completion_tokens ?? 0,
+                'total_cost' => $stage->total_cost,
                 'duration_ms' => $durationMs,
-                'raw_output' => method_exists($response, 'toArray') ? $response->toArray() : null,
                 'generated_blocks' => $blocks,
                 'quality_score' => $qualityDetails['score'],
                 'quality_details' => $qualityDetails,
@@ -118,27 +108,47 @@ class RunBenchmarkModel implements ShouldQueue
         $this->checkRunCompletion();
     }
 
-    private function buildTemporaryScript(): Script
+    private function createBenchmarkScript(): Script
     {
-        $script = new Script;
-        $script->id = 0;
-        $script->name = "Benchmark: {$this->scenario->name}";
-        $script->speech_type = $this->scenario->speech_type;
-        $script->formality = $this->scenario->formality;
-        $script->customer_mood = $this->scenario->customer_mood;
-        $script->sales_tone = $this->scenario->sales_tone;
-        $script->industry_id = $this->scenario->industry_id;
-        $script->product_id = $this->scenario->product_id;
-        $script->target_audience_id = $this->scenario->target_audience_id;
-        $script->ai_provider = $this->result->ai_provider;
-        $script->ai_model = $this->result->ai_model;
+        return Script::create([
+            'user_id' => $this->userId,
+            'name' => "Benchmark: {$this->scenario->name}",
+            'speech_type' => $this->scenario->speech_type,
+            'formality' => $this->scenario->formality,
+            'customer_mood' => $this->scenario->customer_mood,
+            'sales_tone' => $this->scenario->sales_tone,
+            'customer_need' => $this->scenario->customer_need,
+            'fuchs_intensity' => $this->scenario->fuchs_intensity,
+            'industry_id' => $this->scenario->industry_id,
+            'product_id' => $this->scenario->product_id,
+            'target_audience_id' => $this->scenario->target_audience_id,
+            'empathy_map_id' => $this->scenario->empathy_map_id,
+            'ai_provider' => $this->result->ai_provider,
+            'ai_model' => $this->result->ai_model,
+            'belief_source_meta' => $this->scenario->belief_source_meta,
+            'status' => ScriptStatus::Generating,
+            'is_benchmark' => true,
+        ]);
+    }
 
-        $script->setRelation('industry', $this->scenario->industry);
-        $script->setRelation('product', $this->scenario->product);
-        $script->setRelation('targetAudience', $this->scenario->targetAudience);
-        $script->setRelation('beliefs', $this->scenario->beliefs);
+    /**
+     * Handle a job failure (e.g. process killed by external timeout).
+     */
+    public function failed(?\Throwable $exception): void
+    {
+        Log::warning('Benchmark model job failed', [
+            'result_id' => $this->result->id,
+            'provider' => $this->result->ai_provider,
+            'model' => $this->result->ai_model,
+            'error' => $exception?->getMessage(),
+        ]);
 
-        return $script;
+        $this->result->update([
+            'status' => BenchmarkResultStatus::Error,
+            'error_message' => $exception?->getMessage() ?? 'Job failed unexpectedly',
+        ]);
+
+        $this->checkRunCompletion();
     }
 
     private function checkRunCompletion(): void
