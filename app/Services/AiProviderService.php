@@ -4,8 +4,14 @@ namespace App\Services;
 
 use App\Models\AiModelPrice;
 use App\Models\AiProviderSetting;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Laravel\Ai\Contracts\Agent;
+use Laravel\Ai\Contracts\Conversational;
+use Laravel\Ai\Contracts\HasStructuredOutput;
+use Laravel\Ai\Messages\Message;
+use Laravel\Ai\Promptable;
 
 class AiProviderService
 {
@@ -87,6 +93,57 @@ class AiProviderService
         $model = $this->resolveModel($provider, config('ai.default_model'));
 
         return [$provider, $model];
+    }
+
+    /**
+     * Make a structured AI call with explicit instructions, messages and schema.
+     *
+     * @param  iterable<Message>  $messages
+     * @return array The parsed structured response
+     */
+    public function structured(
+        string $instructions,
+        iterable $messages,
+        array $schema,
+        ?string $provider = null,
+        ?string $model = null,
+    ): array {
+        $provider ??= config('ai.default');
+        $model ??= $this->resolveModel($provider, null);
+
+        $agent = new class($instructions, $messages, $schema) implements Agent, Conversational, HasStructuredOutput
+        {
+            use Promptable;
+
+            public function __construct(
+                private string $systemPrompt,
+                private iterable $conversationMessages,
+                private array $outputSchema,
+            ) {}
+
+            public function instructions(): string
+            {
+                return $this->systemPrompt;
+            }
+
+            public function messages(): iterable
+            {
+                return $this->conversationMessages;
+            }
+
+            public function schema(JsonSchema $schema): array
+            {
+                return $this->outputSchema;
+            }
+        };
+
+        $response = $agent->prompt(
+            '',
+            provider: $provider,
+            model: $model,
+        );
+
+        return $response->toArray();
     }
 
     /**

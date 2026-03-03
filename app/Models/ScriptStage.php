@@ -31,6 +31,7 @@ class ScriptStage extends Model
         'policy_audit',
         'spec_version',
         'selection_meta',
+        'generation_meta',
         'error_message',
     ];
 
@@ -44,6 +45,7 @@ class ScriptStage extends Model
             'empathy_kernel_snapshot' => 'array',
             'policy_audit' => 'array',
             'selection_meta' => 'array',
+            'generation_meta' => 'array',
         ];
     }
 
