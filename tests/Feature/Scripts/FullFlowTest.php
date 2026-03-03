@@ -2,7 +2,7 @@
 
 use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
-use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Ai\Agents\Stage01WarmUpAgentV2;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
@@ -61,7 +61,7 @@ test('full flow: create script, generate stage, edit block', function () {
     Bus::assertDispatched(GenerateScriptStage::class);
 
     // Step 2: Run the generation job directly with faked agent
-    Stage01WarmUpAgent::fake([fullFlowWirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([fullFlowWirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([fullFlowPassingCertFake()]);
 
     $stage = $script->stages->first();
@@ -97,7 +97,7 @@ test('script stays draft when not all stages are generated', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
 
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         fullFlowWirklichkeitenFake('Test reasoning 1'),
         fullFlowWirklichkeitenFake('Test reasoning 2'),
     ]);

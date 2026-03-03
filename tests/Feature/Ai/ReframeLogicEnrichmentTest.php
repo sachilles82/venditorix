@@ -2,7 +2,7 @@
 
 use App\Ai\Agents\ReframeLogicAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
-use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Ai\Agents\Stage01WarmUpAgentV2;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
@@ -115,7 +115,7 @@ test('enrichment stores v2 format with principle and folk_rule', function () {
         ],
     ]);
 
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         ['reasoning' => 'Test', 'wirklichkeiten' => [
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
@@ -160,7 +160,7 @@ test('enrichment re-enriches v1 beliefs to v2', function () {
         ],
     ]);
 
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         ['reasoning' => 'Test', 'wirklichkeiten' => [
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
@@ -191,7 +191,7 @@ test('enrichment skips beliefs already at v2', function () {
     )->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
 
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         ['reasoning' => 'Test', 'wirklichkeiten' => [
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],

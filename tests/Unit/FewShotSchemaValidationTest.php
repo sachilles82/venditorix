@@ -34,7 +34,7 @@ test('stage01 few-shot wirklichkeiten use a/b/c/d keys not a_teil/b_teil', funct
     $script->setRelation('product', \App\Models\Product::factory()->make());
     $script->setRelation('targetAudience', \App\Models\TargetAudience::factory()->make());
 
-    $agent = new \App\Ai\Agents\Stage01WarmUpAgent($script);
+    $agent = new \App\Ai\Agents\Stage01WarmUpAgentV2($script);
     $messages = iterator_to_array($agent->messages());
 
     $assistantMessages = array_filter($messages, fn ($m) => $m->role === \Laravel\Ai\Messages\MessageRole::Assistant);
@@ -43,7 +43,7 @@ test('stage01 few-shot wirklichkeiten use a/b/c/d keys not a_teil/b_teil', funct
         $data = json_decode($msg->content, true);
         if (isset($data['wirklichkeiten'])) {
             foreach ($data['wirklichkeiten'] as $w) {
-                expect($w)->toHaveKeys(['a', 'b', 'c', 'd', 'belief_reference', 'psychological_layer', 'is_deduced', 'dornen_vermieden']);
+                expect($w)->toHaveKeys(['a', 'b', 'c', 'd']);
                 expect($w)->not->toHaveKey('a_teil');
                 expect($w)->not->toHaveKey('b_teil');
             }
@@ -67,25 +67,18 @@ test('reframe few-shots contain no MBA terminology', function () {
     }
 });
 
-test('stage01 few-shot user contexts use folk_rule and principle format', function () {
-    $script = \App\Models\Script::factory()->make(['id' => 1]);
-    $script->setRelation('beliefs', collect());
-    $script->setRelation('industry', \App\Models\Industry::factory()->make());
-    $script->setRelation('product', \App\Models\Product::factory()->make());
-    $script->setRelation('targetAudience', \App\Models\TargetAudience::factory()->make());
+test('stage01 v2 system prompt includes belief context with Kompass format', function () {
+    $script = \App\Models\Script::factory()->create();
+    $belief = \App\Models\Belief::factory()->general()->withReframeLogicV2(
+        principle: 'Dauerhafte Beziehungen brauchen Fairness.',
+        folkRule: 'Wo nur einer verdient, kauft bald keiner mehr.',
+    )->create(['text' => 'Zu teuer']);
+    $script->beliefs()->attach($belief);
+    $script->load(['beliefs', 'industry', 'product', 'targetAudience']);
 
-    $agent = new \App\Ai\Agents\Stage01WarmUpAgent($script);
-    $messages = iterator_to_array($agent->messages());
+    $agent = new \App\Ai\Agents\Stage01WarmUpAgentV2($script);
+    $instructions = $agent->instructions();
 
-    $userMessages = array_filter($messages, fn ($m) => $m->role === \Laravel\Ai\Messages\MessageRole::User);
-
-    $hasNewFormat = false;
-    foreach ($userMessages as $msg) {
-        if (str_contains($msg->content, 'RICHTUNGS-IMPULS (folk_rule)')) {
-            $hasNewFormat = true;
-            expect($msg->content)->toContain('KONTROLL-REFERENZ (principle)');
-        }
-    }
-
-    expect($hasNewFormat)->toBeTrue();
+    expect($instructions)->toContain('Kompass:');
+    expect($instructions)->toContain('Wo nur einer verdient, kauft bald keiner mehr.');
 });

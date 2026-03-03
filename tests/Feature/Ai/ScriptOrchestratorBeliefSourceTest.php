@@ -1,7 +1,7 @@
 <?php
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
-use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Ai\Agents\Stage01WarmUpAgentV2;
 use App\Models\Belief;
 use App\Models\Industry;
 use App\Models\Product;
@@ -22,7 +22,7 @@ test('orchestrator attaches belief_source to block meta', function () {
     $belief = Belief::factory()->general()->withReframeLogicV2()->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
 
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         ['reasoning' => 'Test reasoning', 'wirklichkeiten' => [
             ['a' => 'Vermutlich', 'b' => 'haben Sie erlebt', 'c' => 'dass Versicherungen zu teuer sind', 'd' => 'oder?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
             ['a' => 'Eventuell', 'b' => 'kennen Sie das Gefuehl', 'c' => 'dass echte Beratung zaehlt', 'd' => 'nicht wahr?', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
@@ -64,7 +64,7 @@ test('orchestrator selection_meta includes belief_source field', function () {
     $belief = Belief::factory()->general()->withReframeLogicV2()->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
 
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         ['reasoning' => 'Test', 'wirklichkeiten' => [
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],
@@ -95,7 +95,7 @@ test('orchestrator marks deduced layers when no belief available', function () {
     $belief = Belief::factory()->general()->environment()->withReframeLogicV2()->create(['text' => 'Zu teuer']);
     $script->beliefs()->attach($belief);
 
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         ['reasoning' => 'Test', 'wirklichkeiten' => [
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'environment', 'is_deduced' => false],
             ['a' => 'V', 'b' => 'b', 'c' => 'c', 'd' => 'd', 'belief_reference' => 'Zu teuer', 'psychological_layer' => 'experience', 'is_deduced' => true],

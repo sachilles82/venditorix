@@ -1,7 +1,7 @@
 <?php
 
 use App\Ai\Agents\QualityEvaluatorAgent;
-use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Ai\Agents\Stage01WarmUpAgentV2;
 use App\Ai\Support\EmpathyKernel;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
@@ -74,7 +74,7 @@ function createKernelTestSetup(): array
 // --- A) Kernel Persistence ---
 
 test('kernel snapshot and hash are persisted to stage after orchestrator generate', function () {
-    Stage01WarmUpAgent::fake([kernelWirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([kernelWirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     ['stage' => $stage] = createKernelTestSetup();
@@ -92,7 +92,7 @@ test('kernel snapshot and hash are persisted to stage after orchestrator generat
 });
 
 test('kernel snapshot is available before validateWirklichkeiten runs', function () {
-    Stage01WarmUpAgent::fake([kernelWirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([kernelWirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     ['stage' => $stage] = createKernelTestSetup();
@@ -106,7 +106,7 @@ test('kernel snapshot is available before validateWirklichkeiten runs', function
 });
 
 test('kernel hash in DB matches kernel content hash', function () {
-    Stage01WarmUpAgent::fake([kernelWirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([kernelWirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     ['stage' => $stage] = createKernelTestSetup();
@@ -122,7 +122,7 @@ test('kernel hash in DB matches kernel content hash', function () {
 // --- B) certifyBlocks reads kernel from stage snapshot ---
 
 test('policy audit contains mirror_token_b and longing_hinge_c when kernel present', function () {
-    Stage01WarmUpAgent::fake([kernelWirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([kernelWirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     ['stage' => $stage] = createKernelTestSetup();
@@ -138,7 +138,7 @@ test('policy audit contains mirror_token_b and longing_hinge_c when kernel prese
 });
 
 test('policy audit does NOT contain empathy checks when no empathy map', function () {
-    Stage01WarmUpAgent::fake([kernelWirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([kernelWirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     $script = Script::factory()->create();
@@ -164,7 +164,7 @@ test('policy audit does NOT contain empathy checks when no empathy map', functio
 // --- C) Empathy Repair Hints per example_index/layer ---
 
 test('correction feedback includes per-example empathy repair hints on check failure', function () {
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         kernelWirklichkeitenFake('Bad output'),
         kernelWirklichkeitenFake('Corrected output'),
     ]);
@@ -208,7 +208,7 @@ test('correction feedback includes per-example empathy repair hints on check fai
     $stage->refresh();
     expect($stage->status)->toBe(StageStatus::Generated);
 
-    Stage01WarmUpAgent::assertPrompted(fn ($prompt) => $prompt->contains('Korrektur-Anweisung'));
+    Stage01WarmUpAgentV2::assertPrompted(fn ($prompt) => $prompt->contains('Korrektur-Anweisung'));
 });
 
 // --- D) Kernel-Persistierungs-Guardrail ---
@@ -351,7 +351,7 @@ test('correction feedback includes kernel_missing warning when empathy_map_id se
 });
 
 test('kernel_missing flag is NOT set when kernel is properly persisted', function () {
-    Stage01WarmUpAgent::fake([kernelWirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([kernelWirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     ['stage' => $stage] = createKernelTestSetup();
@@ -366,7 +366,7 @@ test('kernel_missing flag is NOT set when kernel is properly persisted', functio
 // --- Empathy kernel snapshot null when no empathy map ---
 
 test('empathy kernel snapshot remains null when script has no empathy map', function () {
-    Stage01WarmUpAgent::fake([kernelWirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([kernelWirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([kernelPassingCertificationFake()]);
 
     $script = Script::factory()->create();

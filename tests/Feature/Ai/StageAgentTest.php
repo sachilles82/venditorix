@@ -40,11 +40,6 @@ function createTestableStageAgent(Script $script): object
         {
             return $this->scriptContext();
         }
-
-        public function getPsychologicalLayerInstruction(): string
-        {
-            return $this->psychologicalLayerInstruction();
-        }
     };
 }
 
@@ -261,36 +256,4 @@ test('stage agent filters stop words from dornen extraction', function () {
         ->toContain('"geld"')
         ->not->toContain('"die"')
         ->not->toContain('"nur"');
-});
-
-test('psychologicalLayerInstruction returns all three layer profiles', function () {
-    $script = Script::factory()->create();
-    $script->load('beliefs');
-
-    $agent = createTestableStageAgent($script);
-    $instruction = $agent->getPsychologicalLayerInstruction();
-
-    expect($instruction)
-        ->toContain('DISTANZ-MODUS')
-        ->toContain('AKTIV-MODUS')
-        ->toContain('RESONANZ-MODUS')
-        ->toContain('EBENEN-KALIBRIERUNG')
-        ->toContain('KONTRAST-PFLICHT');
-});
-
-test('psychologicalLayerInstruction includes forbidden words from EbenenResonanz', function () {
-    $script = Script::factory()->create();
-    $script->load('beliefs');
-
-    $agent = createTestableStageAgent($script);
-    $instruction = $agent->getPsychologicalLayerInstruction();
-
-    // Environment forbidden words are embedded
-    expect($instruction)->toContain('Herzblut');
-
-    // Values marker words are embedded
-    expect($instruction)->toContain('Souveraenitaet');
-
-    // Homogenisierung warning is present
-    expect($instruction)->toContain('Homogenisierung');
 });

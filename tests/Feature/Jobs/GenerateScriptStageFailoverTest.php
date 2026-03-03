@@ -1,7 +1,7 @@
 <?php
 
 use App\Ai\Agents\ScriptOrchestratorAgent;
-use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Ai\Agents\Stage01WarmUpAgentV2;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
@@ -20,7 +20,7 @@ it('stores ai provider and model on stage after generation', function () {
         'status' => StageStatus::Pending,
     ]);
 
-    Stage01WarmUpAgent::fake();
+    Stage01WarmUpAgentV2::fake();
 
     (new GenerateScriptStage($stage))->handle(app(ScriptOrchestratorAgent::class));
 
@@ -41,7 +41,7 @@ it('stores token counts on stage after generation', function () {
         'status' => StageStatus::Pending,
     ]);
 
-    Stage01WarmUpAgent::fake();
+    Stage01WarmUpAgentV2::fake();
 
     (new GenerateScriptStage($stage))->handle(app(ScriptOrchestratorAgent::class));
 
@@ -62,7 +62,7 @@ it('stores total cost on stage after generation', function () {
         'status' => StageStatus::Pending,
     ]);
 
-    Stage01WarmUpAgent::fake();
+    Stage01WarmUpAgentV2::fake();
 
     (new GenerateScriptStage($stage))->handle(app(ScriptOrchestratorAgent::class));
 

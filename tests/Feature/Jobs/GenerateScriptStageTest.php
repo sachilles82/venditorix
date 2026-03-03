@@ -1,7 +1,7 @@
 <?php
 
 use App\Ai\Agents\QualityEvaluatorAgent;
-use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Ai\Agents\Stage01WarmUpAgentV2;
 use App\Enums\ScriptStatus;
 use App\Enums\StageStatus;
 use App\Jobs\GenerateScriptStage;
@@ -24,7 +24,7 @@ function passingCertificationFake(): array
 }
 
 test('job generates blocks for a script stage', function () {
-    Stage01WarmUpAgent::fake([wirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([wirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([passingCertificationFake()]);
 
     $script = Script::factory()->create();
@@ -65,7 +65,7 @@ test('job sets error status on failure', function () {
 });
 
 test('job passes example count to orchestrator', function () {
-    Stage01WarmUpAgent::fake([wirklichkeitenFake()]);
+    Stage01WarmUpAgentV2::fake([wirklichkeitenFake()]);
     QualityEvaluatorAgent::fake([passingCertificationFake()]);
 
     $script = Script::factory()->create();
@@ -82,8 +82,8 @@ test('job passes example count to orchestrator', function () {
 });
 
 test('job stores reasoning from agent response', function () {
-    Stage01WarmUpAgent::fake([
-        wirklichkeitenFake('Belief "Zu teuer" (general) -> leichtes Ja. Tonalitaet: POS + skeptisch.'),
+    Stage01WarmUpAgentV2::fake([
+        wirklichkeitenFake(),
     ]);
     QualityEvaluatorAgent::fake([passingCertificationFake()]);
 
@@ -99,12 +99,12 @@ test('job stores reasoning from agent response', function () {
 
     $stage->refresh();
 
-    expect($stage->reasoning)->toBe('Belief "Zu teuer" (general) -> leichtes Ja. Tonalitaet: POS + skeptisch.');
+    expect($stage->reasoning)->toBeNull();
 });
 
 test('job retries generation when certification score is below threshold', function () {
     // First call returns output (will fail certification), second call returns corrected output
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         wirklichkeitenFake('Bad reasoning'),
         wirklichkeitenFake('Corrected reasoning'),
     ]);
@@ -131,8 +131,8 @@ test('job retries generation when certification score is below threshold', funct
     expect($stage->blocks)->toHaveCount(12)
         ->and($stage->status)->toBe(StageStatus::Generated);
 
-    // The Stage01WarmUpAgent should have been prompted twice (initial + correction)
-    Stage01WarmUpAgent::assertPrompted(fn ($prompt) => $prompt->contains('Korrektur-Anweisung'));
+    // The Stage01WarmUpAgentV2 should have been prompted twice (initial + correction)
+    Stage01WarmUpAgentV2::assertPrompted(fn ($prompt) => $prompt->contains('Korrektur-Anweisung'));
 });
 
 it('policy_audit includes all new checks after validation', function () {

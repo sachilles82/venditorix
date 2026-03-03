@@ -1,6 +1,6 @@
 <?php
 
-use App\Ai\Agents\Stage01WarmUpAgent;
+use App\Ai\Agents\Stage01WarmUpAgentV2;
 use App\Jobs\GenerateScriptStage;
 use App\Livewire\Scripts\Show;
 use App\Models\Script;
@@ -233,7 +233,7 @@ test('user can reorder examples via drag and drop', function () {
 });
 
 test('regenerate example calls AI agent', function () {
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         ['blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Neuer A-Text'],
             ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Neuer B-Text'],
@@ -261,7 +261,7 @@ test('regenerate stage dispatches job', function () {
 });
 
 test('regenerate example calls AI and replaces blocks', function () {
-    Stage01WarmUpAgent::fake([
+    Stage01WarmUpAgentV2::fake([
         ['blocks' => [
             ['block_type' => 'A', 'label' => 'Startsequenz', 'content' => 'Neuer A-Text'],
             ['block_type' => 'B', 'label' => 'Wahrnehmung', 'content' => 'Neuer B-Text'],

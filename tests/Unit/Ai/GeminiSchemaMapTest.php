@@ -68,7 +68,7 @@ it('preserves schema structure and types', function () {
         ->toBe(['A', 'B', 'C', 'D']);
 });
 
-it('matches the exact Stage01WarmUpAgent schema structure', function () {
+it('matches the exact Stage01WarmUpAgentV2 schema structure', function () {
     $schema = new JsonSchemaTypeFactory;
 
     $objectSchema = new ObjectSchema([
