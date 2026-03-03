@@ -243,7 +243,6 @@ class WarmUpPromptComposer
         $sameIndustry = StageLibraryExample::query()
             ->where('stage_number', 1)
             ->where('industry_id', $industryId)
-            ->where('is_premium', true)
             ->inRandomOrder()
             ->limit(1)
             ->get();
@@ -251,7 +250,6 @@ class WarmUpPromptComposer
         $otherIndustry = StageLibraryExample::query()
             ->where('stage_number', 1)
             ->where('industry_id', '!=', $industryId)
-            ->where('is_premium', true)
             ->inRandomOrder()
             ->limit(2 - $sameIndustry->count())
             ->get();

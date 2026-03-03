@@ -6,6 +6,8 @@ use App\Contracts\BeliefResonanceScorer;
 use App\Services\Scoring\KeywordResonanceScorer;
 use App\Services\Scoring\NullResonanceScorer;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
                 default => new NullResonanceScorer,
             };
         });
+
+        $this->app->bind(JsonSchema::class, JsonSchemaTypeFactory::class);
     }
 
     /**

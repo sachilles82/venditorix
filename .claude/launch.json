@@ -1,0 +1,28 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Vite Dev Server",
+      "runtimeExecutable": "C:/PROGRA~1/nodejs/node.exe",
+      "runtimeArgs": ["node_modules/vite/bin/vite.js"],
+      "port": 5173
+    },
+    {
+      "name": "Laravel Server",
+      "runtimeExecutable": "C:/Users/kinaf/.config/herd/bin/php84/php.exe",
+      "runtimeArgs": ["artisan", "serve"],
+      "port": 8000,
+      "autoPort": true
+    },
+    {
+      "name": "Queue Worker (Default)",
+      "runtimeExecutable": "C:/Users/kinaf/.config/herd/bin/php84/php.exe",
+      "runtimeArgs": ["artisan", "queue:listen", "--queue=default", "--tries=1"]
+    },
+    {
+      "name": "Queue Worker (Benchmark)",
+      "runtimeExecutable": "C:/Users/kinaf/.config/herd/bin/php84/php.exe",
+      "runtimeArgs": ["artisan", "queue:listen", "--queue=benchmark", "--tries=2", "--timeout=600"]
+    }
+  ]
+}
