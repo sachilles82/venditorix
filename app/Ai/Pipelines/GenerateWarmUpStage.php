@@ -6,6 +6,7 @@ use App\Ai\Agents\Stage01WarmUpAgentV2;
 use App\Ai\Support\EmpathyKernel;
 use App\Ai\Validators\WarmUpValidationResult;
 use App\Ai\Validators\WarmUpValidator;
+use App\Enums\StageStatus;
 use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Services\AiProviderService;
@@ -30,7 +31,7 @@ class GenerateWarmUpStage
      * 4. Bei kritischen Violations: 1 gezielter Correction-Loop
      * 5. Speichern + Audit-Log
      */
-    public function handle(Script $script, ?EmpathyKernel $kernel = null): ScriptStage
+    public function handle(Script $script, ?EmpathyKernel $kernel = null, ?ScriptStage $existingStage = null): ScriptStage
     {
         $agent = new Stage01WarmUpAgentV2(
             script: $script,
@@ -79,7 +80,7 @@ class GenerateWarmUpStage
         // 5. Speichern
         $transformed = $agent->transformResponse($response);
 
-        $stage = $this->saveStage($script, $transformed, $result, $correctionCount);
+        $stage = $this->saveStage($script, $transformed, $result, $correctionCount, $existingStage);
 
         return $stage;
     }
@@ -115,10 +116,11 @@ class GenerateWarmUpStage
         array $transformed,
         WarmUpValidationResult $result,
         int $correctionCount,
+        ?ScriptStage $existingStage = null,
     ): ScriptStage {
-        $stage = $script->stages()->create([
+        $stageData = [
             'stage_number' => 1,
-            'status' => 'completed',
+            'status' => StageStatus::Generated,
             'spec_version' => 'v2',
             'policy_audit' => $result->toAuditArray(),
             'generation_meta' => [
@@ -126,7 +128,15 @@ class GenerateWarmUpStage
                 'correction_count' => $correctionCount,
                 'warnings' => count($result->warnings()),
             ],
-        ]);
+        ];
+
+        if ($existingStage) {
+            $existingStage->blocks()->delete();
+            $existingStage->update($stageData);
+            $stage = $existingStage;
+        } else {
+            $stage = $script->stages()->create($stageData);
+        }
 
         foreach ($transformed['blocks'] as $blockData) {
             $stage->blocks()->create($blockData);

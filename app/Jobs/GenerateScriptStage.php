@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Ai\Agents\QualityEvaluatorAgent;
 use App\Ai\Agents\ScriptOrchestratorAgent;
+use App\Ai\Pipelines\GenerateWarmUpStage;
 use App\Ai\Support\CertificationResult;
 use App\Ai\Support\EmpathyKernel;
 use App\Enums\GenerationType;
@@ -14,6 +15,7 @@ use App\Models\Script;
 use App\Models\ScriptStage;
 use App\Services\AiProviderService;
 use App\Services\BenchmarkQualityChecker;
+use App\Services\EmpathyKernelBuilder;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -45,6 +47,13 @@ class GenerateScriptStage implements ShouldQueue
         $providerService = app(AiProviderService::class);
 
         $this->stage->update(['status' => StageStatus::Generating]);
+
+        // V2 Pipeline for Stage 1
+        if ($this->stage->stage_number === 1) {
+            $this->handleStage1($script, $providerService);
+
+            return;
+        }
 
         // Build provider attempt list: primary + failover chain
         $primaryProvider = $script->ai_provider ?: config('ai.default');
@@ -234,6 +243,107 @@ class GenerateScriptStage implements ShouldQueue
         }
 
         // All attempts failed
+        Log::error('Stage generation failed after all providers', [
+            'stage_id' => $this->stage->id,
+            'error' => $lastException?->getMessage(),
+        ]);
+
+        $this->stage->update(['status' => StageStatus::Pending]);
+        $script->update(['status' => ScriptStatus::Error]);
+
+        throw $lastException;
+    }
+
+    private function handleStage1(Script $script, AiProviderService $providerService): void
+    {
+        $primaryProvider = $script->ai_provider ?: config('ai.default');
+        $primaryModel = $script->ai_model;
+
+        $attempts = collect([['provider' => $primaryProvider, 'model' => $primaryModel]]);
+
+        if (! $script->is_benchmark) {
+            $failoverChain = $providerService->getFailoverChain($primaryProvider);
+            foreach ($failoverChain as $fallback) {
+                $attempts->push([
+                    'provider' => $fallback->provider_slug,
+                    'model' => $fallback->default_model,
+                ]);
+            }
+        }
+
+        $lastException = null;
+
+        foreach ($attempts as $attempt) {
+            try {
+                $script->ai_provider = $attempt['provider'];
+                $script->ai_model = $attempt['model'];
+
+                $start = microtime(true);
+
+                $kernel = null;
+                if ($script->empathy_map_id) {
+                    $kernelBuilder = app(EmpathyKernelBuilder::class);
+                    $map = $script->empathyMap;
+                    if ($map) {
+                        $kernel = $kernelBuilder->build($map);
+                    }
+                }
+
+                $pipeline = app(GenerateWarmUpStage::class);
+                $pipeline->handle($script, $kernel, $this->stage);
+
+                // Persist kernel snapshot
+                if ($kernel) {
+                    $this->stage->update([
+                        'empathy_kernel_snapshot' => $kernel->toArray(),
+                        'empathy_kernel_hash' => $kernel->hash(),
+                    ]);
+                }
+
+                // Update provider info on the stage
+                $this->stage->update([
+                    'ai_provider' => $attempt['provider'],
+                    'ai_model' => $attempt['model'] ?? $providerService->resolveModel($attempt['provider'], null),
+                    'generated_text' => $this->stage->blocks()->orderBy('sort_order')->pluck('content')->implode(' '),
+                ]);
+
+                // Generation log
+                $duration = (int) ((microtime(true) - $start) * 1000);
+                GenerationLog::create([
+                    'script_stage_id' => $this->stage->id,
+                    'generation_type' => GenerationType::Initial,
+                    'ai_provider' => $attempt['provider'],
+                    'ai_model' => $attempt['model'] ?? '',
+                    'prompt_tokens' => 0,
+                    'completion_tokens' => 0,
+                    'total_cost' => 0,
+                    'duration_ms' => $duration,
+                ]);
+
+                // Update script status
+                $allStagesReady = $script->stages()
+                    ->whereNotIn('status', [StageStatus::Generated->value, StageStatus::Edited->value])
+                    ->doesntExist();
+
+                $script->update([
+                    'status' => $allStagesReady ? ScriptStatus::Complete : ScriptStatus::Draft,
+                ]);
+
+                return;
+
+            } catch (\Throwable $e) {
+                $lastException = $e;
+
+                Log::warning('AI provider failed, attempting failover', [
+                    'stage_id' => $this->stage->id,
+                    'provider' => $attempt['provider'],
+                    'error' => $e->getMessage(),
+                ]);
+
+                continue;
+            }
+        }
+
         Log::error('Stage generation failed after all providers', [
             'stage_id' => $this->stage->id,
             'error' => $lastException?->getMessage(),

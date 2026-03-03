@@ -22,7 +22,7 @@ class ScriptOrchestratorAgent
     public function resolveAgent(Script $script, int $stageNumber, int $exampleCount = 3, ?EmpathyKernel $kernel = null): StageAgent
     {
         return match ($stageNumber) {
-            1 => new Stage01WarmUpAgent($script, $exampleCount, $kernel),
+            1 => new Stage01WarmUpAgentV2($script, $exampleCount, $kernel),
             default => throw new InvalidArgumentException(
                 "Stage {$stageNumber} agent not implemented yet."
             ),
