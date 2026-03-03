@@ -83,6 +83,21 @@ class FuchsVokabular
     }
 
     /**
+     * Gibt die Akademik-Blacklist zurueck (Nominalisierungen, Consulting-Deutsch).
+     *
+     * @return array<int, string>
+     */
+    public static function akademikBlacklist(): array
+    {
+        return config('venditorix.wirklichkeit_spec.akademik_blacklist', [
+            'werthaltigkeit', 'souveraenitaet', 'implementierung', 'synergie',
+            'paradigma', 'kompetenz', 'transformation', 'exzellenz',
+            'potenzial', 'nachhaltigkeit', 'signifikant', 'manifestiert',
+            'konsolidierung', 'valorisierung', 'partizipation',
+        ]);
+    }
+
+    /**
      * Baut das Regex-Pattern fuer die programmatische Pruefung.
      */
     public static function forbiddenTermsPattern(): string
